@@ -1,0 +1,2 @@
+type	SwitchNotification	-	patch_SwitchNotification
+replace	SwitchNotification::OnMessage_OperationModeChanged()	-	patch_SwitchNotification::OnMessage_OperationModeChanged__replace_867

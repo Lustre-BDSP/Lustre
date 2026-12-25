@@ -1,0 +1,4 @@
+wrap_call	Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_CameraMoveRelativePoke(SequenceFile,ISequenceViewSystem,CommandParam)	ClearOtherElem#0/2	Dpr.Battle.View.Systems.patch_BattleSequenceSystem_m197::Eye__m197
+wrap_call	Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_CameraMoveRelativePoke(SequenceFile,ISequenceViewSystem,CommandParam)	ClearOtherElem#1/2	Dpr.Battle.View.Systems.patch_BattleSequenceSystem_m197::Aim__m197
+wrap_call	Dpr.Battle.View.Systems.BattleSequenceSystem::CNT_SEQ_FUNC_DEF_CameraMoveRelativePoke(SequenceFile,ISequenceViewSystem,CommandParam)	ClearOtherElem#0/2	Dpr.Battle.View.Systems.patch_BattleSequenceSystem_m197::Eye__m197
+wrap_call	Dpr.Battle.View.Systems.BattleSequenceSystem::CNT_SEQ_FUNC_DEF_CameraMoveRelativePoke(SequenceFile,ISequenceViewSystem,CommandParam)	ClearOtherElem#1/2	Dpr.Battle.View.Systems.patch_BattleSequenceSystem_m197::Aim__m197

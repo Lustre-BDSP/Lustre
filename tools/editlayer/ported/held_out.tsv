@@ -1,0 +1,3 @@
+# Parts of the edit layer left out of the build until a clean-room version comes (docs/cleanroom/PROTOCOL.md). The build reads
+# kind `manual` (a tools/editlayer/manual stem it skips); the other kinds document what was removed from the committed port.
+# kind	name	reason

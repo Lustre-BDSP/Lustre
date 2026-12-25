@@ -1,0 +1,4 @@
+# replaces ported 0889_UgMiniMapComponent_ToSmaller_DigData_
+type	UgMiniMapComponent	-	patch_UgMiniMapComponent
+wrap_call	UgMiniMapComponent::ToSmaller(DigData)	DOAnchorPos#1/3	patch_UgMiniMapComponent::ToSmaller__m091_waku
+wrap_call	UgMiniMapComponent::ToSmaller(DigData)	DOAnchorPos#2/3	patch_UgMiniMapComponent::ToSmaller__m091_gauge

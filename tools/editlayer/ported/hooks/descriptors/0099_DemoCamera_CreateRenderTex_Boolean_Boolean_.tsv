@@ -1,0 +1,2 @@
+type	Dpr.Demo.DemoCamera	-	Dpr.Demo.patch_DemoCamera
+wrap_call	Dpr.Demo.DemoCamera::CreateRenderTex(Boolean,Boolean)	.ctor:RenderTexture#0/1	Dpr.Demo.patch_DemoCamera::CreateRenderTex__h0_99

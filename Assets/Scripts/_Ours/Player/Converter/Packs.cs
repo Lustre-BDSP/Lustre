@@ -1,0 +1,381 @@
+// The two packs a player ships next to its converter, made from that player's own build (converter/udpr_convert):
+//  - shader pack: our compiled Shader objects (Unity 7000) by (container, name), put into converted Switch files under
+//    the Switch path IDs (every reference to a shader stays valid); their dependencies stored by meaning;
+//  - script pack: our layout of every script whose serialized layout changed since 2019.4 (TextMeshPro, uGUI, ...), with
+//    the values our build stores most often, so those MonoBehaviours are rebuilt in our layout and read natively.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
+
+namespace PcConvert
+{
+    static class PackUtil
+    {
+        public static TypeNode TreeOf(List<object> nodes)
+        {
+            var flat = new List<TypeNode>(nodes.Count);
+            int i = 0;
+            foreach (List<object> n in nodes)
+                flat.Add(new TypeNode
+                {
+                    Level = Convert.ToInt32(n[0]), Type = (string)n[1], Name = (string)n[2], ByteSize = Convert.ToInt32(n[3]),
+                    Version = Convert.ToUInt16(n[4]), TypeFlags = Convert.ToByte(n[5]), MetaFlag = Convert.ToUInt32(n[6]), Index = i++,
+                });
+            return TypeNode.FromFlat(flat);
+        }
+
+        public static byte[] Hex(string s)
+        {
+            var b = new byte[s.Length / 2];
+            for (int i = 0; i < b.Length; i++) b[i] = Convert.ToByte(s.Substring(i * 2, 2), 16);
+            return b;
+        }
+    }
+
+    public sealed class ShaderPack : IShaderRewriter
+    {
+        public sealed class Ref { public int At; public string Kind, Name, Path; public long PathId; public byte[] Guid; public int Type; }
+
+        public sealed class Entry
+        {
+            public string Container, Name, TypeHash;
+            public long PathId;
+            public int Offset, Size;
+            public List<object> Nodes;
+            public List<Ref> Refs = new List<Ref>();
+        }
+
+        readonly byte[] data;
+        readonly int dataBase;
+        readonly Dictionary<(string, string), Entry> entries = new Dictionary<(string, string), Entry>();
+        readonly Dictionary<string, Entry> byName = new Dictionary<string, Entry>();
+
+        public ShaderPack(byte[] file)
+        {
+            data = file;
+            if (Encoding.ASCII.GetString(file, 0, 8) != "UDPRSHP1") throw new ConvertException("not a Lustre shader pack");
+            int n = BitConverter.ToInt32(file, 8);
+            var idx = (Dictionary<string, object>)Json.Parse(Encoding.UTF8.GetString(file, 12, n));
+            if (Convert.ToInt32(idx["version"]) != 1) throw new ConvertException($"shader pack version {idx["version"]}, this converter reads 1");
+            dataBase = 12 + n;
+            var list = new List<Entry>();
+            foreach (Dictionary<string, object> e in (List<object>)idx["entries"])
+            {
+                var en = new Entry
+                {
+                    Container = (string)e["container"], Name = (string)e["name"], PathId = Convert.ToInt64(e["path_id"]),
+                    Offset = Convert.ToInt32(e["offset"]), Size = Convert.ToInt32(e["size"]), TypeHash = (string)e["type_hash"],
+                    Nodes = (List<object>)e["nodes"],
+                };
+                foreach (Dictionary<string, object> r in (List<object>)e["refs"])
+                    en.Refs.Add(new Ref
+                    {
+                        At = Convert.ToInt32(r["at"]), Kind = (string)r["kind"],
+                        Name = r.TryGetValue("name", out var nm) ? (string)nm : null,
+                        Path = r.TryGetValue("path", out var pa) ? (string)pa : null,
+                        PathId = r.TryGetValue("path_id", out var pi) ? Convert.ToInt64(pi) : 0,
+                        Guid = r.TryGetValue("guid", out var g) ? PackUtil.Hex((string)g) : null,
+                        Type = r.TryGetValue("type", out var ty) ? Convert.ToInt32(ty) : 0,
+                    });
+                entries[(en.Container, en.Name)] = en;
+                list.Add(en);
+            }
+            list.Sort((a, b) =>
+            {
+                int ka = a.Container == "Dpr/shaders" ? 0 : 1, kb = b.Container == "Dpr/shaders" ? 0 : 1;
+                return ka != kb ? ka - kb : string.CompareOrdinal(a.Container, b.Container);
+            });
+            foreach (var e in list) if (!byName.ContainsKey(e.Name)) byName[e.Name] = e;
+        }
+
+        /// <summary>Our build of a shader for a container; a container the pack was not made for (a mod's) gets the build in
+        /// Dpr/shaders, else the first container holding it.</summary>
+        public Entry Find(string container, string name, out bool exact)
+        {
+            exact = entries.TryGetValue((container, name), out var e);
+            if (exact) return e;
+            if (byName.TryGetValue(name, out e)) return e;
+            throw new ConvertException($"no build of shader \"{name}\" (for {container}) in the shader pack");
+        }
+
+        public byte[] Raw(Entry e)
+        {
+            var b = new byte[e.Size];
+            Mem.Copy(data, dataBase + e.Offset, b, 0, e.Size);
+            return b;
+        }
+
+        public static string ShaderName(SerializedObject o)
+        {
+            Dictionary<string, object> v;
+            try { v = TypeValue.ReadObject(o); } catch (TrailingBytesException x) { v = x.Value; }
+            return (string)((Dictionary<string, object>)v["m_ParsedForm"])["m_Name"];
+        }
+
+        static int ExternalIndex(SerializedFile sf, Ref r)
+        {
+            for (int i = 0; i < sf.Externals.Count; i++) if (sf.Externals[i].Path == r.Path) return i + 1;
+            if (sf.Externals.Count == 0) throw new ConvertException($"{sf.Name}: no external to copy a FileIdentifier layout from");
+            sf.Externals.Add(new FileIdentifier { TempEmpty = sf.Externals[0].TempEmpty, Path = r.Path, Guid = r.Guid, Type = r.Type });
+            return sf.Externals.Count;
+        }
+
+        /// <summary>Replaces every Shader object of a format-21 file with our build of the same name (path ID kept), gives the
+        /// Shader type entry our tree and hash, adds the local dependencies the file lacks, patches dependency references.</summary>
+        public int Apply(SerializedFile sf, string container, Dictionary<string, int> stats)
+        {
+            var shaders = new List<SerializedObject>();
+            foreach (var o in sf.TableOrder) if (o.ClassId == 48) shaders.Add(o);
+            if (shaders.Count == 0) return 0;
+            // (our builds are little-endian bodies with references patched in that order: a big-endian file would read them wrong)
+            if (sf.BigEndianData) throw new ConvertException($"{container}: a big-endian file holds Shader objects");
+            int ti = shaders[0].TypeIndex;
+            foreach (var o in shaders) if (o.TypeIndex != ti) throw new ConvertException($"{container}: Shader objects under more than one type entry");
+            var placed = new List<(SerializedObject obj, Entry e)>();
+            foreach (var o in shaders)
+            {
+                var e = Find(container, ShaderName(o), out bool exact);
+                placed.Add((o, e));
+                Stats.Add(stats, "shaders");
+                if (!exact) Stats.Add(stats, "shaders_by_name");
+            }
+            var hash = placed[0].e.TypeHash;
+            foreach (var p in placed) if (p.e.TypeHash != hash) throw new ConvertException($"{container}: our shaders for it come with different type trees");
+            var st = sf.Types[ti];
+            st.Tree = PackUtil.TreeOf(placed[0].e.Nodes);
+            st.OldTypeHash = PackUtil.Hex(hash);
+            st.TypeDependencies = Array.Empty<int>();
+            var byNameHere = new Dictionary<string, long>();
+            foreach (var p in placed) if (!byNameHere.ContainsKey(p.e.Name)) byNameHere[p.e.Name] = p.obj.PathId;
+            var todo = new Stack<Entry>();
+            foreach (var p in placed) todo.Push(p.e);
+            while (todo.Count > 0)
+            {
+                var e = todo.Pop();
+                foreach (var r in e.Refs)
+                {
+                    if (r.Kind != "local" || byNameHere.ContainsKey(r.Name)) continue;
+                    var dep = Find(container, r.Name, out _);
+                    if (dep.TypeHash != hash) throw new ConvertException($"{container}: added shader {dep.Name} comes with another type tree");
+                    if (sf.Objects.ContainsKey(dep.PathId)) throw new ConvertException($"{container}: path ID {dep.PathId} of added shader {dep.Name} is taken");
+                    var twin = new SerializedObject { PathId = dep.PathId, TypeIndex = ti, Data = Array.Empty<byte>() };
+                    sf.Add(twin);
+                    placed.Add((twin, dep));
+                    byNameHere[dep.Name] = dep.PathId;
+                    todo.Push(dep);
+                    Stats.Add(stats, "shaders_added");
+                }
+            }
+            foreach (var p in placed)
+            {
+                var raw = Raw(p.e);
+                foreach (var r in p.e.Refs)
+                {
+                    int fid; long pid;
+                    if (r.Kind == "local") { fid = 0; pid = byNameHere[r.Name]; }
+                    else { fid = ExternalIndex(sf, r); pid = r.PathId; }
+                    BitConverter.GetBytes(fid).CopyTo(raw, r.At);
+                    BitConverter.GetBytes(pid).CopyTo(raw, r.At + 4);
+                }
+                p.obj.Data = raw;
+            }
+            return shaders.Count;
+        }
+    }
+
+    public sealed class ScriptPack
+    {
+        public sealed class Entry { public List<object> Nodes; public byte[] Hashes; public Dictionary<string, object> Defaults; public TypeNode Tree; }
+
+        readonly Dictionary<string, Entry> scripts = new Dictionary<string, Entry>();
+        /// <summary>Engine classes in our layout (optional "classes" section, 2026-11-21): class ID -> tree + hashes. 74 AnimationClip:
+        /// ClipUpgrade writes converted clips in it (the muscle clip as Unity 7's blob).</summary>
+        readonly Dictionary<int, Entry> classes = new Dictionary<int, Entry>();
+        static readonly Dictionary<string, Dictionary<string, string>> Renames = new Dictionary<string, Dictionary<string, string>>
+        {
+            { "TMP_FontAsset", new Dictionary<string, string> { { "material", "m_Material" } } },
+            { "*TMP_Text", new Dictionary<string, string> { { "m_enableWordWrapping", "m_TextWrappingMode" }, { "m_isRightToLeft", "m_TextDirection" } } },
+        };
+
+        public ScriptPack(byte[] file)
+        {
+            string text;
+            if (file.Length > 2 && file[0] == 0x78)                 // zlib: 2-byte header, deflate data, adler32
+                using (var z = new DeflateStream(new MemoryStream(file, 2, file.Length - 6), CompressionMode.Decompress))
+                using (var sr = new StreamReader(z, Encoding.UTF8)) text = sr.ReadToEnd();
+            else text = Encoding.UTF8.GetString(file);
+            var d = (Dictionary<string, object>)Json.Parse(text);
+            if (Convert.ToInt32(d["version"]) != 1) throw new ConvertException($"script pack version {d["version"]}, this converter reads 1");
+            foreach (var kv in (Dictionary<string, object>)d["scripts"])
+            {
+                var e = (Dictionary<string, object>)kv.Value;
+                scripts[kv.Key] = new Entry
+                {
+                    Nodes = (List<object>)e["nodes"], Hashes = PackUtil.Hex((string)e["hashes"]), Defaults = (Dictionary<string, object>)e["defaults"],
+                };
+            }
+            if (d.TryGetValue("classes", out var cl) && cl is Dictionary<string, object> cd)
+                foreach (var kv in cd)
+                {
+                    var e = (Dictionary<string, object>)kv.Value;
+                    var nodes = (List<object>)e["nodes"];
+                    classes[int.Parse(kv.Key, System.Globalization.CultureInfo.InvariantCulture)] = new Entry
+                    {
+                        Nodes = nodes, Hashes = PackUtil.Hex((string)e["hashes"]), Tree = PackUtil.TreeOf(nodes),   // built now: shared by the workers
+                    };
+                }
+        }
+
+        /// <summary>Our layout of an engine class (null when the pack has none): its tree; hashes = the type entry's hashes.</summary>
+        public TypeNode ClassTree(int classId, out byte[] hashes)
+        {
+            hashes = null;
+            if (!classes.TryGetValue(classId, out var e)) return null;
+            hashes = e.Hashes;
+            return e.Tree;
+        }
+
+        public static string Key(string assembly, string ns, string cls)
+        {
+            if (assembly.EndsWith(".dll", StringComparison.Ordinal)) assembly = assembly.Substring(0, assembly.Length - 4);
+            return assembly + "|" + ns + "|" + cls;
+        }
+
+        /// <summary>MonoScripts of one file: (file name, path ID) -> (script key, class name).</summary>
+        public static Dictionary<(string, long), (string key, string cls)> MonoScripts(SerializedFile sf)
+        {
+            var d = new Dictionary<(string, long), (string, string)>();
+            foreach (var o in sf.TableOrder)
+            {
+                if (o.ClassId != 115) continue;
+                Dictionary<string, object> m;
+                try { m = TypeValue.ReadObject(o); } catch (TrailingBytesException x) { m = x.Value; }
+                d[(sf.Name, o.PathId)] = (Key((string)m["m_AssemblyName"], (string)m["m_Namespace"], (string)m["m_ClassName"]), (string)m["m_ClassName"]);
+            }
+            return d;
+        }
+
+        internal static object Zero(TypeNode n)
+        {
+            if (n.IsArray) return n.Children[0].Children[1].Type == "char" ? (object)"" : new List<object>();
+            switch (n.Type)
+            {
+                case "string": return "";
+                case "float": case "double": return 0.0;
+                case "bool": return false;
+            }
+            if (n.Children.Count == 0) return 0L;
+            var d = new Dictionary<string, object>();
+            foreach (var c in n.Children) d[c.Name] = Zero(c);
+            return d;
+        }
+
+        static object Coerce(object v, TypeNode n)
+        {
+            switch (n.Type)
+            {
+                case "float": case "double": return Convert.ToDouble(v);
+                case "bool": return Convert.ToBoolean(v);
+                case "unsigned long long": case "UInt64": case "FileSize": return Convert.ToUInt64(v);   // (past long's range too)
+            }
+            if (n.Children.Count == 0 && !(v is string) && !(v is byte[])) return Convert.ToInt64(v);
+            return v;
+        }
+
+        internal static object Rebuild(object old, TypeNode n, Dictionary<string, object> defaults, string path, Dictionary<string, string> renames)
+        {
+            if (n.Type == "string" || n.Children.Count == 0)
+            {
+                if (old == null) return defaults != null && defaults.TryGetValue(path, out var dv) ? dv : Zero(n);
+                return Coerce(old, n);
+            }
+            if (n.IsArray)
+            {
+                if (old == null)
+                    return defaults != null && defaults.TryGetValue(path, out var dv) && dv is List<object> l && l.Count == 0 ? dv : Zero(n);
+                var elem = n.Children[0].Children[1];
+                if (elem.Type == "char" || elem.Children.Count == 0) return old;   // primitive elements: written as they are
+                var list = new List<object>();
+                foreach (var x in (System.Collections.IList)old)
+                    list.Add(x is Dictionary<string, object> ? Rebuild(x, elem, null, "", null) : x);
+                return list;
+            }
+            if (n.Type == "pair") return old ?? new object[] { Zero(n.Children[0]), Zero(n.Children[1]) };
+            var src = old as Dictionary<string, object> ?? new Dictionary<string, object>();
+            var back = new Dictionary<string, string>();
+            if (renames != null) foreach (var kv in renames) back[kv.Value] = kv.Key;
+            var outd = new Dictionary<string, object>(n.Children.Count);
+            foreach (var c in n.Children)
+            {
+                string p = path.Length == 0 ? c.Name : path + "/" + c.Name;
+                object v = src.TryGetValue(c.Name, out var sv) ? sv : back.TryGetValue(c.Name, out var o) && src.TryGetValue(o, out var rv) ? rv : null;
+                outd[c.Name] = Rebuild(v, c, defaults, p, null);
+            }
+            return outd;
+        }
+
+        /// <summary>Rebuilds, in our layout, the MonoBehaviours whose script the pack lists. index: MonoScripts of the bundle's
+        /// other files and of other bundles.</summary>
+        public int Apply(SerializedFile sf, Dictionary<(string, long), (string key, string cls)> index, Dictionary<string, int> stats,
+            Func<string, Dictionary<(string, long), (string key, string cls)>> otherFile = null)
+        {
+            var mine = MonoScripts(sf);
+            int n = 0;
+            for (int ti = 0; ti < sf.Types.Count; ti++)
+            {
+                var st = sf.Types[ti];
+                if (st.ClassId != 114 || st.ScriptTypeIndex < 0 || st.Tree == null) continue;
+                var (fi, lid) = sf.ScriptTypes[st.ScriptTypeIndex];
+                string owner = sf.ExternalFileName(fi);
+                if (!mine.TryGetValue((owner, lid), out var script) && (index == null || !index.TryGetValue((owner, lid), out script)))
+                {
+                    // a script kept in another bundle: that bundle's MonoScripts, read on demand (cached by the caller)
+                    var other = otherFile?.Invoke(owner);
+                    if (other == null || !other.TryGetValue((owner, lid), out script)) continue;
+                }
+                if (!scripts.TryGetValue(script.key, out var entry)) continue;
+                var objs = new List<SerializedObject>();
+                foreach (var o in sf.TableOrder) if (o.TypeIndex == ti) objs.Add(o);
+                var oldFields = new HashSet<string>();
+                foreach (var c in st.Tree.Children) oldFields.Add(c.Name);
+                var renames = new Dictionary<string, string>();
+                if (Renames.TryGetValue(script.cls, out var r1)) foreach (var kv in r1) renames[kv.Key] = kv.Value;
+                if (oldFields.Contains("m_enableWordWrapping") || oldFields.Contains("m_isRightToLeft"))
+                    foreach (var kv in Renames["*TMP_Text"]) renames[kv.Key] = kv.Value;
+                var olds = new List<Dictionary<string, object>>();
+                foreach (var o in objs)
+                {
+                    try { olds.Add(TypeValue.ReadObject(o)); } catch (TrailingBytesException x) { olds.Add(x.Value); }
+                }
+                entry.Tree = entry.Tree ?? PackUtil.TreeOf(entry.Nodes);
+                st.Tree = entry.Tree;
+                st.ScriptId = new byte[16]; Mem.Copy(entry.Hashes, 0, st.ScriptId, 0, 16);
+                st.OldTypeHash = new byte[16]; Mem.Copy(entry.Hashes, 16, st.OldTypeHash, 0, 16);
+                st.TypeDependencies = Array.Empty<int>();
+                for (int i = 0; i < objs.Count; i++)
+                {
+                    var value = (Dictionary<string, object>)Rebuild(olds[i], entry.Tree, entry.Defaults, "", renames);
+                    var raw = TypeValue.WriteObject(value, entry.Tree, sf.BigEndianData);
+                    var back = TypeValue.ReadObject(new SerializedObject { Data = raw, File = sf, TypeIndex = ti });
+                    if (back.Count != value.Count) throw new ConvertException($"{script.key}: rebuilt object does not read back");
+                    objs[i].Data = raw;
+                    n++;
+                }
+                Stats.Add(stats, "migrated " + script.cls, objs.Count);
+            }
+            return n;
+        }
+    }
+
+    public static class Stats
+    {
+        public static void Add(Dictionary<string, int> s, string k, int n = 1)
+        {
+            if (s == null) return;
+            s.TryGetValue(k, out int v);
+            s[k] = v + n;
+        }
+    }
+}

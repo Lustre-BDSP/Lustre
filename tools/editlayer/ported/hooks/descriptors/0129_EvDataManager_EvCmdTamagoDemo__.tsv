@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+before_call	Dpr.EvScript.EvDataManager::EvCmdTamagoDemo()	AddPokemonHistory#0/1$FieldPoketch/1~dom=EggHatch:TvWork/2	Dpr.EvScript.patch_EvDataManager::EvCmdTamagoDemo__h0_129	GetMemberPointer#0/1$PokeParty/1

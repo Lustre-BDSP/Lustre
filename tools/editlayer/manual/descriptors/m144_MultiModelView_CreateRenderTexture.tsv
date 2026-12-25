@@ -1,0 +1,2 @@
+wrap_call	Dpr.UI.MultiModelView::CreateRenderTexture()	.ctor:RenderTexture#0/1	Dpr.UI.patch_MultiModelView_m144::Texture__m144
+before_call	Dpr.UI.MultiModelView::CreateRenderTexture()	set_targetTexture#0/1	Dpr.UI.patch_MultiModelView_m144::Follow__m144

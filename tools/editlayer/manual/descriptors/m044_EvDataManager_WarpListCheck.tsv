@@ -1,0 +1,3 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+wrap_call	Dpr.EvScript.EvDataManager::WarpListCheck()	WarpSegmentHitCheck#0/1	Dpr.EvScript.patch_EvDataManager::WarpListCheck__m044_hit
+before_call_skip	Dpr.EvScript.EvDataManager::WarpListCheck()	SetEventCorrectionMove#0/1	Dpr.EvScript.patch_EvDataManager::WarpListCheck__m044_locked

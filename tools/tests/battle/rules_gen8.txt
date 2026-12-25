@@ -1,0 +1,88 @@
+# save: after_05_starter.bin
+# Gen 8 move rules, one battle: each effect against the battle's state (PP, stages, conditions, HP), not our own counters.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 94 580
+wildbattle 134 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 134 ability 63
+mega set 0 151 ability 28
+# (accuracy +3, so that no check rests on a miss)
+mega set 0 151 rank 6 3
+# Eerie Spell: 3 PP off the move the target used last (Splash: 40, one use a turn)
+mega turn 150
+assert mega pp 1 134 150 39
+mega turn 826
+assert mega pp 1 134 150 35
+# Scale Shot: Defense -1, Speed +1
+mega set 0 151 rank 5 0
+mega turn 799
+assert mega rank 0 151 2 -1
+assert mega rank 0 151 5 1
+# Meteor Beam: Sp. Atk +1 on the charging turn
+mega set 0 151 rank 3 0
+mega turn 800
+assert mega rank 0 151 3 1
+mega set 0 151 rank 3 0
+mega set 0 151 rank 2 0
+# Poltergeist: fails on a target with no item
+mega set 1 134 item 0
+mega set 1 134 hp 100%
+mega mark
+mega turn 809
+assert mega lost 1 134 0 0
+mega set 1 134 item 236
+mega mark
+mega turn 809
+assert mega lost 1 134 10 80
+mega set 1 134 item 0
+mega set 1 134 hp 100%
+# Triple Axel: 20 + 40 + 60 against Icicle Crash's 85
+mega mark
+mega turn 556
+mega loss crash 1 134
+mega set 1 134 hp 100%
+mega mark
+mega turn 813
+mega loss axel 1 134
+assert mega ratio axel crash 105 180
+mega set 1 134 hp 100%
+# Burning Jealousy: burns only a target whose stats rose this turn
+mega set 0 151 rank 5 -6
+mega turn 807
+assert mega sick 1 134 4 no
+mega foe 14
+mega turn 807
+assert mega sick 1 134 4 yes
+mega set 1 134 cure
+mega set 1 134 rank 1 0
+mega set 1 134 hp 100%
+# Lash Out: double when the user's stats were lowered this turn
+mega foe 150
+mega mark
+mega turn 808
+mega loss lash 1 134
+mega set 1 134 hp 100%
+mega set 0 151 rank 2 0
+mega foe 39
+mega mark
+mega turn 808
+mega loss lashed 1 134
+assert mega rank 0 151 2 -1
+assert mega ratio lashed lash 165 245
+mega set 0 151 rank 2 0
+mega foe 150
+quit

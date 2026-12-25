@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::IsNetworkConnected()	-	NexPlugin.patch_Common::IsNetworkConnected__replace_457

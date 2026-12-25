@@ -1,0 +1,54 @@
+# save: after_05_starter.bin
+# All of them at once: Mimikyu and Aegislash against Eiscue and Morpeko, with an attack that hits everyone.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 778 80 0
+givepoke 681 80 0
+partyswap 1 2
+partyswap 2 3
+setmoves 1 150 89
+setmoves 2 588 89 332
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 875 80
+enemymoves 150
+enemypoke 877 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot doubles_0
+ff 4
+mega mark
+mega turn 150 89
+assert mega form 0 778 1
+assert mega lost 0 778 11 13
+assert mega form 0 681 1
+assert mega form 1 875 1
+assert mega lost 1 875 0 0
+assert mega form 3 877 1
+ff 1
+wait 1
+shot doubles_1
+ff 4
+mega turn 150 588
+assert mega form 0 681 0
+assert mega form 3 877 0
+mega set 3 877 hp 100%
+mega turn 150 332
+assert mega form 0 681 1
+assert mega form 3 877 1
+ff 1
+wait 1
+shot doubles_2
+ff 4
+assert mega nolines 0
+quit

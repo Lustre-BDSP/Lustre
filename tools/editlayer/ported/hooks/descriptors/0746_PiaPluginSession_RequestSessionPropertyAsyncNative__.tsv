@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::RequestSessionPropertyAsyncNative()	-	patch_PiaPluginSession::RequestSessionPropertyAsyncNative__replace_746

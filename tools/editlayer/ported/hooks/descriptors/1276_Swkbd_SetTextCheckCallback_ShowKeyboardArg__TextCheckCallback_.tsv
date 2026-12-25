@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetTextCheckCallback(ShowKeyboardArg&,TextCheckCallback)	-	nn.swkbd.patch_Swkbd::SetTextCheckCallback__replace_1276

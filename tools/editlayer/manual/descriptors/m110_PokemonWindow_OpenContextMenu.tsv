@@ -1,0 +1,3 @@
+entry	Dpr.UI.PokemonWindow::OpenContextMenu(PokemonPartyItem,Int32)	-	Dpr.UI.patch_PokemonWindow_m110::Keep__m110
+wrap_call	Dpr.UI.PokemonWindow::OpenContextMenu(PokemonPartyItem,Int32)	Add#6/7	Dpr.UI.patch_PokemonWindow_m110::Recovery__m110
+before_call	Dpr.UI.PokemonWindow::OpenContextMenu(PokemonPartyItem,Int32)@lambda#1/2:1	SetActive#0/1	Dpr.UI.patch_PokemonWindow_m110::Default__m110	^contextMenuItem;&selectIndex;&partyItem;&pokemonParam

@@ -1,0 +1,2 @@
+type	nn.fs.FileSystem	-	nn.fs.patch_FileSystem
+replace	nn.fs.FileSystem::GetFreeSpaceSize(Int64&,String)	-	nn.fs.patch_FileSystem::GetFreeSpaceSize__replace_1079

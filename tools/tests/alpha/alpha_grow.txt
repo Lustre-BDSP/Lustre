@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# How big the game draws an Alpha of the player's in battle ("bodies"), against the same Pokemon without the mark:
+# an imported one, and behind its Substitute.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+gameoption mega.tera 1
+giveitem 696 1
+config BattleRule 1
+givepoke 936 80 0
+partyswap 1 last
+setmoves 1 150 63 164
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_936_0
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+alpha make 1
+setmoves 1 150 63 164
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_936_1
+mega turn 164
+mega ready
+wait 1
+bodies
+shot alg_936_sub
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

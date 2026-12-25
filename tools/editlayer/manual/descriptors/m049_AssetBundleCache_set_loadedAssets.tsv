@@ -1,0 +1,2 @@
+type	SmartPoint.AssetAssistant.AssetBundleCache	-	SmartPoint.AssetAssistant.patch_AssetBundleCache
+exit	SmartPoint.AssetAssistant.AssetBundleCache::set_loadedAssets	all	SmartPoint.AssetAssistant.patch_AssetBundleCache::SetLoadedAssets__m049

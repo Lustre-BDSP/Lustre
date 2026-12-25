@@ -1,0 +1,2 @@
+type	PiaPluginTransport.StreamBroadcastReliable	-	patch_PiaPluginTransport_StreamBroadcastReliable
+replace	PiaPluginTransport.StreamBroadcastReliable::Stream_GetProgressNative(UInt16)	-	patch_PiaPluginTransport_StreamBroadcastReliable::Stream_GetProgressNative__replace_807

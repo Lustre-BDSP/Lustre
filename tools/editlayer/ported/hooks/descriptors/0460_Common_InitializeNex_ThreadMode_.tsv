@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::InitializeNex(ThreadMode)	-	NexPlugin.patch_Common::InitializeNex__replace_460

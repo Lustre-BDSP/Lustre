@@ -1,0 +1,1 @@
+entry_skip	Pml.PokePara.EvolveManager::IsSatisfyEvolveConditionLevelUp(CoreParam,PokeParty,EvolveSituation,SheetEvolve,Int32)	-	Pml.PokePara.patch_EvolveManager_m086::IsSatisfyLevelUp__m086

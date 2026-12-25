@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.BattleCounter	-	Dpr.Battle.Logic.patch_BattleCounter
+entry_skip	Dpr.Battle.Logic.BattleCounter::.ctor()	-	Dpr.Battle.Logic.patch_BattleCounter::ctor__h0_32

@@ -1,0 +1,3 @@
+type	Dpr.Battle.View.Task	-	Dpr.Battle.View.patch_Task
+store_value	Dpr.Battle.View.Task::Update(Single,Single,Int32)	=_frame#0/1	Dpr.Battle.View.patch_Task::Update__h0_85
+wrap_call	Dpr.Battle.View.Task::Update(Single,Single,Int32)	Clamp01#0/2@1|Invoke,Clamp01,Clamp01,OnUpdate,FinishTask,FinishTask|Action/0,Mathf/1,Mathf/1,Task/2,Task/0,Task/0	Dpr.Battle.View.patch_Task::Update__h1_85

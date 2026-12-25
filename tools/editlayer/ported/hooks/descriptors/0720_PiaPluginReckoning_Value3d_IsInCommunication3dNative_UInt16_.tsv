@@ -1,0 +1,2 @@
+type	PiaPluginReckoning.Value3d	-	patch_PiaPluginReckoning_Value3d
+replace	PiaPluginReckoning.Value3d::IsInCommunication3dNative(UInt16)	-	patch_PiaPluginReckoning_Value3d::IsInCommunication3dNative__replace_720

@@ -1,0 +1,2 @@
+type	Pml.PokePara.Accessor	-	Pml.PokePara.patch_Accessor
+wrap_call	Pml.PokePara.Accessor::GetNickName()	GetMonsName#0/1$PersonalSystem/2~dom=GetLangId:Accessor/0	Pml.PokePara.patch_Accessor::GetNickName__h0_826

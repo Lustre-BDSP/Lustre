@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::FinalizeAllNative()	-	patch_PiaPlugin::FinalizeAllNative__replace_647

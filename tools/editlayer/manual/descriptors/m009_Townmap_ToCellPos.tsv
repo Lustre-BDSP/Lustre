@@ -1,0 +1,2 @@
+type	Dpr.UI.Townmap	-	Dpr.UI.patch_Townmap
+wrap_call	Dpr.UI.Townmap::ToCellPos(Vector3)	.ctor:Vector2#0/1	Dpr.UI.patch_Townmap::ToCellPos__m009	^iconPos

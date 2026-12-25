@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::SetThreadCoreNo(Int32)	-	NexPlugin.patch_Common::SetThreadCoreNo__replace_463

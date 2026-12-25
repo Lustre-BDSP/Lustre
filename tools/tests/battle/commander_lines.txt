@@ -1,0 +1,29 @@
+# save: after_05_starter.bin
+# Commander's two lines, whole and with the names the right way round: Tatsugiri (978) is swallowed by Dondozo (977). Both pairs
+# join as they come in: the species has the ability (an import of output 48).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 978 80 0
+givepoke 977 80 0
+partyswap 1 2
+partyswap 2 3
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 977 80
+enemypoke 978 80 party=3
+enemymoves 150
+enemymoves 150 party=3
+ff 4
+shotin 14 commander 70 0.4
+waittext The opposing Tatsugiri was swallowed by Dondozo timeout=120
+ff 1
+waitbattle 60
+mega ready
+assert probe commander_join 2 2
+assert mega nolines 0
+quit

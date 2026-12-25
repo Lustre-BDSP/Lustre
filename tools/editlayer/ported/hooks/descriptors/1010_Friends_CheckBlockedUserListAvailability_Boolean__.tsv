@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::CheckBlockedUserListAvailability(Boolean&)	-	nn.friends.patch_Friends::CheckBlockedUserListAvailability__replace_1010

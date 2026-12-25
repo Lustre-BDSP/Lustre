@@ -1,0 +1,2 @@
+type	INL1.IlcaNetNative	-	INL1.patch_IlcaNetNative
+replace	INL1.IlcaNetNative::BCATUnmountDeliveryCacheStorage()	-	INL1.patch_IlcaNetNative::BCATUnmountDeliveryCacheStorage__replace_407

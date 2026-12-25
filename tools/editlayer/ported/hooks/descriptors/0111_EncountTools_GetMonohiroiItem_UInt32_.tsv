@@ -1,0 +1,2 @@
+type	Dpr.EncountTools	-	Dpr.patch_EncountTools
+entry_skip	Dpr.EncountTools::GetMonohiroiItem(UInt32)	-	Dpr.patch_EncountTools::GetMonohiroiItem__h0_111

@@ -1,0 +1,2 @@
+type	Dpr.UI.SealEditCursor	-	Dpr.UI.patch_SealEditCursor
+store_value	Dpr.UI.SealEditCursor::SetInfoText(SealInfo,Boolean)	=y#0/1	Dpr.UI.patch_SealEditCursor::SetInfoText__h0_263

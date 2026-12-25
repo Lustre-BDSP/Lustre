@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# An Alpha between two players, joining side (pairs with alpha_link_host).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+givepoke 133 60
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 14
+alpha list
+assert alpha eyes none
+shot al_link_j0
+mpwait invite timeout=120
+mpreply yes
+mpwait tradephase PlayerSelecting timeout=60
+mptrade pick party 1
+mpwait tradephase OtherPokeConfirm timeout=60
+shot al_link_j1
+mptrade agree
+mpwait tradephase LastConfirm timeout=60
+mptrade confirm
+advance 150
+mpwait traderesult traded timeout=60
+assert partymon 2 25
+assert alpha party 2 yes
+partyswap 1 2
+mpwait invite timeout=180
+mpreply yes
+mpwait battlestep Matching timeout=120
+mpwait battlestep Battle press=A timeout=300
+mega moves 240
+alpha list
+assert alpha eyes none
+shot al_link_j2
+mega turn 33
+wait 6
+quit

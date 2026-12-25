@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::KickoutStationNative(UInt64)	-	patch_PiaPluginSession::KickoutStationNative__replace_737

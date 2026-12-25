@@ -1,0 +1,2 @@
+type	PiaPluginTransport	-	patch_PiaPluginTransport
+replace	PiaPluginTransport::SetEmulationSettingNative(EmulationSetting)	-	patch_PiaPluginTransport::SetEmulationSettingNative__replace_778

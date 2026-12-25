@@ -1,0 +1,2 @@
+type	Dpr.Demo.DemoSceneManager	-	Dpr.Demo.patch_DemoSceneManager
+after_call	Dpr.Demo.DemoSceneManager::SceneStart()@MoveNext	set_enabled#1/2	Dpr.Demo.patch_DemoSceneManager::SceneStart__h0_100

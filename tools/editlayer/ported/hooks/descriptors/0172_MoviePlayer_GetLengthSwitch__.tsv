@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+entry_skip	Dpr.Movie.MoviePlayer::GetLengthSwitch()	-	Dpr.Movie.patch_MoviePlayer::GetLengthSwitch__h0_172

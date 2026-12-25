@@ -1,0 +1,2 @@
+type	Dpr.UI.UISellItem	-	Dpr.UI.patch_UISellItem
+entry	Dpr.UI.UISellItem::OnUpdateDefault()	-	Dpr.UI.patch_UISellItem::OnUpdateDefault__h0_313

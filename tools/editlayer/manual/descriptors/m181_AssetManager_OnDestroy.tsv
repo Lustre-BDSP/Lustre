@@ -1,0 +1,2 @@
+type	SmartPoint.AssetAssistant.AssetManager	-	SmartPoint.AssetAssistant.patch_AssetManager
+entry_skip	SmartPoint.AssetAssistant.AssetManager::OnDestroy()	-	SmartPoint.AssetAssistant.patch_AssetManager::OnDestroy__m181

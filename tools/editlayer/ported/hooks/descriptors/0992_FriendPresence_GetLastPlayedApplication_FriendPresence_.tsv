@@ -1,0 +1,2 @@
+type	nn.friends.FriendPresence	-	nn.friends.patch_FriendPresence
+replace	nn.friends.FriendPresence::GetLastPlayedApplication(FriendPresence)	-	nn.friends.patch_FriendPresence::GetLastPlayedApplication__replace_992

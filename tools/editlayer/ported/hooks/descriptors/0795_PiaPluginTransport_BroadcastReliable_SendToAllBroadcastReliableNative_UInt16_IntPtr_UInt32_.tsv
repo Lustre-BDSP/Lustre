@@ -1,0 +1,2 @@
+type	PiaPluginTransport.BroadcastReliable	-	patch_PiaPluginTransport_BroadcastReliable
+replace	PiaPluginTransport.BroadcastReliable::SendToAllBroadcastReliableNative(UInt16,IntPtr,UInt32)	-	patch_PiaPluginTransport_BroadcastReliable::SendToAllBroadcastReliableNative__replace_795

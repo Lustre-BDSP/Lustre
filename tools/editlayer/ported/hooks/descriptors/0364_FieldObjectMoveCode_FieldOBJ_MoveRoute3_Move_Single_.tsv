@@ -1,0 +1,3 @@
+type	FieldObjectMoveCode	-	patch_FieldObjectMoveCode
+check_divs	FieldObjectMoveCode::FieldOBJ_MoveRoute3_Move(Single)	all	patch_FieldObjectMoveCode::-
+check_divs	FieldObjectMoveCode::FieldOBJ_MoveRoute3_Move(Single)	all	patch_FieldObjectMoveCode::-

@@ -1,0 +1,34 @@
+# save: after_05_starter.bin
+# Link battle, the games differ about Behemoth Blade alone (see crown_link_host). Joiner: its own table has another power until the first check.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 448 50
+partyswap 1 2
+ruletweak power 781 90
+assert ruletweak power 781 90
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+mpreply yes
+mpwait battlestep Matching timeout=120
+mpwait teamcheck different press=A timeout=200
+wait 1.2
+shot ck_j_differs
+assert teamtext Zacian
+assert teamtext moves
+mpwait battlestep Matching timeout=5
+wait 5
+ruletweak off
+mpwait battlestep Battle press=A timeout=400
+mpwait teamcheck same timeout=5
+mpwait battleresult battled press=A timeout=900
+wait 6
+mpleave
+quit

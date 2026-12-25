@@ -1,0 +1,2 @@
+redirect_call	Dpr.MsgWindow.WindowMessage::UpdateMessage(Single)	ldfld:Dpr.MsgWindow.WindowMessage::playLineMsgTime	Dpr.MsgWindow.patch_WindowMessage_m162::PlayLineMsgTime__m162
+redirect_call	Dpr.MsgWindow.WindowMessage::UpdateTextView(Single)	ldfld:Dpr.MsgWindow.WindowMessage::playLineMsgTime	Dpr.MsgWindow.patch_WindowMessage_m162::PlayLineMsgTime__m162

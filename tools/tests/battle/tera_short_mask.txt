@@ -1,0 +1,33 @@
+# save: after_05_starter.bin
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.tera 1
+gameoption mega.anim 1
+givepoke 1017 5 0
+partyswap 1 2
+setmoves 1 851
+wildbattle 815 100
+enemymoves 53
+waitbattle 30
+mega moves 60
+assert mega offered yes
+mega arm
+ff 1
+wait 6
+press A
+wait 6
+wait 44
+assert probe tera_started 1 1
+assert probe tera_opening_done 1 1
+assert probe tera_faint_debris 1 1
+assert probe tera_native_recall 1 1
+assert probe tera_faint_return 0 0
+gameoption mega.anim 0
+gameoption mega.tera 0
+quit

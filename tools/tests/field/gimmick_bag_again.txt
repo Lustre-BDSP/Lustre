@@ -1,0 +1,25 @@
+# save: after_gimmick_bag.bin
+# The second start: nothing is given again, the held stone is seen, everything is still there.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 2
+shot gb2_0
+assert probe gimmick_bag 0 0
+assert partyitem 2 660
+assert item 660 0
+assert item 661 1
+assert item 776 1
+assert item 933 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+repeat 3 Left 0.8
+wait 1
+shot gb2_1stones
+assert text Mega Stones
+quit

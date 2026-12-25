@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::FinalizeNexPlugin()	-	NexPlugin.patch_Common::FinalizeNexPlugin__replace_459

@@ -1,0 +1,3 @@
+redirect_call	FieldManager::UseShotCut(Single)	ldsfld:GameController::push	Dpr.Field.patch_FieldManager_m034::UseShotCutPush__m034
+redirect_call	FieldManager::UseShotCut(Single)	ldsfld:GameController::on	Dpr.Field.patch_FieldManager_m034::UseShotCutOn__m034
+redirect_call	FieldManager::UseShotCut(Single)	ldsfld:GameController::release	Dpr.Field.patch_FieldManager_m034::UseShotCutRelease__m034

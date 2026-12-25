@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_PerpetuateObjectAsync(UInt32,IntPtr,UInt16,UInt64,Int32,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_PerpetuateObjectAsync__replace_514

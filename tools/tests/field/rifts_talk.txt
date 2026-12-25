@@ -1,0 +1,239 @@
+# save: after_05_starter.bin
+# in front of a tear A is for the one the player looks at: the tear with the partner at any side, the partner after a turn to it or a click on it
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+givepoke 448 100 0
+partyswap 1 2
+warp R208
+waitzone R208 120
+waitidle 120
+rift item 1
+partner 0
+wait 4
+rift here 646 0 3 open
+wait 1
+tp 439 721
+wait 1.5
+tp 439 721
+wait 1
+rift side -1 0
+wait 0.4
+stick L 0 1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text hollow
+shot talk_out_left
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 439 721
+wait 1
+rift side 1 0
+wait 0.4
+stick L 0 1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text hollow
+shot talk_out_right
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 439 721
+wait 1
+rift side 0 1.1
+wait 0.4
+stick L 0 1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text hollow
+shot talk_out_behind
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 439 721
+wait 1
+rift side 0.9 -0.8
+wait 0.4
+stick L 0 1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text hollow
+shot talk_out_front
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 439 721
+wait 1.5
+rift side 1.1 0
+wait 0.4
+stick L 1 0 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 1
+shot talk_out_turned
+advance 30
+waitidle 30
+tp 439 721
+wait 1.5
+rift side 1.1 0
+wait 0.4
+stick L 0 1 0.06
+wait 0.3
+rift point
+click L
+wait 2.5
+assert rift talk 1
+shot talk_out_mouse
+advance 30
+waitidle 30
+tp 439 721
+wait 1.5
+stick L 0 1 0.06
+wait 0.3
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 3
+tp 19 20
+wait 1
+rift side 1 0
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text tear
+shot talk_in_left
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 19 20
+wait 1
+rift side -1 0
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text tear
+shot talk_in_right
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 19 20
+wait 1
+rift side 0 -1.1
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text tear
+shot talk_in_behind
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 19 20
+wait 1
+rift side -0.9 0.8
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+assert text tear
+shot talk_in_front
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1
+waitidle 30
+tp 19 20
+wait 1.5
+rift side -1.1 0
+wait 0.4
+stick L -1 0 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 1
+shot talk_in_turned
+advance 30
+waitidle 30
+tp 19 20
+wait 1.5
+rift side -1.1 0
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+rift point
+click L
+wait 2.5
+assert rift talk 1
+shot talk_in_mouse
+advance 30
+waitidle 30
+quit

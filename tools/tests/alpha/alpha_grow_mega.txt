@@ -1,0 +1,94 @@
+# save: after_05_starter.bin
+# As alpha_grow: a female shiny one Terastallizes, one of the game's own Mega Evolves; each first without the mark.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+gameoption mega.tera 1
+giveitem 696 1
+config BattleRule 1
+givepoke 668 80 0 f shiny
+partyswap 1 last
+setmoves 1 150 63 164
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_668_0
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+alpha make 1
+setmoves 1 150 63 164
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_668_1
+mega moves 60
+assert mega offered yes
+mega arm
+wait 1
+press A
+mega ready t=120
+wait 1
+bodies
+shot alg_668_tera
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+givepoke 130 80 0
+partyswap 1 last
+holditem 1 676
+setmoves 1 150 63
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_130_0
+mega moves 60
+mega arm
+press A
+mega ready t=120
+assert mega form 0 130 1
+wait 1
+bodies
+shot alg_130_0_mega
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+alpha make 1
+setmoves 1 150 63
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alg_130_1
+mega moves 60
+mega arm
+press A
+mega ready t=120
+assert mega form 0 130 1
+wait 1
+bodies
+shot alg_130_1_mega
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

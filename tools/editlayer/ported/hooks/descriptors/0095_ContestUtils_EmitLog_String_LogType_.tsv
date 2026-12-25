@@ -1,0 +1,2 @@
+type	Dpr.Contest.ContestUtils	-	Dpr.Contest.patch_ContestUtils
+entry	Dpr.Contest.ContestUtils::EmitLog(String,LogType)	-	Dpr.Contest.patch_ContestUtils::EmitLog__h0_95

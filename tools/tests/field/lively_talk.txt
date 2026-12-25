@@ -1,0 +1,73 @@
+# save: after_05_starter.bin
+# talked to, met by a battle and a menu while it sleeps: nothing hangs, and an imported model shows the talk's reaction
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+givepoke 906 50 0
+givepoke 387 50 0
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 444 726
+lively hour 13
+partner 1
+wait 4
+stick L -1 0 0.5
+wait 3
+lively ask f Sleep
+lively wait f Sleep 6 1
+wait 1
+stick L 1 0 0.06
+shotin 0.1 talk906 20 0.25
+press A
+wait 5.5
+lively state
+advance 30
+waitidle 30
+wait 3
+lively ask f Sleep
+lively wait f Sleep 6 1
+press X
+wait 1.5
+assert lively f Sleep
+press B
+wait 1
+assert lively f Sleep
+partner 2
+wait 4
+stick L -1 0 0.5
+wait 3
+lively ask f Sleep
+lively wait f Sleep 6 1
+wait 1
+stick L 1 0 0.06
+shotin 0.1 talk387 20 0.25
+press A
+wait 5.5
+lively state
+advance 30
+waitidle 30
+wait 3
+lively ask f Sleep
+lively wait f Sleep 6 1
+press X
+wait 1.5
+assert lively f Sleep
+press B
+wait 1
+assert lively f Sleep
+wildbattle 399 2
+waitbattle 60
+advance 200
+waitfield 200
+waitidle 60
+wait 4
+lively state
+lively ask f Glad
+lively wait f Glad 6
+quit

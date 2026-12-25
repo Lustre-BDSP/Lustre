@@ -1,0 +1,2 @@
+type	PlayerWork	-	patch_PlayerWork
+entry_skip	PlayerWork::GetSytemFlag(SYSFLAG_INDEX)	-	patch_PlayerWork::GetSytemFlag__h0_821

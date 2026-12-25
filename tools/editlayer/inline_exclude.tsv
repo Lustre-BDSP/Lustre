@@ -1,0 +1,2 @@
+# target	caller - hand-written twins found in review (uDPR source has no call there)
+Dpr.UI.UIManager::LoadSpritePokemonDirect(MonsNo,UInt16,Sex,RareType,Boolean)	Dpr.UI.UIManager::LoadSpritePokemon(MonsNo,UInt16,Sex,RareType,Boolean,UnityAction`1)

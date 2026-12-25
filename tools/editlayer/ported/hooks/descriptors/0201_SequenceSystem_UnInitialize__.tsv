@@ -1,0 +1,2 @@
+type	Dpr.Sequence.SequenceSystem	-	Dpr.Sequence.patch_SequenceSystem
+before_call	Dpr.Sequence.SequenceSystem::UnInitialize()	=_seqFileLoadCoroutine#0/1	Dpr.Sequence.patch_SequenceSystem::UnInitialize__h0_201

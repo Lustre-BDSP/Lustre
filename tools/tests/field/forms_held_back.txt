@@ -1,0 +1,56 @@
+# save: after_forms_held.bin
+# After forms_held (its save): the forms and the items are as they were; summary; Origin Dialga goes into the Box.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert partyform 2 1
+assert partyitem 2 1777
+assert partyform 3 1
+assert partyitem 3 1778
+assert partyform 4 3
+assert partyform 5 9
+assert partyform 6 2
+assert partyitem 6 2408
+press X
+wait 2
+xmenu select Pokemon
+press A
+wait 2
+pointat party 2
+wait 1.5
+shot fs_0party
+press A
+wait 1
+press A
+wait 3
+shot fs_1summary
+repeat 6 B 1
+waitidle 30
+openwindow box
+wait 4
+press Left
+wait 1
+press Down
+wait 1
+press A
+wait 1
+pointat text Move
+wait 0.5
+press A
+wait 1
+repeat 2 Right 0.7
+press A
+wait 2
+shot fs_2boxed
+press A
+wait 1
+shot fs_3menu
+repeat 7 B 1
+waitidle 30
+assert party 5
+assert partyform 2 1
+assert partyitem 2 1778
+save 60
+quit

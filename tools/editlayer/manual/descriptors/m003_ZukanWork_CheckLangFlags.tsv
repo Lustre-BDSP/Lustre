@@ -1,0 +1,2 @@
+type	ZukanWork	-	patch_ZukanWork
+exit	ZukanWork::CheckLangFlags()	all	patch_ZukanWork::CheckLangFlags__m003

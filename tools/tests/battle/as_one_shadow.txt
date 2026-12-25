@@ -1,0 +1,44 @@
+# save: after_05_starter.bin
+# As One of the Shadow Rider: Grim Neigh raises Sp. Atk. Glastrier's own Chilling Neigh raises Attack.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+config BattleRule 1
+givepoke 898 100 2
+givepoke 896 100 0
+partyswap 1 3
+partyhp 3 0
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 202 100
+enemymoves 150
+enemypoke 213 100 party=3
+enemymoves 150 party=3
+setmoves 1 150
+setmoves 2 150
+waitbattle 60
+mega ready
+assert probe gen9ab_asone 1 1
+mega set 1 202 hp 1
+mega set 3 213 hp 1
+mega turn 150 247 pick=1
+waittext Grim Neigh timeout=60
+wait 4
+repeat 2 A 2
+mega ready
+assert mega rank * 898 3 1
+assert probe gen9ab_neigh 1 1
+mega turn 247 150 pick=1
+waittext Chilling Neigh timeout=60
+wait 4
+repeat 2 A 2
+mega ready
+assert mega rank * 896 1 1
+assert probe gen9ab_neigh 2 2
+quit

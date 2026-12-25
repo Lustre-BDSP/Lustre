@@ -1,0 +1,2 @@
+type	Pml.PokePara.Accessor	-	Pml.PokePara.patch_Accessor
+entry_skip	Pml.PokePara.Accessor::GetDprIllegalFlag()	-	Pml.PokePara.patch_Accessor::GetDprIllegalFlag__h0_828

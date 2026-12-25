@@ -1,0 +1,112 @@
+{
+ "Format": 2,
+ "Purpose": "The four upstream sources lustre_shader_compiler is built from, and the licence notices kept under notices/.",
+ "Sources": [
+  {
+   "Name": "shaderc",
+   "Repository": "https://github.com/google/shaderc",
+   "Commit": "b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc",
+   "ArchiveUrl": "https://github.com/google/shaderc/archive/b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc.tar.gz",
+   "ArchiveSha256": "b0f73c2f50df5f24e78fae6d04f1e95131c65ea3ea13fd8998a317a5d632a51f",
+   "ArchiveSourceRoot": "shaderc-b64fd42c4a2a9d501c47aca5d3571f7673a5e9cc",
+   "IncludedOriginalNoticeFiles": [
+    {
+     "RepositoryRelativePath": "AUTHORS",
+     "CanonicalPath": "notices/shaderc/AUTHORS",
+     "Sha256": "9fb4b067e4c9a1f91ea1c26465b3d1c6b515cb24860e0dbb719879925a5a1248"
+    },
+    {
+     "RepositoryRelativePath": "CONTRIBUTORS",
+     "CanonicalPath": "notices/shaderc/CONTRIBUTORS",
+     "Sha256": "6bbbac32b9cee2122bb56aa630f3c213e1e99e664c531e3f263ac10e748a891e"
+    },
+    {
+     "RepositoryRelativePath": "LICENSE",
+     "CanonicalPath": "notices/shaderc/LICENSE",
+     "Sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+     "RepositoryRelativePath": "third_party/LICENSE.glslang",
+     "CanonicalPath": "notices/shaderc/third_party/LICENSE.glslang",
+     "Sha256": "b5a00e94f058edc87e05978329b55730d8689abe61205d9018443d03de4f07da"
+    },
+    {
+     "RepositoryRelativePath": "third_party/LICENSE.spirv-tools",
+     "CanonicalPath": "notices/shaderc/third_party/LICENSE.spirv-tools",
+     "Sha256": "47e20ce182bc68fab1a0cfb129b03c326aaf4f2b6b7905aa9d376d31018bd29f"
+    }
+   ]
+  },
+  {
+   "Name": "glslang",
+   "Repository": "https://github.com/KhronosGroup/glslang",
+   "Commit": "e1b562a8bed273a02f30b59b66a5d499793cede5",
+   "ArchiveUrl": "https://github.com/KhronosGroup/glslang/archive/e1b562a8bed273a02f30b59b66a5d499793cede5.tar.gz",
+   "ArchiveSha256": "907174a24713c6202c146f164bf81783f1fbc79c8cb821a30f18f159eb980312",
+   "ArchiveSourceRoot": "glslang-e1b562a8bed273a02f30b59b66a5d499793cede5",
+   "IncludedOriginalNoticeFiles": [
+    {
+     "RepositoryRelativePath": "LICENSE.txt",
+     "CanonicalPath": "notices/glslang/LICENSE.txt",
+     "Sha256": "17e70c676e1521ff3e4686f04a2053d93a7e28a33be8de7ec37ab0ff72feb677"
+    }
+   ]
+  },
+  {
+   "Name": "SPIRV-Tools",
+   "Repository": "https://github.com/KhronosGroup/SPIRV-Tools",
+   "Commit": "ef96ed763b43b59b33b31b362f09a02b729fa1c9",
+   "ArchiveUrl": "https://github.com/KhronosGroup/SPIRV-Tools/archive/ef96ed763b43b59b33b31b362f09a02b729fa1c9.tar.gz",
+   "ArchiveSha256": "82c62146083fd558735a3171cf97cfc47903ca7d368482e87f94bd44883c0f00",
+   "ArchiveSourceRoot": "SPIRV-Tools-ef96ed763b43b59b33b31b362f09a02b729fa1c9",
+   "IncludedOriginalNoticeFiles": [
+    {
+     "RepositoryRelativePath": "LICENSE",
+     "CanonicalPath": "notices/SPIRV-Tools/LICENSE",
+     "Sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+     "RepositoryRelativePath": "utils/vscode/src/lsp/LICENSE",
+     "CanonicalPath": "notices/SPIRV-Tools/utils/vscode/src/lsp/LICENSE",
+     "Sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    }
+   ]
+  },
+  {
+   "Name": "SPIRV-Headers",
+   "Repository": "https://github.com/KhronosGroup/SPIRV-Headers",
+   "Commit": "04fd3caa1e8267e4d95c806cad901181728e1006",
+   "ArchiveUrl": "https://github.com/KhronosGroup/SPIRV-Headers/archive/04fd3caa1e8267e4d95c806cad901181728e1006.tar.gz",
+   "ArchiveSha256": "392f4801409aad9c4f1b77745f179952fd6264e4c8bd0fc1bc45dfa6807bf6d0",
+   "ArchiveSourceRoot": "SPIRV-Headers-04fd3caa1e8267e4d95c806cad901181728e1006",
+   "IncludedOriginalNoticeFiles": [
+    {
+     "RepositoryRelativePath": "LICENSE",
+     "CanonicalPath": "notices/SPIRV-Headers/LICENSE",
+     "Sha256": "ea43b1de38a6f90c488800d66dec1ed671e68cda530266bc96951fb5b6307613"
+    }
+   ]
+  }
+ ],
+ "WindowsToolchain": {
+  "Package": "llvm-mingw23.1.0+20260826-1",
+  "Notices": [
+   {
+    "Path": "notices/llvm-mingw/LICENSE.llvm.txt",
+    "Sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+   },
+   {
+    "Path": "notices/llvm-mingw/COPYING.MinGW-w64-runtime.txt",
+    "Sha256": "1db8da07b436c68833c0673ffee3d9fcb2526047f3820b81661865dfedc79a1f"
+   },
+   {
+    "Path": "notices/llvm-mingw/LICENSE.llvm-mingw.txt",
+    "Sha256": "8e5db0129069005be2a07be3297e198888fd72fad62a13a611504660c6b7e3c7"
+   },
+   {
+    "Path": "notices/llvm-mingw/COPYING.winpthreads.txt",
+    "Sha256": "63263614cdd29f2f93cba85e992f041b31f9fc7b4033692f31269489a8a1b177"
+   }
+  ]
+ }
+}

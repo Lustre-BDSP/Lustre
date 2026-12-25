@@ -1,0 +1,2 @@
+type	Dpr.UI.SelectLanguageWindow	-	Dpr.UI.patch_SelectLanguageWindow
+before_call	Dpr.UI.SelectLanguageWindow::OnUpdate(Single)	IsPushButton#0/1$UIWindow/2~dom=GetCurrentUIWindow:UIManager/0	Dpr.UI.patch_SelectLanguageWindow::OnUpdate__h0_265

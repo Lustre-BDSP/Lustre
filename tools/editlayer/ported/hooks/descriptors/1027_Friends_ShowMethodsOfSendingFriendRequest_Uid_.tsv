@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::ShowMethodsOfSendingFriendRequest(Uid)	-	nn.friends.patch_Friends::ShowMethodsOfSendingFriendRequest__replace_1027

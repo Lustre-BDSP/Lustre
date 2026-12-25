@@ -1,0 +1,2 @@
+redirect_call	Dpr.UI.UITouchInputController::OnUpdate(Single)	UnityEngine.Input::get_touchCount	PcPlatform.PcMouseTouch::get_touchCount
+redirect_call	Dpr.UI.UITouchInputController::OnUpdate(Single)	UnityEngine.Input::GetTouch	PcPlatform.PcMouseTouch::GetTouch

@@ -1,0 +1,2 @@
+type	TrainerWork	-	patch_TrainerWork
+entry_skip	TrainerWork::Reset()	-	patch_TrainerWork::Reset__h0_876

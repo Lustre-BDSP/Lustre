@@ -1,0 +1,3 @@
+type	Dpr.NX.SaveSystem	-	Dpr.NX.patch_SaveSystem
+before_call	Dpr.NX.SaveSystem::LoadCore(String)	MountSaveData#0/1$SaveSystem/0~dom=Clear:Array/3	Dpr.NX.patch_SaveSystem::LoadCore__h0_188
+before_call	Dpr.NX.SaveSystem::LoadCore(String)	IsSuccess#3/4@11|Clear,MountSaveData,GetEntryType,IsSuccess,Open,IsSuccess,GetSize,IsSuccess,Close,Read,Close,IsSuccess|Array/3,SaveSystem/0,FileSystem/2,Result/0,File/3,Result/0,File/2,Result/0,File/1,File/4,File/1,Result/0	Dpr.NX.patch_SaveSystem::LoadCore__h1_188	*Read#0/1$File/4;%<Read#0/1$File/4%%3

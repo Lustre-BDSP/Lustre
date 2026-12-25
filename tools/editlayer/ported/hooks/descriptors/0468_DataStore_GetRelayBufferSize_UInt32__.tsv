@@ -1,0 +1,2 @@
+type	NexPlugin.DataStore	-	NexPlugin.patch_DataStore
+replace	NexPlugin.DataStore::GetRelayBufferSize(UInt32&)	-	NexPlugin.patch_DataStore::GetRelayBufferSize__replace_468

@@ -1,0 +1,44 @@
+# save: after_05_starter.bin
+# in the water: BDSP models and an imported one swim, rest and sleep there
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+gameoption roaming 1
+gameoption roaming.count 7
+warp W226
+wait 6
+tp 731 351
+wait 2
+lively hour 13
+lively drop
+lively spawn 130 30 0 m 5 -5 water
+lively spawn 129 30 0 m 3 -4 water
+lively spawn 960 30 0 - 1 -5 water
+lively spawn 72 30 0 m 2 -7 water
+lively spawn 279 30 0 m 5 -3 water
+wait 4
+lively state
+shot sea_game
+lively cam w0 60 7 3
+shotin 0.1 sea_130 8 0.4
+wait 3.6
+lively cam w1 60 4 1.6
+shotin 0.1 sea_129 8 0.4
+wait 3.6
+lively cam w2 60 4 1.6
+shotin 0.1 sea_960 8 0.4
+wait 3.6
+lively ask w0 Sleep
+lively ask w1 Sleep
+lively wait w0 Sleep 12 1
+wait 1
+shot sea_129_sleep
+lively cam w0 60 7 3
+wait 0.5
+shot sea_130_sleep
+lively state
+quit

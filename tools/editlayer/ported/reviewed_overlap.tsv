@@ -1,0 +1,31 @@
+# Ported and manual hook files that share some code with their type's game code, reviewed as our own (../port_check.py):
+# stem, the shared size reviewed (chars, whitespace removed), why. Growing past it fails the check until it is reviewed again.
+# stem	max_chars	reason
+0214_BattleMatchingSelectPokemon_ChangeState_State_	47	one game call (GetReadyAllBattlePokemons) in our multiplayer state change
+0300_UIManager_LoadSpritePokemonDirect_MonsNo_UInt16_Sex_RareType_Boolean_	60	one game call (GetPokemonIconData) with the method's own parameters
+0321_UIZukanRegister_AddMemberProc__	135	two game calls in our box-full branch (AddPokemonHistory, AddMemberResult.Box)
+0357_FieldManager_postLateUpdate_Single_	104	the game's menu-input condition reused as our PC input gate
+0749_PiaPluginSession_GetConstantIdListNative_IntPtr__Int32__	57	the native method's argument list (a PC stand-in for a Switch native call)
+0861_SwitchNativeUtils_Native_SetExpectedVolumeBalance_Single_Single_	54	the native method's argument list (a PC stand-in for a Switch native call)
+1242_ProfanityFilter_CheckProfanityWords_IntPtr_PatternList___PatternList_String_	75	the native method's argument list (a PC stand-in for a Switch native call)
+added_BattleCharacterEntity_0	44	one enum value the game passes too (BattleAnimationPlayer.LayerIndex.BaseLayer)
+added_Dpr_Battle_Logic_BTL_CLIENT_0	69	an accessor that forwards to the game's private check with its own arguments
+added_Dpr_EvScript_EvDataManager_0	214	Pc_TestTrainerBattle: our test command starts a trainer battle with the game's own three start calls
+added_Dpr_UI_BagItemPanel_0	42	one game call (ResumeMoveSelect)
+added_Dpr_UI_BattleMatchingResume_0	83	two game calls that close the matching UI's menu and message window
+added_Dpr_UI_BoxWindow_0	122	game flag names and single calls in our PC box handlers (the copied helpers are held out)
+added_Dpr_UI_TownmapPlayerIcon_0	49	one game call (GetAtlasSprite) with the game's atlas id
+added_Dpr_UI_UIBag_0	51	one game call (OpenContextMenu) with its parameters (the copied TM flow is held out)
+added_Dpr_UI_UIManager_0	58	a one-line accessor to the game's GetAtlasSprite
+added_FieldPokemonCenter_0	118	the game's asset bundle name format for its own objects
+m004_EvolveManager_IsSatisfyEvolveConditionTrade	50	one accessor call (GetEvolutionCondition) of the evolution table in our National Dex trade-evolution hook
+m032_UIMsgWindowController_OnUpdate	54	one comparison with the game's message-window state (FinishedShowMessage)
+m057_FieldConnector_SetupOperation	41	one Object.Instantiate call with the method's own parameter name
+m073_EvolveManager_route_options	104	calls of the game's IsSatisfyEvolveConditionLevelUp / Item with their parameters, in our evolution-route options
+m076_EvDataManager_BattleTrainer	101	the game's EncountTools.SetupBattleTrainer call with its parameters, around our trainer battle change
+m080_EvDataManager_ObjectTurn	54	one game call (FieldObjectEntity.GetIdleAnimation) into a local
+m086_EvolveManager_IsSatisfyEvolveConditionLevelUp	145	the evolution table's accessor calls, and the route's level test our Gen9Evolve entry skip must mirror (OURS: National Dex)
+m113_UgMainProc_CreatePoke	43	one game call (DataManager.GetPokemonCatalog) with its parameters
+m116_BattleViewSystem_CMD_EFFECT_WaitBallThrow	52	one comparison of GetBattleCompetitor() with the game's competitor enum
+m125_UIBag_OnPokemonPartyClickedToEquipItem	56	the tail of one game message call's argument list (isWait ... onCloseWindow)
+m146_MainModule_setupCommon_ClientPublicInformation	42	one game call (GetMemberPointerConst) on the party pointer

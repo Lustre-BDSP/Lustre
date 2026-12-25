@@ -1,0 +1,2 @@
+type	nn.friends.UserPresence	-	nn.friends.patch_UserPresence
+replace	nn.friends.UserPresence::Commit(UserPresence&)	-	nn.friends.patch_UserPresence::Commit__replace_1049

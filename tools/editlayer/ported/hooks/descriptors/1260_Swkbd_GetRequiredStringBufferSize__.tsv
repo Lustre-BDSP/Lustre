@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::GetRequiredStringBufferSize()	-	nn.swkbd.patch_Swkbd::GetRequiredStringBufferSize__replace_1260

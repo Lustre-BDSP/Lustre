@@ -1,0 +1,2 @@
+type	PiaPluginTransport.Unreliable	-	patch_PiaPluginTransport_Unreliable
+replace	PiaPluginTransport.Unreliable::GetSendUnreliableDataSizeMaxNative()	-	patch_PiaPluginTransport_Unreliable::GetSendUnreliableDataSizeMaxNative__replace_785

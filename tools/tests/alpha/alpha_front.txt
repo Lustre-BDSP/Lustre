@@ -1,0 +1,78 @@
+# save: after_05_starter.bin
+# Wild Alphas in battle seen from the front: red eyes on the game's own (448, 25) and an imported model (936, whose eyes give off light).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+gameoption roaming 1
+givepoke 149 100 0
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 448 0 near=4 still
+wait 3
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+assert alpha enemy yes
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_448_0
+alpha front off
+wait 2
+alpha front
+wait 0.5
+shot al_front_448_1
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+alpha spawn 25 0 near=4 still
+wait 3
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+assert alpha enemy yes
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_25_0
+alpha front off
+wait 2
+alpha front
+wait 0.5
+shot al_front_25_1
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+alpha spawn 936 0 near=4 still
+wait 3
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+assert alpha enemy yes
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_936_0
+alpha front off
+wait 2
+alpha front
+wait 0.5
+shot al_front_936_1
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+quit

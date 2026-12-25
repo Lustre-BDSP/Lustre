@@ -1,0 +1,3 @@
+type	LocalKoukan.Operation	-	patch_LocalKoukan_Operation
+entry	LocalKoukan.Operation::Apply()	-	patch_LocalKoukan_Operation::Apply__h0_449
+after_call	LocalKoukan.Operation::Apply()	CopyFrom#0/1$PokemonParam/1	patch_LocalKoukan_Operation::Apply__h1_449

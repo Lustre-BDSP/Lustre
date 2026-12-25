@@ -1,0 +1,66 @@
+# save: after_05_starter.bin
+# A sleeping Alpha (Alphas and livelier wild Pokemon together): it neither notices nor calls out, its balloon stands above its own
+# height; once it is up it calls and chases.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption lively 1
+gameoption roaming 2
+gameoption roaming.count 0
+gameoption roaming.chase 0
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 432 726
+lively hour 23
+wait 1
+lively drop
+# the same Pokemon without being an Alpha, to compare the balloon's height
+lively spawn 399 20 0 m 0 -4 asleep
+lively wait w0 Sleep 15 1
+wait 6
+lively zzz 1
+shot als_plain
+lively drop
+resetprobes
+lively spawn 399 20 0 m 0 -4 chase asleep alpha
+lively wait w0 Sleep 15 1
+wait 6
+assert alpha visible 1
+alpha list
+lively zzz 1
+shotin 0.05 als_sleep 3 0.6
+tp 436 722
+wait 1.5
+tp 428 722
+wait 1.5
+tp 432 725
+wait 1.5
+tp 435 722
+wait 1.5
+tp 429 722
+wait 1.5
+tp 428 724
+stick L 1 0 1.2
+wait 0.5
+stick L -1 0 1.2
+wait 0.5
+assert lively w0 Sleep 1
+assert probe roam_noticed 0 0
+assert probe alpha_roar 0 0
+assert probe alpha_noticed 0 0
+assert probe alpha_sound 0 0
+# morning: it gets up, calls and comes
+tp 432 728
+lively hour 13
+lively wait w0 None|Look|Search|Eat|Rest|Notice|Glad|Hate|Inquire 60
+shotin 0 als_up 8 1
+wait 40
+assert probe alpha_roar 1
+assert probe alpha_noticed 1
+quit

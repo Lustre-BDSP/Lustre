@@ -1,0 +1,4 @@
+type	MirrorPlane	-	patch_MirrorPlane
+wrap_call	MirrorPlane::OnWillRenderObject()	get_current#0/1	patch_MirrorPlane::OnWillRenderObject__h0_454
+wrap_call	MirrorPlane::OnWillRenderObject()	Render#0/1$Camera/0~dom=Abs:Math/1	patch_MirrorPlane::OnWillRenderObject__h1_454
+wrap_method	MirrorPlane::OnWillRenderObject()	patch_MirrorPlane::OnWillRenderObject__orig	patch_MirrorPlane::OnWillRenderObject__wrap_454

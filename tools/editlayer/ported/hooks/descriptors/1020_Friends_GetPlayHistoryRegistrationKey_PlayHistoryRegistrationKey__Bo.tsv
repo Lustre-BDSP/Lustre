@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::GetPlayHistoryRegistrationKey(PlayHistoryRegistrationKey&,Boolean)	-	nn.friends.patch_Friends::GetPlayHistoryRegistrationKey__replace_1020

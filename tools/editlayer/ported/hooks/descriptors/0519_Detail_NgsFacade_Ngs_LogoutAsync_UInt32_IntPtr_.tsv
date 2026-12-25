@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.NgsFacade	-	NexPlugin.patch_Detail_NgsFacade
+replace	NexPlugin.Detail.NgsFacade::Ngs_LogoutAsync(UInt32,IntPtr)	-	NexPlugin.patch_Detail_NgsFacade::Ngs_LogoutAsync__replace_519

@@ -1,0 +1,2 @@
+type	nn.ngc.Ngc	-	nn.ngc.patch_Ngc
+replace	nn.ngc.Ngc::CountNumbers(String)	-	nn.ngc.patch_Ngc::CountNumbers__replace_1238

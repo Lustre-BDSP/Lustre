@@ -1,0 +1,25 @@
+# save: after_05_starter.bin
+# the option off, at night: as the game, a visible wild Pokemon that chases notices the player
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 0
+gameoption roaming 2
+gameoption roaming.count 0
+gameoption roaming.chase 0
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 432 726
+lively hour 23
+wait 1
+resetprobes
+lively drop
+lively spawn 403 5 0 m 0 -4 chase
+wait 40
+assert probe roam_noticed 1
+quit

@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Task	-	Dpr.Battle.View.patch_Task
+before_call	Dpr.Battle.View.Task::Clear()	=_lifeTime#0/1	Dpr.Battle.View.patch_Task::Clear__h0_84

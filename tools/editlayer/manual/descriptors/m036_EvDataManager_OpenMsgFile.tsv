@@ -1,0 +1,1 @@
+wrap_call	Dpr.EvScript.EvDataManager::OpenMsgFile(MsgOpenParam)@MoveNext	PushAB#0/1	Dpr.EvScript.patch_EvDataManager_m036::OpenMsgFilePushAB__m036

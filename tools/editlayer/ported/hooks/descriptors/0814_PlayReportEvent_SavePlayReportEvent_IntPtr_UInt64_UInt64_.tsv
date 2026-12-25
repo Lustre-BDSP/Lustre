@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::SavePlayReportEvent(IntPtr,UInt64,UInt64)	-	patch_PlayReportEvent::SavePlayReportEvent__replace_814

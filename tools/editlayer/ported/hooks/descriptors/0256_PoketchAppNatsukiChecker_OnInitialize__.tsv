@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppNatsukiChecker	-	Dpr.UI.patch_PoketchAppNatsukiChecker
+wrap_call	Dpr.UI.PoketchAppNatsukiChecker::OnInitialize()	SetFloat#0/1$Material/2~dom=PropertyToID:Shader/1	Dpr.UI.patch_PoketchAppNatsukiChecker::OnInitialize__h0_256

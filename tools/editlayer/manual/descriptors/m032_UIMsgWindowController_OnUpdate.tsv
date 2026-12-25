@@ -1,0 +1,3 @@
+type	Dpr.UI.UIMsgWindowController	-	Dpr.UI.patch_UIMsgWindowController
+wrap_call	Dpr.UI.UIMsgWindowController::OnUpdate(Single)	get_MsgState#0/1	Dpr.UI.patch_UIMsgWindowController::OnUpdate__m032_state
+before_call	Dpr.UI.UIMsgWindowController::OnUpdate(Single)	NextOpenMsgWindow#0/1	Dpr.UI.patch_UIMsgWindowController::OnUpdate__m032_reset

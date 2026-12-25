@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_LocalUpdate(IntPtr&,RankingCachedResultInt&,RankingOrderParamInt&,RankingScoreDataInt&,UInt64,UInt64,NpDateTime&,CppArray&)	-	NexPlugin.patch_Detail_Ranking::Ranking_LocalUpdate__replace_534

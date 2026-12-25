@@ -1,0 +1,30 @@
+# a walk in one world, host: its partner is glad, sleeps and gets up (pairs with lively_link_join)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+givepoke 906 50 0
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+partner 1
+wait 3
+mpwait avatars 1 timeout=120
+wait 6
+lively ask f Glad
+wait 5
+lively ask f Sleep
+lively wait f Sleep 6 1
+wait 14
+stick L 1 0 2
+wait 10
+mpleave
+quit

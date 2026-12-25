@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::GetContentVersion(IntPtr)	-	nn.ngc.patch_ProfanityFilter::GetContentVersion__replace_1241

@@ -1,0 +1,108 @@
+# save: after_05_starter.bin
+# Revival Blessing in a single battle: the party screen, its prompt and refusals, mouse and buttons and time running out.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+givepoke 134 80 0
+givepoke 923 80 0
+partyswap 1 4
+setmoves 1 863 150
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega foe 150
+# nobody has fainted: it fails, and nothing is asked
+mega turn 863
+assert probe revival_asked 0 0
+mega set 0 923 pp 863
+mega set 0 151 hp 0
+mega set 0 387 hp 0
+mega mark
+mega turn 863 pick=1
+ff 1
+waittext Choose a Pok timeout=60
+wait 1
+shot revival_prompt
+wait 0.5
+press A
+wait 1.5
+shot revival_party
+# no way back out
+press B
+wait 1
+assert probe revival_picked 0 0
+# one that has not fainted is refused
+pointat party 2
+wait 0.3
+click L
+wait 1
+shot revival_menu
+wait 0.3
+pointat ctx 0
+wait 0.3
+click L
+wait 1.5
+assert text fainted
+shot revival_refused
+wait 0.5
+press A
+wait 1.5
+assert probe revival_refused 1 1
+# the second fainted one, with the mouse
+pointat party 3
+wait 0.3
+click L
+wait 1
+pointat ctx 0
+wait 0.3
+click L
+ff 4
+mega ready
+assert probe revival_chosen_3 1 1
+assert probe revival_fallback 0 0
+assert mega lost 0 387 -51 -47
+assert mega lost 0 151 0 0
+assert mega front 0 923
+mega state
+# the next one with the buttons
+mega set 0 923 pp 863
+mega turn 863 pick=1
+ff 1
+waittext Choose a Pok timeout=60
+wait 1
+press A
+wait 1.5
+press Down
+wait 1
+press A
+wait 1
+press A
+ff 4
+mega ready
+assert probe revival_chosen_1 1 1
+assert mega lost 0 151 -51 -49
+# time runs out: the first fainted one
+mega set 0 923 pp 863
+mega set 0 387 hp 0
+mega set 0 151 hp 0
+mega mark
+ff 1
+mega cmdlimit 12
+mega turn 863 pick=1
+waittext Choose a Pok timeout=60
+mega ready t=60
+mega cmdlimit 0
+shot revival_after_timeout
+assert probe revival_timeout 1 1
+assert probe revival_chosen_1 2 2
+assert mega lost 0 151 -51 -49
+assert mega lost 0 387 0 0
+quit

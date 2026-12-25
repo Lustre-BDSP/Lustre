@@ -1,0 +1,2 @@
+type	ZukanWork	-	patch_ZukanWork
+exit	ZukanWork::Reset()	all	patch_ZukanWork::Reset__h0_898

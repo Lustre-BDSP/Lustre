@@ -1,0 +1,2 @@
+type	MirrorPlane	-	patch_MirrorPlane
+entry	MirrorPlane::OnEnable()	-	patch_MirrorPlane::OnEnable__h0_452

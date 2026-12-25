@@ -1,0 +1,2 @@
+type	Dpr.UI.XMenuTop	-	Dpr.UI.patch_XMenuTop
+before_call_skip	Dpr.UI.XMenuTop::UpdateSwap(Single)	ldfld:Dpr.UI.XMenuTop::_fromSwapItem#0/22	Dpr.UI.patch_XMenuTop::UpdateSwap__h0_331

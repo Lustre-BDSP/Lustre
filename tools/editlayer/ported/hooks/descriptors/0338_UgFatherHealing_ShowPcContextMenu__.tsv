@@ -1,0 +1,2 @@
+type	Dpr.UnderGround.UgFather.UgFatherHealing	-	Dpr.UnderGround.UgFather.patch_UgFatherHealing
+store_value	Dpr.UnderGround.UgFather.UgFatherHealing::ShowPcContextMenu()	=position#0/1	Dpr.UnderGround.UgFather.patch_UgFatherHealing::ShowPcContextMenu__h0_338

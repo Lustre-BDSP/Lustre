@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::BrowseSessionAsyncNative(SessionSearchCriteriaNative)	-	patch_PiaPluginSession::BrowseSessionAsyncNative__replace_738

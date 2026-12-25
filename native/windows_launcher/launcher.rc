@@ -1,0 +1,4 @@
+#include <winuser.h>
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "launcher.manifest"
+// 103: the number Unity's own player keeps its icon under; UnityPlayer.dll takes the game window's icon from there
+103 ICON "lustre.ico"

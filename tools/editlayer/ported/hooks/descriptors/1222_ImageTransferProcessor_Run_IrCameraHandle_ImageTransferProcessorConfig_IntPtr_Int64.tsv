@@ -1,0 +1,2 @@
+type	nn.irsensor.ImageTransferProcessor	-	nn.irsensor.patch_ImageTransferProcessor
+replace	nn.irsensor.ImageTransferProcessor::Run(IrCameraHandle,ImageTransferProcessorConfig,IntPtr,Int64)	-	nn.irsensor.patch_ImageTransferProcessor::Run__replace_1222

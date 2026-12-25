@@ -1,0 +1,246 @@
+{
+"commit": "4d4916b9477ba16adf3d826640443b041532b43d",
+"files": {
+"setup/data/shaders/Custom_AfterImage.shader": {
+"base": "351fb6bab40e62c89e142b1c156deac09b70985b40ce53653824768eb8336b0e"
+},
+"setup/data/shaders/Custom_Bloom_Finalize.shader": {
+"base": "f85d427851a56baf4b71b062534386a4a78e7fbac1fe52dbd29ea6906fd16dda"
+},
+"setup/data/shaders/Custom_Bloom_Setup.shader": {
+"base": "f93e37489a29065eea32cb4a0082f1eb2f64fa9b1f5ef8076f1c5ec61439b42e"
+},
+"setup/data/shaders/Custom_CaptureFocus.shader": {
+"base": "c912f72be9ee4e5520e76b81ef4fc311f42595f00194c867287e5ab0e1037bc1"
+},
+"setup/data/shaders/Custom_Contest_ColorAdditve.shader": {
+"base": "ce7b2797b6384b52fbb5bcd086dfa1d5602a4b76264a4fef30d0175ea8695576"
+},
+"setup/data/shaders/Custom_DepthOfField.shader": {
+"base": "0fc82163c6854314d364a66657b0db393136008c5b187244956681f15c06e2a7"
+},
+"setup/data/shaders/Custom_Downsample2x2Focus.shader": {
+"base": "f558fed421addcd656091d866438767f1236c25dc8ed05a53b8dcb5041fdd7df"
+},
+"setup/data/shaders/Custom_EffectCopyTexture.shader": {
+"base": "906dc5beb2e9789a71f1e3531b64c68bc552e4afdfbfcb9fc9f0de059c3d5992"
+},
+"setup/data/shaders/Custom_ExpandFocus.shader": {
+"base": "336437bf61c9a07b4accec936132ff1bade2891cd0b6794be48a452304518d77"
+},
+"setup/data/shaders/Custom_Fxaa.shader": {
+"base": "c60dafe0ffb1acd9bda184ffbd8f3d0ac7918535cf8da3e6e965f2e46dfc0c5a"
+},
+"setup/data/shaders/Custom_Gaussian7x7.shader": {
+"base": "b3cf1538876c46fb49e7ac30ee46a0cbb63bba292f69c9563ac01a9e7975a53c"
+},
+"setup/data/shaders/Custom_ProceduralPlane_Footprint.shader": {
+"base": "614ea8292758be20ce4d437e623d38da66487104c0a3eba7f5ea8fd4ccd3f868"
+},
+"setup/data/shaders/Custom_ProceduralPlane_FrameFade.shader": {
+"base": "7670ef595ce8153b24a874f2709a2163209d352da8e598a3891422e6d38b3825"
+},
+"setup/data/shaders/Custom_ResolveFocus.shader": {
+"base": "fe395f697c4352664ab9dd69800e7c0fecd093114570ac13cf95ffe83cf77e20"
+},
+"setup/data/shaders/Custom_StencilMask.shader": {
+"base": "88c56826a20bf0aacb502d0553b6beb55ce579fec398060d480ce1e88b7ee18d",
+"result": "33afa7f95fa7c727290eee93096f94846479aae53a1d1912cfbde835522e8855"
+},
+"setup/data/shaders/Custom_WaterInteration_DynamicNormalMap.shader": {
+"base": "5b8cfa093cf7442f4ee1dd1a019365f460e4d42b7c7293f348fde4630cd9057a"
+},
+"setup/data/shaders/Custom_WaterInteration_WaterSimulation.shader": {
+"base": "366853c86146fad16192daacceadea309a5934fb54fbd2a3d972f8e1ddc27cec"
+},
+"setup/data/shaders/Delphis_Battle_Encount01.shader": {
+"base": "dafffaf9c2d3698230d7ac1d09e3c077b2e6c11f357ef3ca4b4bd343c08b1924"
+},
+"setup/data/shaders/Delphis_Battle_Encount02.shader": {
+"base": "18a48afce937fd5522e9ed540e0cd24ea7b209cf23f73e5ad45c6e7db1271081"
+},
+"setup/data/shaders/Delphis_Character_DepthOnly.shader": {
+"base": "47e38ef27a164115d9bfc6fad1ce6e9cde70e0fe02011ff57a6ad66426eac4ef"
+},
+"setup/data/shaders/Delphis_Character_Standard.shader": {
+"base": "1df254b98528b623c0ad4b67ad55ce3d3f5001b5e16044ca8603d6b4c07d51ae"
+},
+"setup/data/shaders/Delphis_Dig_DigColorGain.shader": {
+"base": "97f5750d509d0b47ed14ca3bfa12e087733956ddbc84d17c5d44a75ff5d9ed28"
+},
+"setup/data/shaders/Delphis_Map_Additive.shader": {
+"base": "4cbbd9310f6696e99d51423f4be00c1ec4797b95c3c9da83f344eda1580a7c82"
+},
+"setup/data/shaders/Delphis_Map_Blend.shader": {
+"base": "452a2dea1c2c56726efbac57f1761effa63d59c0d28d131f252819338b619aae"
+},
+"setup/data/shaders/Delphis_Map_FlowMap.shader": {
+"base": "912785bb90c56bf4caefa79e217473a9300df855ab272ae8e18ef86612b5696c"
+},
+"setup/data/shaders/Delphis_Map_FlowmapBumpWater.shader": {
+"base": "3b9fbdd3a5d96e2461841481edcae8bd66f4d20a2b1c9f5b15204ddd98a7d6a2"
+},
+"setup/data/shaders/Delphis_Map_FlowmapWater.shader": {
+"base": "d0c82401d2e419048946338aa5104f62211822deedb3253b5bdf65acc382a25d"
+},
+"setup/data/shaders/Delphis_Map_Fog.shader": {
+"base": "524598680a52a3c344a51868a6c36b7977f8a7ae69af259fedffe472c78e85a3"
+},
+"setup/data/shaders/Delphis_Map_LineUVScroll.shader": {
+"base": "ec70cf36a4428137f77acc77ce9ce1400ec0c3c62604bb2fda75ce87ee08da90"
+},
+"setup/data/shaders/Delphis_Map_Mask.shader": {
+"base": "7a02f3a9aebffb6e19bb0e4dfb7815f39dfa3d89a07490f43cb8d31a16362b61"
+},
+"setup/data/shaders/Delphis_Map_PhotoFrame.shader": {
+"base": "48ebd6f528d9b72e08c26ea1bca253fe2be3baaf022d31a1156bf32f84aec597"
+},
+"setup/data/shaders/Delphis_Map_Sky.shader": {
+"base": "2fdf96daf366e8979ee45756bcefb1c263a2d0d4cad7b0ee6bac7119035fe6a6"
+},
+"setup/data/shaders/Delphis_Map_Standard.shader": {
+"base": "1c16e6a36f34ffd77a98cf862f4d34b342585e219ecb8225b256ba07b9927912"
+},
+"setup/data/shaders/Delphis_Map_Water.shader": {
+"base": "0bea9feede8aae14aabc0acda6aaa1d17568f50f8d3bd76090552320ea2a120c"
+},
+"setup/data/shaders/Delphis_Map_Wave.shader": {
+"base": "e2a7ba63568f557ad976b7ca8c24440bfb8fe0d930ca2a9781d3cc61e53b3f05"
+},
+"setup/data/shaders/Delphis_Poffin.shader": {
+"base": "28308fea94a4e9ca112caeec51e5d0f8f190a6bd2723ff9c6f770ddf893dab37"
+},
+"setup/data/shaders/Delphis_Snowfield_Snowfield.shader": {
+"base": "947d9e46fb0209b8a750dc977e02d15a38a1ef3257d007c93aded2838b699168"
+},
+"setup/data/shaders/Delphis_UI_FrostedGlass.shader": {
+"base": "d3466381d1b4d28d517e105663eea9af945731a5fe34fab60b6c0b442799bb47"
+},
+"setup/data/shaders/Delphis_WaterSimulation_WaterSurface.shader": {
+"base": "a3e1a203fe3b2ed2ad32af0976b0456e91f935fd463ed02bf883317ef9ac86b9"
+},
+"setup/data/shaders/Dpr_Objects_ShadowCast.shader": {
+"base": "73ad1a3238e463dce6614dac33d738ff02b30b6adb7d4ea6100c19cd53dc4c0c"
+},
+"setup/data/shaders/Dpr_PostEffect_BtlvPfxShader.shader": {
+"base": "d4fa1217ebb2bb1e8ae8849c177671e5c6f6d388060f9e8534ab15a625b150e1"
+},
+"setup/data/shaders/Dpr_PostEffect_ChromaticAberration.shader": {
+"base": "07b264397760d35b7498ba5f1da03a93994defd4ac9f500fc7cf723c1f3f799a"
+},
+"setup/data/shaders/Dpr_PostEffect_ColorFiler.shader": {
+"base": "0b5946e4cf70fa58bf8369e883e94577576b15bde206abde8b560fa507a1b72a"
+},
+"setup/data/shaders/Dpr_PostEffect_FeedbackBlur.shader": {
+"base": "2234d9642b87d717a819e2e63ff850b130f8513e5ad87b0a47f7d39177d91476"
+},
+"setup/data/shaders/Dpr_PostEffect_RadualBlur.shader": {
+"base": "820049ca9058ac4d7d180966417c888a3ea20cb3a88f9b5bf647127c3df8e41e"
+},
+"setup/data/shaders/FxSystem_Particle.shader": {
+"base": "0ea7efa5fde22de82752ddb5991585af291d3868d5e86cc53b182740838440b7"
+},
+"setup/data/shaders/Hidden_ModelViewReflection.shader": {
+"base": "af50ff1b9e91b0548042be65ecf71ccc9baf466e8ffa98737f5deeb4c2b2b98d"
+},
+"setup/data/shaders/Hidden_encseqpanelshader.shader": {
+"base": "105f1d56f11badc3ae69fec725eeef647ca69f3bae3760d3692ff93d024501ff"
+},
+"setup/data/shaders/Mitake_FireCore1st.shader": {
+"base": "67938a5a265e2f5566f4fdb770bc3703fcf2e5596573bb0fd12711fa3db07a2e"
+},
+"setup/data/shaders/Mitake_FireMask1st.shader": {
+"base": "bf50c7117e7c9fa425aee415e11963e04be78ade6ba740c32fe10665febc8922"
+},
+"setup/data/shaders/Mitake_MitakeDepthOnlyShader.shader": {
+"base": "fa7405051c1fe5af6c992c02626438d58138da524cfeca76fc879f639bc21004"
+},
+"setup/data/shaders/Mitake_MitakeGroundEffectShader1st.shader": {
+"base": "7325ba31ae07668cb4147002d0a6e9f46e745ca66e4852b08fe1fb87125623e8"
+},
+"setup/data/shaders/Mitake_MitakeStandardBumpShader.shader": {
+"base": "8772c29454f7d856215dd45bb71ec0bc8f12662c4c068ea56acc4fdd04073dbd"
+},
+"setup/data/shaders/Mitake_MitakeStandardPetrify.shader": {
+"base": "4630752494db51e75437b8ffb6b1f1e848ac1422643420befb2e76e6295133f6"
+},
+"setup/data/shaders/Mitake_MitakeStandardPetrifyFire.shader": {
+"base": "c0d4ea9ad5a7d93da60035fd3094c2cbf2bd357d564af0c8d40c96389d3bab12"
+},
+"setup/data/shaders/Mitake_MitakeStandardShader1st.shader": {
+"base": "5af07ad07e362f8f35959421dbb0f297c811c2249754b679a1f94c082ef2648f"
+},
+"setup/data/shaders/Mitake_SmokeMask_MT.shader": {
+"base": "17f0920a18cc2c78e97735c1b340559c2a5fbd988f25b3415c54e56011e0f81b"
+},
+"setup/data/shaders/MovieTexture.shader": {
+"base": "90d3775b12e760256ea27b3a3b024976541ddb5d65f6de1357714cd6db82116b"
+},
+"setup/data/shaders/TextMeshPro_Bitmap.shader": {
+"base": "a8b9e3eebc9be3d243a1f3b70d4703d71a7ffebcfda1af079a3ab80df8b1bb4c",
+"result": "52a86be02ae1c1d198626cc4684f15bd25aa19e364c8094fe939999f8d855572"
+},
+"setup/data/shaders/TextMeshPro_Bitmap_Custom_Atlas.shader": {
+"base": "c8d899ed0daf301b3bc3b75a7ca9b1a3363c356a0b4772ea9c7acb157218b815",
+"result": "6ee9235d95b53ff83e2fc3b69cc8b8d348101aaf40d8fa888317ad2283995ef3"
+},
+"setup/data/shaders/TextMeshPro_Distance_Field.shader": {
+"base": "147dc8501a2f4e67e2d8c01df2a7f1ee37efed3a434ec27c5f3b03e949dc867e",
+"result": "e2ef0aaea807c2c9e2d0bb7a29ac8d49622660ed5b8e4693df14b4222e1f257f"
+},
+"setup/data/shaders/TextMeshPro_Distance_Field_Overlay.shader": {
+"base": "448b58dd54fd4519befb6cd248f0bee056a11e52b0a7c46dbfe9d5631f1971ea",
+"result": "d362746746f65f23cc46ba48fc5f33346eaef87ba73490e626dbffd390e11f29"
+},
+"setup/data/shaders/TextMeshPro_Distance_Field_Surface_.shader": {
+"base": "b1f406f3573992b82ee089b94be905b7d0857d04474f164a8edc2dc6098fbd1d",
+"result": "a192c1ec3df9e79652786dc486416bb09bcca1dc1fd89700d637963bfe340ae0"
+},
+"setup/data/shaders/TextMeshPro_Mobile_Bitmap.shader": {
+"base": "12e076d1f839602991830370409f27013f8bc2c2c67bcbfaa7baad82d95acc81"
+},
+"setup/data/shaders/TextMeshPro_Mobile_Distance_Field.shader": {
+"base": "b4e12b19dd07325c8673df6e4ac103ea67a5aa70b22eb135623ed63735e2bd87",
+"result": "3a9fafda8335fea97b40ec0d07cf140d30153be6e372e97764f7970215f1488a"
+},
+"setup/data/shaders/TextMeshPro_Mobile_Distance_Field_-_Masking.shader": {
+"base": "d2adbfaa5f96bb9f6b71fe50decd884ea01343240cb817206a234426a25b5da3",
+"result": "74e2f77816772d77441e86a45de25b3ae7185beb4856b7ca1c2705bd94d7b2a0"
+},
+"setup/data/shaders/TextMeshPro_Mobile_Distance_Field_Overlay.shader": {
+"base": "9f97ad413407b946900a652c009a74dbe48adf058716c7d52e504157fea56d08",
+"result": "645189fc52d80c0ab481ed5f5bb554dac2d7baef578ef254c59119e06c5a3449"
+},
+"setup/data/shaders/TextMeshPro_Mobile_Distance_Field_Surface_.shader": {
+"base": "22b93a32851e90cbad53375e486a17f538f7d3f46d88c87109867fbd801eb9c5",
+"result": "d372e6bea88653bffec4d439621107fd30861309b5db27d44ce6fc989335dcf9"
+},
+"setup/data/shaders/TextMeshPro_Sprite.shader": {
+"base": "b53d3320c8ed58b68394d103113fa3bf84cf446acd69ff602fdcd5fa705f2dde"
+},
+"setup/data/shaders/UI_Blur.shader": {
+"base": "3b54caab7ef4557e71bc59b15b463abcc85ce33c531981d89c46d84e313086a3"
+},
+"setup/data/shaders/UI_Custom.shader": {
+"base": "4e4ba41d8f3a46beaad3ffbbc3498dd69e26bc2e89b09a7c9e4f318b0a2b9da3"
+},
+"setup/data/shaders/UI_UI-Gray.shader": {
+"base": "498963d793f5cb79b23ec8197904751e9efb0faae4983a0bb43f728c32db8992"
+},
+"setup/data/shaders/UI_UI-Multiply.shader": {
+"base": "101b341a0175ea2f125f3de547906b8481082da571926deeb492a1200de47936"
+},
+"setup/data/shaders/UI_UI-SolidColor.shader": {
+"base": "bfe0ed6caba576893c5291bd8e1c745906bde5d776ad4f5746dffebd9647fb75"
+},
+"setup/data/shaders/UI_UI-SoundWave.shader": {
+"base": "69b491545619e45771ddd9b38e0be261896a801d533a87ffe6c155842363d892"
+},
+"setup/data/shaders/shaders.tsv": {
+"base": "ac17c6bfcbea6fddd456a209e5273e8c69be66f78c1034214eb98de33d8bd2ba",
+"result": "6562d909c09b94eaa4bd116e5938a59abbd15fcbae8e7ff52bdb16b4f4061af3"
+}
+},
+"note": "the shader files the phone-only base stage takes from upstream uDPR (MIT, pkdec)",
+"repo": "Manurocker95/uDPR"
+}

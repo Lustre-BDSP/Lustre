@@ -1,0 +1,2 @@
+type	nn.friends.Profile	-	nn.friends.patch_Profile
+replace	nn.friends.Profile::GetNickname(Profile)	-	nn.friends.patch_Profile::GetNickname__replace_1043

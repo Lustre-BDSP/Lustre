@@ -1,0 +1,90 @@
+# save: after_05_starter.bin
+# Shadow Rider Calyrex as an Alpha, copied by Transform, then Terastallized; its form after the battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+ff 4
+randomencounters off
+gameoption mega 1
+gameoption alpha 1
+gameoption mega.tera 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 898 80 0
+setmoves 2 473 94 150
+givepoke 897 60 0
+giveitem 1590 1
+ff 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text Reins of Unity
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 3 A 1.2
+assert partyform 2 2
+repeat 6 B 1
+waitidle 30
+alpha make 2
+partyswap 1 2
+ff 4
+trainerbattle GINGAM_01
+enemypoke 151 100
+enemymoves 144 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot ff_0alpha
+ff 4
+mega foe 144
+mega turn 150
+mega ready
+mega state
+ff 1
+wait 1
+shot ff_1transform
+ff 4
+mega foe 150
+mega moves 60
+assert mega offered yes
+mega arm
+mega turn 150
+mega ready t=120
+mega state
+ff 1
+wait 1
+shot ff_2tera
+ff 4
+mega set 1 151 hp 1
+mega turn 825 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyform 1 2
+assert fusion 3 stored
+quit

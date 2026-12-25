@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::StartFriendInvitation(Uid,Int32,FriendInvitationGameModeDescription,Byte[],Int64)	-	nn.friends.patch_Friends::StartFriendInvitation__replace_1031

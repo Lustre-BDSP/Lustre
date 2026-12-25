@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.SmartDeviceVoiceChat	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat
+replace	NexPlugin.Detail.SmartDeviceVoiceChat::SmartDeviceVoiceChat_JoinRoomAsync(UInt32,SmartDeviceVoiceChatJoinRoomParamInt&,Int32)	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat::SmartDeviceVoiceChat_JoinRoomAsync__replace_550

@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+entry_skip	Dpr.EvScript.EvDataManager::EvCmdPcKaifuku()	-	Dpr.EvScript.patch_EvDataManager::EvCmdPcKaifuku__h0_128

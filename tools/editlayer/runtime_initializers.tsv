@@ -1,0 +1,5 @@
+# PC startup phase edits, not game method implementations. type (native nested separator /) <tab> method <tab> phase
+# Preserve the validated PC port's BeforeSceneLoad order. Unity-built main 2825ad5 registers both at phase 1;
+# generated round263 metadata defaults both to phase 0. All other generated callbacks retain their declared phase.
+GameController	OnApplicationPlaying	1
+SmartPoint.AssetAssistant.Sequencer	Initialize	1

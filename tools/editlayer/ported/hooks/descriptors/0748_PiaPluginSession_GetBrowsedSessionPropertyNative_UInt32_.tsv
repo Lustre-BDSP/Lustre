@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetBrowsedSessionPropertyNative(UInt32)	-	patch_PiaPluginSession::GetBrowsedSessionPropertyNative__replace_748

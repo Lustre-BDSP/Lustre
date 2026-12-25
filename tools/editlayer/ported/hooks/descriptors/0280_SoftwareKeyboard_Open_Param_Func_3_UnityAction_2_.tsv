@@ -1,0 +1,2 @@
+type	Dpr.UI.SoftwareKeyboard	-	Dpr.UI.patch_SoftwareKeyboard
+entry_skip	Dpr.UI.SoftwareKeyboard::Open(Param,Func`3,UnityAction`2)	-	Dpr.UI.patch_SoftwareKeyboard::Open__h0_280

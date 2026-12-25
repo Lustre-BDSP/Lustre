@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_ResetRatingAsync(UInt32,IntPtr,DataStoreRatingTargetInt&,UInt64,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_ResetRatingAsync__replace_509

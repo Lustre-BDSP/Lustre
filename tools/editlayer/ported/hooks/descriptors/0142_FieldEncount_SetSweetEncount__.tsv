@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+entry_skip	Dpr.Field.FieldEncount::SetSweetEncount()	-	Dpr.Field.patch_FieldEncount::SetSweetEncount__h0_142

@@ -1,0 +1,60 @@
+# save: none.bin
+# A new game gets the items once, before the first step.
+swkbd Luna
+swkbd Sol
+wait 20
+press A
+wait 3
+press A
+wait 6
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+waitscene Field 60
+waitidle 60
+wait 2
+shot gbn_0
+assert probe gimmick_bag 1 1
+assert item 660 1
+assert item 794 1
+assert item 933 1
+assert item 656 0
+assert item 696 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 1
+shot gbn_1
+quit

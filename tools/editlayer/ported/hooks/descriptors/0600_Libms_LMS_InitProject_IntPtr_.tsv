@@ -1,0 +1,2 @@
+type	Nintendo.MessageStudio.Lib.Libms	-	Nintendo.MessageStudio.Lib.patch_Libms
+replace	Nintendo.MessageStudio.Lib.Libms::LMS_InitProject(IntPtr)	-	Nintendo.MessageStudio.Lib.patch_Libms::LMS_InitProject__replace_600

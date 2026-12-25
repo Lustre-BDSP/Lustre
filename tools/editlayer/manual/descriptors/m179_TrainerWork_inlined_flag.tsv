@@ -1,0 +1,1 @@
+value_skip	TrainerWork::RematchTrainerID(TrainerID)	get_tr_battleData#0/1=>after:ldfld:DPData.TR_BATTLE_DATA::IsWin#0/1	patch_TrainerWork_m179::Flag__m179	%>ldelema:DPData.TR_BATTLE_DATA#0/1%%1

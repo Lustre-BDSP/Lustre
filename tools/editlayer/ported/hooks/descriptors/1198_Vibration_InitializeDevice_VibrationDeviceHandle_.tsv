@@ -1,0 +1,2 @@
+type	nn.hid.Vibration	-	nn.hid.patch_Vibration
+replace	nn.hid.Vibration::InitializeDevice(VibrationDeviceHandle)	-	nn.hid.patch_Vibration::InitializeDevice__replace_1198

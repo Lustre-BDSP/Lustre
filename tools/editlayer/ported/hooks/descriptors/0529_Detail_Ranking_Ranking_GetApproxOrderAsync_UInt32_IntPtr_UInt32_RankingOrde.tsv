@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_GetApproxOrderAsync(UInt32,IntPtr,UInt32,RankingOrderParamInt&,UInt32,UInt64,UInt64,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_GetApproxOrderAsync__replace_529

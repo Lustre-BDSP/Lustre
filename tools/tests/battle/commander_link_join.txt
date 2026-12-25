@@ -1,0 +1,56 @@
+# save: after_05_starter.bin
+# The other side of commander_link_host.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 898 100 1
+givepoke 1025 100
+partyswap 1 3
+partyswap 1 2
+# (in a link every move used must be known: a script can give one only on its own machine)
+setmoves 1 605 150
+setmoves 2 150
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=240
+mpreply yes
+mpwait battlestep Matching timeout=120
+mpwait battlestep Battle press=A timeout=300
+mega ready t=240
+assert mega nolines 0
+assert mega rank * 977 1 2
+assert mega rank * 977 5 2
+mega set * 898 hp 100%
+mega set * 1025 hp 100%
+mega mark
+mega turn 150 150 t=180
+assert mega lost * 978 0 0
+assert mega rank * 977 1 3
+mega set * 898 hp 100%
+mega set * 1025 hp 100%
+mega set * 978 hp 1
+mega set * 978 sick 5
+mega turn 150 150 t=240
+assert mega rank * 977 1 4
+mega set * 898 hp 100%
+mega set * 1025 hp 100%
+mega set * 977 rank 1 0
+mega turn 150 150 t=180
+assert mega rank * 977 1 1
+mega set * 898 hp 100%
+mega set * 1025 hp 100%
+mega set * 977 hp 1
+mega turn 605 150 t=240
+assert mega rank * 898 1 1
+assert mega nolines 0
+mega state
+wait 6
+mpleave
+quit

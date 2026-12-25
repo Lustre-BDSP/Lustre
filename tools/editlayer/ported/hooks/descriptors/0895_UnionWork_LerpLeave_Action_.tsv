@@ -1,0 +1,2 @@
+type	UnionWork	-	patch_UnionWork
+wrap_call	UnionWork::LerpLeave(Action)@MoveNext	Lerp#0/1$Vector3/3~dom=PlayWalk:FieldPlayerEntity/0	patch_UnionWork::LerpLeave__h0_895

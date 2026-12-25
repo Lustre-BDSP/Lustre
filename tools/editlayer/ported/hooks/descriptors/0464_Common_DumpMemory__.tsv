@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::DumpMemory()	-	NexPlugin.patch_Common::DumpMemory__replace_464

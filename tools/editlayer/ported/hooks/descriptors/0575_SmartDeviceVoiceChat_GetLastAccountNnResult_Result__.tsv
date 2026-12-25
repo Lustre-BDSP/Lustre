@@ -1,0 +1,2 @@
+type	NexPlugin.SmartDeviceVoiceChat	-	NexPlugin.patch_SmartDeviceVoiceChat
+replace	NexPlugin.SmartDeviceVoiceChat::GetLastAccountNnResult(Result&)	-	NexPlugin.patch_SmartDeviceVoiceChat::GetLastAccountNnResult__replace_575

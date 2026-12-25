@@ -1,0 +1,116 @@
+# save: rtv_t_turtwig_outside.bin
+# Every description, name and value of the options and multiplayer windows in all languages, measured with the game's fonts: nothing wider
+# than the description box's two lines, no name or value cut or much smaller than the game's (PcTestTexts, PcTextLines). Run it for the
+# unmodded game too: it has more options of its own.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 3
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 4
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 5
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 7
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 8
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 9
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 10
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+setui lang 1
+wait 1
+options
+wait 3
+setui texts
+press B
+wait 3
+options mp
+wait 3
+setui texts
+press B
+wait 3
+quit

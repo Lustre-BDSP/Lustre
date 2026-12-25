@@ -1,0 +1,1 @@
+wrap_call	EnvironmentSettings::Clone()	MemberwiseClone#0/7	patch_EnvironmentSettings_m084::Clone__m084

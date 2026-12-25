@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonStatusPanelWazaBase	-	Dpr.UI.patch_PokemonStatusPanelWazaBase
+before_call	Dpr.UI.PokemonStatusPanelWazaBase::OnUpdate(Single)	UpdateSelect#0/1$PokemonStatusPanelWazaBase/1	Dpr.UI.patch_PokemonStatusPanelWazaBase::OnUpdate__h0_247

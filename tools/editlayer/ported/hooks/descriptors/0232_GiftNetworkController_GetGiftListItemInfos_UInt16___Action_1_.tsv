@@ -1,0 +1,2 @@
+type	Dpr.UI.GiftNetworkController	-	Dpr.UI.patch_GiftNetworkController
+entry_skip	Dpr.UI.GiftNetworkController::GetGiftListItemInfos(UInt16[],Action`1)	-	Dpr.UI.patch_GiftNetworkController::GetGiftListItemInfos__h0_232

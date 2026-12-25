@@ -1,0 +1,76 @@
+# save: after_05_starter.bin
+# Rules tied to a Pokemon leaving or fainting: Flip Turn, Syrup Bomb, Zero to Hero, Supreme Overlord, Last Respects.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+givepoke 964 100 0
+partyswap 1 2
+partyswap 2 3
+setmoves 1 903 812 89 854
+setmoves 2 812 150
+setmoves 3 153
+setability 1 293
+setability 2 278
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 rank 6 3
+mega calc quake0 0 151 1 350 89
+mega calc respects0 0 151 1 350 854
+# Syrup Bomb ends when its user leaves (Flip Turn: = U-turn)
+mega turn 903
+assert mega rank 1 350 5 -1
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega turn 150
+assert mega front 0 964
+assert mega rank 1 350 5 -1
+assert mega form 0 964 0
+mega set 1 350 hp 100%
+# Zero to Hero on leaving
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega turn 150
+assert mega front 0 387
+assert mega form 0 964 1
+# A fainted ally: +10% for Supreme Overlord on entry, Last Respects at 100
+mega turn 153 pick=1
+ff 1
+waittext fainted timeout=60
+wait 6
+press A
+wait 4
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega turn 150
+assert mega front 0 151
+mega calc quake1 0 151 1 350 89
+mega calc respects1 0 151 1 350 854
+assert mega ratio quake1 quake0 107 113
+assert mega ratio respects1 respects0 212 228
+quit

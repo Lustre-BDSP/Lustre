@@ -1,0 +1,2 @@
+type	nn.fs.File	-	nn.fs.patch_File
+replace	nn.fs.File::SetSize(FileHandle,Int64)	-	nn.fs.patch_File::SetSize__replace_1070

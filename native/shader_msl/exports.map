@@ -1,0 +1,1 @@
+LUSTRE_SHADER_MSL_1 { global: lm_*; local: *; };

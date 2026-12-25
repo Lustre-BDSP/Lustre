@@ -1,0 +1,66 @@
+# save: after_05_starter.bin
+# Forms of the battle's first moment: Zacian with the Rusted Sword and Zamazenta with the Rusted Shield in their crowned forms, Iron Head as Behemoth Blade,
+# the item cannot be knocked off; Xerneas in its Active Mode. The party gets form and move back.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 888 80 0
+partyswap 1 2
+holditem 1 1103
+setmoves 1 442 150 812
+givepoke 716 100 0
+partyswap 2 3
+trainerbattle GINGAM_01
+enemypoke 889 80 1104
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+assert mega form 0 888 1
+assert mega type 0 888 17 8
+assert mega form 1 889 1
+assert mega type 1 889 1 8
+assert mega pp 0 888 781 5
+assert probe form_entry_888 1
+assert probe form_entry_889 1
+ff 1
+wait 1
+shot entry_crowned
+ff 4
+mega foe 282
+mega turn 781
+assert mega item 0 888 1103
+assert mega pp 0 888 781 4
+mega foe 150
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega front 0 716
+assert mega form 0 716 1
+ff 1
+wait 1
+shot entry_xerneas
+ff 4
+mega set 1 889 hp 1
+mega turn 57 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+assert idle
+assert party 3
+assert partymove 1 442
+assert partymove 1 781 no
+assert mega nolines 0
+quit

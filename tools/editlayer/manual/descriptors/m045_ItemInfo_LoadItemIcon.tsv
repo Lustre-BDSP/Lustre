@@ -1,0 +1,1 @@
+wrap_call	Dpr.Item.ItemInfo::LoadItemIcon(Int32,Action`1,Boolean,Boolean)	GetAtlasSprite#0/1	Dpr.Item.patch_ItemInfo_m045::LoadItemIcon__m045

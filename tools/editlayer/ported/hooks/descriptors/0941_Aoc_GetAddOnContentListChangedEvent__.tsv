@@ -1,0 +1,2 @@
+type	nn.aoc.Aoc	-	nn.aoc.patch_Aoc
+replace	nn.aoc.Aoc::GetAddOnContentListChangedEvent()	-	nn.aoc.patch_Aoc::GetAddOnContentListChangedEvent__replace_941

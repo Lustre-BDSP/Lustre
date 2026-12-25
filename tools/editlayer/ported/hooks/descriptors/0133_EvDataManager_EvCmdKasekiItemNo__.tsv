@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+entry	Dpr.EvScript.EvDataManager::EvCmdKasekiItemNo()	-	Dpr.EvScript.patch_EvDataManager::EvCmdKasekiItemNo__h0_133

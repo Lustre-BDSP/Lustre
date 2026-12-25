@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_UploadCommonDataAsync(UInt32,IntPtr,CppArray&,UInt64,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_UploadCommonDataAsync__replace_521

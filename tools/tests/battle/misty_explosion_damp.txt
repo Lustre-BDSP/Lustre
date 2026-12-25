@@ -1,0 +1,30 @@
+# save: after_05_starter.bin
+# Own Damp blocks the blast before either party takes damage.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 110 80 1
+partyswap 1 2
+setability 1 6
+setmoves 1 802
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+wait 2
+press A
+wait 36
+mega state
+assert probe misty_explosion_damp 1 1
+assert probe misty_explosion_self 0 0
+assert probe move_defender_reaction 0 0
+assert mega hurt 0 110 no
+assert mega hurt 1 815 no
+quit

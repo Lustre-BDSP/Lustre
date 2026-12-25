@@ -1,0 +1,2 @@
+type	Dpr.Contest.ContestViewSystem	-	Dpr.Contest.patch_ContestViewSystem
+store_value	Dpr.Contest.ContestViewSystem::UpdateSuspendSequenceSystem()	=m_keyDiffFrame#0/1	Dpr.Contest.patch_ContestViewSystem::UpdateSuspendSequenceSystem__h0_96

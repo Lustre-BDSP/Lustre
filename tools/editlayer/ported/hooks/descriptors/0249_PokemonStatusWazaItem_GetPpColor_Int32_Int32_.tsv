@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonStatusWazaItem	-	Dpr.UI.patch_PokemonStatusWazaItem
+check_divs	Dpr.UI.PokemonStatusWazaItem::GetPpColor(Int32,Int32)	all	Dpr.UI.patch_PokemonStatusWazaItem::-

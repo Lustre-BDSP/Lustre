@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::InitializeNexPlugin(UInt32)	-	NexPlugin.patch_Common::InitializeNexPlugin__replace_458

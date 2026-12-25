@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# Disguise: a substitute takes the hit before it, Mold Breaker goes through it, a one-hit knockout move and the own confused hit break it, and a move's other effect stays.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 778 80 0
+partyswap 1 2
+setmoves 1 164 150
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega seed 3
+mega turn 164
+mega foe 332
+mega turn 150
+assert mega form 0 778 0
+mega set 0 778 hp 100%
+mega set 1 202 ability 104
+mega foe 398
+mega turn 150
+mega set 0 778 hp 100%
+mega mark
+mega turn 150
+assert mega form 0 778 0
+assert mega lost 0 778 15 100
+mega set 1 202 ability 23
+mega set 0 778 hp 100%
+mega set 0 778 cure
+# Nuzzle: no damage, the paralysis stays
+mega foe 609
+mega mark
+mega turn 150
+assert mega form 0 778 1
+assert mega lost 0 778 11 13
+assert mega sick 0 778 1 yes
+assert mega nolines 0
+quit

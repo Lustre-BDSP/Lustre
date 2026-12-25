@@ -1,0 +1,17 @@
+# save: after_05_starter.bin
+# Into the game and to the save screen by touch alone: the title takes a tap anywhere, the menu's big Save panel is its R (1280x720).
+waitscene Title 120
+wait 6
+tap 640 400
+wait 4
+tap 640 400
+waitscene Field 120
+waitidle 120
+wait 1
+tap 1113 467
+wait 2
+shot touch_menu
+tap 1180 600
+wait 3
+shot touch_save_question
+quit

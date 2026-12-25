@@ -1,0 +1,2 @@
+type	Dpr.GMS.GMSSceneDataModel	-	Dpr.GMS.patch_GMSSceneDataModel
+wrap_call	Dpr.GMS.GMSSceneDataModel::Initialize(Transform)	.ctor:RenderTexture#0/1	Dpr.GMS.patch_GMSSceneDataModel::Initialize__h0_159

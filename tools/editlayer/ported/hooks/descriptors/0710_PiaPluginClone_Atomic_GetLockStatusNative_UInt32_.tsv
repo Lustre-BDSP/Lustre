@@ -1,0 +1,2 @@
+type	PiaPluginClone.Atomic	-	patch_PiaPluginClone_Atomic
+replace	PiaPluginClone.Atomic::GetLockStatusNative(UInt32)	-	patch_PiaPluginClone_Atomic::GetLockStatusNative__replace_710

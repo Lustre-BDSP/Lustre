@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Section_UseItem_Core	-	Dpr.Battle.Logic.patch_Section_UseItem_Core
+entry_skip	Dpr.Battle.Logic.Section_UseItem_Core::canUseEscapeItem()	-	Dpr.Battle.Logic.patch_Section_UseItem_Core::canUseEscapeItem__h0_62

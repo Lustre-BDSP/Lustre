@@ -1,0 +1,430 @@
+# Lustre feature list
+
+Everything Lustre adds to Pokémon Brilliant Diamond and Shining Pearl, in one place. The [README](../README.md) explains how to
+use the main features; this list is the complete inventory.
+
+**Nearly everything that changes the game is an option and starts at the original game's behaviour**; this list says which options start
+switched on. Settings live on the page they belong to and apply when you confirm "save these settings?". For one run, any setting can also be
+given on the command line (`--set <name>=<value>`).
+
+How options are marked here: **(BD/SP only)** - appears in Brilliant Diamond and Shining Pearl, but not in Luminescent Platinum, which has
+its own versions; **(Luminescent)** - for Luminescent Platinum only; **(Lustre)** - part of the name in the game: Lustre's own idea, not from another game or mod.
+
+[The app](#the-app) · [Start menu and saves](#start-menu-and-saves) · [Display](#display) · [Graphics](#graphics) · [Sound](#sound) ·
+[Controls](#controls-and-input) · [Quality of life](#quality-of-life) · [Gameplay options](#gameplay-options) · [Randomizer](#randomizer) ·
+[Mods](#mods) · [National Dex](#national-dex-add-on-for-luminescent-platinum) ·
+[Mega Evolution and Z-Moves](#mega-evolution-primal-reversion-and-battle-bond) · [Multiplayer](#multiplayer) ·
+[Mystery Gift](#mystery-gift-from-files)
+
+## The app
+
+- **One program.** The player is the only thing you run. On first start it converts your own dump (ExeFS + RomFS, decrypted,
+  update 1.3.0 applied) into a `data/` folder next to itself, then plays. `--prepare` does the same without a window, with exit
+  codes.
+- **The game's code is generated from your dump.** On first start Lustre generates the game's code from your own copy of the
+  game, checks it against known hashes, and applies Lustre's changes to it. Brilliant Diamond 1.3.0 and Shining Pearl 1.3.0
+  are accepted.
+- **A prepared game can move.** The setup page takes a file made on another computer with the same system and the same version of Lustre
+  (**I have a prepared file...**). `--prepare --for mac` makes a Mac's file on a PC.
+- **Portable.** On a PC everything Lustre writes stays in its own folder: the prepared game as one file in `data/`, saves, settings,
+  screenshots, logs. So Lustre needs a folder it can write to and says so when it is started from one it can't. On a Mac these
+  files are in the Library folder, under `Application Support/Lustre`.
+- **Updates keep everything:** saves, settings, mods and the prepared game ([how to update](../README.md#updating)). A damaged game file is noticed
+  at the start and made again.
+- **Systems:** Linux (`.tar.gz` or AppImage) and Windows with Vulkan. Windows is lightly tested. A Mac version follows.
+
+## Start menu and saves
+
+- **A start menu before the title screen:** one entry per game you have (Brilliant Diamond, Shining Pearl, and each game mod
+  such as Luminescent Platinum), with a save card for the highlighted game; **Mods** (with the National Dex import), **Characters** (when you
+  have a character pack), **Options** and **Quit**.
+- **Per game:** Start, Start automatically (skip the start menu next time), Randomizer, Import save, Restore backup, Export
+  save (to `saves/exported/<game> <date>/`), Delete save.
+- **Start menu: Shown / Skipped** - skipped starts the game played last at once.
+- **Saves are never lost:** a replaced or deleted save is moved to `earlier saves/` with the date and reason. Saves keep the
+  Switch's own format, so they move to and from a console's save tools unchanged. Each game and each mod played as a game has its
+  own saves.
+- **A lone backup is not overwritten unasked:** a start whose SaveData.bin is missing or holds no game while Backup.bin holds one
+  asks first: Restore the backup, or Start a new game (the backup copied to `earlier saves/` first). The original game starts a new
+  game that saves over the backup.
+- **Save backups** (option, off by default) - keeps copies of your last 5 saves and one for each of the last 7 days; restore one from the game's page in the start
+  menu.
+
+## Display
+
+| Setting | Choices |
+|---|---|
+| Display Mode | Windowed, Borderless Window, Full Screen |
+| Resolution | any your display offers |
+| Frame Rate | 30, 60, 120, 144, 165, 240, your monitor's rate, Unlimited (default). The game's 30 fps logic is adapted, so it plays correctly at any rate. |
+| V-Sync | On (default), Off |
+| HDR | Off (default), On. Linux with an HDR display (for example gamescope with HDR). Experimental. |
+| HDR Paper White | how bright white menus and text are in HDR (203 nits is standard) |
+| HDR Highlights | how bright the brightest colours get in HDR, or Off (kept at paper white) |
+| Brightness | brightens or darkens the 3D scenes' mid-tones; 0 (default) is the game as made, menus unchanged |
+| Reduce Flashing | Off (default), On: holds back sudden bright flashes (some move animations); fades are unchanged |
+| UI Area | 16:9 (default), or Full Width: menus and battles spread across a screen wider than 16:9 |
+
+The menus' 3D views (trainer card, summary, Pokédex, ...) render at your full resolution instead of a stretched 720p.
+
+## Graphics
+
+**Upscaling**
+
+| Setting | Choices |
+|---|---|
+| Render Scale | the quality modes: Native (100 %, the default and the original: no upscaler, the game's FXAA), Native AA (100 % through the upscaler, as anti-aliasing; FXAA then keeps only its colour grade), Ultra Quality (77%), Quality (67%), Balanced (59%), Performance (50%), Ultra Perf. (33%) - lower is faster, upscaled back to your resolution |
+| Upscaler | from Native AA down (greyed out at Native): Auto, then the upscalers your system runs (DLSS, FSR 4, FSR 3, FSR 2, XeSS, MetalFX, STP - see below), FSR 1, Bilinear; `settings.ini` also takes `point`. One that stops running (another GPU) falls back to the next. FSR 1, Bilinear and Point do no anti-aliasing: at Native AA Auto's choice runs instead |
+| FSR 4 Model | Full (default), or Lite (AMD's smaller, faster model, the one it gives the RX 6000 and mobile GPUs) - on Linux and Windows; on Windows a change applies at the next start (AMD's DLLs settle on a model when they load) |
+| Sharpness | sharpening of the upscaled picture (FSR 4 / 3 / 2), or Off |
+
+**Auto's order**: DLSS, FSR 4, FSR 3, FSR 2, XeSS, MetalFX, STP, FSR 1, Bilinear - the first that runs on the machine. Every
+upscaler works in every mode from Native AA down. DLSS and XeSS are given the quality mode of the render scale - DLSS: DLAA (Native
+AA), Quality (Ultra Quality and Quality: DLSS keeps the render inside its Quality range), Balanced, Performance, Ultra Performance;
+XeSS: AA, Ultra Quality Plus, Ultra Quality, Quality, Balanced, Ultra Performance. MetalFX, the FSRs and STP take the render scale as
+it is.
+
+`settings.ini`: `render_scale=1` (Native) | `native_aa` | `0.77` | `0.67` | `0.59` | `0.5` | `0.33`; `upscaler=auto` |
+`dlss` | `fsr4` | `fsr3` | `fsr2` | `xess` | `metalfx` | `stp` | `fsr1` | `bilinear` | `point`; `fsr4_model=full|lite`;
+`fsr4_sharpness=0..1`.
+
+What each platform offers (the rows hide what does not run on the machine):
+
+| Upscaler | Windows | Linux | Mac |
+|---|---|---|---|
+| DLSS (DLAA at Native AA) | Unity's DLSS on NVIDIA RTX GPUs (Vulkan) | Lustre's DLSS module on NVIDIA RTX GPUs - `dlss/` beside the game: `liblustre_dlss.so` built from `native/lustre_dlss` with NVIDIA's DLSS SDK, plus NVIDIA's `libnvidia-ngx-dlss.so`; neither is in the repository or a release (NVIDIA's licence) | - |
+| FSR 4 (Full / Lite, sharpness) | AMD GPUs FSR 4 supports (Lustre's plugin, Vulkan; AMD's DLLs loaded as they are, Lite chosen by the plugin's answer to their GPU question) | the same, through ffx-vk-linux | - |
+| FSR 3, FSR 2 | AMD GPUs (Lustre's plugin) | AMD GPUs | - |
+| XeSS | Unity's XeSS (Vulkan; DP4a GPUs, best on Intel Arc) | - (Intel ships no Linux library) | - |
+| MetalFX | - | - | Unity's MetalFX |
+| STP | Unity's STP | Unity's STP | Unity's STP |
+| FSR 1, Bilinear | upscaling only | upscaling only | upscaling only |
+
+DLSS and XeSS have not been tested with this version: there was no NVIDIA or Intel graphics card to test on.
+
+FSR 4 runs on the AMD GPUs AMD's FSR 4 supports - RX 9000, RX 7000, RX 6000 and select mobile GPUs such as the Radeon 800M (the
+Lite model is for the RX 6000 and mobile GPUs); other AMD GPUs get FSR 3 and 2. On NVIDIA and Intel GPUs Lustre's FSR does not
+start (its plugin makes the Vulkan device for AMD's runtime only). AMD's FidelityFX files come with Lustre in `fsr4/`, on Windows and
+Linux alike; Windows also needs the Microsoft Visual C++ 2015-2022 Redistributable (x64), which AMD's DLLs are built with.
+
+Battles are drawn with a stack of cameras: Lustre's FSR and Linux DLSS jitter the whole stack themselves; Unity's DLSS, XeSS and
+STP get no jitter there (URP jitters only cameras without a stack), so they smooth battles less than the field.
+
+**Quality**
+
+| Setting | Choices |
+|---|---|
+| Shadow Quality | Original (default), High (sharper, smoother), Ultra (also softer edges away from objects) |
+| Shadow Distance | x1 (default), x1.5, x2: how far shadows are drawn, times the game's own distance for each place |
+| Mirror Reflections | Original (default), High: mirror-like floors and water at the 3D view's resolution |
+| Texture Filtering | Original (default), Trilinear, 4x, 8x, 16x anisotropic: sharper textures on slanted ground |
+| Water Reflections | Off (default), Subtle (like real water, mostly at low angles), Clear (the scenery plainly mirrored) |
+| Water Quality | Original (default), Realistic (clear shallows, darker deep water, reflections at low angles, sun glints) |
+
+**Effects** - all on, as in the original; each can be turned off: Anti-Aliasing (FXAA), Bloom (Off keeps the fog), Depth of Field (Off keeps the
+haze and blurred menu backgrounds), and the move-animation effects Radial Blur, Chromatic Aberration, Feedback Blur, Color Effects (sepia,
+inverted colours ...) and Screen Tint.
+
+**Photo Mode** (off by default) - in battles: F8 or hold the right stick; the sticks move the camera, A takes a photo, B goes back.
+
+**Field Camera** (on the Controls page) - Original (default), Free, or Free + wide. Free: turn it with the right stick, the middle mouse button or
+two fingers on a touch screen; zoom with the wheel or a pinch; R3 / H / double tap resets.
+
+## Sound
+
+| Setting | Choices |
+|---|---|
+| Sound Output | On Linux, choose ALSA (default) or direct PulseAudio for the next launch. ALSA lets Wwise reconnect to the sound server after a stream loss. Direct PulseAudio can crash when a stream drops. The option warns you if no ALSA plugin can connect and the game falls back to PulseAudio. |
+
+## Controls and input
+
+- **Keyboard** - every key can be rebound (two keys per action) under Options > Controls > Keyboard Keys.
+- **Controllers** - Xbox, PlayStation, Nintendo and other controllers, all through SDL: plug them in and out
+  while playing, several at once, with rumble. Lustre brings SDL3 on Windows and the Mac and uses the system's SDL3 or SDL2 on Linux. If SDL
+  cannot be loaded on Windows, Xbox controllers still work through XInput. No motion controls. Buttons can be rebound under
+  Controller Buttons.
+- **Button Layout** - Switch positions (the button in the Switch's spot), Xbox labels (the button with the same letter), or
+  Custom.
+- **Button Prompts** - the buttons the on-screen help shows: Switch (default), Xbox, PlayStation, Keyboard, or Auto (follows the keyboard or
+  controller you used last).
+- **Mouse** - in menus, messages and battles: left click = A (or the clicked hint), right click = B, wheel = up / down, hovering
+  selects. In the options a click on an arrow or a value changes it. In the overworld: click the ground to walk there (hold to keep
+  steering), click a person, sign or water to walk up and interact, hold the right button to run. The mouse works as the touch screen for the Pokétch, the fossil dig and the badge case.
+- **Touch screens** - an on-screen stick and buttons in the overworld; menus and battles are tapped
+  directly. Minimal mode (☰) hides the controls: tap to walk and talk, ☰ opens a menu with the other buttons. Swipe sideways to
+  turn pages in windows with pages.
+- **Text entry** - an on-screen keyboard you can type into (Enter = OK, Esc = cancel, Ctrl+V pastes), or use with a controller or
+  the mouse.
+- **Fast-forward** - a key (Tab, or clicking the left stick) with a **>> 4x** badge; Fast-Forward Speed 2x, 3x, 4x
+  (default), 6x or 8x; Fast-Forward Key: Toggle (default) or Hold. The higher your frame rate, the closer you get to the full speed. Contests, Poffin cooking and movies always run at normal speed.
+- **Automatic fast-forward** (option) - Key only, In battles, or Battles + text (not in contests or movies).
+- **X menu** - adds Multiplayer and Quit Game (quitting waits for a save in progress).
+
+## Quality of life
+
+On the Options window's Game and Controls pages, all off by default:
+
+| Option | What it does |
+|---|---|
+| Instant text | text appears a whole line at a time; contests and timed scenes keep their pace |
+| Auto-advance text | messages move on by themselves after a pause (Fast / Normal / Slow); a press still moves on at once |
+| Running | Hold B (default) or Always: run without holding B, hold B to walk; the bike, surfing and ice work as before |
+| Soft reset | L + R + − + + (keyboard Ctrl + R) restarts the game and loads your save, without the opening |
+| Save backups | see [Start menu and saves](#start-menu-and-saves) |
+| Battle camera fix | the camera no longer cuts back to its default view after each move (Luminescent Platinum's fix) |
+| Luminescent buttons | Pokétch on +, registered items on Y; Y no longer opens the Union Room question |
+| Two-button Pokétch | ZL (keyboard Q) goes to the previous app; in the field ZL no longer acts as A; Pokémon apps show colours |
+
+In the start menu under Options, and in game under Options > Extras:
+
+| Option | Default | What it does |
+|---|---|---|
+| EXP Share (BD/SP only) | On, as in the original | Off: only the Pokémon that battled get Exp. Points |
+| Reusable TMs (BD/SP only) | Off | a TM stays in your Bag when you use it |
+| Reusable Rare Candies (BD/SP only) | Off | a Rare Candy stays in your Bag when you use it |
+| Remember and rename (BD/SP only) | Off | a Pokémon in your party can remember moves and get a new name from its menu |
+| Infinite Repel (BD/SP only) | Off | weak wild Pokémon stay away all the time |
+| IVs and EVs in the Box (BD/SP only) | Off | as numbers instead of the Judge's words |
+| Hidden Power's real type (BD/SP only) | Off | Hidden Power is shown with its real type |
+| Bike music (BD/SP only) | On, as in the original | Off: the area's music plays on |
+| Bump sound on people (BD/SP only) | Off | walking into a person sounds like walking into a wall |
+| Fit big Pokémon (Lustre) (Luminescent) | **On** | the battle camera moves back while a very large battler, such as Wailord or Dondozo, is cut off or fills the picture |
+| No clock penalty (BD/SP only) | Off | berries, the lottery and other daily events go on after the clock is changed |
+
+## Gameplay options
+
+In the start menu under Options, and in game under Options > Extras. All off by default.
+
+**Difficulty**
+
+- **Level cap** (BD/SP only) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
+- **Only Double Battles** (BD/SP only) - every Trainer battle.
+- **No running away** (BD/SP only) - from wild Pokémon; escape items and moves like Roar don't help either.
+- **No level catch penalty** (BD/SP only) - a wild Pokémon above your Pokémon's level is no harder to catch.
+- **No levels mode** - stats follow your badges instead of levels (level 6 up to 53 with eight badges); levels still count for moves and
+  evolution.
+
+**Nuzlocke** - turn on **Nuzlocke**; its rules then appear:
+
+| Rule | Choices (the first is the default) |
+|---|---|
+| A fainted Pokémon | Boxed, Released |
+| First one in each area | On, Off |
+| An area is | A named place, A map |
+| Dupes clause | Evolution line, Species, Off |
+| Shiny clause | On, Off |
+| Nicknames | Always, Ask, Off |
+| A whiteout | Ends the run, Continues |
+| Items in battle | Any, No healing, One healing, Balls only |
+| Pokémon Centers | Any, Once per town, None |
+| Hard level cap | Off, On |
+| Set battle style | Off, On |
+
+**Encounters and shinies**
+
+- **Poké Radar perfect IVs** (BD/SP only) - a chain of 20 gives one perfect IV, and one more for every 20 up to 100.
+- **Shiny look Underground** (BD/SP only) - shiny Pokémon in the Underground's hideaways look shiny before the battle.
+- **Shiny odds** (BD/SP only) - 1 in 4096 (default), 2048, 1024 or 512.
+- **Statue types (Lustre)** (Luminescent) - Secret Base statues bring more Pokémon of their types to the hideaways, with Brilliant Diamond's
+  rates, on top of the mod's even draw. Which Pokémon can appear, and how many, stays the mod's.
+- **Visible wild Pokémon** - With random ones, or Only these: wild Pokémon walk about in grass and water. **Visible at once**: 1-8 (4 by default).
+  **Pokémon that chase you**: 0-100 % (25 % by default).
+
+**Alpha Pokémon (Lustre)** - rarely, a wild Pokémon is much bigger and has glowing red eyes, three perfect IVs, a higher level and a move
+from an egg or a tutor (a TM for species with neither).
+
+- About one in 60 of the visible wild ones, which then chases you. With Visible wild Pokémon off: one in 100 encounters in grass and
+  water. Either way one in 100 on the hook of any rod.
+- Never legendary, Great Marsh, Poké Radar, scripted or gift Pokémon.
+- Caught, it keeps its size in battle and as a follower, its IVs and its move; the red eyes are gone. The summary shows an Alpha Mark, which
+  goes along through Boxes, trades and exported saves (the original game shows an ordinary Pokémon).
+- A few Pokémon whose eyes are part of the body's picture, such as Zubat, only get bigger.
+- Its appearance sounds come from a National Dex made with Legends: Z-A or Legends: Arceus; without them it only cries.
+
+**Livelier Pokémon (Lustre)** - the Pokémon walking with you looks around, eats, rests and falls asleep when you stand still, reacts to you by
+its friendship and health, and hops down ledges after you.
+
+- Visible wild Pokémon do the same. Most sleep at night, Ghost and Dark types and other night owls by day. A sleeping one notices nobody;
+  touch it and its battle starts.
+- Encounters, scripts and link play stay as they are. A National Dex adds the newer games' motions.
+
+**Cheats** (in game only, for the session, never saved) - No random encounters, Every ball catches, Wild Pokémon are shiny, Catch trainers'
+Pokémon, Add money (up to 999,999 in all).
+
+## Randomizer
+
+Start menu → a game → Randomizer; works with the base games, Luminescent Platinum and the National Dex.
+
+- Wild Pokémon: globally, per area, or off; how far species may stray (close, loose, wild, anything, custom range); keep
+  evolution stages; legendaries in the wild.
+- Starters (off, first stage, any), static encounters, gift Pokémon.
+- Levels: wild and trainer levels from −50 % to +100 %, and the level from which Pokémon are fully evolved (30-60).
+- Reshuffle draws a new seed. The settings and seed belong to the save; in multiplayer everyone uses the host's.
+
+## Mods
+
+- **Adding** - start menu → Mods → Add a mod: an archive (`.zip`, `.7z`, `.rar`, `.tar`) or a folder with `romfs/` (and maybe
+  `exefs/`), converted once when added. Without a file picker, put it in `mods/` next to the game.
+- **Managing** - on / off per mod, load order for data mods, use a data mod with another game, delete.
+- **Luminescent Platinum 2.2F** - recognised and run natively (its code is never run), as a game of its own with its own saves.
+- **Reformed Platinum** and **Coronet Platinum** - games of their own on top of Luminescent Platinum.
+- **Dechibified Platinum** - full-size character models; furniture and doorways raised to match; its character packs fill the
+  Characters page (choose which character takes each outfit slot, with a turning 3D preview).
+- **Data mods** - romfs-only mods; Lustre suggests which game a mod belongs to. Code mods other than Luminescent Platinum's are
+  used for their data only ("code left out").
+
+## National Dex (add-on for Luminescent Platinum)
+
+Off until you import it. Lustre makes it from your own copies of other Pokémon games.
+[Which game adds what](../README.md#national-dex) · [Import guide](NATIONAL_DEX.md)
+
+**What it brings**
+
+- Up to all 1,025 species with regional forms, the newer generations' moves and abilities, cries, icons and a rebalance.
+- Later Pokémon in the wild and the Grand Underground, later fossils, and the later games' ways to evolve, with their items.
+- [Items that change a form](NATIONAL_DEX.md#items-that-change-a-form), such as the Reveal Glass, and
+  [fused Pokémon](NATIONAL_DEX.md#fused-pokémon) (Kyurem, Necrozma, Calyrex). Take fused Pokémon apart before you move a save to a Switch.
+- Pokédex pages for each form, models of their own for females that look different, and extra animations from the games you add.
+
+**Its options**
+
+- **Trade evolutions** - Luminescent's way (default: by level or item) or By trading.
+- **Palafin evolution** - Level 38 (default), or Level 38, together: only while another player is in your session.
+- **Distortion rifts per day** - 6 by default; 3, 9, 12 or Off. Once you are Champion, tears open in the air across Sinnoh, a new set every day.
+  - Nothing tells you where. Professor Rowan in Sandgem Town gives you the Griseous Flute; with it Giratina opens or closes a tear, and you
+    can step through into the Distortion World.
+  - One Pokémon waits there: a legendary or mythical Pokémon or Ultra Beast, a Paradox Pokémon, or a fully evolved Pokémon with high potential.
+    Paradox Pokémon are found only here.
+  - The tear of a legendary or a Paradox Pokémon stays open, so you can meet it again; the others close after one battle, and a new one
+    opens elsewhere. Legendaries you have not caught yet come first. A Pokémon whose forms need an item, such as Kyurem, hands it over once.
+  - Rifts are each player's own, also in a multiplayer session.
+- **Remember folders (Lustre)** (Lustre extension, on by default, National Dex page): the dump folders of a finished import
+  stay in this computer's settings, so a newer Lustre can update an older National Dex at start. **Forget saved folders**
+  removes them. See [Remembered dump folders](NATIONAL_DEX.md#remembered-dump-folders-lustre-extension).
+- **Pokémon HOME colors** is off by default. On, Pokémon No. 1 to 493 use colours fitted to Pokémon HOME, like
+  the imported Pokémon. Restart the game after changing it.
+
+**Terastallization**
+
+- **Terastallization preview** is off by default. Choose Primary type or one type for your Pokémon. With Mega Evolution enabled and Scarlet or Violet media
+  installed, try it in offline single battles: press **R** in the move list, once per battle. There is no Tera Orb: nothing has to be found,
+  and nothing has to be recharged at a Pokémon Center as in Scarlet and Violet. The preview leaves saved Pokémon unchanged. Native Terapagos can Terastallize.
+  Ogerpon uses the Tera type of its current mask. Update National Dex to install all four active mask forms.
+  Pokémon transformed into Ogerpon or Terapagos and Pokémon eligible for a competing transformation are excluded. As in Violet, a move of the Tera type has at
+  least 60 power; multi-hit moves, moves with raised priority and moves whose power varies keep their own. As in Violet,
+  type-changing moves (Soak, Reflect Type, Conversion, Forest's Curse, Trick-or-Treat, and Burn Up's or
+  Double Shock's type loss) fail on a Terastallized Pokémon. Limits:
+  - Only your Pokémon can Terastallize. Opponents never do.
+  - **Short** (Transformation animations) plays the end of Violet's activation scene: your trainer throws the orb in
+    Violet's own close shot, then on the battle camera the orb's burst, the crystal and its shattering, and the crown's
+    appear effects. **Off** changes the form at once.
+  - When a Terastallized Pokémon faints, the imported timeline controls the crown fade, flash, sparks and falling
+    crystal fragments. **Newer move look (Lustre)** adds the star filter where the timeline calls for it.
+    **Full** also uses the imported camera, collapse and trainer reaction. It uses the Pokémon’s own ball
+    for the return when there’s a matching model and the required effects are installed. Otherwise the base
+    game handles the return. **Short** and **Off** keep the base game’s faint animation and recall.
+- Dynamax remains unavailable.
+
+## Mega Evolution, Primal Reversion and Battle Bond
+
+This group also has Ultra Burst, Z-Moves and the options for how these scenes look.
+
+**This is a proof of concept.** The transformations work, but the game has not been balanced for them. Most of the items have no place in the
+story yet, so for now they are simply in your Bag:
+
+| Item | For | Where to get it today |
+|---|---|---|
+| Mega Ring | Mega Evolution | Fantina, Hearthome Gym |
+| Z-Power Ring | Z-Moves, Ultra Burst | in your Bag from the start (Key Items) |
+| Gengarite | Mega Gengar | Fantina, together with the Ring |
+| none: the move Dragon Ascent | Mega Rayquaza | - |
+| all other Mega Stones | their Pokémon | in your Bag from the start (Mega Stones pocket) |
+| Red Orb, Blue Orb | Primal Groudon, Primal Kyogre | in your Bag from the start (Mega Stones pocket) |
+| Z-Crystals, Ultranecrozium Z | Z-Moves, Ultra Necrozma | in your Bag from the start (Z-Crystals pocket) |
+| none: a type chosen in the options | Terastallization | - |
+
+The items come with a National Dex that has Mega Evolution, once, in a new game and in a save you already have. An item you have anywhere (in the
+Bag, held by a Pokémon in your party, in the Boxes or in the Day Care) is not given again; a later import that knows more stones adds only
+those. They fill two pockets of their own, **Mega Stones** and **Z-Crystals**. If you play without the National Dex, the pockets and the items are
+not shown; your save keeps them, and they are back when the National Dex is. Before you move a save to a Switch, take the stones and crystals
+off your Pokémon: a Switch without them does not know these items.
+
+Places in the story for them, trainers that use them and the balance are on the [roadmap](ROADMAP.md). Help is very welcome.
+
+In Luminescent Platinum, open **Mods → National Dex** and include **Let's Go** in your [import](NATIONAL_DEX.md).
+Add **Legends Z-A** for the expanded forms, models and transformation effects. Include **Ultra Sun** or **Ultra Moon** for Z-Moves,
+Ultra Burst, Ash-Greninja, the Battle Bond water sequence and the three Primal weather effects. Import all your sources together.
+Then turn on **Mega Evolution** in the game options. It starts off.
+
+- **Get the Mega Ring.** Defeat Fantina in Hearthome Gym to receive the Ring and Gengarite. If you already have
+  the Relic Badge, talk to her again. She gives them only with the National Dex, whether or not the option is on.
+- **Choose a move.** Give a compatible Pokémon its Mega Stone. In battle, a bar above the moves shows what the Pokémon can do. Press **R**, or
+  click or tap the bar, before choosing a move. Press again to cancel. Rayquaza needs Dragon Ascent instead of a stone.
+  Each trainer gets one Mega Evolution per battle. Switching keeps the form. Fainting or finishing the battle restores
+  the original form. Wild Pokémon never Mega Evolve.
+- **Opposing trainers** Mega Evolve whenever they can, but Luminescent Platinum gives none of them a Mega Stone. That leaves
+  Champion Cynthia's teams at level 100 with a Rayquaza that knows Dragon Ascent. Computer-controlled trainers never use Z-Moves.
+  Other players in link battles can use both.
+- **Primal Reversion** happens on entry for Kyogre holding the Blue Orb and Groudon holding the Red Orb.
+  It leaves your Mega Evolution available. Heavy rain, extremely harsh sunlight and strong winds have separate field effects.
+- **Ultra Burst** - a Necrozma fused with Solgaleo or Lunala that holds Ultranecrozium Z becomes Ultra Necrozma: press **R** in the move list, as
+  for Mega Evolution. It can then use its own Z-Move.
+- **Battle Bond** activates when a bonded Greninja knocks out an opponent and the battle continues.
+  Ash-Greninja's Water Shuriken strikes three times at 20 power per hit. The change lasts through switching.
+  Fainting ends it, and reviving Greninja does not give it another transformation. Before Battle Bond activates,
+  a bonded Greninja holding Greninjite can Mega Evolve instead.
+- **Battle Bond Greninja** is an optional Lustre addition, on by default once Mega Evolution is on. It does not appear in a multiplayer session. Once you have the Mega Ring, check Route 226
+  from 8 pm to 4 am. On one day in seven on average, a message announces Greninja. Surf up to the sea rock and
+  press **A**. This level 36 Greninja can be shiny. If you flee or knock it out, another day can bring it back.
+  You can catch it once per save. Trading for one does not use up the encounter.
+- **Z-Moves** use a compatible move, a held Z-Crystal and the Z-Power Ring. The import needs Let's Go and a complete Ultra Sun or
+  Ultra Moon. Each trainer can spend Z-Power once per battle.
+  Z-Growl raises Defense by one stage and Z-Splash raises Attack by three. Both keep the original move slot.
+  Every damaging signature Z-Move can be used, with its Ultra Sun effect: Guardian of Alola takes three quarters of the
+  target's HP, Genesis Supernova sets Psychic Terrain, Splintered Stormshards clears terrain. Extreme Evoboost (Eevee
+  holding Eeveium Z, from Last Resort) raises all five stats by two stages. Each signature Z-Move plays its own Ultra Sun
+  scene, including Extreme Evoboost and the separate Lycanroc, Necrozma and Kommo-o variants. Some special status
+  effects are still in development.
+- **More Z-Moves (Lustre)** is an optional Lustre addition, off by default. Damaging moves from after Ultra Sun become
+  their type's Z-Move. The import works out their power from Ultra Sun's own moves of the same power. Status moves
+  without a Z effect in Ultra Sun, and moves whose Ultra Sun counterparts disagree, stay without one.
+- Under **Transformation animations**, choose **Full** (default), **Short** or **Off**. Off changes the form immediately.
+  Turning off battle effects also skips the sequence.
+- **Fit Mega scenes (Lustre)** is off by default. The short Mega Evolution scene keeps the field camera and its
+  shakes. The full reveal uses the imported camera movement. Turn the option on to frame the shell in the short scene,
+  fit the new form during the full Mega reveal and adjust the field view after Mega Evolution or Primal Reversion.
+- **Newer move look (Lustre)** is **on by default**, because these moves have no look of
+  their own in this game. Scarlet and Violet move effects and Tera crowns get Violet's bloom and tone curve, and Legends
+  Arceus move effects get Arceus's glow and highlight roll-off; off gives them this game's bloom. Other frames keep this game's bloom either way.
+- **Z-A scene glow (Lustre)** is off by default. It gives Mega Evolution and Primal Reversion scenes from Legends Z-A that game's glow.
+- **Mixed gimmicks (Lustre)** is off by default. Normally a Pokémon that Mega Evolved, holds a Mega Stone, orb or Z-Crystal, or
+  Terastallized uses no other of them. With the option on, one Pokémon can use more than one; each is still once per battle.
+  The bar above the moves then shows a symbol for each. **R** goes to the next one, and a click or a tap on a symbol takes that one.
+- **Gen 9 Illuminate** is off by default and works without Mega Evolution. On, the Ability Illuminate also keeps accuracy from falling and ignores
+  higher evasiveness, as in the newest games.
+- **Link battles** lock the Mega Evolution rule for the session.
+  Each trainer needs their own Mega Ring, and for Z-Moves their own Z-Power Ring. Each game reports to the host which of them its trainer has.
+  A modified client can misreport ownership, so play with people you trust. See [multiplayer security](MULTIPLAYER_SECURITY.md).
+
+## Multiplayer
+
+- X menu → Multiplayer, with four pages:
+  - **Host** - session name, port, password, shown on the LAN or hidden, 2-16 players, Cheats allowed or not (default), Boosts allowed (default) or not
+    (better shiny odds, Poké Radar IVs), join code.
+  - **Join** - code and password, or a session on the LAN.
+  - **Players** - answer invites, mute a player's chat, players you allowed or blocked.
+  - **Profiles** - up to 10 host setups.
+- The Join page keeps the sessions you joined, favourites first: join again without a new code, even after the host has started a new
+  session. **Remember password** (off by default) keeps the password. The page tells you when somebody else is at that address.
+- First-time joiners wait for the host's Allow / Deny / Block; the answer is remembered.
+- Together: see each other in the region, with outfits and partner Pokémon, and on the Town Map, chat (T), trade and battle (single or double) by
+  talking to another player, and the game's own link features - Union Room, link battles, the Colosseum, the Underground and secret bases, contests.
+- Everyone needs the same version of Lustre, the same mods and the host's rules. Brilliant Diamond and Shining Pearl play together. Friends may have
+  made their National Dex from different games: Lustre compares the teams before a battle and names the Pokémon that don't match.
+- Everyone plays with the host's randomizer until the session ends.
+- Encrypted connections; each host is identified by its own key. Internet play needs the host's port reachable (port
+  forwarding); there is no list of internet sessions.
+
+## Mystery Gift from files
+
+Wonder card files (`.wb8`) in `gifts/` are received through the game's Mystery Gift → Get via Internet.

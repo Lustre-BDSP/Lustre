@@ -1,0 +1,2 @@
+type	PiaPluginClone.Clock	-	patch_PiaPluginClone_Clock
+replace	PiaPluginClone.Clock::GetClockNative(UInt64&)	-	patch_PiaPluginClone_Clock::GetClockNative__replace_711

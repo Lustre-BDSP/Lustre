@@ -1,0 +1,2 @@
+# replaces ported 0335_ZukanHabitatWindow_OnCellChanged_Cell_Boolean_
+wrap_call	Dpr.UI.ZukanHabitatWindow::OnCellChanged(Cell,Boolean)	set_position#0/1	Dpr.UI.patch_ZukanHabitatWindow_m130::Position__m130

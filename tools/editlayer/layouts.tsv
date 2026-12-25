@@ -1,0 +1,9 @@
+# layout <type> <field=offset;...[;size=N]> - : graft patch `layout` (declarations only) - struct layouts the generator gave otherwise
+# than the shipped game. Offsets are interface facts of the shipped binary (batch 9 editlayer_notes (e), dirty verifier 2026-12-05).
+# Nintendo.MessageStudio.Lib.LMSFlowNodeData: size 0x18, the union views Entry / Message / Branch / Event / Jump all at 8 (the
+# generator: Entry 16, Event 32, Jump 48); LMSFlowEntry / Event / Jump explicit with their ushort[] Reserved at 8 (sequential, CoreCLR
+# puts the reference first and the outer overlap at 8 fails to load: TypeLoadException) - the three references overlap only each other
+layout	Nintendo.MessageStudio.Lib.LMSFlowEntry	NextNodeIndex=0;Reserved=8	-
+layout	Nintendo.MessageStudio.Lib.LMSFlowEvent	NextNodeIndex=0;EventID=2;Reserved=8	-
+layout	Nintendo.MessageStudio.Lib.LMSFlowJump	NextNodeIndex=0;FileIndex=2;Reserved=8	-
+layout	Nintendo.MessageStudio.Lib.LMSFlowNodeData	NodeType=0;ParamType=1;Reserved=2;ParamValue=4;Rawdata0=8;Rawdata1=10;Rawdata2=12;Rawdata3=14;Entry=8;Message=8;Branch=8;Event=8;Jump=8	-

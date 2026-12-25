@@ -1,0 +1,2 @@
+wrap_call	Dpr.UI.PoketchAppColorChanger::OnSizeChanged(Boolean)	set_position#0/1	Dpr.UI.patch_PoketchAppColorChanger_m177::Knob__m177
+wrap_call	Dpr.UI.PoketchAppColorChanger::SetColorType(POKETCH_COLOR)	set_position#0/1	Dpr.UI.patch_PoketchAppColorChanger_m177::Knob__m177

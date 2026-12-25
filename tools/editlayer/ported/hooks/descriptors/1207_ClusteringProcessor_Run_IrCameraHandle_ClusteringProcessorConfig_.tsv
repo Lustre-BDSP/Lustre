@@ -1,0 +1,2 @@
+type	nn.irsensor.ClusteringProcessor	-	nn.irsensor.patch_ClusteringProcessor
+replace	nn.irsensor.ClusteringProcessor::Run(IrCameraHandle,ClusteringProcessorConfig)	-	nn.irsensor.patch_ClusteringProcessor::Run__replace_1207

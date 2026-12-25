@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::DispatchNative()	-	patch_PiaPlugin::DispatchNative__replace_674

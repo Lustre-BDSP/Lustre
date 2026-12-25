@@ -1,0 +1,90 @@
+# save: after_05_starter.bin
+# Kyurem caught behind its tear gives the DNA Splicers, once; in the box it goes with the shiny odds of the game; the second time nothing
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+gameoption cheat.catch 1
+giveitem 4 20
+givepoke 448 100 0
+partyswap 1 2
+rift champion
+rift item 1
+warp R208
+waitzone R208 120
+waitidle 120
+tp 439 721
+rift at 0 -1 646 0 3 open
+wait 1.5
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+stick L 0 1 1.7
+waitbattle 60
+wait 20
+logwild
+press X
+advance 200
+waitfield 200
+wait 3
+shot gift1
+advance 30
+waitidle 60
+wait 2
+assert rift over 1
+assert rift given 1
+assert probe rift_items 1 1
+assert item 628 1
+assert party 3
+assert item 628 1
+tp 19 20
+wait 0.3
+stick L 0 -1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Yes timeout=12
+wait 0.6
+press A
+waitzone R208 60
+waitidle 60
+wait 4
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+stick L 0 1 1.7
+waitbattle 60
+wait 20
+logwild
+press X
+advance 200
+waitfield 200
+wait 3
+shot gift2
+advance 30
+waitidle 60
+wait 2
+assert rift over 1
+assert rift given 1
+assert probe rift_items 1 1
+assert item 628 1
+quit

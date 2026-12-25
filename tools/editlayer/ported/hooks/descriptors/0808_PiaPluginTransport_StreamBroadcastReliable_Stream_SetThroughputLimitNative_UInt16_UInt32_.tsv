@@ -1,0 +1,2 @@
+type	PiaPluginTransport.StreamBroadcastReliable	-	patch_PiaPluginTransport_StreamBroadcastReliable
+replace	PiaPluginTransport.StreamBroadcastReliable::Stream_SetThroughputLimitNative(UInt16,UInt32)	-	patch_PiaPluginTransport_StreamBroadcastReliable::Stream_SetThroughputLimitNative__replace_808

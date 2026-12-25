@@ -1,0 +1,17 @@
+# save: after_05_starter.bin
+# An ordinary save: written, nothing said. Start again without a save of your own: two in the party.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+warp R202
+waitzone R202 60
+waitidle 60
+givepoke 25 33 0
+saving no
+save 60
+saving no
+saving line no
+quit

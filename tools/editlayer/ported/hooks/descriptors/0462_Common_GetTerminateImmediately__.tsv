@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::GetTerminateImmediately()	-	NexPlugin.patch_Common::GetTerminateImmediately__replace_462

@@ -1,0 +1,2 @@
+type	nn.friends.AsyncContext	-	nn.friends.patch_AsyncContext
+replace	nn.friends.AsyncContext::Create()	-	nn.friends.patch_AsyncContext::Create__replace_978

@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Utility	-	NexPlugin.patch_Detail_Utility
+replace	NexPlugin.Detail.Utility::Utility_GetIntegerSettingsAsync(UInt32,IntPtr,UInt32,Int32)	-	NexPlugin.patch_Detail_Utility::Utility_GetIntegerSettingsAsync__replace_572

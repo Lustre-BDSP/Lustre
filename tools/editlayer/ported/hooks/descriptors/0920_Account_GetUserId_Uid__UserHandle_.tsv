@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::GetUserId(Uid&,UserHandle)	-	nn.account.patch_Account::GetUserId__replace_920

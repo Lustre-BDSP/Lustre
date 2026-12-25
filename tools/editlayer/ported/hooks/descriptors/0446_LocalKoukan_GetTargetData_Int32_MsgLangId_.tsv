@@ -1,0 +1,2 @@
+type	LocalKoukan	-	patch_LocalKoukan
+entry_skip	LocalKoukan::GetTargetData(Int32,MsgLangId)	-	patch_LocalKoukan::GetTargetData__h0_446

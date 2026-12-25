@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensor	-	nn.hid.patch_SixAxisSensor
+replace	nn.hid.SixAxisSensor::SetFusionParameters(SixAxisSensorHandle,Single,Single)	-	nn.hid.patch_SixAxisSensor::SetFusionParameters__replace_1156

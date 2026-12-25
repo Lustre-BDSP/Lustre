@@ -1,0 +1,127 @@
+# The game's PC and phone layer
+
+`Assets/Scripts/_Ours/PcPlatform`
+
+## (this folder)
+
+- `NicknameKeyboard.cs`: Asks the player for a Pokemon's nickname
+- `PcAccount.cs`: nn::account with one user (PcConfig), as a console whose launcher pre-selected that user (BDSP requires a startup user, so TryOpenPreselectedUser succeeds on the console)
+- `PcAlphas.cs`: Alpha Pokemon - rare, big, red-eyed wild Pokemon as in Legends
+- `PcAtlas.cs`: SpriteAtlas.GetSprite that also works from Unity 6.7 on
+- `PcAudioRecovery.cs`: Linux audio retry and local sound server tracking
+- `PcBackgroundAudio.cs`: what the sound does while the game window is not in front
+- `PcBindings.cs`: rebindable keyboard keys and controller buttons
+- `PcBoneTrace.cs`: (tests) bonetrace - each frame after animation, the local rotation of every bone of the battle's characters whose name holds ; at the end the biggest changes from one ...
+- `PcBuiltinLighting.cs`: the built-in pipeline's lighting variables under the Universal Render Pipeline
+- `PcBundleLog.cs`: which AssetBundles a run loads. settings.ini / --set bundle_log=1 logs every bundle the game's AssetManager loads, once, as "[PcPlatform] bundle
+- `PcButtonPrompts.cs`: button prompts that follow the device in use - Switch, Xbox, PlayStation or keyboard
+- `PcCameraOptions.cs`: the Field Camera option as a row of the Options window (Controls page)
+- `PcCharScale.cs`: the field characters' drawn size. settings.ini `player_scale = 0.9` / `npc_scale = 1.1` (0.5 .. 1.5, default 1 = as the models are)
+- `PcCharacterPreview.cs`: the start menu's Characters page shows the character being chosen as a turning 3D model
+- `PcCharacters.cs`: who wears which outfit - the protagonist's outfit slots filled with other characters
+- `PcControlsOptions.cs`: Options rows and pages for fast-forward and the key / button bindings
+- `PcDataWwise.cs`: The game's side of PcData: the prepared data's sounds for Wwise
+- `PcDisplay.cs`: display mode, resolution and frame rate, as the FIRST THREE rows of the in-game Options menu, + V-Sync as the fourth row (without it the screen tears visibly, e.g. in ...
+- `PcEditorServices.cs`: Editor services supplied to player-compiled game code
+- `PcEffectOptions.cs`: the game's eight image effects as On / Off rows of the Options window (Graphics page, after the upscaling rows)
+- `PcErr.cs`: nn::err, the error-viewer applet. On the console nn::err::ShowError* launches the error applet, which blocks the caller until the player closes it, then returns
+- `PcExitGuard.cs`: the Switch's "exit request handling section" for a PC player
+- `PcExtrasOptions.cs`: the game's options (PcGameOptions - Luminescent's extras for the unmodded game, the Nuzlocke rules) as rows of the game's own Options window, on their own page ...
+- `PcFieldOrbit.cs`: the Field Camera option (PcCameraOptions, Controls page
+- `PcFieldTrace.cs`: (tests) fieldtrace - the field characters at the start (name, grid, walk and idle clips, model scale) and, until the end, the frames each one turned on the spot (yaw ...
+- `PcFrameProfile.cs`: what a long frame spent its time on, from Unity's own profiler markers - for players where no profiler can be attached (2026-11-28: the Pixel 9's start-up had frames of ...
+- `PcFriends.cs`: nn::friends with no friends and no network
+- `PcFs.cs`: nn::fs on the host file system. Mount names map to host directories
+- `PcFsr4.cs`: AMD FSR 4 through Vulkan (Linux and Windows players) as one of URP's upscalers
+- `PcFurniture.cs`: furniture heights for full-size character models
+- `PcGameOptions.cs`: game options per game - Luminescent Platinum's extras for the unmodded game and the Nuzlocke rules
+- `PcGameSpeed.cs`: fast-forward. Backported from uDPRE (PcGameSpeed / PcGameSpeedBadge of its 0.5.15 player), reproduced as read from that build
+- `PcGcStress.cs`: a garbage-collector self-test for new platforms
+- `PcGiftFiles.cs`: Mystery Gift from files. Mystery Gift offline
+- `PcHid.cs`: nn::hid Npad on the PC. The emulated console has ONE controller
+- `PcHidMisc.cs`: the small nn::hid services around the one Pro Controller
+- `PcIlcaNet.cs`: (PC) Answers for the game's own network library
+- `PcImageEffects.cs`: the game's image effects (Bloom, DepthOfField, Fxaa, RadialBlur, ColorFilter, ChromaticAberration, FeedbackBlur, BtlvPfx - SmartPoint.Rendering / Dpr.Rendering ...
+- `PcInput.cs`: scripted controller input for automated editor play runs
+- `PcIntDiv.cs`: integer division with the Switch's results
+- `PcIrsensor.cs`: nn::irsensor (the Joy-Con (R) IR camera)
+- `PcLetterbox.cs`: black bands around a window's full-screen backdrop on a screen that is not 16:9
+- `PcLivelyField.cs`: livelier followers and visible wild Pokemon.; a Lustre extension (option "lively", off = the game's own behaviour)
+- `PcModsBundles.cs`: The game's side of PcMods: the bundles the data mods in use add (PcMods.AddedBundles) go into the game's asset manifest (Dpr.bin), which the game needs to find a bundle ...
+- `PcMouseButtons.cs`: The physical mouse's buttons for everything that reads them (menus, click-to-walk, the touch-screen games, the camera)
+- `PcMouseCursor.cs`: the mouse cursor. (the Switch game has no pointer)
+- `PcMouseHover.cs`: the pointer selecting what it is over, per window (see PcMouseUi)
+- `PcMouseTouch.cs`: the mouse as the touch screen. The game reads the Switch touch screen through Unity's Input.touchCount / Input.GetTouch (the Pokétch and its apps, the Underground fossil ...
+- `PcMouseUi.cs`: the mouse in menus, messages and battles
+- `PcMouseWalk.cs`: click-to-walk in the field. (the Switch game has no pointer in the field)
+- `PcMultiplayerOptions.cs`: the X menu's Multiplayer window - the game's Options window in a multiplayer mode, with its own pages
+- `PcNex.cs`: The PC's answers for the game-server plugin ("NEX"): those of a console that never has a network
+- `PcNgc.cs`: nn::ngc, the NG-word (profanity) filter
+- `PcNpcWalk.cs`: a walk for field characters whose model carries only a run
+- `PcNrbf.cs`: a reader + writer of the .NET binary serialization format (MS-NRBF, what BinaryFormatter writes)
+- `PcNsa.cs`: nn::account network-service-account (NSA) calls and nn::account::AsyncContext
+- `PcOe.cs`: nn::oe (the application's view of the console: desired language, active time, crash report, the China health-warning event)
+- `PcOptionsPages.cs`: PC: the options window in pages (Game / Sound / Display / Graphics / Controls) instead of one long list
+- `PcPhotoMode.cs`: the Photo Mode option (PcQualityOptions, Graphics page
+- `PcPia.cs` (80 kB): the Pia middleware's Unity plugin layer (PiaPlugin* natives and their glue, statically linked in main)
+- `PcPostOverflow.cs`: URP: keeps the picture's values above 1 through URP's post-processing
+- `PcPsoWarmup.cs`: shader / pipeline-state warm-up (Unity 6's GraphicsStateCollection)
+- `PcQolOptions.cs`: the quality-of-life options as rows of the game's Options window (Game and Controls pages)
+- `PcQualityOptions.cs`: the graphics quality rows of the Options window (Graphics page after the upscaling rows, before the image effects
+- `PcRenderScale.cs`: the render textures of the UI 3D views at the screen's pixel density (else the 3D models look blurred at 3840x2160, e.g. on the trainer card)
+- `PcRoamAI.cs`: The controller PcRoamWalking adds to each visible wild Pokemon: the Underground symbol's controller with the roaming states
+- `PcRoamFound.cs`: A wild Pokemon that has noticed the player and runs at them
+- `PcRoamState.cs`: What strolling and chasing share: standing still, the "lively" part, and which steps are allowed
+- `PcRoamWander.cs`: A wild Pokemon that strolls around its home and keeps an eye open for the player
+- `PcRoaming.cs`: wild Pokemon you can see on the overworld
+- `PcRuntime.cs`: .NET runtime settings the player needs before anything else runs
+- `PcSafeArea.cs`: the part of the screen the UI uses - clear of notches, camera holes and rounded corners - and at most 16:9 wide
+- `PcSaveBackups.cs`: rolling save backups (Options > Game > Save backups, PcQolOptions)
+- `PcSaveCheckpoint.cs`: automatic save checkpoints for play-testing
+- `PcSaveFiles.cs`: a game's save files for the start menu - import one, export it, delete it
+- `PcSaveNotice.cs`: what the player and the game are told of a save that is not written (PcSaveWriter)
+- `PcSaveVersions.cs`: saves of a newer Lustre. docs/UPDATES.md
+- `PcSaveWriter.cs`: one write of the game's save, from the lock to the last file
+- `PcSceneDump.cs`: tests: the field's drawn objects written to a file (PcTest `scenedump `)
+- `PcScreenAdjust.cs`: the Brightness and Reduce Flashing options (PcQualityOptions, Display page)
+- `PcShadowSettings.cs`: the game's shadow distance / resolution under the Universal Render Pipeline
+- `PcSixAxis.cs`: nn::hid six-axis sensor of the PC Pro Controller
+- `PcSleepBalloon.cs`: The game's "zzz" balloon just above the head of a sleeping wild Pokemon (PcLivelyField)
+- `PcSoftReset.cs`: soft reset + fast boot (Options > Game > Soft reset, PcQolOptions)
+- `PcSoundEnd.cs`: a wait for the end of a sound always ends
+- `PcSoundOptions.cs`: the Sound page's Sound Output row of the Options window (Linux players only)
+- `PcSpriteAtlasIndex.cs`: the sprite list of one SpriteAtlas. The atlases of this project are the shipped ones rebuilt as editor assets with the sprite packer off: each .spriteatlas lists its ...
+- `PcStartMenu.cs` (110 kB): the start menu - which game to play and the mods
+- `PcStartMenuWords.cs` (80 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcSwkbd.cs`: nn::swkbd (the system software keyboard applet) on the PC
+- `PcSystem.cs`: which system the game runs on. The game side of Lustre (everything under _Ours except Player/ and Wwise/, and the edit layer's hooks) is compiled ONCE, into the edit ...
+- `PcTest.cs` (270 kB): the automated-test side of the -pcinput scripts
+- `PcTestAlpha.cs`: -pcinput commands for Alpha Pokemon (PcAlphas)
+- `PcTestAlphaEyes.cs`: -pcinput command "alpha audit": do the eyes of every model turn red on a wild Alpha? By what is drawn, not by names
+- `PcTestClosing.cs`: The -pcinput steps for closing the game (PcClosing, PcExitGuard). closing stall Linux
+- `PcTestFusion.cs`: Tests of fused Pokemon (PcTest op "fusion", and "assert fusion"). fusion keep the party member's 344 save bytes, kept in a file of the test's own save folder fusion same ...
+- `PcTestLively.cs`: -pcinput commands for the livelier followers and visible wild Pokemon (PcLivelyField). : f (the follower), p (another player's) or w (the n-th visible wild Pokemon, 0 ...
+- `PcTestRift.cs`: -pcinput commands for the distortion rifts (NatDex.Rifts). rift champion the player is Champion rift at [form] [ivs] [open] one tear, that many cells from the player, in ...
+- `PcTestSettings.cs`: -pcinput commands for the options window by mouse and touch (PcMouseUi, PcMouseHover, PcOptionsPages)
+- `PcTestSpots.cs`: -pcinput command for Spinda's spots (Dpr.PatcheelPattern)
+- `PcTestTexts.cs`: The -pcinput step `setui texts` (PcTestSettings): the options window's texts measured with the game's own fonts
+- `PcTextInput.cs`: The keyboard window (uDPRE PcTextInput)
+- `PcTextureFiltering.cs`: the Texture Filtering option (PcQualityOptions
+- `PcTime.cs`: nn::time ClockSnapshot (208 bytes) for Dpr.NX.ClockSnapshot's game natives
+- `PcTouch.cs`: nn::hid touch screen. The emulated console is docked with a Pro Controller, so nothing touches the screen
+- `PcTouchControls.cs` (70 kB): touch controls for phones (and PC touch screens)
+- `PcUiCameraScale.cs`: a UI-parented camera's size follows its canvas scale
+- `PcUiGrab.cs`: Lustre, URP: a screen grab for UI/Blur on overlay UI (the Poketch Day-Care Checker / "Egg Monitor")
+- `PcUiOptions.cs`: the UI's two rows of the Options window
+- `PcUiRoot.cs`: keep the UIManager window roots at the screen centre (the Pokédex model view off by (320, 180))
+- `PcUpscaling.cs`: render scale and upscaler under the Universal Render Pipeline. settings.ini (or --set for one run): render_scale=|native_aa the 3D view's resolution as a share of the ...
+- `PcUpscalingOptions.cs`: render scale and upscaler as Options rows (after HDR)
+- `PcUrpCameraFeature.cs`: the renderer feature that runs PcUrpCameras' jobs (the game's camera command buffers under URP) and sets the built-in pipeline's shadow-caster bias
+- `PcUrpCameras.cs`: the game's camera command buffers under the Universal Render Pipeline
+- `PcVibration.cs`: nn::hid vibration. The emulated Pro Controller accepts vibration and drops it (a keyboard has no motor), but every query answers as the console
+- `PcVibrationFile.cs`: Reads and writes the console's vibration files (.bnvib), for the nn.hid.VibrationFile functions
+- `PcWater.cs`: the water options' run-time side (PcWaterOptions
+- `PcWaterGrab.cs`: what lies behind the ripple plane (WaterInteraction: the 35 x 35 cells of moving water around the player)
+- `PcWaterOptions.cs`: the water options as rows of the Options window (Graphics page, after the shadow / mirror rows)
+- `PcWwiseOutput.cs`: Linux players: which audio API Wwise's main output uses, and getting its sound back when the sound server drops it
+- `PcXMenuQuit.cs`: Quit Game as an item of the X menu. The X menu (Dpr.UI.XMenuTop) gets one more item after the game's own: a clone of the Options item with a power symbol drawn here in ...

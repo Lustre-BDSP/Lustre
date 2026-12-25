@@ -1,0 +1,2 @@
+type	INL1.IlcaNetUtil	-	INL1.patch_IlcaNetUtil
+replace	INL1.IlcaNetUtil::FocusHandleNotify()	-	INL1.patch_IlcaNetUtil::FocusHandleNotify__replace_442

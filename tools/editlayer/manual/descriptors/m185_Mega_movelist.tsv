@@ -1,0 +1,5 @@
+entry	Dpr.Battle.View.Systems.BattleViewSystem::CMD_UI_SelectWaza_Start(BTL_POKEPARAM,Byte,BTL_ACTION_PARAM_OBJ)	-	Dpr.Battle.View.UI.patch_BUIWazaList_m185::SelectWazaStart__m185
+exit	Dpr.Battle.View.UI.BUIWazaList::Initialize(BTL_POKEPARAM,Byte,BTL_ACTION_PARAM_OBJ)	all	Dpr.Battle.View.UI.patch_BUIWazaList_m185::Initialize__m185
+entry	Dpr.Battle.View.UI.BUIWazaList::OnUpdate(Single)	-	Dpr.Battle.View.UI.patch_BUIWazaList_m185::OnUpdate__m185
+exit	Dpr.Battle.View.Systems.BattleViewSystem::CMD_UI_SelectWaza_Wait()	all	Dpr.Battle.View.UI.patch_BUIWazaList_m185::SelectWazaWait__m185
+exit	Dpr.Battle.View.UI.BUIWazaList::OnHide()	all	Dpr.Battle.View.UI.patch_BUIWazaList_m185::OnHide__m185

@@ -1,0 +1,38 @@
+{
+ "about": "The in-player shader converter's builds that setup stage converter installs into Assets/Plugins/LustreShaderConvert (setup/stages/shader_convert.py, docs/cleanroom/SHADER_CONVERTER.md). Committed, because a setup cannot build the native libraries without downloading toolchains; each is checked against its SHA-256 here and must name no build machine (tools/tests/test_binary_build_paths.py). To ship a new build: put it under prebuilt/ and change its sha256 here.",
+ "translator": {
+  "path": "tools/shader_xlate/prebuilt/Lustre.ShaderXlate.dll",
+  "sha256": "d2b08e3c364da6027d81286103ef1a9f80c02da7a8dcde87aa47ce4cb386fa37",
+  "built": "tools/shader_xlate/prepare.py --work <new dir> --dotnet <.NET 10 SDK> (deterministic, PathMap /_)"
+ },
+ "linux_lib": {
+  "path": "native/shader_compiler/prebuilt/linux-x86_64/liblustre_shader_compiler.so",
+  "sha256": "aef222b77bbaeb7b6ca290dd84def4c1a8dd25b625747631c4f7b97ee974f721",
+  "built": "native/shader_compiler, toolchains/linux_glibc235.cmake (Unity LLVM 15.0.6, glibc 2.35 SDK), sources SOURCE_PIN.json"
+ },
+ "windows_lib": {
+  "path": "native/shader_compiler/prebuilt/windows-x86_64/lustre_shader_compiler.dll",
+  "sha256": "3501015f010620d90d57fde880313746ca53acb2222a01d58fccfc79d27880cb",
+  "built": "native/shader_compiler, toolchains/windows_x64_llvm_mingw.cmake (LLVM-MinGW 23, UCRT), sources SOURCE_PIN.json"
+ },
+ "mac_lib": {
+  "path": "native/shader_compiler/prebuilt/macos-arm64/liblustre_shader_compiler.dylib",
+  "sha256": "5c3889a1f47337cf3a622cc286b40712dca0106bbf47e1192b6ca455b9fec52f",
+  "built": "native/shader_compiler, toolchains/macos_arm64.cmake (clang and lld 23, libc++ headers of LLVM-MinGW 23), sources SOURCE_PIN.json"
+ },
+ "linux_metal": {
+  "path": "native/shader_msl/prebuilt/linux-x86_64/liblustre_shader_msl.so",
+  "sha256": "f766593f2831006c576e830123e41f2e1a0c0b1e9231afcf20fd68a61e9aad71",
+  "built": "native/shader_msl, toolchains/linux_glibc235.cmake of native/shader_compiler; source: native/shader_msl/README.md"
+ },
+ "windows_metal": {
+  "path": "native/shader_msl/prebuilt/windows-x86_64/lustre_shader_msl.dll",
+  "sha256": "a2b2d3479d8f4e59a79be9c8fab5ec9d6e35871ac6b7c46701c95a2525515150",
+  "built": "native/shader_msl, toolchains/windows_x64_llvm_mingw.cmake"
+ },
+ "mac_metal": {
+  "path": "native/shader_msl/prebuilt/macos-arm64/liblustre_shader_msl.dylib",
+  "sha256": "15abf975255d8e7b8d8b80fdb7f6658a9fb764169aebe68e3ef1f7ff2dc66e10",
+  "built": "native/shader_msl, toolchains/macos_arm64.cmake"
+ }
+}

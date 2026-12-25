@@ -1,0 +1,1 @@
+LUSTRE_SHADER_COMPILER_1 { global: lc_*; local: *; };

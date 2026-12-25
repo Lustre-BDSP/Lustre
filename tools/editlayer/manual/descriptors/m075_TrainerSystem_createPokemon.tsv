@@ -1,0 +1,2 @@
+wrap_call	TrainerSystem::createPokemon(PokeParamForCreate&,SheetTrainerData,SheetTrainerType,PokeParty)	setupInitSpec#0/1	patch_TrainerSystem_m075::InitSpec__m075
+wrap_call	TrainerSystem::createPokemon(PokeParamForCreate&,SheetTrainerData,SheetTrainerType,PokeParty)	setupPokemon#0/1	patch_TrainerSystem_m075::Pokemon__m075

@@ -1,0 +1,2 @@
+entry	Dpr.Message.MessageManager::OnCompleteLoadAssetBundle(LoadAssetBundleTask)	-	Dpr.Message.patch_MessageManager_m224::Texts__m224
+entry	ItemWork::Create()	-	patch_ItemWork_m224::Create__m224

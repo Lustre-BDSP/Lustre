@@ -1,0 +1,2 @@
+type	nn.fs.Directory	-	nn.fs.patch_Directory
+replace	nn.fs.Directory::Read(Int64&,DirectoryEntry[],DirectoryHandle,Int64)	-	nn.fs.patch_Directory::Read__replace_1055

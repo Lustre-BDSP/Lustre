@@ -1,0 +1,3 @@
+type	SmartPoint.AssetAssistant.Sequencer	-	SmartPoint.AssetAssistant.patch_Sequencer
+wrap_call	SmartPoint.AssetAssistant.Sequencer::get_editorProxy	LoadFile#0/2	SmartPoint.AssetAssistant.patch_Sequencer::EditorProxy__m085_rel
+wrap_call	SmartPoint.AssetAssistant.Sequencer::get_editorProxy	LoadFile#1/2	SmartPoint.AssetAssistant.patch_Sequencer::EditorProxy__m085_lib

@@ -1,0 +1,2 @@
+type	PiaPluginTransport.Reliable	-	patch_PiaPluginTransport_Reliable
+replace	PiaPluginTransport.Reliable::SetReliableThroughputLimitNative(UInt16,UInt32)	-	patch_PiaPluginTransport_Reliable::SetReliableThroughputLimitNative__replace_791

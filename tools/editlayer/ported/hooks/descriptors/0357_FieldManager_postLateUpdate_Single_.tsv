@@ -1,0 +1,5 @@
+type	FieldManager	-	patch_FieldManager
+# after LateMenuOpen, as in the source the port came from. NOT before GetSysFlag#0: the game reads that flag only while an autosave
+# asked for by an event script is pending, so the hook ran only then - the Nuzlocke field ticks, the join prompt and every multiplayer
+# invite question almost never ran
+after_call	FieldManager::postLateUpdate(Single)	LateMenuOpen#0/1	patch_FieldManager::postLateUpdate__h0_357

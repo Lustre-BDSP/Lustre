@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Handler.Tokusei	-	Dpr.Battle.Logic.Handler.patch_Tokusei
+after_call	Dpr.Battle.Logic.Handler.Tokusei::.cctor()	=GET_FUNC_TABLE#0/1	Dpr.Battle.Logic.Handler.patch_Tokusei::ctor__h0_43

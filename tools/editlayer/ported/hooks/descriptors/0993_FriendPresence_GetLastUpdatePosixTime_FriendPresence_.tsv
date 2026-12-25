@@ -1,0 +1,2 @@
+type	nn.friends.FriendPresence	-	nn.friends.patch_FriendPresence
+replace	nn.friends.FriendPresence::GetLastUpdatePosixTime(FriendPresence)	-	nn.friends.patch_FriendPresence::GetLastUpdatePosixTime__replace_993

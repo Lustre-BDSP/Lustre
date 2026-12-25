@@ -1,0 +1,72 @@
+# save: after_05_starter.bin
+# ... and the largest: Wailmer, Wailord as an Alpha and an ordinary one to compare.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+givepoke 149 100 0
+partyswap 1 2
+warp R218
+waitzone R218 60
+wait 4
+alpha next
+alpha fish 3 320
+wait 0.6
+shot al_fish_320_a
+wait 0.8
+shot al_fish_320_b
+wait 1
+shot al_fish_320_c
+wait 1.2
+shot al_fish_320_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_320_e
+alpha list
+assert alpha eyes 1
+alpha steady 20
+alpha front
+wait 0.5
+shot al_fish_320_front
+alpha front off
+mega turn 406 pick=1
+advance 120
+waitfield 120
+alpha next
+alpha fish 3 321
+wait 0.6
+shot al_fish_321_a
+wait 0.8
+shot al_fish_321_b
+wait 1
+shot al_fish_321_c
+wait 1.2
+shot al_fish_321_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_321_e
+alpha list
+assert alpha eyes 1
+alpha steady 20
+alpha front
+wait 0.5
+shot al_fish_321_front
+alpha front off
+mega turn 406 pick=1
+advance 120
+waitfield 120
+alpha next off
+alpha fish 3 321
+waitbattle 60
+assert alpha enemy no
+mega ready
+wait 1
+shot al_fish_321_plain
+quit

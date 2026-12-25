@@ -1,0 +1,15 @@
+# save: rtv_t_turtwig_outside.bin
+# Closing the game with a save on its way (8 s longer than usual) and a main thread that stops once closing has begun. It must end 5 s after
+# that, not before the save is written: "exit: save written", then "exit: closing stood still", exit code 0, a whole save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+hold Right 0.5
+wait 1
+closing slowsave 8
+closing block
+save 60 start
+wait 0.3
+quit

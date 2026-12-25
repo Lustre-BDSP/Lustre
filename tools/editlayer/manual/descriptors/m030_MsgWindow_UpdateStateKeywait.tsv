@@ -1,0 +1,2 @@
+type	Dpr.MsgWindow.MsgWindow	-	Dpr.MsgWindow.patch_MsgWindow
+wrap_call	Dpr.MsgWindow.MsgWindow::UpdateStateKeywait(Single)	IsInputDecideButtonPush#0/1	Dpr.MsgWindow.patch_MsgWindow::UpdateStateKeywait__m030	^deltaTime

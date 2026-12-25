@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+wrap_call	Dpr.UI.UIManager::GetAtlasSprite(SpriteAtlasID,String)	GetSprite#0/1$SpriteAtlas/1~dom=TryGetValue:Dictionary`2/2	Dpr.UI.patch_UIManager::GetAtlasSprite__h0_298

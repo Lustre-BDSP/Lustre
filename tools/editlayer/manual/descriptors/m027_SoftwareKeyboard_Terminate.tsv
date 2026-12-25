@@ -1,0 +1,2 @@
+type	Dpr.UI.SoftwareKeyboard	-	Dpr.UI.patch_SoftwareKeyboard
+replace	Dpr.UI.SoftwareKeyboard::Terminate()	-	Dpr.UI.patch_SoftwareKeyboard::Terminate__m027

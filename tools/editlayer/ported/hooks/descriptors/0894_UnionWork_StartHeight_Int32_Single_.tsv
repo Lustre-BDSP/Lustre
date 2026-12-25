@@ -1,0 +1,2 @@
+type	UnionWork	-	patch_UnionWork
+wrap_call	UnionWork::StartHeight(Int32,Single)@MoveNext	Lerp#0/1$Vector3/3	patch_UnionWork::StartHeight__h0_894

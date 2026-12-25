@@ -1,0 +1,2 @@
+type	SwitchNotification	-	patch_SwitchNotification
+replace	SwitchNotification::SwitchInvokeNotificationNativeExample()	-	patch_SwitchNotification::SwitchInvokeNotificationNativeExample__replace_865

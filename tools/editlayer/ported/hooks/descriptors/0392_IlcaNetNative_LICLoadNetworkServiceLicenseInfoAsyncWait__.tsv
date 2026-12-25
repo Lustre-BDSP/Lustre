@@ -1,0 +1,2 @@
+type	INL1.IlcaNetNative	-	INL1.patch_IlcaNetNative
+replace	INL1.IlcaNetNative::LICLoadNetworkServiceLicenseInfoAsyncWait()	-	INL1.patch_IlcaNetNative::LICLoadNetworkServiceLicenseInfoAsyncWait__replace_392

@@ -1,0 +1,2 @@
+type	Dpr.UI.SelectPlayerVisualWindow	-	Dpr.UI.patch_SelectPlayerVisualWindow
+before_call	Dpr.UI.SelectPlayerVisualWindow::OnUpdate(Single)	IsPushButton#0/1$UIWindow/2~dom=GetCurrentUIWindow:UIManager/0	Dpr.UI.patch_SelectPlayerVisualWindow::OnUpdate__h0_266

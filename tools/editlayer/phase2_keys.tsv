@@ -1,0 +1,2 @@
+# keys the batch leaves to phase 2 (key<TAB>reason): their descriptors are not emitted
+# (r123: carried by manual m060 - wrap of the constructor body's Initialize call) Dpr.Battle.Logic.BattleCounter::.ctor()	entry_skip in a constructor whose Object::.ctor call IL2CPP elided: the initializer/body boundary is unknown, needs a call anchor (before Initialize#0) with skip

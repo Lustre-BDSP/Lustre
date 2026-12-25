@@ -1,0 +1,2 @@
+type	Dpr.Message.MessageManager	-	Dpr.Message.patch_MessageManager
+exit	Dpr.Message.MessageManager::OnCompleteLoadAssetBundle(LoadAssetBundleTask)	all	Dpr.Message.patch_MessageManager::OnCompleteLoadAssetBundle__h0_163

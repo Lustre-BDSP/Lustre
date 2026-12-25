@@ -1,0 +1,3 @@
+type	Dpr.Battle.Logic.Handler.Waza	-	Dpr.Battle.Logic.Handler.patch_Waza
+after_call	Dpr.Battle.Logic.Handler.Waza::.cctor()	=GET_FUNC_TABLE#0/1	Dpr.Battle.Logic.Handler.patch_Waza::ctor__h0_45
+before_call	Dpr.Battle.Logic.Handler.Waza::.cctor()	=RandRangeTable_Mamoru#0/1	Dpr.Battle.Logic.Handler.patch_Waza::ctor__h1_45

@@ -1,0 +1,2 @@
+type	nn.fs.Directory	-	nn.fs.patch_Directory
+replace	nn.fs.Directory::CleanRecursively(String)	-	nn.fs.patch_Directory::CleanRecursively__replace_1061

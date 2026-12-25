@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking2	-	NexPlugin.patch_Detail_Ranking2
+replace	NexPlugin.Detail.Ranking2::Ranking2_GetCategorySettingAsync(UInt32,IntPtr,UInt32,Int32)	-	NexPlugin.patch_Detail_Ranking2::Ranking2_GetCategorySettingAsync__replace_543

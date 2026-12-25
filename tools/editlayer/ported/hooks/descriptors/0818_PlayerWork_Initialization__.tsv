@@ -1,0 +1,3 @@
+type	PlayerWork	-	patch_PlayerWork
+before_call	PlayerWork::Initialization()	=zukanData#0/1	patch_PlayerWork::Initialization__h0_818
+before_call	PlayerWork::Initialization()	=tr_battleData#0/1	patch_PlayerWork::Initialization__h1_818

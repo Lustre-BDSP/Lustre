@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Capture	-	Dpr.Battle.Logic.patch_Capture
+entry_skip	Dpr.Battle.Logic.Capture::isMustCapureSuccess(MainModule,UInt16)	-	Dpr.Battle.Logic.patch_Capture::isMustCapureSuccess__h0_37

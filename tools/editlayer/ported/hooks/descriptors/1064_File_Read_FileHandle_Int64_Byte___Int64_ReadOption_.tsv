@@ -1,0 +1,2 @@
+type	nn.fs.File	-	nn.fs.patch_File
+replace	nn.fs.File::Read(FileHandle,Int64,Byte[],Int64,ReadOption)	-	nn.fs.patch_File::Read__replace_1064

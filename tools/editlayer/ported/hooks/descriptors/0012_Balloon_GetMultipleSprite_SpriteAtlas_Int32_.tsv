@@ -1,0 +1,2 @@
+type	Balloon	-	patch_Balloon
+replace	Balloon::GetMultipleSprite(SpriteAtlas,Int32)	-	patch_Balloon::GetMultipleSprite__replace_12

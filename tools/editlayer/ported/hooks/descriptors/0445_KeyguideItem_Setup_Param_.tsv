@@ -1,0 +1,3 @@
+type	KeyguideItem	-	patch_KeyguideItem
+entry_skip	KeyguideItem::Setup(Param)	-	patch_KeyguideItem::Setup__h0_445
+exit	KeyguideItem::Setup(Param)	all	patch_KeyguideItem::Setup__h1_445	GetKeyguideData#0/1$UIManager/1

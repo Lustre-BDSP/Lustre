@@ -1,0 +1,6 @@
+exit	Dpr.Battle.Logic.ServerCommandPutter::RankEffect(BTL_POKEPARAM,WazaRankEffect,Int32,UInt16,Boolean,RankEffectViewType)	all	Dpr.Battle.Logic.patch_Rules_m210::StatChanged__m210
+exit	Dpr.Battle.Logic.EventLauncher::Event_GetWazaPriority(WazaNo,BTL_POKEPARAM)	all	Dpr.Battle.Logic.patch_Rules_m210::Priority__m210
+entry	Dpr.Battle.Logic.Section_WazaExec::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_Rules_m210::Category__m210
+exit	Dpr.Battle.Logic.Section_WazaAdditionalEffect::additionalEffect(ActionDesc,WazaParam,BTL_POKEPARAM,BTL_POKEPARAM,UInt16)	all	Dpr.Battle.Logic.patch_Rules_m210::DrainCondition__m210
+exit	Dpr.Battle.Logic.Section_SideEffect_Add::Execute(Result,Description&)	all	Dpr.Battle.Logic.patch_Rules_m210::SideEffect__m210
+wrap_call	Dpr.Battle.Logic.Section_FromEvent_Hensin::Execute(Result,Description&)	RemoveForceAllWazaHandler#0/1	Dpr.Battle.Logic.patch_Rules_m210::KeepMarks__m210

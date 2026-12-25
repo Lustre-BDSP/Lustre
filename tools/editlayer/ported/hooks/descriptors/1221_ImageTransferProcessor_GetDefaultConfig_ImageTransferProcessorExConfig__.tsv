@@ -1,0 +1,2 @@
+type	nn.irsensor.ImageTransferProcessor	-	nn.irsensor.patch_ImageTransferProcessor
+replace	nn.irsensor.ImageTransferProcessor::GetDefaultConfig(ImageTransferProcessorExConfig&)	-	nn.irsensor.patch_ImageTransferProcessor::GetDefaultConfig__replace_1221

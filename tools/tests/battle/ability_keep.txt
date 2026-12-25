@@ -1,0 +1,18 @@
+# save: after_05_starter.bin
+# A save as an older import left it: a Tatsugiri with Storm Drain in the slot that is Commander's,
+# a Paldean Wooper with an ability of the other Wooper, and that other Wooper with one it was given. ability_reload reads it again.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 978 50 0
+setability 2 114
+givepoke 194 20 1
+setability 3 86
+givepoke 194 20 0
+setability 4 109
+wait 2
+save 60
+quit

@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+entry_skip	Dpr.Movie.MoviePlayer::GetTimeSwitch()	-	Dpr.Movie.patch_MoviePlayer::GetTimeSwitch__h0_171

@@ -1,0 +1,109 @@
+# save: after_05_starter.bin
+# Held items the original battle does not know (above No. 1822): a wild battle, a Trainer's with Knock Off, Trick and Fling.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+ff 4
+randomencounters off
+config MessageSpeed 2
+config BattleRule 1
+givepoke 68 100 0
+setmoves 2 33 271 374 282
+givepoke 143 100 0
+setmoves 3 33
+holditem 2 2482
+holditem 3 234
+partyswap 1 2
+# a wild battle: the item is there in battle and after it
+wildbattle 113 100
+enemymoves 150
+waitbattle 60
+mega ready
+assert mega item 0 68 2482
+mega turn 33
+mega ready
+assert mega item 0 68 2482
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2482
+assert partyitem 3 234
+press X
+wait 2
+xmenu select Pokemon
+press A
+wait 2.5
+press X
+wait 1.5
+shot li_0party
+repeat 7 B 1
+waitidle 30
+# a Trainer's battle, whose Pokemon holds a later item too; Knock Off takes both, and the player's is back afterwards
+trainerbattle GINGAM_01
+enemypoke 213 100
+enemymoves 150
+enemyitem 2402
+enemysolo
+waitbattle 60
+mega ready
+assert mega item 1 213 2402
+mega foe 282
+mega turn 282
+mega ready
+assert mega item 0 68 0
+assert mega item 1 213 0
+mega foe 150
+mega set 1 213 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2482
+# Trick against a Trainer: exchanged in the battle, the own item back after it
+trainerbattle GINGAM_01
+enemypoke 113 100
+enemymoves 150
+enemyitem 2402
+enemysolo
+waitbattle 60
+mega ready
+mega turn 271
+mega ready
+assert mega item 0 68 2402
+assert mega item 1 113 2482
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2482
+# Fling uses it up in the battle; a Trainer's battle gives it back, as every item that is no Berry or the like
+trainerbattle GINGAM_01
+enemypoke 113 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega mark
+mega turn 374
+mega ready
+assert mega item 0 68 0
+assert mega lost 1 113 0 100
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2482
+quit

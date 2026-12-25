@@ -1,0 +1,2 @@
+type	nn.ec.PurchasedItemInfo	-	nn.ec.patch_PurchasedItemInfo
+replace	nn.ec.PurchasedItemInfo::GetCourseId(PurchasedItemInfo)	-	nn.ec.patch_PurchasedItemInfo::GetCourseId__replace_948

@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleSequenceSystem	-	Dpr.Battle.View.Systems.patch_BattleSequenceSystem
+wrap_call	Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_EffSpFadeIn(SequenceFile,ISequenceViewSystem,CommandParam)	get_targetFrameRate#0/1	Dpr.Battle.View.Systems.patch_BattleSequenceSystem::BTL_SEQ_FUNC_DEF_EffSpFadeIn__h0_68

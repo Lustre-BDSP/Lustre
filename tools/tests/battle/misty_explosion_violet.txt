@@ -1,0 +1,35 @@
+# save: after_05_starter.bin
+# Requires both Violet Misty Explosion timelines and no active Galar ew802.bseq.
+# The field scene resets the camera before the single target takes the blast.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 110 80 1
+partyswap 1 2
+setmoves 1 802
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+wait 2
+press A
+wait 36
+mega state
+assert probe sv_move 1 1
+assert probe sv_move_complete 1 1
+assert probe move_defender_reaction 1 1
+assert probe move_second_reaction 0 0
+assert probe move_gauge_apply 1 1
+assert probe move_view_error 0 0
+assert probe move_anchor_missing 0 0
+assert probe misty_explosion_self 1 1
+assert mega hpcut 0 110 1 1
+assert mega hurt 1 815 yes
+quit

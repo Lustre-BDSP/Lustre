@@ -1,0 +1,231 @@
+{
+  "Format": 1,
+  "Edits": [
+    {
+      "Path": "Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenMemory.cs",
+      "BeforeSha256": "d4daf05c591b97f414554976de39062bf38b997bd92bdb0eb2d6c90ff4ba50f9",
+      "AfterSha256": "90c213f5f7ecbfe7af62cf4195fa1170e8e3cb13a191f10d5d1ac4acac33b985",
+      "Operations": [
+        {
+          "StartLine": 681,
+          "EndLine": 682,
+          "Before": "            return $\".{\"rgba\".AsSpan(index, 1)}\";\n",
+          "After": "            return $\".{\"rgba\".Substring(index, 1)}\";\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenPacking.cs",
+      "BeforeSha256": "6638d944c53fd3a481d5bec94803c338a5ed67e444f2cf431c20b3836ea18d55",
+      "AfterSha256": "209c883d236dbdd7e4aeecaf80f8d5563aaea4093d196be311f487a440509ecb",
+      "Operations": [
+        {
+          "StartLine": 52,
+          "EndLine": 53,
+          "Before": "            return $\".{\"xy\".AsSpan(index, 1)}\";\n",
+          "After": "            return $\".{\"xy\".Substring(index, 1)}\";\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/IGpuAccessor.cs",
+      "BeforeSha256": "bff9b5b10294b4f9742d95462d879c08c40c1eee225e79547e0c4b662b4a9bb3",
+      "AfterSha256": "85b4377303b94de1ac8dc1f02d1f521af9ec4b872534071e6c0d52902f32f96c",
+      "Operations": [
+        {
+          "StartLine": 18,
+          "EndLine": 18,
+          "Before": "",
+          "After": "        }\n\n        /// <summary>\n        /// shader_probe: value of a constant buffer word known at translation time (byte offset), or false.\n        /// </summary>\n        bool TryReadKnownConstantBuffer(int slot, int offset, out uint value)\n        {\n            value = 0;\n            return false;\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/Translation/TransformContext.cs",
+      "BeforeSha256": "2ac1c88d6d9db01a228b82f9095db59d740d591b9d89f1ec2bd92865a01469b3",
+      "AfterSha256": "ba9cf60f0bcbf96d539dd45c7df9f3ef4d342bc70a3d63d7e7def65d1fbde169",
+      "Operations": [
+        {
+          "StartLine": 4,
+          "EndLine": 5,
+          "Before": "    readonly ref struct TransformContext\n",
+          "After": "    // Lustre (netstandard2.1): a class instead of a ref struct with a ref field; the caller reads UsedFeatures back.\n    sealed class TransformContext\n"
+        },
+        {
+          "StartLine": 14,
+          "EndLine": 15,
+          "Before": "        public readonly ref FeatureFlags UsedFeatures;\n",
+          "After": "        public FeatureFlags UsedFeatures;\n"
+        },
+        {
+          "StartLine": 35,
+          "EndLine": 36,
+          "Before": "            UsedFeatures = ref usedFeatures;\n",
+          "After": "            UsedFeatures = usedFeatures;\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/Translation/Transforms/ITransformPass.cs",
+      "BeforeSha256": "28ed1477ced191ebfadd9a123cc095796e8a5c0fe5e9d5bd6ddbfa762667b892",
+      "AfterSha256": "ede70eb39a76b396ff261f5f2a0e028de302617460ccdf17d8073037bc66d9f1",
+      "Operations": [
+        {
+          "StartLine": 7,
+          "EndLine": 9,
+          "Before": "        abstract static bool IsEnabled(IGpuAccessor gpuAccessor, ShaderStage stage, TargetLanguage targetLanguage, FeatureFlags usedFeatures);\n        abstract static LinkedListNode<INode> RunPass(TransformContext context, LinkedListNode<INode> node);\n",
+          "After": "        // Lustre (netstandard2.1): static abstract members are not supported there; TransformPasses calls the passes by delegate.\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/Translation/Transforms/TransformPasses.cs",
+      "BeforeSha256": "d433875bded694adff161c7c1d35a97715d7138062e1087faf8fd3c28ce49926",
+      "AfterSha256": "b2a555532c65283d0162ac7631ad5e873a296aa1c7ca28470407bb9473be3c0f",
+      "Operations": [
+        {
+          "StartLine": 9,
+          "EndLine": 18,
+          "Before": "            RunPass<DrawParametersReplace>(context);\n            RunPass<ForcePreciseEnable>(context);\n            RunPass<VectorComponentSelect>(context);\n            RunPass<TexturePass>(context);\n            RunPass<SharedStoreSmallIntCas>(context);\n            RunPass<SharedAtomicSignedCas>(context);\n            RunPass<ShufflePass>(context);\n            RunPass<VertexToCompute>(context);\n            RunPass<GeometryToCompute>(context);\n",
+          "After": "            RunPass(context, DrawParametersReplace.IsEnabled, DrawParametersReplace.RunPass);\n            RunPass(context, ForcePreciseEnable.IsEnabled, ForcePreciseEnable.RunPass);\n            RunPass(context, VectorComponentSelect.IsEnabled, VectorComponentSelect.RunPass);\n            RunPass(context, TexturePass.IsEnabled, TexturePass.RunPass);\n            RunPass(context, SharedStoreSmallIntCas.IsEnabled, SharedStoreSmallIntCas.RunPass);\n            RunPass(context, SharedAtomicSignedCas.IsEnabled, SharedAtomicSignedCas.RunPass);\n            RunPass(context, ShufflePass.IsEnabled, ShufflePass.RunPass);\n            RunPass(context, VertexToCompute.IsEnabled, VertexToCompute.RunPass);\n            RunPass(context, GeometryToCompute.IsEnabled, GeometryToCompute.RunPass);\n"
+        },
+        {
+          "StartLine": 20,
+          "EndLine": 21,
+          "Before": "        private static void RunPass<T>(TransformContext context) where T : ITransformPass\n",
+          "After": "        private static void RunPass(TransformContext context, System.Func<IGpuAccessor, ShaderStage, TargetLanguage, FeatureFlags, bool> isEnabled, System.Func<TransformContext, LinkedListNode<INode>, LinkedListNode<INode>> runPass)\n"
+        },
+        {
+          "StartLine": 22,
+          "EndLine": 23,
+          "Before": "            if (!T.IsEnabled(context.GpuAccessor, context.Stage, context.TargetLanguage, context.UsedFeatures))\n",
+          "After": "            if (!isEnabled(context.GpuAccessor, context.Stage, context.TargetLanguage, context.UsedFeatures))\n"
+        },
+        {
+          "StartLine": 38,
+          "EndLine": 39,
+          "Before": "                    node = T.RunPass(context, node);\n",
+          "After": "                    node = runPass(context, node);\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/Translation/TranslatorContext.cs",
+      "BeforeSha256": "57e842a2b4519ad4dfdaf2aca60dbda0d6424aec2a13c13532c2db1ea390c3b1",
+      "AfterSha256": "2f212874964e66e541f96d3f9b08e8423262aa7bfa5d2f8d533182699b030702",
+      "Reason": "Retain existing netstandard TransformContext compatibility hooks. Infer complete raw NVN callee register effects in bounded acyclic dependency order, fixing up each raw call once before caller context loads/stores. IDs/order/main0 and later generated helpers remain unchanged.",
+      "Operations": [
+        {
+          "StartLine": 245,
+          "EndLine": 247,
+          "Before": "            RegisterUsage.FunctionRegisterUsage[] frus = new RegisterUsage.FunctionRegisterUsage[functions.Length];\n\n",
+          "After": ""
+        },
+        {
+          "StartLine": 250,
+          "EndLine": 250,
+          "Before": "",
+          "After": "            }\n"
+        },
+        {
+          "StartLine": 251,
+          "EndLine": 256,
+          "Before": "                if (i != 0)\n                {\n                    frus[i] = RegisterUsage.RunPass(cfgs[i]);\n                }\n            }\n",
+          "After": "            // Raw NVN callees must expose complete transitive register effects\n            // before the caller's argument loads/stores are inferred.\n            RegisterUsage.FunctionRegisterUsage[] frus = RawCallSummaries.Prepare(cfgs);\n"
+        },
+        {
+          "StartLine": 283,
+          "EndLine": 285,
+          "Before": "                    RegisterUsage.FixupCalls(cfg.Blocks, frus);\n\n",
+          "After": ""
+        },
+        {
+          "StartLine": 289,
+          "EndLine": 289,
+          "Before": "",
+          "After": "\n                    Transforms.CbufConstantReplace.RunPass(cfg.Blocks, GpuAccessor);\n"
+        },
+        {
+          "StartLine": 303,
+          "EndLine": 303,
+          "Before": "",
+          "After": "                    usedFeatures = context.UsedFeatures;    // Lustre: TransformContext is a class (netstandard2.1)\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/StructuredIr/AstOptimizer.cs",
+      "BeforeSha256": "b47548ab49a5a9fb57c363f4afae2018d96d09f14f728fbd3e4e2c25ef6d846c",
+      "AfterSha256": "f661f308904665322eed9beedc66727ca083bd546a1570fc3adf4e0556874538",
+      "Reason": "Preserve existing addressable Call argument copies and freeze known mutable-memory/argument/multiple-definition snapshot expressions before later effects. Owned generic optimizer fix; upstream bytes remain unchanged. Conservatively snapshot every TextureSample so implicit derivatives retain their emitted control site; HasEffects is unchanged and explicit-LOD/nonfragment extra snapshots are deliberate. Ddx/Ddy/Lod are not covered.",
+      "Operations": [
+        {
+          "StartLine": 0,
+          "EndLine": 0,
+          "Before": "",
+          "After": "using System;\n"
+        },
+        {
+          "StartLine": 24,
+          "EndLine": 24,
+          "Before": "",
+          "After": "                        // A single use does not make a mutable read safe to defer:\n                        // it must retain the value observed before later stores/calls.\n                        (bool mustSnapshot, bool hasEffects) = GetMotionRisks(assignment.Source);\n"
+        },
+        {
+          "StartLine": 26,
+          "EndLine": 27,
+          "Before": "                        if (propVar.Defs.Count == 1 && isWorthPropagating)\n",
+          "After": "                        if (propVar.Defs.Count == 1 && isWorthPropagating && !mustSnapshot)\n"
+        },
+        {
+          "StartLine": 31,
+          "EndLine": 32,
+          "Before": "                        if (propVar.Type == OperandType.LocalVariable && propVar.Uses.Count == 0)\n",
+          "After": "                        if (propVar.Type == OperandType.LocalVariable && propVar.Uses.Count == 0 && !hasEffects)\n"
+        },
+        {
+          "StartLine": 42,
+          "EndLine": 42,
+          "Before": "",
+          "After": "        }\n\n        // This is a focused guard for known snapshot/effect hazards, not a\n        // general proof that every other opcode commutes across control flow.\n        private static (bool MustSnapshot, bool HasEffects) GetMotionRisks(IAstNode source)\n        {\n            var pending = new Stack<(IAstNode Node, bool Exit)>();\n            var states = new Dictionary<IAstNode, byte>();\n            pending.Push((source, false));\n            bool mustSnapshot = false;\n            bool hasEffects = false;\n            int edges = 0;\n\n            while (pending.TryPop(out var visit))\n            {\n                IAstNode node = visit.Node;\n                if (node == null) throw new InvalidOperationException(\"Null expression node.\");\n                if (visit.Exit)\n                {\n                    states[node] = 2;\n                    continue;\n                }\n                if (states.TryGetValue(node, out byte state))\n                {\n                    if (state == 1) throw new InvalidOperationException(\"Cyclic expression.\");\n                    continue; // A shared completed DAG subtree is not a cycle.\n                }\n                if (states.Count >= 4096) throw new InvalidOperationException(\"Expression node bound.\");\n                states.Add(node, 1);\n                pending.Push((node, true));\n\n                if (node is AstOperand operand)\n                {\n                    // Function arguments are pointer-backed loads in the SPIR-V\n                    // backend and assignments may write them; only locals have\n                    // tracked Defs, so Argument alone cannot prove immutability.\n                    mustSnapshot |= operand.Type switch\n                    {\n                        OperandType.LocalVariable => operand.Defs.Count != 1,\n                        OperandType.Argument or OperandType.Register or OperandType.Undefined => true,\n                        OperandType.Constant or OperandType.ConstantBuffer or OperandType.Label => false,\n                        _ => throw new InvalidOperationException(\"Unknown expression operand.\"),\n                    };\n                }\n                else if (node is AstOperation operation)\n                {\n                    Instruction inst = operation.Inst & Instruction.Mask;\n                    if (inst == Instruction.Load)\n                    {\n                        // Input/constant-buffer contents cannot be written by this\n                        // shader. All other/unknown storage kinds retain snapshots.\n                        mustSnapshot |= operation.StorageKind is not (StorageKind.Input or StorageKind.InputPerPatch or StorageKind.ConstantBuffer);\n                    }\n                    bool effect = inst.IsAtomic() || inst is Instruction.Call or Instruction.Store or\n                        Instruction.ImageStore or Instruction.ImageAtomic or Instruction.Barrier or\n                        Instruction.MemoryBarrier or Instruction.GroupMemoryBarrier or Instruction.Discard or\n                        Instruction.EmitVertex or Instruction.EndPrimitive or Instruction.FSIBegin or Instruction.FSIEnd;\n                    hasEffects |= effect;\n                    mustSnapshot |= effect || inst == Instruction.ImageLoad;\n                    // Texture evaluation can depend on derivative-group control flow.\n                    // Preserve all sample modes conservatively; pure unused results may still be removed.\n                    mustSnapshot |= inst == Instruction.TextureSample;\n                    if (operation.SourcesCount > 4096 || (edges += operation.SourcesCount) > 16384)\n                        throw new InvalidOperationException(\"Expression edge bound.\");\n                    for (int i = operation.SourcesCount - 1; i >= 0; i--)\n                        pending.Push((operation.GetSource(i), false));\n                }\n                else\n                {\n                    throw new InvalidOperationException(\"Unknown expression node.\");\n                }\n            }\n            return (mustSnapshot, hasEffects);\n"
+        },
+        {
+          "StartLine": 71,
+          "EndLine": 71,
+          "Before": "",
+          "After": "                    // Call arguments are addressable locals in the SPIR-V ABI, including private copies of input values.\n                    // Substitution can remove that storage or alias the caller's original local to the callee's writes.\n                    if (useOperation.Inst == Instruction.Call)\n                    {\n                        continue;\n                    }\n\n"
+        }
+      ]
+    },
+    {
+      "Path": "Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGen.cs",
+      "BeforeSha256": "8336af9df244ac7d674e16bfac337ccfba6f9394c036fac3499e1ac1a0876ab0",
+      "AfterSha256": "a5c41ae068d662f5d24a212659b1873731d66377ae73c31b234f32a36230dbf6",
+      "Reason": "Preserve the existing zero-minus Negate workaround but group both the operand and the whole subtraction, so Special-node precedence cannot change multiply/add/nested-negate semantics. GLSL syntax grouping only. Raw vendor input remains unchanged.",
+      "Operations": [
+        {
+          "StartLine": 55,
+          "EndLine": 56,
+          "Before": "            return $\"{zero} - {Enclose(srcExpr, src, operation.Inst, info, false)}\";\n",
+          "After": "            return $\"({zero} - ({srcExpr}))\";\n"
+        }
+      ]
+    }
+  ],
+  "OwnedSources": [
+    {
+      "Path": "Shims.cs",
+      "Sha256": "c10a6c345fc96bbe0a882776958fceaba621175ca65d61c4b8599957f52e806b"
+    },
+    {
+      "Path": "CbufConstantReplace.cs",
+      "Destination": "Ryujinx.Graphics.Shader/Translation/Transforms/CbufConstantReplace.cs",
+      "Sha256": "7b803d1466407982cc7babf6d6a01859398856cab5e26c8f99b2c4a13d44c23d"
+    },
+    {
+      "Path": "RawCallSummaries.cs",
+      "Destination": "Ryujinx.Graphics.Shader/Translation/RawCallSummaries.cs",
+      "Sha256": "34dbeb7a075d4c9782ada395aacfd1b19cce194136d2d7e81b14412e78b257a2"
+    }
+  ]
+}

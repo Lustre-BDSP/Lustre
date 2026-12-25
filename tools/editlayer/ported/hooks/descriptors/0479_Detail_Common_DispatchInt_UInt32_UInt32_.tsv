@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::DispatchInt(UInt32,UInt32)	-	NexPlugin.patch_Detail_Common::DispatchInt__replace_479

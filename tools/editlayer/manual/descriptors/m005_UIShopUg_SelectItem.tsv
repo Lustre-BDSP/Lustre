@@ -1,0 +1,2 @@
+type	Dpr.UI.UIShopUg	-	Dpr.UI.patch_UIShopUg
+check_divs	Dpr.UI.UIShopUg::SelectItem()	all	Dpr.UI.patch_UIShopUg::-

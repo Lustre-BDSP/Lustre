@@ -1,0 +1,2 @@
+exit	Dpr.SubContents.TimeLineBinder::Bind()	all	Dpr.SubContents.patch_TimeLineBinder_m218::Bound__m218
+exit	Dpr.SubContents.TimeLineBinder::ChangePokeMenuScale()	all	Dpr.SubContents.patch_TimeLineBinder_m218::Menu__m218

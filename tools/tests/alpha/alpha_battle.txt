@@ -1,0 +1,81 @@
+# save: after_05_starter.bin
+# The largest ones as wild Alphas in battle: does the picture hold them.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+gameoption roaming 1
+givepoke 149 100 0
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 95 0 near=6 still
+wait 5
+alpha list
+shot al_big_field_95
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+shot al_big_95_0
+wait 4
+shot al_big_95_1
+wait 4
+shot al_big_95_2
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_95
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+alpha spawn 321 0 near=6 still
+wait 5
+alpha list
+shot al_big_field_321
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+shot al_big_321_0
+wait 4
+shot al_big_321_1
+wait 4
+shot al_big_321_2
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_321
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+alpha spawn 143 0 near=6 still
+wait 5
+alpha list
+shot al_big_field_143
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+shot al_big_143_0
+wait 4
+shot al_big_143_1
+wait 4
+shot al_big_143_2
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_front_143
+alpha front off
+mega turn 63 pick=1
+advance 90
+waitfield 120
+quit

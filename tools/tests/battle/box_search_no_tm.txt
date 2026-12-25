@@ -1,0 +1,14 @@
+# save: after_05_starter.bin
+# The Box's search with nothing chosen: every row is blank, the TM row too (its "none" is int.MaxValue).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+openwindow box
+wait 6
+assert mega searchrow 0 blank
+assert mega searchrow 3 blank
+assert mega searchrow 4 blank
+assert mega searchrow 5 blank
+quit

@@ -1,0 +1,2 @@
+type	nn.fs.File	-	nn.fs.patch_File
+replace	nn.fs.File::Write(FileHandle,Int64,Byte[],Int64,WriteOption)	-	nn.fs.patch_File::Write__replace_1068

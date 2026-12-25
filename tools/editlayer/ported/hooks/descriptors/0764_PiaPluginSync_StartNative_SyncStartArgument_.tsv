@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::StartNative(SyncStartArgument)	-	patch_PiaPluginSync::StartNative__replace_764

@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking2	-	NexPlugin.patch_Detail_Ranking2
+replace	NexPlugin.Detail.Ranking2::Ranking2_GetRankingAsync(UInt32,IntPtr,Ranking2GetParamInt&,Int32)	-	NexPlugin.patch_Detail_Ranking2::Ranking2_GetRankingAsync__replace_541

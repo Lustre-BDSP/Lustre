@@ -1,0 +1,2 @@
+type	FieldBattleSearcher	-	patch_FieldBattleSearcher
+wrap_call	FieldBattleSearcher::TrainerSearch()	WorldToScreenPoint#0/1$RectTransformUtility/2	patch_FieldBattleSearcher::TrainerSearch__h0_349	GetCamera#0/1$FieldCamera/0;get_Entity#0/1

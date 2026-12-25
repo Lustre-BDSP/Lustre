@@ -1,0 +1,4 @@
+entry	Dpr.Battle.Logic.Section_CheckPokeDead::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_Section_CheckPokeDead_m065::Enter__m065
+exit	Dpr.Battle.Logic.Section_CheckPokeDead::Execute(Result,Description&)	all	Dpr.Battle.Logic.patch_Section_CheckPokeDead_m065::Leave__m065
+wrap_call	Dpr.Battle.Logic.Section_CheckPokeDead::Execute(Result,Description&)	Act_Dead#0/1	Dpr.Battle.Logic.patch_Section_CheckPokeDead_m065::ActDead__m065
+wrap_call	Dpr.Battle.Logic.Section_CheckPokeDead::Execute(Result,Description&)	updateZukanData#0/1	Dpr.Battle.Logic.patch_Section_CheckPokeDead_m065::UpdateZukan__m065

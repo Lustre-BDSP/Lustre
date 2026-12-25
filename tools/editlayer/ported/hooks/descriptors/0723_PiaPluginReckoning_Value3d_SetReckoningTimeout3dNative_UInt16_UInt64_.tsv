@@ -1,0 +1,2 @@
+type	PiaPluginReckoning.Value3d	-	patch_PiaPluginReckoning_Value3d
+replace	PiaPluginReckoning.Value3d::SetReckoningTimeout3dNative(UInt16,UInt64)	-	patch_PiaPluginReckoning_Value3d::SetReckoningTimeout3dNative__replace_723

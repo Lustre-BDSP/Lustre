@@ -1,0 +1,4 @@
+type	Dpr.UI.UILevelUp	-	Dpr.UI.patch_UILevelUp
+wrap_call	Dpr.UI.UILevelUp::OnUpdate(Single)	IsPushButton#3/6	Dpr.UI.patch_UILevelUp::OnUpdate__m031_panel
+wrap_call	Dpr.UI.UILevelUp::OnUpdate(Single)	IsPushButton#5/6	Dpr.UI.patch_UILevelUp::OnUpdate__m031_exit
+before_call	Dpr.UI.UILevelUp::OnUpdate(Single)	Next#0/1	Dpr.UI.patch_UILevelUp::OnUpdate__m031_reset

@@ -1,0 +1,2 @@
+type	nn.hid.ControllerStrapGuide	-	nn.hid.patch_ControllerStrapGuide
+replace	nn.hid.ControllerStrapGuide::Show()	-	nn.hid.patch_ControllerStrapGuide::Show__replace_1092

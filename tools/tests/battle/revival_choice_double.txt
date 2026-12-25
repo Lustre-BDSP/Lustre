@@ -1,0 +1,82 @@
+# save: after_05_starter.bin
+# Revival Blessing in a double battle: the fainted partner comes back to its place; U-turn in the same turn keeps its own screen.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 923 80 0
+givepoke 151 100 0
+givepoke 134 80 0
+partyswap 1 2
+partyswap 2 3
+partyswap 3 4
+setmoves 1 863 150
+setmoves 2 262 369 150
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 350 100
+enemymoves 150
+enemypoke 245 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+mega foe 150
+# Mew's Memento, then the slower Pawmot brings it back
+mega turn 863 262 pick=1
+ff 1
+waittext Choose a Pok timeout=60
+wait 1
+press A
+wait 1.5
+shot revival_double
+wait 0.5
+press Down
+wait 1
+press A
+wait 1
+press A
+wait 12
+shot revival_partner_back
+ff 4
+mega ready
+assert probe revival_chosen_1 1 1
+mega mark
+# it is on the field again: it can move, and U-turn asks for a switch, Revival Blessing for a revival
+mega set 0 134 hp 0
+mega mark
+mega set 0 923 pp 863
+mega turn 863 369 pick=1
+ff 1
+wait 18
+shot revival_uturn
+assert probe revival_asked 1 1
+pointat party 3
+wait 0.3
+click L
+wait 1
+pointat ctx 0
+wait 0.3
+click L
+ff 1
+waittext Choose a Pok timeout=60
+wait 1
+press A
+wait 1.5
+pointat party 2
+wait 0.3
+click L
+wait 1
+pointat ctx 0
+wait 0.3
+click L
+ff 4
+mega ready
+mega state
+assert probe revival_asked 2 2
+assert probe revival_fallback 0 0
+assert mega lost 0 134 -51 -49
+quit

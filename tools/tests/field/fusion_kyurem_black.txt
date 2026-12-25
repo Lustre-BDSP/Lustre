@@ -1,0 +1,74 @@
+# save: after_05_starter.bin
+# 646 fused with 644 by its item from the Bag, then saved; fusion_kyurem_black_back loads that save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 646 70 0
+setmoves 2 184 549 337 246
+givepoke 644 62 0
+setmoves 3 559 422 326
+holditem 3 234
+giveitem 628 1
+fusion keep kyurem_black 3
+fusion keep kyurem_black_host 2
+assert fusion 0 empty
+warp T01
+waitzone T01 60
+waitidle 60
+partner 1
+wait 4
+shot ubl_1before
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+shot ubl_2bag
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+shot ubl_3which
+pointat party 2
+wait 0.6
+press A
+wait 0.7
+shot ubl_4scene
+wait 0.6
+shot ubl_5scene
+wait 4
+shot ubl_6transformed
+assert party 2
+assert partyform 2 2
+assert partyability 2 164
+press A
+wait 1.5
+shot ubl_7after
+press A
+wait 1.5
+assert partymove 2 559
+assert partymove 2 553
+assert partymove 2 184 no
+assert partymove 2 549 no
+assert item 628 0
+assert item 629 1
+assert fusion 0 stored
+fusion stored kyurem_black 0
+repeat 6 B 1
+waitidle 30
+wait 3
+shot ubl_8follower
+save 60
+quit

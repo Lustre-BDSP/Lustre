@@ -1,0 +1,109 @@
+# save: after_05_starter.bin
+# Gen 9 move rules, one battle (see rules_gen8).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 89 850
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 ability 28
+# (accuracy +3, so that no check rests on a miss)
+mega set 0 151 rank 6 3
+# Take Heart: cures also with both stats at their maximum
+mega set 0 151 rank 3 6
+mega set 0 151 rank 4 6
+mega set 0 151 sick 5
+mega turn 850
+assert mega sick 0 151 5 no
+mega set 0 151 rank 3 0
+mega set 0 151 rank 4 0
+# Rage Fist: hits on a substitute do not count; Tidy Up takes the substitute down
+mega set 0 151 rank 5 6
+mega calc fist0 0 151 1 350 889
+mega foe 33
+mega turn 164
+assert mega sub 0 151 yes
+mega calc fist1 0 151 1 350 889
+assert mega ratio fist1 fist0 99 101
+mega foe 150
+mega set 0 151 rank 1 0
+mega set 0 151 rank 5 0
+mega turn 882
+assert mega sub 0 151 no
+assert mega rank 0 151 1 1
+assert mega rank 0 151 5 1
+mega set 0 151 rank 1 0
+mega foe 33
+mega turn 150
+mega calc fist2 0 151 1 350 889
+assert mega ratio fist2 fist0 195 205
+mega foe 150
+mega set 0 151 hp 100%
+# Barb Barrage, Infernal Parade: double power on a poisoned target
+mega set 1 350 ability 39
+mega calc barb0 0 151 1 350 839
+mega calc parade0 0 151 1 350 844
+mega set 1 350 sick 5
+mega calc barb1 0 151 1 350 839
+mega calc parade1 0 151 1 350 844
+mega set 1 350 cure
+assert mega ratio barb1 barb0 190 210
+assert mega ratio parade1 parade0 190 210
+# Stone Axe: Stealth Rock also when a substitute took the hit
+mega set 1 350 hp 100%
+mega foe 164
+mega turn 150
+assert mega sub 1 350 yes
+mega foe 150
+assert mega side 1 8 no
+mega set 0 151 rank 5 0
+mega turn 830
+assert mega side 1 8 yes
+mega turn 882
+assert mega side 1 8 no
+assert mega sub 1 350 no
+mega set 0 151 rank 1 0
+mega set 0 151 rank 5 0
+# Upper Hand: the priority an ability gives counts (Gale Wings + Wing Attack)
+mega set 1 350 ability 177
+mega foe 17
+mega mark
+mega turn 918
+assert mega lost 1 350 1 90
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 hp 100%
+# Supercell Slam: double on a minimized target, half the user's HP on a miss
+mega calc slam0 0 151 1 350 916
+mega foe 107
+mega turn 150
+mega foe 150
+mega calc slam1 0 151 1 350 916
+assert mega ratio slam1 slam0 190 210
+mega set 1 350 hp 100%
+# Matcha Gotcha thaws
+mega set 1 350 sick 3
+mega turn 902
+assert mega sick 1 350 3 no
+mega set 1 350 cure
+mega set 1 350 hp 100%
+# Chloroblast: half the user's HP, once
+mega set 0 151 hp 100%
+mega set 1 350 hp 100%
+mega mark
+mega turn 835 t=60
+assert mega lost 0 151 49 51
+quit

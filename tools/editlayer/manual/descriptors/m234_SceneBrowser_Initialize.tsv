@@ -1,0 +1,3 @@
+type	SmartPoint.AssetAssistant.SceneBrowser	-	SmartPoint.AssetAssistant.patch_SceneBrowser
+exit	SmartPoint.AssetAssistant.SceneBrowser::Initialize()	all	SmartPoint.AssetAssistant.patch_SceneBrowser::Resume__m234
+drop_call	SmartPoint.AssetAssistant.SceneBrowser::Initialize()	set_useOcclusionCulling#0/1	SmartPoint.AssetAssistant.patch_SceneBrowser::-

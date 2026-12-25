@@ -1,0 +1,39 @@
+# save: after_05_starter.bin
+# The Bag opened from the Boxes: the two pockets are there, and a Mega Stone given there is held.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+giveitem 17 3
+givepoke 25 60 0
+openwindow box
+wait 5
+shot gx_0box
+click L 150 230
+wait 1.5
+shot gx_1menu
+press A
+wait 1.5
+pointat text held item
+wait 0.4
+press A
+wait 3
+shot gx_3bag
+click L 1069 72
+wait 1
+shot gx_4stones
+pointat text Blastoisinite
+wait 0.6
+press A
+wait 1.5
+press A
+wait 2.5
+shot gx_5given
+press A
+wait 2
+shot gx_6box
+assert partyitem 2 661
+assert item 661 0
+quit

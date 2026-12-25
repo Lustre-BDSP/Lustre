@@ -1,0 +1,2 @@
+type	KeyguideItem.Param	-	patch_KeyguideItem_Param
+init	KeyguideItem.Param	.ctor	patch_KeyguideItem_Param::__init_pcButton

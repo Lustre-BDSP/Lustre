@@ -1,0 +1,2 @@
+type	FieldPlayerEntity	-	patch_FieldPlayerEntity
+before_call	FieldPlayerEntity::OnLateUpdate(Single)	CheckMapCollision_AfterCharacterHit#0/2	patch_FieldPlayerEntity::OnLateUpdate__m037_npcbump

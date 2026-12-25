@@ -1,0 +1,2 @@
+type	Dpr.UI.BoxStatusPanel	-	Dpr.UI.patch_BoxStatusPanel
+entry_skip	Dpr.UI.BoxStatusPanel::GetJudgeTextCode(PokemonParam,PowerID)	-	Dpr.UI.patch_BoxStatusPanel::GetJudgeTextCode__h0_217

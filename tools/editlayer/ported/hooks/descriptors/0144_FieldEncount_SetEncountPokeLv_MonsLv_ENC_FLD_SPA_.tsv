@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+check_divs	Dpr.Field.FieldEncount::SetEncountPokeLv(MonsLv,ENC_FLD_SPA)	all	Dpr.Field.patch_FieldEncount::-

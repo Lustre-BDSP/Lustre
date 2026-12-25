@@ -1,0 +1,1 @@
+before_call	Dpr.UI.UIRegisterItemShortcut::OnUpdate(Single)	IsPushButton#0/6	Dpr.UI.patch_UIRegisterItemShortcut_m141::Hover__m141

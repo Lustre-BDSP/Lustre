@@ -1,0 +1,2 @@
+type	Dpr.Sequence.SequenceSystem	-	Dpr.Sequence.patch_SequenceSystem
+store_value	Dpr.Sequence.SequenceSystem::StepFrame(Single)	set_CurrentFrame#0/1	Dpr.Sequence.patch_SequenceSystem::StepFrame__h0_202

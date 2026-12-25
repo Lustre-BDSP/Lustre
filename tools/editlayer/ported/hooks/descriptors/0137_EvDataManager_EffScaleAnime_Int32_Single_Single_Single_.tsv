@@ -1,0 +1,3 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+store_value	Dpr.EvScript.EvDataManager::EffScaleAnime(Int32,Single,Single,Single)@MoveNext	=&scale#1/5	Dpr.EvScript.patch_EvDataManager::EffScaleAnime__h0_137	&scale;&spd
+store_value	Dpr.EvScript.EvDataManager::EffScaleAnime(Int32,Single,Single,Single)@MoveNext	=&scale#3/5	Dpr.EvScript.patch_EvDataManager::EffScaleAnime__h1_137	&scale;&spd

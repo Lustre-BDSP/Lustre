@@ -1,0 +1,2 @@
+type	nn.irsensor.HandAnalysis	-	nn.irsensor.patch_HandAnalysis
+replace	nn.irsensor.HandAnalysis::GetImageState(HandAnalysisImageState&,UInt16[],IrCameraHandle)	-	nn.irsensor.patch_HandAnalysis::GetImageState__replace_1215

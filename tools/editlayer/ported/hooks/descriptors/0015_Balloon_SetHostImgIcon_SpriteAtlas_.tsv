@@ -1,0 +1,2 @@
+type	Balloon	-	patch_Balloon
+wrap_call	Balloon::SetHostImgIcon(SpriteAtlas)	GetSprite#0/1$SpriteAtlas/1	patch_Balloon::SetHostImgIcon__h0_15

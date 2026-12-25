@@ -1,0 +1,2 @@
+type	Dpr.UI.SealEditSceneController	-	Dpr.UI.patch_SealEditSceneController
+check_divs	Dpr.UI.SealEditSceneController::Initialize(UIInputController,UIMsgWindowController)@MoveNext	all	Dpr.UI.patch_SealEditSceneController::-

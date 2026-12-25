@@ -1,0 +1,32 @@
+# Pokemon BD 1.3.0 (exefs/main, Unity 2019.4.27f1 IL2CPP, NSO): the codegen helpers game code calls - none of the il2cpp API
+# is exported, so Cpp2IL's own search finds nothing. Each was identified in the decompressed exefs/main:
+il2cpp_codegen_object_new=0x2AFC50          # new object
+SzArrayNew=0x2AFB00                         # new one-dimensional array
+il2cpp_vm_object_is_inst=0x2AFC10           # type test (found by uDPR)
+il2cpp_vm_object_box=0x2AFC20               # box a value (found by uDPR)
+il2cpp_codegen_runtime_class_init=0x2AFBE0  # static constructor check
+il2cpp_codegen_raise_exception=0x2AFBC0     # (exception, NULL), never returns
+il2cpp_codegen_write_barrier=0x2AFA20       # the write barrier after a reference store
+il2cpp_runtime_class_init_actual=0x259B58   # class initialisation; called when the class is not initialized yet, before generic statics
+il2cpp_codegen_get_interface_invoke_data_slow=0x259D64  # (obj/klass, interface class, slot) -> VirtualInvokeData: the miss path of the inlined interface-offset loop
+il2cpp_codegen_initialize_method=0x2AFAD0   # per-method metadata initialisation
+# helpers that build an exception for the caller to raise (injected checks): ThrowHelperRecovery cannot read their shape here
+exception:0x2AFCE0=System.IndexOutOfRangeException  # index out of range
+exception:0x2AFCB0=System.ArrayTypeMismatchException  # array covariance check failed
+exception:0x2AFCA0=System.OverflowException  # checked arithmetic
+il2cpp_vm_exception_raise=0x259854          # what il2cpp_codegen_raise_exception and the raise-* helpers call; lets IsExceptionRaiser follow them
+exception:0x2AFC70=System.NullReferenceException  # throws itself
+exception:0x2AFE50=System.InvalidCastException  # castclass failure
+il2cpp_vm_object_unbox=0x2AFC30         # unbox a value
+raiser:0x2AFC70=1                         # the null reference helper: never returns
+raiser:0x2AFE50=1                         # the invalid cast helper: never returns
+# P/Invoke string marshalling, inlined with the P/Invoke wrappers: a C# string to a newly allocated
+# UTF-8 string (null for null), and the release of it.
+il2cpp_codegen_marshal_string=0x2AFF00
+il2cpp_codegen_marshal_free=0x2AFFB0
+# Put in front of Type.GetType(string[, bool]): the assembly-qualified name is tried first, then the plain one.
+# Used by SmartPoint.AssetAssistant.IgnoreVersionBinder::BindToType. Builds without the field just warn.
+il2cpp_codegen_type_append_assembly_name=0x2AFE40
+# `new T[a, b]`: a multi-dimensional array
+il2cpp_codegen_md_array_new=0x2AFB10
+il2cpp_codegen_marshal_delegate=0x2AFFC0  # a delegate to a native function pointer (null for null); used by AkSoundEngine.SetErrorLogger

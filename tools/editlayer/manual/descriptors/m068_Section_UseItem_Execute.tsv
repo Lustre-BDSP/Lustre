@@ -1,0 +1,1 @@
+before_call_skip	Dpr.Battle.Logic.Section_UseItem::Execute(Result,Description&)	PokeIDtoClientID#1/2	Dpr.Battle.Logic.patch_Section_UseItem_m068::Execute__m068	.ctor:POKE_CAPTURED_CONTEXT#0/1

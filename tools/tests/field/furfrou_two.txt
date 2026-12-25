@@ -1,0 +1,137 @@
+# save: after_05_starter.bin
+# Two Furfrou: she asks which; B, another Pokemon, the second one; the trim as a follower and in battle, and after it.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+config MessageSpeed 2
+config BattleRule 1
+setwork 94 7
+setwork 57 1
+givepoke 676 50 0
+givepoke 676 60 0
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fw_x
+press A
+wait 1.5
+wait 3
+shot fw_0pick
+press B
+wait 2
+assert text any time
+press A
+wait 1
+waitidle 20
+assert partyform 2 0
+assert partyform 3 0
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fw_x
+press A
+wait 1.5
+wait 3
+press Left
+wait 1
+press A
+wait 1.5
+shot fw_1turtwig
+press A
+wait 2
+shot fw_2other
+assert text not a Furfrou
+press A
+wait 1
+waitidle 20
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fw_x
+press A
+wait 1.5
+wait 3
+press Left
+wait 1
+repeat 2 Down 0.6
+press A
+wait 1.5
+press A
+wait 1
+wait 1.5
+press A
+wait 1.5
+shot fw_3menu
+pointat text Pharaoh Trim
+wait 0.6
+press A
+wait 6
+press A
+wait 1
+waitidle 20
+assert partyform 2 0
+assert partyform 3 9
+warp T01
+waitzone T01 60
+wait 4
+waitidle 60
+partner 2
+wait 4
+shot fw_4follow
+partyswap 1 3
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot fw_5battle
+mega set 1 143 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyform 1 9
+save 60
+quit

@@ -1,0 +1,2 @@
+type	BattleMatchingManager	-	patch_BattleMatchingManager
+entry	BattleMatchingManager::FinishMatching()	-	patch_BattleMatchingManager::FinishMatching__h0_17

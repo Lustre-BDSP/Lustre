@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetLanSearchCriteriaListSizeMaxNative()	-	patch_PiaPluginSession::GetLanSearchCriteriaListSizeMaxNative__replace_762

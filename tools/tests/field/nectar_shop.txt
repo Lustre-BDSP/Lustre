@@ -1,0 +1,38 @@
+# save: after_05_starter.bin
+# Floaroma's flower shop sells Oricorio's Nectars, next to its trade of Stickers for Berries.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+config MessageSpeed 2
+givepoke 741 40 0
+warp T03R0101
+waitzone T03R0101 90
+wait 3
+waitidle 60
+label ev_t03r0101_woman2
+wait 2
+press A
+wait 1.5
+shot fl_0menu
+pointat text buy
+wait 0.6
+press A
+wait 3
+shot fl_1shop
+press A
+wait 1.5
+shot fl_2count
+press A
+wait 1.5
+shot fl_3ask
+repeat 3 A 1.5
+shot fl_4bought
+repeat 2 B 1.5
+wait 1.5
+shot fl_5back
+assert item 853 1
+repeat 6 B 1
+waitidle 30
+quit

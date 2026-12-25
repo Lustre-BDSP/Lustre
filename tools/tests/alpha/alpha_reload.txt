@@ -1,0 +1,23 @@
+# save: alpha_keep.bin
+# With the save alpha_keep wrote (copied to the runner's saves): the mark is still there; with the option
+# off the same Pokemon looks ordinary.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+alpha list
+assert party 3
+assert alpha party 1 yes
+wait 4
+assert alpha follower plain
+gameoption alpha 1
+wait 1
+assert alpha follower big
+assert alpha eyes none
+shot al_reload_on
+gameoption alpha 0
+wait 1
+assert alpha follower plain
+shot al_reload_off
+quit

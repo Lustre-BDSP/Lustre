@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+replace	Dpr.UI.UIManager::Fps()	-	Dpr.UI.patch_UIManager::Fps__replace_303

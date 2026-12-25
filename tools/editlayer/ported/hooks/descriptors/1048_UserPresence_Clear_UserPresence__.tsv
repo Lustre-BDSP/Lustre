@@ -1,0 +1,2 @@
+type	nn.friends.UserPresence	-	nn.friends.patch_UserPresence
+replace	nn.friends.UserPresence::Clear(UserPresence&)	-	nn.friends.patch_UserPresence::Clear__replace_1048

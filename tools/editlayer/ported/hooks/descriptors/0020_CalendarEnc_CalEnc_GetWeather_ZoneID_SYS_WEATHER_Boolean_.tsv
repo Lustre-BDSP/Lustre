@@ -1,0 +1,2 @@
+type	CalendarEnc	-	patch_CalendarEnc
+entry_skip	CalendarEnc::CalEnc_GetWeather(ZoneID,SYS_WEATHER,Boolean)	-	patch_CalendarEnc::CalEnc_GetWeather__h0_20

@@ -1,0 +1,2 @@
+type	Dpr.Field.Walking.WalkData	-	Dpr.Field.Walking.patch_WalkData
+before_call	Dpr.Field.Walking.WalkData::NPCMove(Single,Single,Single)	TransformDirection#0/1$Transform/1	Dpr.Field.Walking.patch_WalkData::NPCMove__h0_154

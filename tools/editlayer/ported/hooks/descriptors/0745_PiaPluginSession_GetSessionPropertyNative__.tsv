@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetSessionPropertyNative()	-	patch_PiaPluginSession::GetSessionPropertyNative__replace_745

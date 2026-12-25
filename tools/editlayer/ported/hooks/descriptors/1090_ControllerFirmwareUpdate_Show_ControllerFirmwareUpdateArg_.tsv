@@ -1,0 +1,2 @@
+type	nn.hid.ControllerFirmwareUpdate	-	nn.hid.patch_ControllerFirmwareUpdate
+replace	nn.hid.ControllerFirmwareUpdate::Show(ControllerFirmwareUpdateArg)	-	nn.hid.patch_ControllerFirmwareUpdate::Show__replace_1090

@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::MaskProfanityWordsInText(IntPtr,Int32&,String,PatternList)	-	nn.ngc.patch_ProfanityFilter::MaskProfanityWordsInText__replace_1243

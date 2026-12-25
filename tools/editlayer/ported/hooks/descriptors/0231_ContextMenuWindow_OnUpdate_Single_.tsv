@@ -1,0 +1,2 @@
+type	Dpr.UI.ContextMenuWindow	-	Dpr.UI.patch_ContextMenuWindow
+before_call	Dpr.UI.ContextMenuWindow::OnUpdate(Single)	ldfld:Dpr.UI.ContextMenuWindow::_param#0/6	Dpr.UI.patch_ContextMenuWindow::OnUpdate__h0_231

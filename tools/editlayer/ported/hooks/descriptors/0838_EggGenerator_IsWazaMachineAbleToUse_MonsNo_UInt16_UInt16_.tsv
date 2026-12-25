@@ -1,0 +1,2 @@
+type	Pml.PokePara.EggGenerator	-	Pml.PokePara.patch_EggGenerator
+condition	Pml.PokePara.EggGenerator::IsWazaMachineAbleToUse(MonsNo,UInt16,UInt16)	ASSERT#0/1$GFL/1	Pml.PokePara.patch_EggGenerator::IsWazaMachineAbleToUse__h0_838

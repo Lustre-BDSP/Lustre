@@ -1,0 +1,54 @@
+# save: after_05_starter.bin
+# Without the National Dex layer (data with no mods/lustre-national-dex): the expansion moves stay the plain moves BDSP has rows for, and none of
+# our handlers runs. (Generation 9 moves and abilities have ids only that layer gives a Pokemon.) rules_gen8 checks the same moves with the layer.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 94 580
+wildbattle 134 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 134 ability 63
+mega set 0 151 ability 28
+mega set 0 151 rank 6 3
+# Eerie Spell takes no PP (one Splash a turn)
+mega turn 826
+assert mega pp 1 134 150 39
+# Scale Shot changes no stats
+mega turn 799
+assert mega rank 0 151 2 0
+assert mega rank 0 151 5 0
+# Meteor Beam charges without the Sp. Atk rise
+mega turn 800
+assert mega rank 0 151 3 0
+mega set 1 134 hp 100%
+# Burning Jealousy burns by its row alone, whether or not a stat rose
+mega turn 807
+assert mega sick 1 134 4 yes
+mega set 1 134 cure
+mega set 1 134 hp 100%
+# Flip Turn stays in; Expanding Force, Grassy Glide and Rising Voltage ignore the terrain
+mega turn 812
+assert mega front 0 151
+mega set 1 134 hp 100%
+mega calc rising0 0 151 1 134 804
+mega turn 604
+mega calc rising1 0 151 1 134 804
+assert mega ratio rising1 rising0 125 135
+mega turn 580
+assert mega priority 0 151 803 0
+assert probe gen8_scaleshot 0 0
+assert probe gen8_meteorbeam_charge 0 0
+assert probe gen8_eeriespell_pp 0 0
+assert probe statrose_yes 0 0
+quit

@@ -1,0 +1,22 @@
+# save: after_05_starter.bin
+# ... what the joining player sees.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 14
+spots
+shot sp_link_j
+wait 3
+quit

@@ -1,0 +1,1 @@
+redirect_call	Dpr.Battle.Logic.Capture::JudgeCapture(JudgeResult,JudgeParam&)	ldfld:Dpr.Battle.Logic.Capture+JudgeParam::isMustSuccess	Dpr.Battle.Logic.patch_Capture_m165::MustSuccess__m165

@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::GetWatermarkArrayNative(IntPtr&,Int32&)	-	patch_PiaPlugin::GetWatermarkArrayNative__replace_689

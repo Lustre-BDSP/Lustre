@@ -1,0 +1,2 @@
+wrap_call	Dpr.UI.ZukanInfo::SetupUITexts(UIText,UIText,UIText,UIText,UIText,UIText)	SetupMessage#4/12	Dpr.UI.patch_ZukanInfo_m098::SetupUITexts__m098_a
+wrap_call	Dpr.UI.ZukanInfo::SetupUITexts(UIText,UIText,UIText,UIText,UIText,UIText)	SetupMessage#9/12	Dpr.UI.patch_ZukanInfo_m098::SetupUITexts__m098_b

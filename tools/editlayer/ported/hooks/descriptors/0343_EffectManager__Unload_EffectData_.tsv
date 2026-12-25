@@ -1,0 +1,2 @@
+type	Effect.EffectManager	-	Effect.patch_EffectManager
+entry_skip	Effect.EffectManager::_Unload(EffectData)	-	Effect.patch_EffectManager::_Unload__h0_343

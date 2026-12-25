@@ -1,0 +1,175 @@
+# save: after_05_starter.bin
+# Every way the DNA Splicers refuse to fuse; nothing changes.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 646 70 0
+givepoke 643 62 0
+givepoke 644 62 0
+givepoke 646 50 0
+giveitem 628 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 1
+wait 0.4
+pointat party 0
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text any effect
+shot ref_1wrongfirst
+press A
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 1
+wait 0.4
+pointat party 0
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text fused with that
+shot ref_2wrongpartner
+press A
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text fused with that
+shot ref_3itself
+press A
+wait 1
+partyhp 3 0
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text has fainted
+shot ref_4partnerfainted
+press A
+wait 1
+partyhp 3 50
+partyhp 2 0
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text fainted Pok
+shot ref_5hostfainted
+press A
+wait 1
+partyhp 2 60
+fusion egg 4
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 3
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text with an Egg
+shot ref_6eggpartner
+press A
+wait 1
+fusion egg 5
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 4
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text any effect
+shot ref_7egg
+press A
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+press B
+wait 1
+assert party 5
+assert partyform 2 0
+assert item 628 1
+assert fusion 0 empty
+repeat 6 B 1
+waitidle 30
+quit

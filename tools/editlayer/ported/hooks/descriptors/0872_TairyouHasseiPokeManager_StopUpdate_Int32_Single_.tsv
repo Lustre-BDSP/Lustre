@@ -1,0 +1,2 @@
+type	TairyouHasseiPokeManager	-	patch_TairyouHasseiPokeManager
+store_value	TairyouHasseiPokeManager::StopUpdate(Int32,Single)	=Scale#0/2	patch_TairyouHasseiPokeManager::StopUpdate__h0_872

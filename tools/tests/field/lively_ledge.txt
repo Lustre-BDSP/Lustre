@@ -1,0 +1,44 @@
+# save: after_05_starter.bin
+# the follower goes down a ledge after the player: a BDSP model with a long body, a small one, an imported one
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+givepoke 448 50 0
+givepoke 387 50 0
+givepoke 906 50 0
+warp R227
+waitzone R227 120
+waitidle 120
+partner 1
+wait 4
+lively ledge 0
+wait 6
+lively state
+shotin 0.4 ledge_a 24 0.12
+stick L 0 -1 1.2
+wait 5
+assert probe lively_hop 1
+lively state
+viewcam off
+partner 2
+wait 4
+lively ledge 0
+wait 6
+shotin 0.4 ledge_b 24 0.12
+stick L 0 -1 1.2
+wait 5
+assert probe lively_hop 2
+viewcam off
+partner 3
+wait 4
+lively ledge 0
+wait 6
+shotin 0.4 ledge_c 24 0.12
+stick L 0 -1 1.6
+wait 5
+assert probe lively_hop 3
+quit

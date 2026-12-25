@@ -1,0 +1,2 @@
+type	nn.irsensor.ImageTransferProcessor	-	nn.irsensor.patch_ImageTransferProcessor
+replace	nn.irsensor.ImageTransferProcessor::GetState(ImageTransferProcessorState&,IntPtr,Int64,IrCameraHandle)	-	nn.irsensor.patch_ImageTransferProcessor::GetState__replace_1224

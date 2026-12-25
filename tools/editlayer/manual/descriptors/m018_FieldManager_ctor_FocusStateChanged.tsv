@@ -1,0 +1,2 @@
+type	FieldManager	-	patch_FieldManager
+entry_skip	FieldManager::.ctor()@lambda#0/2:1	-	patch_FieldManager::CtorFocusStateChanged__m018

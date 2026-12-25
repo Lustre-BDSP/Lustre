@@ -1,0 +1,9 @@
+{
+    "name": "Lustre.Setup.Editor",
+    "references": [],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "noEngineReferences": false
+}

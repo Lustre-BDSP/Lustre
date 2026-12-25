@@ -1,0 +1,4 @@
+# replaces ported 0082_BattleViewUISystem_Wait__
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::Wait()	=seqDotDispWaitTime#1/2	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m067::Wait__m067_count
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::Wait()	=seqDotDispWaitTime#0/2	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m067::Wait__m067_reset
+exit	Dpr.Battle.View.Systems.BattleViewUISystem::Wait()	all	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m067::Wait__m067_exit

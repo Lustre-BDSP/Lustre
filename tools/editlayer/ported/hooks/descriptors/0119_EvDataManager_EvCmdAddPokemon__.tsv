@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+before_call	Dpr.EvScript.EvDataManager::EvCmdAddPokemon()	AddMember#0/1$PokeParty/1~dom=SetFromCapture:poketool_poke_memo/3	Dpr.EvScript.patch_EvDataManager::EvCmdAddPokemon__h0_119	.ctor:PokemonParam#0/1

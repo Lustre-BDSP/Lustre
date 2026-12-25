@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+exit	Dpr.EvScript.EvDataManager::UpdateStart()	all	Dpr.EvScript.patch_EvDataManager::UpdateStart__h0_112

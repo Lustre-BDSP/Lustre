@@ -1,0 +1,28 @@
+# save: after_05_starter.bin
+# Fantina gives the Mega Ring and Gengarite while the National Dex is there, whatever the option Mega Evolution says, and once.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 8
+setsys 128 1
+gameoption mega 0
+warp C05GYM0113 0
+waitzone C05GYM0113 120
+waitidle 120
+assert item 696 0
+assert item 656 0
+label ev_c05gym0113_leader
+wait 1
+advance 180
+assert item 696 1
+assert item 656 1
+label ev_c05gym0113_leader
+wait 1
+advance 180
+assert item 696 1
+assert item 656 1
+assert probe mega_gift 1 1
+quit

@@ -1,0 +1,1 @@
+before_call_skip	Dpr.Battle.Logic.Net.Client::OnReceivePacket_BattleCommandCS(PacketReader)	FromStationIndex#0/1	Dpr.Battle.Logic.Net.patch_Client_m150::Refuse__m150

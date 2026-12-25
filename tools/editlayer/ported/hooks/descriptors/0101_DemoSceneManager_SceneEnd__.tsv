@@ -1,0 +1,2 @@
+type	Dpr.Demo.DemoSceneManager	-	Dpr.Demo.patch_DemoSceneManager
+before_call	Dpr.Demo.DemoSceneManager::SceneEnd()@MoveNext	Exit#0/1$DemoBase/0	Dpr.Demo.patch_DemoSceneManager::SceneEnd__h0_101

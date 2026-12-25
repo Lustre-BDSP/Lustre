@@ -1,0 +1,2 @@
+type	Dpr.UnderGround.UgPokeLottery	-	Dpr.UnderGround.patch_UgPokeLottery
+entry_skip	Dpr.UnderGround.UgPokeLottery::LotteryPoke(Sheettable[],List`1,Byte)	-	Dpr.UnderGround.patch_UgPokeLottery::LotteryPoke__h0_342

@@ -1,0 +1,2 @@
+type	nn.hid.NpadJoy	-	nn.hid.patch_NpadJoy
+replace	nn.hid.NpadJoy::SetHoldType(NpadJoyHoldType)	-	nn.hid.patch_NpadJoy::SetHoldType__replace_1128

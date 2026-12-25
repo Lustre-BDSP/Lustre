@@ -1,0 +1,1 @@
+entry_skip	Dpr.UI.BoxWindow::SetSendPokemon(SelectedPokemon,Boolean,Boolean)	-	Dpr.UI.patch_BoxWindow_m222::Fused__m222

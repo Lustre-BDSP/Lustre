@@ -1,0 +1,2 @@
+type	nn.ec.Shop	-	nn.ec.patch_Shop
+replace	nn.ec.Shop::MakeNsUid(String)	-	nn.ec.patch_Shop::MakeNsUid__replace_967

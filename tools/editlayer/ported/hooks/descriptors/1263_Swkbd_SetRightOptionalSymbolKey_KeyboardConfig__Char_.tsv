@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetRightOptionalSymbolKey(KeyboardConfig&,Char)	-	nn.swkbd.patch_Swkbd::SetRightOptionalSymbolKey__replace_1263

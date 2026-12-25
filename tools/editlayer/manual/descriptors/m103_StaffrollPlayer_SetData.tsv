@@ -1,0 +1,3 @@
+# replaces ported 0175_StaffrollPlayer_SetData_Single_Single_SheetStaffroll_
+type	Dpr.Movie.StaffrollPlayer	-	Dpr.Movie.patch_StaffrollPlayer
+redirect_call	Dpr.Movie.StaffrollPlayer::SetData(Single,Single,SheetStaffroll)	ldfld:Dpr.Movie.StaffrollPlayer::_displayHeight	Dpr.Movie.patch_StaffrollPlayer::DisplayHeight__m103

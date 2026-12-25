@@ -1,0 +1,2 @@
+type	Dpr.UI.SoftwareKeyboard	-	Dpr.UI.patch_SoftwareKeyboard
+replace	Dpr.UI.SoftwareKeyboard::WakerOpen(Object)	-	Dpr.UI.patch_SoftwareKeyboard::WakerOpen__m028

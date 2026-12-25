@@ -1,0 +1,2 @@
+type	PiaPluginTransport.StreamBroadcastReliable	-	patch_PiaPluginTransport_StreamBroadcastReliable
+replace	PiaPluginTransport.StreamBroadcastReliable::Stream_CancelNative(UInt16)	-	patch_PiaPluginTransport_StreamBroadcastReliable::Stream_CancelNative__replace_804

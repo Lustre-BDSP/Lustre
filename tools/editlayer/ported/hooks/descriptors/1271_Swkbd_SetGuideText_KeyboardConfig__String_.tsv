@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetGuideText(KeyboardConfig&,String)	-	nn.swkbd.patch_Swkbd::SetGuideText__replace_1271

@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetSubText(KeyboardConfig&,String)	-	nn.swkbd.patch_Swkbd::SetSubText__replace_1269

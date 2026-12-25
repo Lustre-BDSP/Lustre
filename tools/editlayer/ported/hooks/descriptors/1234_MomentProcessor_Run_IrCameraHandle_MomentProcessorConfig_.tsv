@@ -1,0 +1,2 @@
+type	nn.irsensor.MomentProcessor	-	nn.irsensor.patch_MomentProcessor
+replace	nn.irsensor.MomentProcessor::Run(IrCameraHandle,MomentProcessorConfig)	-	nn.irsensor.patch_MomentProcessor::Run__replace_1234

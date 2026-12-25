@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppPokeList	-	Dpr.UI.patch_PoketchAppPokeList
+wrap_call	Dpr.UI.PoketchAppPokeList::OnInitialize()	SetFloat#0/1$Material/2	Dpr.UI.patch_PoketchAppPokeList::OnInitialize__h0_258

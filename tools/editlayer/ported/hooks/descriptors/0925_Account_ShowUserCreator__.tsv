@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::ShowUserCreator()	-	nn.account.patch_Account::ShowUserCreator__replace_925

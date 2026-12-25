@@ -1,0 +1,2 @@
+type	nn.irsensor.IrCamera	-	nn.irsensor.patch_IrCamera
+replace	nn.irsensor.IrCamera::GetHandle(NpadId)	-	nn.irsensor.patch_IrCamera::GetHandle__replace_1228

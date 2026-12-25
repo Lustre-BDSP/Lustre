@@ -1,0 +1,2 @@
+type	nn.audio.AudioDevice	-	nn.audio.patch_AudioDevice
+replace	nn.audio.AudioDevice::SetOutputVolume(AudioDeviceName,Single)	-	nn.audio.patch_AudioDevice::SetOutputVolume__replace_945

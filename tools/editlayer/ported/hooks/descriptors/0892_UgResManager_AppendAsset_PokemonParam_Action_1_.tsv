@@ -1,0 +1,2 @@
+type	UgResManager	-	patch_UgResManager
+wrap_call	UgResManager::AppendAsset(PokemonParam,Action`1)	GetPokemonCatalog#0/1$DataManager/5~dom=GetSex:CoreParam/0	patch_UgResManager::AppendAsset__h0_892	^param

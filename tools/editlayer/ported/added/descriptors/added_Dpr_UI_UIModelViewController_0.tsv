@@ -1,0 +1,2 @@
+type	Dpr.UI.UIModelViewController	-	Dpr.UI.patch_UIModelViewController
+init	Dpr.UI.UIModelViewController	.ctor	Dpr.UI.patch_UIModelViewController::__init__urpJobs

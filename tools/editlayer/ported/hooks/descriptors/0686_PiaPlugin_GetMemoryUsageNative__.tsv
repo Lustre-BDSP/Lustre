@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::GetMemoryUsageNative()	-	patch_PiaPlugin::GetMemoryUsageNative__replace_686

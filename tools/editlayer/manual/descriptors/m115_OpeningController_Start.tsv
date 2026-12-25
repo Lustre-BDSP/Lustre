@@ -1,0 +1,1 @@
+before_call_skip	OpeningController::Start()@MoveNext	OpenSelectLanguage#0/1	patch_OpeningController_m115::Start__m115

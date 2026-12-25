@@ -1,0 +1,251 @@
+#!/usr/bin/env python3
+"""Stage wwise: install the Wwise Unity Integration 2019.2.5.1831 files from the user's own Launcher integration
+(Audiokinetic's files are not shipped with this repository).
+
+Source = the Unity project the Audiokinetic Launcher integrated Wwise 2019.2.5 into (config key `wwise`). Copied into Assets/Wwise:
+the integration the game ships (`wanted`: no Android, no 32-bit Linux, no plugin .pdb files, not the DSP plugins the game does not
+load, not the editor cache Editor/ProjectData). A file or folder that has no .meta here gets the Launcher's .meta with this
+project's own GUID, the MD5 of "lustre-product:<.meta path>" (the rule product.py applies too): the same on every machine, so the
+export's Wwise script references (stage normalise, after this one) resolve to the same identities everywhere. A .meta already here
+is never replaced. Preserve local ScriptableObjects/*.asset and any LauncherInfo.json; fresh settings are made later by
+wwise_settings.py. Then the shipped game's two public methods: AkInitializer.LateUpdate and AkGameObj.SetPosition (2019.2.5 made
+them private; shipped game code calls them).
+
+  python -I setup/stages/wwise.py [--source <Unity project with Assets/Wwise>]
+"""
+import argparse
+import hashlib
+import os
+import re
+import shutil
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
+import paths  # noqa: E402
+
+OURS = ("ScriptableObjects/", "LauncherInfo.json", "InstallConfig.json", "Editor/ProjectData/")
+# Folders and files of the integration the game does not ship: the DSP plugins it does not load, by file name (lib prefix and
+# extension dropped)
+LEFT_OUT_DSP = {"AkRouterMixer", "ASIO", "CrankcaseAudioREVModelPlayer", "gmesdk", "MasteringSuite", "ResonanceAudio", "TencentGME"}
+LEFT_OUT = ("Deployment/Plugins/Linux/x86/", "Documentation/Linux/", "Editor/WwiseMenu/Linux/")
+# made here when the Launcher's integration has no .meta for them (folders the integration fills only at edit time, its records)
+OWN_METAS = ("ScriptableObjects", "Editor/ProjectData", "InstallConfig.json")
+FOLDER_META = ("fileFormatVersion: 2\nguid: {guid}\nfolderAsset: yes\nDefaultImporter:\n  externalObjects: {{}}\n  userData: \n"
+               "  assetBundleName: \n  assetBundleVariant: \n")
+FILE_META = ("fileFormatVersion: 2\nguid: {guid}\nDefaultImporter:\n  externalObjects: {{}}\n  userData: \n  assetBundleName: \n"
+             "  assetBundleVariant: \n")
+
+
+def wanted(rel):
+    """Whether the integration's file or folder `rel` (relative to Assets/Wwise, /-separated) belongs to the project."""
+    parts = rel.split("/")
+    if rel.startswith(OURS) or rel + "/" in OURS or rel.endswith(".pdb") or "Android" in parts:
+        return False
+    if (rel + "/").startswith(LEFT_OUT):
+        return False
+    if "DSP" in parts[:-1]:
+        stem = os.path.splitext(parts[-1])[0]
+        if (stem[3:] if stem.startswith("lib") else stem) in LEFT_OUT_DSP:
+            return False
+    return True
+
+
+def own_guid(rel):
+    """This project's GUID for Assets/Wwise/<rel>: the MD5 of "lustre-product:Assets/Wwise/<rel>.meta" (product.py's rule)."""
+    return hashlib.md5(("lustre-product:Assets/Wwise/" + rel + ".meta").encode("utf-8")).hexdigest()
+
+
+def write_meta(src, dst, rel, folder):
+    """Assets/Wwise/<rel>.meta when there is none: the Launcher's own (importer settings) with this project's GUID."""
+    meta = os.path.join(dst, rel + ".meta")
+    if os.path.exists(meta):
+        return 0
+    guid = own_guid(rel)
+    launcher = os.path.join(src, rel + ".meta")
+    if os.path.isfile(launcher):
+        text = open(launcher, encoding="utf-8", newline="").read()
+        text, n = re.subn(r"(?m)^guid: [0-9a-f]{32}(\r?)$", lambda m: "guid: " + guid + m.group(1), text)   # LF or CRLF
+        if n != 1:
+            sys.exit("the Launcher's %s.meta has no single GUID" % rel)
+    else:
+        text = (FOLDER_META if folder else FILE_META).format(guid=guid)
+    os.makedirs(os.path.dirname(meta), exist_ok=True)
+    with open(meta, "w", encoding="utf-8", newline="") as f:
+        f.write(text)
+    return 1
+
+
+# Patched files carry a comment tagged TAG. A copy patched before the rename carries OLD_TAG and still counts as patched.
+TAG, OLD_TAG = "// Lustre:", "// uDPR:"
+PATCHES = [("Deployment/Components/AkInitializer.cs", "private void LateUpdate()", "public void LateUpdate()"),
+           ("Deployment/Components/AkGameObj.cs", "private void SetPosition()", "public void SetPosition()"),
+           # Wwise 2019.2 activates editor plugins for the Windows and macOS editors only; on Linux it would switch the Linux
+           # plugins (Plugins/Linux/x86_64/<config>) off at every editor start. Same rule as Windows, for the Linux editor only.
+           ("Editor/WwiseSetupWizard/AkPluginActivator.cs",
+            '\t\t\t\t\teditorOS = "Windows";\r\n\t\t\t\t\tbreak;\r\n',
+            '\t\t\t\t\teditorOS = "Windows";\r\n\t\t\t\t\tbreak;\r\n#if UNITY_EDITOR_LINUX\r\n\r\n\t\t\t\tcase "Linux":\r\n'
+            '\t\t\t\t\teditorCPU = splitPath[5];\r\n\t\t\t\t\tpluginConfig = splitPath[6];\r\n\t\t\t\t\teditorOS = "Linux";\r\n'
+            '\t\t\t\t\tbreak;\r\n#endif\r\n'),
+           # UNITY_64 is deprecated from Unity 6.7 (Unity's CoreCLR-readiness warning UAC0008): the same test at run time
+           ("Deployment/API/Handwritten/Common/AkCommonPlatformSettings.cs",
+            '#if UNITY_64\r\n\t\tarchitectureName += "_64";\r\n#endif\r\n',
+            '\t\tif (System.IntPtr.Size == 8)\t// Lustre: was #if UNITY_64 (deprecated from Unity 6.7)\r\n'
+            '\t\t\tarchitectureName += "_64";\r\n')]
+# Unity 7000.0.0a22 compiles with C# 14, where `field` is a keyword inside a property accessor (error CS9273): Wwise's
+# DefaultHandles.Hidden names a local `field` in its get and set. `@field` is the same identifier in every C# version.
+_HIDDEN = ('\t\t\tvar field = type.GetField("s_Hidden",\r\n'
+           '\t\t\t\tSystem.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);\r\n')
+for _use in ('\t\t\treturn (bool) field.GetValue(null);\r\n', '\t\t\tfield.SetValue(null, value);\r\n'):
+    PATCHES.append(("Editor/WwiseComponents/AkGameObjectInspector.cs", _HIDDEN + _use,
+                    _HIDDEN.replace("var field", "var @field") + _use.replace("field.", "@field.")))
+LINUX_GUARD_OLD = b"#if UNITY_STANDALONE_LINUX && ! UNITY_EDITOR"
+LINUX_GUARD_NEW = b"#if (UNITY_STANDALONE_LINUX && ! UNITY_EDITOR) || UNITY_EDITOR_LINUX"
+
+# Unity 6.7 made Object.GetInstanceID() and EditorUtility.InstanceIDToObject(int) compile errors: Unity objects are named by
+# a 64-bit EntityId. Each Wwise file that uses them becomes "#if UNITY_6000_7_OR_NEWER <EntityId version> #else <shipped file>
+# #endif" - unchanged in older editors. Wwise names a Unity object by a 64-bit AkGameObjectID, so the EntityId's raw value
+# (EntityId.ToULong) takes the place of the instance ID; lists and dictionaries keyed by instance ID are keyed by EntityId.
+ENTITY_MARK = TAG + " Unity 6.7 EntityId version above, shipped Wwise code below"
+ENTITY_RULES = [
+    (r"\(ulong\)\s*(\w+(?:\[\w+\])?\.)?GetInstanceID\(\)", r"UnityEngine.EntityId.ToULong(\1GetEntityId())"),
+    (r"\bGetInstanceID\(\)", "GetEntityId()"),
+    (r"UnityEditor\.EditorUtility\.InstanceIDToObject\(\(int\)\s*([\w.]+)\)",
+     r"UnityEditor.EditorUtility.EntityIdToObject(UnityEngine.EntityId.FromULong(\1))"),
+    (r"var instanceIds = new System\.Collections\.Generic\.List<int>\(\);",
+     "var instanceIds = new System.Collections.Generic.List<UnityEngine.EntityId>();"),
+    (r"System\.Collections\.Generic\.Dictionary<int, System\.Collections\.Generic\.List<AkEnvironment>>",
+     "System.Collections.Generic.Dictionary<UnityEngine.EntityId, System.Collections.Generic.List<AkEnvironment>>"),
+]
+
+
+def applied(text, new):
+    """True when the patch text `new` is already in the file, with either comment tag."""
+    return text.count(new) == 1 or text.count(new.replace(TAG, OLD_TAG)) == 1
+
+
+def entity_id_versions(dst):
+    done = 0
+    for dp, dn, fn in os.walk(dst):
+        for f in fn:
+            if not f.endswith(".cs"):
+                continue
+            p = os.path.join(dp, f)
+            raw = open(p, "rb").read()
+            if b"GetInstanceID()" not in raw and b"InstanceIDToObject(" not in raw:
+                continue
+            bom = raw.startswith(b"\xef\xbb\xbf")
+            text = raw.decode("utf-8-sig")
+            if ENTITY_MARK in text or ENTITY_MARK.replace(TAG, OLD_TAG) in text:
+                continue
+            nl = "\r\n" if "\r\n" in text else "\n"
+            new = text
+            for pat, rep in ENTITY_RULES:
+                new = re.sub(pat, rep, new)
+            left = [m for m in ("GetInstanceID()", "InstanceIDToObject(") if m in new]
+            if left:
+                sys.exit("cannot make the Unity 6.7 version of %s: %s left" % (os.path.relpath(p, dst), ", ".join(left)))
+            body = text if text.endswith(nl) else text + nl
+            new = new if new.endswith(nl) else new + nl
+            out = "#if UNITY_6000_7_OR_NEWER" + nl + new + "#else " + ENTITY_MARK + nl + body + "#endif" + nl
+            open(p, "wb").write((b"\xef\xbb\xbf" if bom else b"") + out.encode("utf-8"))
+            done += 1
+            print("Unity 6.7 EntityId version: %s" % os.path.relpath(p, dst).replace("\\", "/"))
+    return done
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--source", default=paths.CFG.get("wwise"))
+    a = ap.parse_args()
+    if not a.source:
+        sys.exit("no Wwise source project configured (setup.py --wwise <project the Launcher integrated Wwise into>)")
+    src = os.path.join(a.source, "Assets", "Wwise")
+    dst = os.path.join(paths.ASSETS, "Wwise")
+    ver = open(os.path.join(src, "Version.txt"), encoding="utf-8", errors="replace").read()
+    if "2019.2.5 Build 7349" not in ver:
+        sys.exit("the source integration is not Wwise 2019.2.5 Build 7349")
+    copied = same = metas = 0
+    for dp, dn, fn in os.walk(src):
+        here = os.path.relpath(dp, src).replace("\\", "/")
+        if here != "." and not wanted(here):
+            dn[:] = []
+            continue
+        if here != ".":
+            metas += write_meta(src, dst, here, True)
+        for f in fn:
+            rel = f if here == "." else here + "/" + f
+            if f.endswith(".meta") or not wanted(rel):
+                continue
+            s, d = os.path.join(dp, f), os.path.join(dst, rel)
+            metas += write_meta(src, dst, rel, False)
+            if os.path.exists(d) and open(s, "rb").read() == open(d, "rb").read():
+                same += 1
+                continue
+            os.makedirs(os.path.dirname(d), exist_ok=True)
+            shutil.copyfile(s, d)
+            copied += 1
+    for rel in OWN_METAS:
+        metas += write_meta(src, dst, rel, rel != "InstallConfig.json")
+    top = dst + ".meta"                                       # Assets/Wwise.meta, by the same rule
+    if not os.path.exists(top):
+        with open(top, "w", encoding="utf-8", newline="") as f:
+            f.write(FOLDER_META.format(guid=hashlib.md5(b"lustre-product:Assets/Wwise.meta").hexdigest()))
+        metas += 1
+    print("copied %d, already identical %d, .meta files written %d" % (copied, same, metas))
+    # every Wwise file / folder we have a .meta for must now exist. Folders the integration fills only at edit time
+    # (Editor/ProjectData) are created empty; InstallConfig.json is the Launcher's own record, empty in this project.
+    missing = []
+    for dp, dn, fn in os.walk(dst):
+        for f in fn:
+            if f.endswith(".meta"):
+                target = os.path.join(dp, f[:-5])
+                if os.path.exists(target):
+                    continue
+                rel = os.path.relpath(target, dst).replace("\\", "/")
+                if "folderAsset: yes" in open(os.path.join(dp, f), encoding="utf-8", errors="replace").read():
+                    os.makedirs(target, exist_ok=True)
+                elif rel == "InstallConfig.json":
+                    open(target, "wb").close()
+                else:
+                    missing.append(rel)
+    if missing:
+        for m in missing[:20]:
+            print("  missing: " + m)
+        sys.exit("%d Wwise files are missing after the copy - is the Launcher integration complete (Windows + macOS)?"
+                 % len(missing))
+    for rel, old, new in PATCHES:
+        p = os.path.join(dst, rel)
+        text = open(p, encoding="utf-8-sig", newline="").read()
+        bom = open(p, "rb").read(3) == b"\xef\xbb\xbf"
+        if applied(text, new):              # (a patch's new text may contain its old text)
+            print("patch already applied: %s" % rel)
+            continue
+        if text.count(old) != 1:
+            sys.exit("cannot patch %s: '%s' found %d times" % (rel, old, text.count(old)))
+        with open(p, "w", encoding="utf-8-sig" if bom else "utf-8", newline="") as f:
+            f.write(text.replace(old, new))
+        print("patched %s: %s" % (rel, new))
+    # Wwise 2019.2 compiles its Linux API for Linux players only; the Linux EDITOR (UNITY_EDITOR_LINUX) gets no platform API at
+    # all (the Windows one is fenced to the Windows editor) and the project does not compile. Widen the first-line guard of
+    # each Linux file to the Linux editor too - a no-op in a Windows or macOS editor, where UNITY_EDITOR_LINUX is not defined.
+    gen = os.path.join(dst, "Deployment", "API", "Generated", "Linux")
+    for f in sorted(os.listdir(gen)) if os.path.isdir(gen) else []:
+        if not f.endswith(".cs"):
+            continue
+        p = os.path.join(gen, f)
+        raw = open(p, "rb").read()
+        nl = b"\r\n" if b"\r\n" in raw[:200] else b"\n"
+        first, rest = raw.split(nl, 1)
+        if first.strip() == LINUX_GUARD_NEW:
+            print("patch already applied: Generated/Linux/%s" % f)
+            continue
+        if first.strip() != LINUX_GUARD_OLD:
+            sys.exit("cannot patch Generated/Linux/%s: first line is %r" % (f, first[:80]))
+        open(p, "wb").write(LINUX_GUARD_NEW + nl + rest)
+        print("patched Generated/Linux/%s: Linux editor included" % f)
+    entity_id_versions(dst)
+    print("wwise OK")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,2 @@
+type	Dpr.UI.ShopBuy	-	Dpr.UI.patch_ShopBuy
+check_divs	Dpr.UI.ShopBuy::OnUpdate(Single)	all	Dpr.UI.patch_ShopBuy::-

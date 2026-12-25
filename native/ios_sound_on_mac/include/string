@@ -1,0 +1,4 @@
+#pragma once
+/* (the integration names std::string only in its Waapi part, which is not built) */
+#include "string.h"
+#include "new"

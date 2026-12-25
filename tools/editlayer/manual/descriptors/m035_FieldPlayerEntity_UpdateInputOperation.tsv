@@ -1,0 +1,2 @@
+wrap_call	FieldPlayerEntity::UpdateInputOperation(Single)	DashJudgment#0/1	Dpr.Field.patch_FieldPlayerEntity_m035::DashJudgment__m035
+wrap_call	FieldPlayerEntity::UpdateInputOperation(Single)	OnB#0/1	Dpr.Field.patch_FieldPlayerEntity_m035::OnB__m035

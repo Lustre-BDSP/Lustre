@@ -1,0 +1,2 @@
+type	Dpr.Sequence.SequenceSystem	-	Dpr.Sequence.patch_SequenceSystem
+before_call	Dpr.Sequence.SequenceSystem::OnComplete()	=_sequenceElapsedTime#0/1	Dpr.Sequence.patch_SequenceSystem::OnComplete__h0_203

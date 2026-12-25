@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.MainModule	-	Dpr.Battle.Logic.patch_MainModule
+entry_skip	Dpr.Battle.Logic.MainModule::IsEscapeEnableBattle()	-	Dpr.Battle.Logic.patch_MainModule::IsEscapeEnableBattle__h0_49

@@ -1,0 +1,72 @@
+# save: after_05_starter.bin
+# A link double (pairs with form_link_join): Aegislash and Mimikyu here, Morpeko and Eiscue there; every form change is the same on both.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 681 60
+givepoke 778 100
+partyswap 1 2
+partyswap 2 3
+setmoves 1 332 588 150
+setmoves 2 150
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 8
+mpinvite battle double
+mpwait battlestep Matching timeout=120
+mpwait battlestep Battle press=A timeout=300
+mega ready t=240
+assert mega nolines 0
+assert mega form * 681 0
+assert mega form * 778 0
+assert mega form * 877 0
+shot linkhost_0
+mega set * 681 hp 100%
+mega set * 778 hp 100%
+mega set * 877 hp 100%
+mega set * 875 hp 100%
+mega turn 332 150 t=240
+assert mega form * 681 1
+assert mega form * 778 1
+assert mega form * 877 1
+assert mega form * 875 1
+shot linkhost_1
+mega set * 681 hp 100%
+mega set * 778 hp 100%
+mega set * 877 hp 100%
+mega set * 875 hp 100%
+mega turn 588 150 t=240
+assert mega form * 681 0
+assert mega form * 877 0
+shot linkhost_2
+mega set * 681 hp 100%
+mega set * 778 hp 100%
+mega set * 877 hp 100%
+mega set * 875 hp 100%
+mega turn 332 150 t=240
+assert mega form * 681 1
+assert mega form * 875 1
+assert mega form * 877 1
+shot linkhost_3
+mega set * 681 hp 100%
+mega set * 778 hp 100%
+mega set * 877 hp 100%
+mega set * 875 hp 100%
+mega turn 150 150 t=240
+assert mega form * 681 1
+assert mega form * 877 0
+shot linkhost_4
+assert mega nolines 0
+mega state
+wait 6
+mpleave
+quit

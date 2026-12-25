@@ -1,0 +1,7 @@
+type	Dpr.Battle.Logic.Section_WazaExecStart	-	Dpr.Battle.Logic.patch_UltraZMove_m192
+wrap_call	Dpr.Battle.Logic.Section_WazaExecStart::Execute(Result,Description&)	GetWazaID#0	Dpr.Battle.Logic.patch_UltraZMove_m192::Resolve__m192
+entry	Dpr.Battle.Logic.Section_WazaExecStart::putWazaMessage(BTL_POKEPARAM,WazaNo,WazaNo,BtlPokePos)	-	Dpr.Battle.Logic.patch_UltraZMove_m192::Announce__m192
+wrap_call	Dpr.Battle.Logic.Handler.Waza::Add(EventSystem,BTL_POKEPARAM,WazaNo,UInt32)	getHandlerGetFunc#0	Dpr.Battle.Logic.patch_UltraZMove_m192::Handlers__m192
+wrap_call	Dpr.Battle.Logic.EventLauncher::Event_CalcDamage(BTL_POKEPARAM,BTL_POKEPARAM,WazaParam,AffinityID,Int32,Boolean,Boolean,Boolean,BtlWeather,UInt16&)	IsGMode#0	Dpr.Battle.Logic.patch_UltraZMove_m192::Guard__m192
+wrap_call	Dpr.Battle.Logic.EventLauncher::Event_GetWazaParam(WazaNo,WazaNo,WazaNo,Int32,BTL_POKEPARAM,WazaParam)	GetPower#0	Dpr.Battle.Logic.patch_UltraZMove_m192::Power__m192
+wrap_call	Dpr.Battle.Logic.Section_WazaExecStart::Execute(Result,Description&)	Event_GetReqWazaParam#0	Dpr.Battle.Logic.patch_UltraZMove_m192::ReqWaza__m192

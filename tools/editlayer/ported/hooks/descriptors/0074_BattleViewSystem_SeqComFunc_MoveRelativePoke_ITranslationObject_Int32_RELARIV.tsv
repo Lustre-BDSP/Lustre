@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleViewSystem	-	Dpr.Battle.View.Systems.patch_BattleViewSystem
+wrap_call	Dpr.Battle.View.Systems.BattleViewSystem::SeqComFunc_MoveRelativePoke(ITranslationObject,Int32,RELARIVE_POKE_OPTION,Boolean)	get_targetFrameRate#0/1	Dpr.Battle.View.Systems.patch_BattleViewSystem::SeqComFunc_MoveRelativePoke__h0_74

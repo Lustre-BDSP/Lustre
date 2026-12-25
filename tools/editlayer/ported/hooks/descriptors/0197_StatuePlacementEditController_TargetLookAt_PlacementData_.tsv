@@ -1,0 +1,2 @@
+type	Dpr.SecretBase.StatuePlacementEditController	-	Dpr.SecretBase.patch_StatuePlacementEditController
+entry	Dpr.SecretBase.StatuePlacementEditController::TargetLookAt(PlacementData)	-	Dpr.SecretBase.patch_StatuePlacementEditController::TargetLookAt__h0_197

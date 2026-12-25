@@ -1,0 +1,2 @@
+type	nn.hid.VibrationFile	-	nn.hid.patch_VibrationFile
+replace	nn.hid.VibrationFile::Generate(Int64&,Byte[],Int64,VibrationValueArrayInfo,VibrationValue[])	-	nn.hid.patch_VibrationFile::Generate__replace_1204

@@ -1,0 +1,2 @@
+type	nn.hid.NpadFullKey	-	nn.hid.patch_NpadFullKey
+replace	nn.hid.NpadFullKey::GetState(NpadFullKeyState&,NpadId)	-	nn.hid.patch_NpadFullKey::GetState__replace_1113

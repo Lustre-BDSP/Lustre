@@ -1,0 +1,44 @@
+# save: after_05_starter.bin
+# Revival Blessing brings the chosen party member back at half HP, plays its Violet scene and shows Violet's line (a layer of output 44).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 923 80 0
+partyswap 1 2
+setmoves 1 863
+partyhp 2 0
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+assert mega hurt 0 387 yes
+wait 2
+press A
+waittext Choose a Pok timeout=60
+wait 1
+press A
+wait 1.5
+press Down
+wait 1
+press A
+wait 1
+press A
+waittext ready to fight again timeout=30
+shot revival_line
+wait 6
+mega state
+assert probe sv_move 1 1
+assert probe sv_move_complete 1 1
+assert probe gen9_revivalblessing 1 1
+assert probe move_defender_reaction 0 0
+assert probe move_gauge_apply 0 0
+assert probe move_view_error 0 0
+assert mega hurt 1 815 no
+quit

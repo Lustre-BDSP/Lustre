@@ -1,0 +1,194 @@
+# Lustre 1: the first release
+
+**Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
+game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
+
+**No game files are included.** Lustre contains none of the game's assets and none of its code. Its first start makes both from
+your own copy.
+
+Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
+legal notice is in the [README](../README.md#legal).
+
+## What it adds
+
+**Picture and sound**
+
+- Any resolution, frame rates up to your monitor's or unlimited, and menus and battles across the whole width of an ultrawide screen.
+- Upscalers: DLSS, FSR 4 / 3 / 2, XeSS, STP and FSR 1. Which ones you can choose depends on your graphics card and system; on
+  Linux, DLSS needs a module that is not in the download.
+- Better shadows, sharper textures on the ground, realistic water and water reflections, brightness, reduced flashing, and a switch for each of
+  the game's image effects.
+- A free field camera, and a photo mode in battles. On Linux, HDR (experimental) and a choice of sound output.
+
+**Controls**
+
+- Mouse, keyboard, controllers (with rumble) and touch screens; your own key and button bindings; button prompts that match your controller.
+- Click the ground to walk there. Type names on your keyboard. Fast-forward at 2x to 8x, by key or by itself in battles.
+
+**Comfort and saves**
+
+- Instant or automatic text, always running, soft reset, a battle camera that stays where it is, handier Pokétch and item buttons.
+- For Brilliant Diamond and Shining Pearl: reusable TMs and Rare Candies, moves and names from the party menu, Infinite Repel, IVs and EVs as numbers,
+  Hidden Power's real type, no penalty for changing the clock, switches for EXP Share and the bike music.
+- Saves in the Switch's own format, with import, export and backups. A save that is replaced or deleted is always kept.
+- Mystery Gifts from wonder card files.
+- A game prepared on one PC can be taken to another with the same system and the same version of Lustre. A damaged game file is noticed and made again.
+
+**New ways to play**
+
+- A randomizer for wild Pokémon, starters, gifts and levels; Nuzlocke rules.
+- A level cap, only Double Battles, no running away, and a mode in which badges set the stats instead of levels.
+- Visible wild Pokémon, rare Alpha Pokémon, and livelier Pokémon that look around, eat, rest and sleep, your partner included.
+- Better shiny odds, perfect IVs from Poké Radar chains, shiny Pokémon you can recognise in the Underground. In Luminescent
+  Platinum, Secret Base statues that attract their types. Cheats for the current session.
+
+**Mods**
+
+- Switch mods added as you downloaded them, with on / off, order and removal in the start menu.
+- Luminescent Platinum 2.2F, and Reformed and Coronet Platinum on top of it, run as games of their own with their own saves. Dechibified Platinum
+  brings full-size characters, and character packs let you choose who you play.
+
+**National Dex for Luminescent Platinum** (needs your own copies of other Pokémon games; [which game adds what](../README.md#national-dex))
+
+- Up to all 1,025 species with their forms, moves, abilities, evolutions, cries and icons, in the wild, the Grand Underground and from fossils.
+- Items that change a form, and fused Pokémon. Pokédex pages for each form.
+- Mega Evolution, Primal Reversion, Battle Bond, Ultra Burst and Z-Moves, with their scenes. A preview of Terastallization. Options for Z-Moves of
+  newer moves, for mixing these in one battle, for how the scenes look, and for the newest games' Illuminate.
+- A choice of how trade evolutions and Palafin evolve, and Pokémon HOME's colors for Pokémon No. 1 to 493.
+- Distortion rifts: once you are Champion, tears open across Sinnoh with rare Pokémon behind them.
+- A newer Lustre brings the National Dex up to date by itself when it still finds the folders of your games.
+
+**Multiplayer** over the local network and the internet
+
+- See each other in Sinnoh and on the Town Map, chat, trade, battle, and use the game's own link features together.
+- Join codes, passwords, sessions on your network, a list of the sessions you joined, and an approval for everybody who joins for the first time.
+- Friends need the same mods, but may have made their National Dex from different games.
+
+Nearly everything that changes the game is an option and starts switched off. These options start switched on: **EXP Share** and **Bike music** (as in the
+original), **Fit big Pokémon (Lustre)** in Luminescent Platinum, **Distortion rifts per day** (6) and **Remember folders (Lustre)** with the National Dex, and,
+once you turn on Mega Evolution, **Battle Bond Greninja** and **Newer move look (Lustre)**. The complete list is in [FEATURES.md](FEATURES.md).
+
+## What you need
+
+- **Linux (x86_64) or Windows 10/11 (64-bit).** Windows is lightly tested, see [below](#how-far-it-is-tested).
+- **A GPU that supports Vulkan.** On Windows too: Lustre uses Vulkan only and has no Direct3D mode, by design. A PC without a
+  Vulkan GPU or driver cannot run it.
+- **Your own copy of Pokémon Brilliant Diamond or Shining Pearl, updated to version 1.3.0**, as two extracted, decrypted folders side by side in
+  one folder: `exefs/` (the game's program files) and `romfs/` (its data). Package files such as `.nsp` or `.xci` are not
+  accepted. How to dump the game is not covered here. Lustre decrypts nothing and needs no keys.
+- **Disk space:** about 8.5 GB for the converted game, which is one file (so the disk cannot be FAT32; exFAT and NTFS are fine), and about 220 MB for Lustre, plus the space your dump takes. A National Dex takes
+  9 to 14 GB more.
+- **A folder you can write to.** Lustre keeps everything in its own folder and nothing elsewhere, so it does
+  not start from a system folder such as Program Files or from a read-only install; it says so when you try. The
+  AppImage makes a folder `Lustre` beside itself and keeps everything in there.
+- **On Linux:** ICU (`libicu`, present on almost every distribution), and SDL3 or SDL2 for controllers.
+- **Memory:** the first start is the heavy part. 8 GB of RAM is comfortable, and it manages with about 3.5 GB of free memory, more
+  slowly. A PC with 4 GB in total is untested. Later starts convert nothing.
+
+## First start
+
+1. Unpack the download into a folder of its own and start `Lustre` (Linux) or `Lustre.exe` (Windows).
+2. Pick the folder that holds `exefs/` and `romfs/`, then press **Convert and play**.
+3. Lustre checks your copy, makes the game's code and data from it, and starts the game. It only reads your copy and changes nothing in it.
+
+**This takes about 10 minutes** on a 12-core Linux PC; it took about 17 minutes in a Windows virtual machine. You can stop at any
+time, and the next start goes on where it stopped. After that, Lustre opens straight into its start menu.
+
+**Windows: SmartScreen.** `Lustre.exe` is not signed, so Windows can block it when you downloaded the package. To allow it, choose
+**More info**, then **Run anyway**; or, before you unpack the ZIP, right-click it, open **Properties**, tick **Unblock** and press OK.
+
+**Updates** keep your saves, settings, mods and prepared game. Close Lustre first.
+
+- **Windows:** unpack the new ZIP and copy everything inside its folder into your Lustre folder, replacing the files.
+- **Linux, `.tar.gz`:** delete `program/` in your Lustre folder, then copy everything inside the new archive's folder into it.
+- **Linux, AppImage:** put the new AppImage beside the folder `Lustre`, where the old one was, and start it.
+
+Keep your dump: some versions ask for it once, to bring the prepared game up to date ([more](../README.md#updating)).
+
+## How far it is tested
+
+- **Linux** is where Lustre is made and tested. Most of that was on one PC with an AMD graphics card.
+- **Windows is lightly tested.** Earlier builds ran in a Windows virtual machine; this one was tested through Wine on Linux, not on a real
+  Windows PC. Reports are very welcome.
+- **NVIDIA and Intel graphics cards**, and so DLSS and XeSS, have not been tested with this version.
+- **Multiplayer** was tested with several copies on one PC, not between two PCs or over the internet.
+- **A Mac version** for Apple silicon is on its way but didn't make it into this release. **iPhone and Android** are to follow after that.
+
+## Known issues
+
+- **HDR** works on Linux only and is experimental.
+- **Internet play** needs the host's port to be reachable from outside (port forwarding).
+- **Mystery Gift** with a code or password does not work. Wonder card files do.
+- **Mods:** only Luminescent Platinum's code features are supported. Of other mods with code, Lustre uses the data only. Mods for other
+  versions of the game are not supported.
+- **Mega Evolution, Z-Moves and Terastallization are a proof of concept.** The game is not balanced for them yet. Fantina gives you
+  the Mega Ring and Gengarite. The other Mega Stones, the Red and Blue Orb, the Z-Crystals and the Z-Power Ring have no place in the story yet:
+  with the National Dex they are in your Bag from the start, in two pockets of their own. In battle, a bar above the moves shows what your
+  Pokémon can do: press **R**, or click or tap it. See the [roadmap](ROADMAP.md); anyone who wants to help is very welcome.
+- **Terastallization** is a preview: offline single battles, and only your own Pokémon. Its lighting and camera still need work.
+- **Dynamax** is not available, and some special Z-Move status effects are missing.
+- **Fused Pokémon** (Kyurem, Necrozma, Calyrex) exist only in Lustre. Take them apart before you move a save to a Switch.
+- **Alpha Pokémon:** a few whose eyes are part of the body's picture, such as Zubat, get bigger but no red eyes.
+- **Visible wild Pokémon** sometimes walk through each other.
+- Some impact effects of moves from Scarlet and Violet are too bright.
+- **Great Marsh, Luminescent Platinum:** the Safari Ball picture in the battle menu is a white square.
+- Some of Lustre's newer option pages are in English only. The rifts' texts in other languages were translated by machine, so
+  corrections are welcome.
+- **On a PC that several people use,** keep Lustre in a folder that is yours alone. On Windows, others can read the session passwords you
+  let Lustre remember when its folder is open to everybody.
+- Two-player Underground play writes a few errors into the log. Play carries on.
+- If you get stuck at the event `ev_guinness_global_btl`, please report it. It stalled in an early test and has passed since.
+
+## Differences from Luminescent Platinum and uDPRE
+
+Lustre's port of Luminescent Platinum matches the mod, and its Nuzlocke mode matches uDPRE's, except where they have a plain bug:
+
+- **Sinnoh Pokédex completion** checks the right species (the mod's check looked at the next one).
+- **The Great Marsh binoculars** show the Pokémon of the area you look at (in the mod every area showed the same one).
+- **The party window** no longer closes at once after a rename if you pressed B on the same frame.
+- **Barry's Pokétch** is not shown on his battle-size model (the opening and his battles). The mod lays it on the orange cuff of his sleeve, where its strap and screen look as if they came through the cloth.
+- **Nuzlocke, automatic withdrawals** (the whiteout rule and the encounter-order refill) skip a Pokémon the run's own party rules refuse (unique types, team size, a marked Pokémon), taking the next one in the boxes. uDPRE withdraws it anyway. If none passes, nothing is withdrawn: after a whiteout the run ends as it does when the boxes hold no one.
+
+The full list is in [LUMI_PORT.md](LUMI_PORT.md#departures-from-the-source-each-documented-at-the-spot).
+
+## Corrected bugs of the original
+
+The original game, or Luminescent Platinum in its mode, also has these. Where correcting them changes what you see, it is listed here.
+
+- **Poké Radar:** a grass layout that left no grass at the current rank no longer freezes the game during the draw.
+- **A save file missing beside its backup:** when SaveData.bin is missing or holds no game but Backup.bin holds one, Lustre asks
+  before the game starts: **Restore the backup** (A) makes the backup your save, **Start a new game** (Y) first copies the backup
+  to `earlier saves`. The game starts a new game there without asking, and that game's first autosave replaces Backup.bin; its
+  only way to the backup is a hidden button combination (B + X + Up) on the title screen.
+- **Save card:** a save whose location the installed game data has no entry for, such as a save from another version or data
+  set, shows "Unknown location" on the save card of the backup screen and the start menu. The game threw an error there, and
+  in Lustre the start menu could not open. A save card that still cannot be shown is replaced by the save file's own card.
+- **Asset loading:** a second request for an asset whose bundle is still loaded no longer waits forever after the first
+  request has finished.
+- **Pokétch buttons:** a button held when a message or event opens is released without being pressed, and a press or release
+  made during the message no longer fires a button when it closes. A button dragged and released over another button no longer
+  stays held.
+- **Dot Artist app:** drawing through the margin past the canvas edge no longer keeps shading the edge dot.
+- **Friendship Checker app:** releasing outside the display ends the hold, so the Pokémon leave their touched pose and the next
+  touch is not taken as a long press.
+- **Network errors:** when a second error arrives while an error window is open, the first window still reports its own error
+  level when it closes.
+- **Link play:** if more session events arrive than the delay queue holds, the session ends with an error instead of losing the
+  events silently.
+- **Ball capsules with other players:** trading capsules without a decorated one of your own no longer stops both players, and
+  another player's contest entry can no longer overwrite the seals on your own capsule.
+- **Luminescent mode, Pokémon box:** an egg no longer counts as your last battle-able Pokémon, so it can be released while only
+  one battle-able Pokémon is left. The key hint shows Judge whenever the Plus/Minus button opens Judge.
+- **Balloons over heads** (a trainer's "!", a bite while fishing) keep their pictures. After the first battle, sometimes
+  before, they were white squares until the game was started again.
+
+## Reporting a problem
+
+Say what you did, what you expected and what happened, and where in the game. Attach `logs/Lustre.log`
+([where things are](../README.md#where-things-are-stored)), name your OS, CPU, GPU and driver, and add a save from just before the
+problem if you can. Never attach game files, the files in `data/` or a build that contains them.
+
+## Credits and licence
+
+Lustre's own work is under the [MIT License](../LICENSE). It began as a fork of **uDPR** by **pkdec** (MIT) and builds on the work
+of many others: see the [credits](../README.md#credits) and [THIRD_PARTY.md](../THIRD_PARTY.md).

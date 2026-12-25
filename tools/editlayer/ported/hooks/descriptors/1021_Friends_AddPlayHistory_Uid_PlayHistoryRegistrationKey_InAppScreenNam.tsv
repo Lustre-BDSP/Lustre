@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::AddPlayHistory(Uid,PlayHistoryRegistrationKey,InAppScreenName,InAppScreenName)	-	nn.friends.patch_Friends::AddPlayHistory__replace_1021

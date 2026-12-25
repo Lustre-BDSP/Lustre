@@ -1,0 +1,15 @@
+<!-- Developer checks of the in-player converter (not shipped). -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PcConvert/PcConvert.csproj" />
+    <Reference Include="SharpCompress"><HintPath>../../../Assets/Plugins/SharpCompress/SharpCompress.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

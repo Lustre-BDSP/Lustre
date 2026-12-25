@@ -1,0 +1,1 @@
+wrap_call	Dpr.UI.SoftwareKeyboard::Open(Param,Func`3,UnityAction`2)	get_IsConnect#0/1	patch_SoftwareKeyboard_Open_m243::IsConnect__m243

@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# The option switched while Alphas walk about: they look as it says, and it comes back with it (the mark stays). One is still loading at the first switch.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption roaming 1
+gameoption roaming.count 0
+gameoption roaming.chase 0
+gameoption alpha 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 448 0 near=4 still
+wait 3
+assert alpha visible 1
+assert alpha eyes 1
+alpha list
+shot opt_on
+gameoption alpha 0
+wait 1
+assert alpha visible 0
+assert alpha eyes none
+alpha list
+shot opt_off
+gameoption alpha 1
+wait 1
+assert alpha visible 1
+assert alpha eyes 1
+alpha list
+shot opt_on_again
+alpha spawn 95 0 near=6 still
+gameoption alpha 0
+wait 3
+assert alpha visible 0
+assert alpha eyes none
+alpha list
+shot opt_two_off
+gameoption alpha 1
+wait 1
+assert alpha visible 2
+alpha list
+shot opt_two_on
+quit

@@ -1,0 +1,3 @@
+# Reviewed descriptor exceptions (kind <tab> target <tab> anchor <tab> why). Keep a row only while its edit is not carried.
+# The six former exceptions are carried by the verified fast2 clean-room methods (harness r170+, 2026-12-05), so this list is empty.
+# --build-editlayer therefore fails on every unapplied descriptor in its strict final round.

@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::RegisterInitializeInternetSettingNative(InitializeInternetSettingNative)	-	patch_PiaPlugin::RegisterInitializeInternetSettingNative__replace_648

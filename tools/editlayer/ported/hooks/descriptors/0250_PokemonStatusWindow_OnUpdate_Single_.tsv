@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonStatusWindow	-	Dpr.UI.patch_PokemonStatusWindow
+before_call	Dpr.UI.PokemonStatusWindow::OnUpdate(Single)	OnUpdate#1/2@3|GetCurrentUIWindow,OnUpdate,IsActiveMessageWindow,OnUpdate,IsPofinEatingMode,IsPushButton,PlaySe,Close,UpdateSelect,UpdateSelectTab|UIManager/0,PokemonModelView/7,UIWindow/0,PokemonStatusPanel/1,PokemonStatusWindow/0,UIWindow/2,AudioManager/2,PokemonStatusWindow/2,PokemonStatusWindow/1,PokemonStatusWindow/1~dom=IsActiveMessageWindow:UIWindow/0	Dpr.UI.patch_PokemonStatusWindow::OnUpdate__h0_250

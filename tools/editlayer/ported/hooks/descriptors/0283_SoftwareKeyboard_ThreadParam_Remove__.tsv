@@ -1,0 +1,2 @@
+type	Dpr.UI.SoftwareKeyboard.ThreadParam	-	Dpr.UI.patch_SoftwareKeyboard_ThreadParam
+replace	Dpr.UI.SoftwareKeyboard.ThreadParam::Remove()	-	Dpr.UI.patch_SoftwareKeyboard_ThreadParam::Remove__replace_283

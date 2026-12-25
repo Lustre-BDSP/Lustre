@@ -1,0 +1,35 @@
+# save: after_05_starter.bin
+# The same with the colours of Pokemon HOME on.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption natdex.homecolors 1
+givepoke 327 30 0
+givepoke 327 30 0 m shiny
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+partner 0
+wait 5
+spots 1
+wildbattle 327 20
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+spots 1
+spots enemy
+alpha front 0
+wait 0.5
+shot sp_home_own
+alpha front 1
+wait 0.5
+shot sp_home_foe
+alpha front off
+quit

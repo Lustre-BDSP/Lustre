@@ -1,0 +1,41 @@
+# save: after_05_starter.bin
+# Without visible wild Pokemon: an Alpha in the grass; never one from a script; none with the option off.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 149 100 0
+partyswap 1 2
+gameoption alpha 1
+gameoption mega 1
+warp R209
+waitzone R209 60
+wait 4
+alpha next
+wildbattle 399 20
+waitbattle 60
+assert alpha enemy no
+mega ready
+mega turn 63 pick=1
+advance 90
+waitfield 120
+encounter 120
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_grass_0
+wait 4
+shot al_grass_1
+wait 4
+shot al_grass_2
+mega turn 63 pick=1
+advance 90
+waitfield 120
+gameoption alpha 0
+alpha next off
+encounter 120
+waitbattle 60
+assert alpha enemy no
+quit

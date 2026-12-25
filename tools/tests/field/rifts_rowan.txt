@@ -1,0 +1,57 @@
+# save: after_05_starter.bin
+# Professor Rowan's gift: not before the Champion, then once, and again when it is missing; the item in the Bag
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+warp T02R0101
+wait 6
+advance 240
+waitidle 60
+evjump ev_t02r0101_doctor_zukan_zenkoku
+advance 40
+waitidle 60
+wait 2
+assert rift item 0
+rift champion
+# walking up to him and pressing A
+press A
+wait 3
+shot rowan_talk
+press A
+wait 3
+press A
+wait 3
+press A
+wait 2
+wait 1
+shot rowan_hm
+press A
+wait 3
+press A
+wait 3
+shot rowan_mirror
+advance 60
+waitidle 60
+assert probe rift_gift 1
+assert rift item 1
+# nothing twice
+press A
+wait 1
+advance 40
+waitidle 60
+wait 2
+assert probe rift_gift 1 1
+rift item 0
+press A
+wait 1
+advance 60
+waitidle 60
+wait 3
+assert rift item 1
+assert probe rift_gift 2 2
+quit

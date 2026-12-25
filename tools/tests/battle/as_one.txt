@@ -1,0 +1,61 @@
+# save: after_05_starter.bin
+# As One: "has two Abilities!", Unnerve and a neigh, each under its name. The opponent does not eat its Berry until Calyrex has gone.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+config BattleRule 1
+givepoke 898 100 1
+givepoke 202 100
+partyswap 1 2
+partyswap 2 3
+partyhp 3 0
+setmoves 1 89
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemyitem 155
+enemymoves 150
+waittext has two Abilities timeout=120
+ff 1
+shotin 0.3 asone_in 16 0.25
+wait 5
+ff 4
+waitbattle 60
+mega ready
+assert probe gen9ab_asone 1 1
+mega set 1 202 hp 30%
+mega foe 33
+mega turn 150
+assert mega item 1 202 155
+mega foe 150
+mega set 1 202 hp 1
+mega turn 89 pick=1
+ff 1
+waittext Chilling Neigh timeout=60
+shotin 0.2 asone_neigh 6 0.25
+wait 4
+repeat 2 A 2
+ff 4
+mega ready
+assert mega rank 0 898 1 1
+mega set 1 167 item 155
+mega set 1 167 hp 30%
+mega set 0 898 hp 1
+mega foe 33
+mega turn 150 pick=1
+# (the list opens on the first: down to a reserve)
+waittext Ability timeout=90
+wait 2
+repeat 1 Down 1
+press A
+wait 2
+press A
+mega ready
+assert mega item 1 167 0
+quit

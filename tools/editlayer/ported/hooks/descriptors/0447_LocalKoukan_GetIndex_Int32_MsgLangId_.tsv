@@ -1,0 +1,2 @@
+type	LocalKoukan	-	patch_LocalKoukan
+entry_skip	LocalKoukan::GetIndex(Int32,MsgLangId)	-	patch_LocalKoukan::GetIndex__h0_447

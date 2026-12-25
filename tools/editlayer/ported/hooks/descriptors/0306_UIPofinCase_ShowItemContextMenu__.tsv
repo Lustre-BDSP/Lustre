@@ -1,0 +1,2 @@
+type	Dpr.UI.UIPofinCase	-	Dpr.UI.patch_UIPofinCase
+wrap_call	Dpr.UI.UIPofinCase::ShowItemContextMenu()	.ctor:Vector3#0/1	Dpr.UI.patch_UIPofinCase::ShowItemContextMenu__h0_306	GetRectTransform#0/1$UIPofinCase_ItemButton/0~dom=SetFrameSprite:Cursor/1

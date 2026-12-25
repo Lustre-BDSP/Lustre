@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Lustre
+Comment=Play your own copy of Pokemon Brilliant Diamond or Shining Pearl
+Exec=Lustre
+Icon=lustre
+Categories=Game;
+Terminal=false

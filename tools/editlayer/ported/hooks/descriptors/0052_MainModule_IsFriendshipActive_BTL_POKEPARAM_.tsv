@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.MainModule	-	Dpr.Battle.Logic.patch_MainModule
+entry_skip	Dpr.Battle.Logic.MainModule::IsFriendshipActive(BTL_POKEPARAM)	-	Dpr.Battle.Logic.patch_MainModule::IsFriendshipActive__h0_52

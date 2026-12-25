@@ -1,0 +1,68 @@
+# save: after_fusion_kyurem_white.bin
+# Loads the save of fusion_kyurem_white: the fused Pokemon in a battle, then separated; the partner has every byte it had.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 2
+assert partyform 2 1
+assert fusion 0 stored
+fusion stored kyurem_white 0
+wait 2
+partyswap 1 2
+wildbattle 129 5
+waitbattle 60
+wait 2
+shot uwh_9battle
+press A
+wait 2
+press A
+wait 2
+shot uwh_9move
+advance 120
+waitfield 120
+waitidle 60
+partyswap 1 2
+assert partyform 2 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 0.7
+shot uwh_10scene
+wait 4
+shot uwh_11transformed
+assert party 3
+assert partyform 2 0
+fusion same kyurem_white 3
+assert fusion 0 empty
+assert item 628 1
+assert item 629 0
+press A
+wait 1.5
+shot uwh_12after
+press A
+wait 1
+assert partymove 2 558 no
+assert partymove 2 554 no
+assert partymove 2 184
+assert partymove 2 549
+repeat 6 B 1
+waitidle 30
+wait 2
+shot uwh_13field
+save 60
+quit

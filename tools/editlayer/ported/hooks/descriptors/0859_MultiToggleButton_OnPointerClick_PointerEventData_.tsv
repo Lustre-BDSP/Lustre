@@ -1,0 +1,2 @@
+type	SmartPoint.Components.MultiToggleButton	-	SmartPoint.Components.patch_MultiToggleButton
+check_divs	SmartPoint.Components.MultiToggleButton::OnPointerClick(PointerEventData)	all	SmartPoint.Components.patch_MultiToggleButton::-

@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::EnsureFriendListAvailable(IntPtr,Uid)	-	nn.friends.patch_Friends::EnsureFriendListAvailable__replace_1005

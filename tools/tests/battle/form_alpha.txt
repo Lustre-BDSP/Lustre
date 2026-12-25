@@ -1,0 +1,48 @@
+# save: after_05_starter.bin
+# The player's Alpha Darmanitan turns to Zen Mode and a wild Alpha Morpeko to its Hangry Mode: both stay big ("battler ... x" in the log),
+# the wild one keeps its red eyes.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+gameoption alpha 1
+gameoption roaming 1
+givepoke 555 80 2
+partyswap 1 2
+setmoves 1 150
+setability 1 161
+alpha make 1
+warp R209
+waitzone R209 60
+wait 4
+alpha spawn 877 near=6 still
+wait 2
+alpha touch
+waitbattle 60
+mega ready
+assert alpha enemy yes
+assert alpha eyes 1
+alpha list
+ff 1
+wait 1
+shot alpha_zen_0
+ff 4
+mega foe 150
+mega set 0 555 hp 50%
+mega turn 150
+assert mega form 0 555 3
+assert mega form 1 877 1
+assert alpha eyes 1
+alpha list
+ff 1
+shotin 0.2 alpha_zen_idle 12 0.35
+wait 6
+ff 4
+assert mega nolines 0
+quit

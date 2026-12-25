@@ -1,0 +1,3 @@
+exit	Dpr.Battle.View.Objects.BOPokemon::Initialize(BtlvPos,PokemonParam)	all	Dpr.Battle.View.Objects.patch_BOPokemon_m189::Model__m189
+# after the model: an Alpha's size (m221_Alphas.cs)
+exit	Dpr.Battle.View.Objects.BOPokemon::Initialize(BtlvPos,PokemonParam)	all	Dpr.Battle.View.Objects.patch_BOPokemon_m221::Size__m221

@@ -1,0 +1,91 @@
+# save: after_05_starter.bin
+# a Paradox Pokemon's tear stays open and can be had again; the player's own Giratina answers with its form
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+givepoke 448 100 0
+partyswap 1 2
+setmoves 1 309 396
+givepoke 487 70 1 m shiny
+rift champion
+rift item 1
+warp R208
+waitzone R208 120
+waitidle 120
+tp 439 721
+rift at 0 -1 987 0 5
+wait 1.5
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Close it timeout=12
+wait 0.6
+press A
+shotin 0 own 8 0.35
+wait 14
+assert rift open 1
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+assert rift model 1
+shot flutter
+stick L 0 1 1.7
+waitbattle 60
+wait 5
+advance 200
+waitfield 200
+waitidle 60
+wait 2
+assert rift over 1
+shot upright
+tp 19 20
+wait 0.3
+stick L 0 -1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Yes timeout=12
+wait 0.6
+press A
+waitzone R208 60
+waitidle 60
+wait 4
+assert rift visit 0
+assert rift open 1
+assert rift tears 1
+assert sys 773 0
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+assert rift model 1
+rift state
+# the platform has no door: the player stops at its edge
+tp 15 22
+wait 0.5
+stick L 0 -1 2
+wait 1
+assert zone D10R0902
+assert rift visit 1
+where
+shot edge
+quit

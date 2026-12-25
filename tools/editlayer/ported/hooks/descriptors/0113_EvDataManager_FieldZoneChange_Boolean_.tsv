@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+before_call	Dpr.EvScript.EvDataManager::FieldZoneChange(Boolean)	JumpLabel#0/1$EvDataManager/2	Dpr.EvScript.patch_EvDataManager::FieldZoneChange__h0_113

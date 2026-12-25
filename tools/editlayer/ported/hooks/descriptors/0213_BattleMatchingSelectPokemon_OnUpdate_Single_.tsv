@@ -1,0 +1,2 @@
+type	Dpr.UI.BattleMatchingSelectPokemon	-	Dpr.UI.patch_BattleMatchingSelectPokemon
+before_call	Dpr.UI.BattleMatchingSelectPokemon::OnUpdate(Single)	=_ready#0/1	Dpr.UI.patch_BattleMatchingSelectPokemon::OnUpdate__h0_213

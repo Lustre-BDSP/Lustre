@@ -1,0 +1,2 @@
+type	Dpr.UnderGround.UgFieldManager	-	Dpr.UnderGround.patch_UgFieldManager
+store_value	Dpr.UnderGround.UgFieldManager::OpenCustomMenu()	=position#0/1	Dpr.UnderGround.patch_UgFieldManager::OpenCustomMenu__h0_340

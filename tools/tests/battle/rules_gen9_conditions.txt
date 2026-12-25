@@ -1,0 +1,59 @@
+# save: after_05_starter.bin
+# Gen 9 move rules, third battle: conditions that depend on a roll or on the turn (Alluring Voice, Matcha Gotcha).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 89 850
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 ability 28
+# Alluring Voice: confuses only a target whose stats rose this turn
+mega set 1 350 hp 100%
+mega set 0 151 rank 5 -6
+mega turn 914
+assert mega sick 1 350 6 no
+mega foe 14
+mega set 1 350 hp 100%
+mega turn 914
+assert mega sick 1 350 6 yes
+mega foe 150
+mega set 1 350 rank 1 0
+mega set 1 350 cure
+mega set 0 151 rank 5 0
+# Matcha Gotcha: its 20% burn (40% with Serene Grace) comes up within eight uses
+mega set 0 151 ability 32
+mega set 0 151 rank 6 3
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+mega set 1 350 hp 100%
+mega turn 902
+assert mega sick 1 350 4 yes
+mega set 1 350 cure
+mega set 0 151 ability 28
+mega set 0 151 rank 6 0
+quit

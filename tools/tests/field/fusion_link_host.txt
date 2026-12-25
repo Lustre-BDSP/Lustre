@@ -1,0 +1,102 @@
+# save: after_05_starter.bin
+# A fused Pokemon between two players, host side (pairs with fusion_link_join): the other player sees it as a follower, it cannot be traded, it fights in a link battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 646 60 0
+givepoke 643 60 0
+setmoves 2 184 549 225
+giveitem 628 1
+fusion keep link 3
+fusion peer
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 3 A 1
+assert partyform 2 1
+repeat 6 B 1
+waitidle 30
+givepoke 25 60
+setmoves 3 85 98
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+partner 1
+mpwait avatars 1 timeout=120
+wait 14
+shot fl_h0
+mpinvite trade
+mpwait tradephase PlayerSelecting timeout=90
+wait 3
+press Left
+wait 1
+press Down
+wait 1
+shot fl_h1select
+press A
+wait 1.5
+shot fl_h1menu
+press A
+wait 1.5
+shot fl_h1refused
+assert text can’t be traded
+press A
+wait 2
+mptrade pick party 2
+mpwait tradephase OtherPokeConfirm timeout=60
+mptrade agree
+mpwait tradephase LastConfirm timeout=60
+mptrade confirm
+advance 150
+mpwait traderesult traded timeout=60
+assert partyform 2 1
+fusion stored link 0
+assert partymon 3 133
+wait 20
+partyswap 1 2
+mpinvite battle single
+mpwait battlestep Matching timeout=120
+mpwait battlestep Battle press=A timeout=300
+mega moves 240
+mega state
+shot fl_h2battle
+mega turn 554
+wait 4
+shot fl_h3
+mega moves 240
+mega state
+mega turn 225
+wait 6
+mpleave
+quit

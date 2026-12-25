@@ -1,0 +1,3 @@
+type	SmartPoint.AssetAssistant.AssetManager	-	SmartPoint.AssetAssistant.patch_AssetManager
+wrap_call	SmartPoint.AssetAssistant.AssetManager::LoadAssetBundle(AssetBundleDownloadManifest,AssetBundleRecord,Boolean,Boolean,String[])	LoadFromFile#0/1	SmartPoint.AssetAssistant.patch_AssetManager::LoadAssetBundle__m050_file	^record
+wrap_call	SmartPoint.AssetAssistant.AssetManager::LoadAssetBundle(AssetBundleDownloadManifest,AssetBundleRecord,Boolean,Boolean,String[])	LoadAllAssets#0/1	SmartPoint.AssetAssistant.patch_AssetManager::LoadAssetBundle__m050_all	^record

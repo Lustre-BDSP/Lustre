@@ -1,0 +1,2 @@
+type	Dpr.SecretBase.PlacementData.NGMotionMono	-	Dpr.SecretBase.patch_PlacementData_NGMotionMono
+condition	Dpr.SecretBase.PlacementData.NGMotionMono::Update()	PlayUpdate#0/1$NGMotionMono/0	Dpr.SecretBase.patch_PlacementData_NGMotionMono::Update__h0_194

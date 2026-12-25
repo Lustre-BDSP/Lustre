@@ -1,0 +1,51 @@
+# Starts the finished packages of a release on Linux and Windows (tools/check_package.py). They are built on a developer's PC:
+# that needs Unity, Wwise, DOTween Pro and somebody's own copy of the game, none of which can be here.
+# By hand: Actions, Packages, Run workflow, with the release's tag.
+name: Packages
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "The release's tag"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  start:
+    name: ${{ matrix.system }}
+    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'release-')     # (not for the pictures' tag, previews)
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-24.04, file: "Lustre-linux64-*" }
+          - { system: Windows, os: windows-2025, file: "Lustre-win64-*.zip" }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      PYTHONUTF8: "1"
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      FILE: ${{ matrix.file }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Fetch the package
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir package --pattern "$FILE" --pattern SHA256SUMS
+      - name: Check and start it
+        run: |
+          for package in package/Lustre-*; do
+            python tools/check_package.py "$package" --sums package/SHA256SUMS
+          done

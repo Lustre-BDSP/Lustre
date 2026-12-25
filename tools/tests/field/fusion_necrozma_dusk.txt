@@ -1,0 +1,71 @@
+# save: after_05_starter.bin
+# 800 fused with 791 by its item from the Bag, then saved; fusion_necrozma_dusk_back loads that save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 800 70 0
+setmoves 2 473 408 334
+givepoke 791 62 0
+setmoves 3 713 408 585
+holditem 3 234
+giveitem 943 1
+fusion keep necrozma_dusk 3
+fusion keep necrozma_dusk_host 2
+assert fusion 1 empty
+warp T01
+waitzone T01 60
+waitidle 60
+partner 1
+wait 4
+shot udu_1before
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text N-Solarizer
+wait 1
+shot udu_2bag
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+shot udu_3which
+pointat party 2
+wait 0.6
+press A
+wait 0.7
+shot udu_4scene
+wait 0.6
+shot udu_5scene
+wait 4
+shot udu_6transformed
+assert party 2
+assert partyform 2 1
+assert partyability 2 232
+press A
+wait 1.5
+shot udu_7after
+press A
+wait 1.5
+assert partymove 2 713
+assert item 943 0
+assert item 945 1
+assert fusion 1 stored
+fusion stored necrozma_dusk 1
+repeat 6 B 1
+waitidle 30
+wait 3
+shot udu_8follower
+save 60
+quit

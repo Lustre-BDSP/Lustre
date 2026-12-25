@@ -1,0 +1,34 @@
+# save: after_05_starter.bin
+# Order Up must select the active Commander form and apply damage once.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 978 80 0
+givepoke 977 80 0
+partyswap 1 3
+setability 2 279
+setmoves 1 856
+setmoves 2 150
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 7 95
+enemymoves 150
+enemypoke 25 95 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega moves 60
+ff 1
+mega state
+repeat 6 A 2
+wait 30
+mega state
+assert probe sv_move 1 1
+assert probe sv_move_complete 1 1
+assert probe move_gauge_apply 1 1
+assert probe commander_join 1 1
+assert probe order_up_commander 1 1
+quit

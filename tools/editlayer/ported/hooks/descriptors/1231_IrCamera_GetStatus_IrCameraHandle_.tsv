@@ -1,0 +1,2 @@
+type	nn.irsensor.IrCamera	-	nn.irsensor.patch_IrCamera
+replace	nn.irsensor.IrCamera::GetStatus(IrCameraHandle)	-	nn.irsensor.patch_IrCamera::GetStatus__replace_1231

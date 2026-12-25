@@ -1,0 +1,30 @@
+{
+ "about": "SDL3, the controller library Lustre ships on Windows and macOS (Linux uses the system's). The files are taken unmodified from the official release archives named here; setup/lib/sdl3.py checks a player and a package against `files`. To move to another version: put the new files in place and change version, archives and files together.",
+ "version": "3.4.22",
+ "release": "https://github.com/libsdl-org/SDL/releases/tag/release-3.4.22",
+ "licence": "zlib (docs/licenses/SDL3-LICENSE.txt)",
+ "archives": {
+  "win64": {
+   "name": "SDL3-3.4.22-win32-x64.zip",
+   "size": 1168379,
+   "sha256": "274a51d063f1e66dc4a529af80e52e5f9de382be3f045b84f0560d76b277f417"
+  },
+  "macos": {
+   "name": "SDL3-3.4.22.dmg",
+   "size": 28602568,
+   "sha256": "9f5e89a9280b25ed82fc74f647d56fc75e5aac10da3e79851db43c9725365231"
+  }
+ },
+ "files": {
+  "win64": {
+   "path": "Assets/Plugins/Windows/x86_64/SDL3.dll",
+   "member": "SDL3.dll",
+   "sha256": "6cffcf8abea2d0368ac7685e1e9bdf02a4f8d02bc33f623801f5898de70c9aa1"
+  },
+  "macos": {
+   "path": "Assets/Plugins/macOS/libSDL3.0.dylib",
+   "member": "SDL3/SDL3.xcframework/macos-arm64_x86_64/SDL3.framework/Versions/A/SDL3",
+   "sha256": "e044f364e4ad7b607fdbf8c020fbdc086ad5208e195f34b9c0c5cf6cc2795385"
+  }
+ }
+}

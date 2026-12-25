@@ -1,0 +1,2 @@
+type	Pml.PokePara.CalcTool	-	Pml.PokePara.patch_CalcTool
+entry_skip	Pml.PokePara.CalcTool::DecideFormNoFromHoldItem(MonsNo,UInt32,UInt16&)	-	Pml.PokePara.patch_CalcTool::DecideFormNoFromHoldItem__h0_829

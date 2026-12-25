@@ -1,0 +1,7 @@
+exit	Dpr.Battle.Logic.Section_StoreActions::createPokeAction_FromClientInstruction(PokeActionContainer,SVCL_ACTION,Byte)	all	Dpr.Battle.Logic.patch_Battle_m184::StoreActions__m184
+entry_skip	Dpr.Battle.Logic.Section_ProcessActionCore::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_Battle_m184::ProcessActionCore__m184
+exit	Dpr.Battle.Logic.BTL_CLIENT::buildActionParamFromAiResult_Fight(BTL_ACTION_PARAM&,BTL_POKEPARAM,Result&)	all	Dpr.Battle.Logic.patch_Battle_m184::AiFight__m184
+exit	Dpr.Battle.Logic.BattleAiCommand::CMDFUNC_IF_MEGAEVOLVED(AiScriptCommandHandler,Int64[])	all	Dpr.Battle.Logic.patch_Battle_m184::AiIfMegaEvolved__m184
+exit	Dpr.Battle.Logic.BattleAiCommand::CMDFUNC_IF_CAN_MEGAEVOLVE(AiScriptCommandHandler,Int64[])	all	Dpr.Battle.Logic.patch_Battle_m184::AiIfCanMegaEvolve__m184
+exit	Dpr.Battle.Logic.Common::CheckUnbreakablePokeItem(UInt16,UInt16)	all	Dpr.Battle.Logic.patch_Battle_m184::CheckUnbreakablePokeItem__m184
+entry_skip	Dpr.Battle.Logic.BattleStr::MakeStringSet(Int32,Int32[])	-	Dpr.Battle.Logic.patch_Battle_m184::MakeStringSet__m184

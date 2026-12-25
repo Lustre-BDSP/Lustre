@@ -1,0 +1,801 @@
+# Clean-room methods the edit layer ships, each verified to behave as the game (docs/cleanroom/PROTOCOL.md). The build turns the
+# rows into whole-body hooks (port-clean); clean file '(removed)' = the generated member goes. A folder in the file column is a batch.
+# p3: pilot 3
+# p4: pilot 4
+# p5: pilot 5; it replaces some methods of pilots 2 and 4
+# p6: pilot 6, the 8 image effects as render-graph recorders (Record) on the host's PcImageEffects. It replaces pilot 5's effect
+# groups; their OnPreCull / OnPostRender removals stay
+# p7: pilot 7, AssetManager.ProcessRequestItem, which the generator cannot recover (without it the player does not boot), and its added
+# static _reportedMissingBundles
+key	clean file	assembly	verified
+AnimationPlayer::Play(Int32,Single,Single)	AnimationPlayer.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.Battle.Logic.ExpCalculator::calcExp_Poke(CalcExpWork,MyStatus,MainModule&,BTL_POKEPARAM&,BTL_POKEPARAM&)	Dpr.Battle.Logic.ExpCalculator.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.EvScript.EvDataManager::CreateWarpEntity(SheetData,Int32[],Vector2,Int32[])	Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.EvScript.EvDataManager::WarpUpdateEnd()	Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.FureaiHiroba.PofinManager::OnUpdate(Single)	Dpr.FureaiHiroba.PofinManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.Movie.MoviePlayer::PlayStreaming(String,Boolean)	Dpr.Movie.MoviePlayer.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.NX.SaveSystem::SaveAsync(Byte[],Boolean,Boolean)	Dpr.NX.SaveSystem.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.SubContents.TimeLineAudio::OnEnable()	Dpr.SubContents.TimeLineAudio.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchAppCalc::PlayPokemonVoice(Decimal)	Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.SettingMenuItem::SetSelectIndex(Int32,Boolean,Boolean)	Dpr.UI.SettingMenuItem.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.UIModelViewController::UpdateModelViewCameras()	Dpr.UI.UIModelViewController.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.UIZukan::SetupZukan()	Dpr.UI.UIZukan.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UnderGround.UgPokeLottery::CreatePokemonParam_by_Tokusei(MonsNo,Byte)	Dpr.UnderGround.UgPokeLottery.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+FieldManager::CheckEncount()	FieldManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+PlayerWork::CustomSaveOperation()	PlayerWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.Personal.PersonalSystem::GetDataID(MonsNo,UInt16)	Pml.Personal.PersonalSystem.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.Personal.PersonalSystem::GetDataID_AddPersonal(MonsNo,UInt16)	Pml.Personal.PersonalSystem.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.PokePara.Accessor::Initialize()	Pml.PokePara.Accessor.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.PokePara.EggWazaData::GetDataID(MonsNo,UInt16)	Pml.PokePara.EggWazaData.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.PokePara.InitialSpec::.ctor()	Pml.PokePara.InitialSpec.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Title::Initialize()	Title.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+TvWork::MakeDailyTopic()	TvWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+UgMainProc::LoadSymbols()	UgMainProc.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+UgNetworkManager::SendOtherZone()	UgNetworkManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::AddLangFlag(UInt32,MsgLangId)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::DebugSet(UInt32,GET_STATUS,Sex,Int32,Boolean,Boolean)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::DebugSetLangFlag(UInt32,MsgLangId,Boolean)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::GetStatus(UInt32)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::GetViewModelUniqueID(UInt32)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::IsLangFlag(UInt32,MsgLangId)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::SetViewModelUniqueID(UInt32,Int32)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+AnimationPlayer::RePlay(Single)	AnimationPlayer.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+BattleMatchingManager::ReceiveSelectPokemonData(NetDataBattleMatchingSelectPokemon)	BattleMatchingManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.Battle.View.UI.BUITargetButton::SetPokemon(BTL_POKEPARAM,Boolean)	Dpr.Battle.View.UI.BUITargetButton.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.DigFossil.DigDepositViewManager::Initialize(List`1)	Dpr.DigFossil.DigDepositViewManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.DigFossil.DigInput::get_TouchPos	Dpr.DigFossil.DigInput.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.Field.SwayGrass::GetChainFlg(Int32,BtlResult)	Dpr.Field.SwayGrass.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.GMS.GMSResourceContainer::Initialize()	Dpr.GMS.GMSResourceContainer.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.BoxWindow::UpdateSelect(Single,UnityAction)	Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchAppDotArt::OnUpdate(Single)	Dpr.UI.PoketchAppDotArt.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchAppMemo::OnUpdate(Single)	Dpr.UI.PoketchAppMemo.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchAppNatsukiChecker::OnUpdate(Single)	Dpr.UI.PoketchAppNatsukiChecker.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchAppRoulette::OnUpdateCanvas(Single)	Dpr.UI.PoketchAppRoulette.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.SettingWindow::InitializeSettings()	Dpr.UI.SettingWindow.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.UIModelViewController::SetupModelViewCameras(Boolean)	Dpr.UI.UIModelViewController.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.UIScrollView::Setup(Int32,Int32,Single,Boolean)	Dpr.UI.UIScrollView.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.WazaManageSubWazaPanel::Setup(WazaNo)	Dpr.UI.WazaManageSubWazaPanel.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+GameManager::OnUpdate(Single)	GameManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+PlayerWork::CustomSaveAsyncOperation()	PlayerWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+PlayerWork::get_defaultPokeNo	PlayerWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Pml.Personal.PersonalSystem::GetMonsLabel(MonsNo)	Pml.Personal.PersonalSystem.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+PokemonSelector::Update()	PokemonSelector.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+SmartPoint.AssetAssistant.AssetManager::get_cachePath	SmartPoint.AssetAssistant.AssetManager.cs	AssetAssistant	verified pilot 2 (2026-12-02)
+UnionBattleRuleWindow::Init()	UnionBattleRuleWindow.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+UnionRoomManager::RecivePokeData(NetTradePokeData)	UnionRoomManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::SetPoke(UInt32,GET_STATUS,Sex,Int32,Boolean)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+BattleMatchingManager::GoBattle()	BattleMatchingManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+BattlePokemonEntity::Awake()	BattlePokemonEntity.cs	Assembly-CSharp	verified pilot 2 (2026-12-02); carried since pilot 5 (2026-12-03): its clean SetRenderActive replaces the last generated user, so the field_type edit of _renderObjectMasks (Dictionary<GameObject,int>) applies
+ColiseumRoomManager::SendPosData()	ColiseumRoomManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+EvEntityCommand::UpdateEventNeck(Single)	EvEntityCommand.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+EvolveDemoTools::CanEvolve(MonsNo&,UInt32&,PokeParty,PokemonParam,EvolveSituation,PokemonParam,ItemNo)	EvolveDemoTools.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+GameManager::UpdateTargetScene()	GameManager.cs	Assembly-CSharp	verified pilot 2 round 4 (2026-12-02)
+MeshRendererDirect::CullingCallback(BatchRendererGroup,BatchCullingContext)	MeshRendererDirect.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+UnionRoomManager::SendPosData()	UnionRoomManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+ZukanWork::IsGet(UInt32,Sex,Int32,Boolean)	ZukanWork.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.PoketchWindow::OnUpdate(Single)	Dpr.UI.PoketchWindow.cs	Assembly-CSharp	verified pilot 2 round 4 (2026-12-02)
+Dpr.UI.UIBattleMatching::LoadCharacterModel(Int32,Action`1)	Dpr.UI.UIBattleMatching.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.UICard::SetupCardImage(Int32)	Dpr.UI.UICard.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.UI.XMenuTop::UpdateSelectItem(Single)	Dpr.UI.XMenuTop.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+Dpr.DigFossil.DigBuildupViewManager::GetTexture(Int32[]&,Int32,Int32,Sprite&,Sprite&,Sprite&,Sprite&,Sprite&)	Dpr.DigFossil.DigBuildupViewManager.cs	Assembly-CSharp	verified pilot 2 (2026-12-02)
+SmartPoint.AssetAssistant.Sequencer::Awake()	SmartPoint.AssetAssistant.Sequencer.cs	AssetAssistant	verified pilot 2 (2026-12-02)
+AkSoundEngine::PreGameObjectAPICallUserHook(GameObject,UInt64)	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine::PostRegisterGameObjUserHook(AKRESULT,GameObject,UInt64)	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine::PostUnregisterGameObjUserHook(AKRESULT,GameObject,UInt64)	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine::AutoRegister(GameObject,UInt64)	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine.AutoObject::.ctor(GameObject)	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine.AutoObject::Finalize()	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+AkSoundEngine::.cctor()	AkSoundEngine.cs	AkWwise	verified pilot 2 round 3 (2026-12-02)
+Dpr.EvScript.EvDataManager::UG_HoleDive(Single)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.EvScript.EvDataManager::UG_From(Single)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.EvScript.EvDataManager::UG_GuruGuruHole(Single)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.EvScript.EvDataManager::CmdPlayerMoveGridCenter(Command)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.BoxWindow::SetIconSelect(List`1,List`1,Boolean,Boolean,Action)	p3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.BoxWindow::SetSwapRootParent()	p3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.BoxWindow::SetSelectIcons(NavigateType)	p3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+FieldObjectMoveCode::MoveCodeUpdate(Single,Vector3&,Vector2Int&,Boolean)	p3/FieldObjectMoveCode.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+FieldObjectMoveCode::PlayerApproach(Single)	p3/FieldObjectMoveCode.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.EvScript.EvDataManager::PlayerFall(Single)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.EvScript.EvDataManager::PlayerRising(Single)	p3/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.BoxWindow::GetRangeFromNavigators(List`1&,UINavigator)	p3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.Townmap::ClampCursorPos()	p3/Dpr.UI.Townmap.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.UIManager::ScreenScaled(Vector2&)	p3/Dpr.UI.UIManager.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+MeshRendererDirect::OnEnable()	p3/MeshRendererDirect.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+ZukanWork::IsGet(UInt32)	p3/ZukanWork.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+ZukanWork::IsSee(UInt32)	p3/ZukanWork.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+ZukanWork::IsUwasa(UInt32)	p3/ZukanWork.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+AnimationPlayer::AdvanaceTime(Single)	p3/AnimationPlayer.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+FieldObjectMoveCode::UpdateAngle(Single,Single,Boolean)	p3/FieldObjectMoveCode.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.SettingWindow::OpOpen(UIWindowID)	p3/Dpr.UI.SettingWindow.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.SealPreview.SealPreviewViewSystem::SetupIntro()	p3/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified pilot 3 round 4 (2026-12-03)
+Dpr.UI.PoketchAppColorChanger::SetKnob(Int32)	p4/Dpr.UI.PoketchAppColorChanger.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+Dpr.UI.Townmap::ToCellIconPos(Vector2)	p4/Dpr.UI.Townmap.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+FieldPlayerEntity::CorrectionRotate(Single)	p4/FieldPlayerEntity.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+FieldCharacterEntity::LateUpdateNeckAngle(Single)	p4/FieldCharacterEntity.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+Dpr.UI.PoketchWindow::SetCursorPosition(Single,Single)	p4/Dpr.UI.PoketchWindow.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+Dpr.Field.Walking.WalkData::LookAtTarget(Vector3,Single,Single)	p4/Dpr.Field.Walking.WalkData.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+FieldManager::RidBicycle(Action)	p4/FieldManager.cs	Assembly-CSharp	verified pilot 4 round 1, 2026-12-03
+Dpr.Contest.ContestController::UpdateDanceSection(Single,Single)	p4/Dpr.Contest.ContestController.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+Dpr.Movie.StaffrollPlayer::UpdateRow(Single,StaffrollRow)	p4/Dpr.Movie.StaffrollPlayer.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+Dpr.UI.PoketchAppColorChanger::OnUpdateControl(Boolean,PoketchButton,TouchState)	p4/Dpr.UI.PoketchAppColorChanger.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+Dpr.Field.Walking.WalkingCharacterView::AutoSelectAnimation(WalkingCharacterModel)	p4/Dpr.Field.Walking.WalkingCharacterView.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+Dpr.UI.Townmap::UpdateDigitalMove(Single,UIInputController)	p4/Dpr.UI.Townmap.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+SmartPoint.Components.DebugMenuCell::ChangedControllerParameter(DebugMenuCell,Vector2,Int32)	p4/SmartPoint.Components.DebugMenuCell.cs	Assembly-CSharp	verified pilot 4 round 2, 2026-12-03
+FieldPlayerEntity::BicycleDecelerate(Single)	p4/FieldPlayerEntity.cs	Assembly-CSharp	verified pilot 4 round 3, 2026-12-03
+FieldPlayerEntity::GetMoveSpeed(Boolean,Single,Boolean,Boolean,Boolean)	p4/FieldPlayerEntity.cs	Assembly-CSharp	verified pilot 4 round 3, 2026-12-03
+Dpr.UI.ZukanMovingSoundWave::OnUpdate(Single,AudioInstance)	p4/Dpr.UI.ZukanMovingSoundWave.cs	Assembly-CSharp	verified pilot 4 round 3, 2026-12-03
+OpcController::MyUpdate(Single)	p4/OpcController.cs	Assembly-CSharp	verified pilot 4 round 3, 2026-12-03
+Dpr.UI.Townmap::UpdateAnalogMove(Single,UIInputController)	p4/Dpr.UI.Townmap.cs	Assembly-CSharp	verified pilot 4 round 3, 2026-12-03
+# p5 batch 1
+BattlePokemonEntity::SetRenderActive(Boolean)	p5/BattlePokemonEntity.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+Dpr.UI.UIManager::_CaptureBlueImage(Boolean)	p5/Dpr.UI.UIManager.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+CameraSortTragroups::OnEnable()	p5/CameraSortTragroups.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+CameraSortTragroups::OnDisable()	p5/CameraSortTragroups.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+CameraSortTragroups::OnBeginCameraRendering(ScriptableRenderContext,Camera)	p5/CameraSortTragroups.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+CameraSortTragroups::OnPreCull()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+SmartPoint.Components.RenderPriorityController::OnEnable()	p5/SmartPoint.Components.RenderPriorityController.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+SmartPoint.Components.RenderPriorityController::OnDisable()	p5/SmartPoint.Components.RenderPriorityController.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+SmartPoint.Components.RenderPriorityController::OnBeginCameraRendering(ScriptableRenderContext,Camera)	p5/SmartPoint.Components.RenderPriorityController.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+SmartPoint.Components.RenderPriorityController::OnPreCull()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+ListViewTextObserver::OnRebuildLayout()	p5/ListViewTextObserver.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+LayoutLogObserver::OnRebuildLayout()	p5/LayoutLogObserver.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+# p5 batch 2
+Dpr.UI.ModelViewBgCamera::Setup()	p5/Dpr.UI.ModelViewBgCamera.cs	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+Dpr.UI.ModelViewReflectionCamera::OnPreRender()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+Dpr.UI.ModelViewReflectionCamera::OnPostRender()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+Dpr.UI.ModelViewReflectionCamera::OnRenderImage(RenderTexture,RenderTexture)	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03
+# p5 batch 4 (the URP path is the only path: editlayer/added_dropped.tsv drops the port-added OnResetUrp / StackUrp / OnDisableUrp)
+MultipleCameraCompositor::OnReset()	p5/MultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+MultipleCameraCompositor::OnDisable()	p5/MultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+MultipleCameraCompositor::AddLayerCamera(Camera)	p5/MultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+MultipleCameraCompositor::StackLayer(Camera)	p5/MultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+Dpr.Battle.View.BattleMultipleCameraCompositor::OnReset()	p5/Dpr.Battle.View.BattleMultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+Dpr.Battle.View.BattleMultipleCameraCompositor::OnDisable()	p5/Dpr.Battle.View.BattleMultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+Dpr.Battle.View.BattleMultipleCameraCompositor::AddLayerCamera(Camera)	p5/Dpr.Battle.View.BattleMultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+Dpr.Battle.View.BattleMultipleCameraCompositor::StackLayer(Camera)	p5/Dpr.Battle.View.BattleMultipleCameraCompositor.cs	Assembly-CSharp	verified pilot 5 round 2, 2026-12-03
+# p5 batch 5 (after-stack image effects; needs the host's PcUrpCameras.AfterStackImageEffect)
+AfterImage::_imageEffect	p5/AfterImage.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+AfterImage::_buffer	p5/AfterImage.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+AfterImage::OnEnable()	p5/AfterImage.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+AfterImage::OnDestroy()	p5/AfterImage.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+AfterImage::RunAfterImage(Action`1)	p5/AfterImage.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+AfterImage::OnRenderImage(RenderTexture,RenderTexture)	(removed)	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::_imageEffect	p5/FieldWazaCutInCapture.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::_buffer	p5/FieldWazaCutInCapture.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::OnEnable()	p5/FieldWazaCutInCapture.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::OnDestroy()	p5/FieldWazaCutInCapture.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::RunCapture(Action`1)	p5/FieldWazaCutInCapture.cs	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+FieldWazaCutInCapture::OnRenderImage(RenderTexture,RenderTexture)	(removed)	Assembly-CSharp	verified pilot 5 round 3, 2026-12-03
+# p6 batch 1 ImageEffectObject (base: the render-graph helpers)
+SmartPoint.Rendering.ImageEffectObject::pcReady	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::pcSource	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::pcResult	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::pcOwnTemporary	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::PcPlan(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::PcHandle(PcEffectFrame,PcEffectTarget)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::PcBegin(PcEffectFrame,RenderTextureFormat)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::PcFinish(PcEffectFrame,TextureHandle,Material)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::PcPassThrough(PcEffectFrame)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.ImageEffectObject::Record(PcEffectFrame)	p6/SmartPoint.Rendering.ImageEffectObject.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+# p6 the 8 effects (Build + Record)
+SmartPoint.Rendering.Fxaa::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/SmartPoint.Rendering.Fxaa.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.Fxaa::Record(PcEffectFrame)	p6/SmartPoint.Rendering.Fxaa.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.RadialBlur::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/Dpr.Rendering.RadialBlur.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.RadialBlur::Record(PcEffectFrame)	p6/Dpr.Rendering.RadialBlur.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.ChromaticAberration::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/Dpr.Rendering.ChromaticAberration.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.ChromaticAberration::Record(PcEffectFrame)	p6/Dpr.Rendering.ChromaticAberration.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.BtlvPfx::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/Dpr.Rendering.BtlvPfx.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.BtlvPfx::Record(PcEffectFrame)	p6/Dpr.Rendering.BtlvPfx.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.ColorFilter::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/Dpr.Rendering.ColorFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.ColorFilter::Record(PcEffectFrame)	p6/Dpr.Rendering.ColorFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.FeedbackBlur::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/Dpr.Rendering.FeedbackBlur.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Rendering.FeedbackBlur::Record(PcEffectFrame)	p6/Dpr.Rendering.FeedbackBlur.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.Bloom::_pcWidth	p6/SmartPoint.Rendering.Bloom.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.Bloom::_pcHeight	p6/SmartPoint.Rendering.Bloom.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.Bloom::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/SmartPoint.Rendering.Bloom.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.Bloom::Record(PcEffectFrame)	p6/SmartPoint.Rendering.Bloom.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.DepthOfField::Build(RenderTargetIdentifier,RenderTargetIdentifier&,Boolean)	p6/SmartPoint.Rendering.DepthOfField.cs	Assembly-CSharp	verified pilot 6 round 2, 2026-12-03 (DoF Off revision)
+SmartPoint.Rendering.DepthOfField::Record(PcEffectFrame)	p6/SmartPoint.Rendering.DepthOfField.cs	Assembly-CSharp	verified pilot 6 round 2, 2026-12-03 (DoF Off revision)
+# p6 PostProcessFilter (OnPreCull stays removed)
+SmartPoint.Rendering.PostProcessFilter::_pcRecord	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::OnEnable()	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::Reset()	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::OnDisable()	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::OnDestroy()	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::OnBeginCameraRendering(ScriptableRenderContext,Camera)	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::RecordEffects(PcEffectFrame)	p6/SmartPoint.Rendering.PostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+SmartPoint.Rendering.PostProcessFilter::OnPreCull()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03; pilot 6 keeps it removed
+# p6 BattlePostProcessFilter
+Dpr.Battle.View.BattlePostProcessFilter::_pcRecord	p6/Dpr.Battle.View.BattlePostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Battle.View.BattlePostProcessFilter::Reset()	p6/Dpr.Battle.View.BattlePostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Battle.View.BattlePostProcessFilter::OnDisable()	p6/Dpr.Battle.View.BattlePostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Battle.View.BattlePostProcessFilter::RecordEffects(PcEffectFrame)	p6/Dpr.Battle.View.BattlePostProcessFilter.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.Battle.View.BattlePostProcessFilter::OnPostRender()	(removed)	Assembly-CSharp	verified pilot 5 round 1, 2026-12-03; pilot 6 keeps it removed
+# p6 SequenceCameraObject.PostEffects
+Dpr.SequenceEditor.SequenceCameraObject.PostEffects::_colorFilterRecord	p6/Dpr.SequenceEditor.SequenceCameraObject.PostEffects.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.SequenceEditor.SequenceCameraObject.PostEffects::UpdateBtlvPfx()	p6/Dpr.SequenceEditor.SequenceCameraObject.PostEffects.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+Dpr.SequenceEditor.SequenceCameraObject.PostEffects::Dispose()	p6/Dpr.SequenceEditor.SequenceCameraObject.PostEffects.cs	Assembly-CSharp	verified pilot 6 round 1, 2026-12-03
+# p7 AssetManager.ProcessRequestItem
+# b1: batch 1. EvEntityCommand.ScriptMove(float): the generated body is only a marker, which blocks NPC script moves
+# b2: batch 2. Methods of structs (AffixSealData, AudienceObj) become static hooks with the struct by ref; the constructors of
+# CameraFilePlayable and ParticleToCanvas are the clean type's field initialisers
+SmartPoint.AssetAssistant.AssetManager::_reportedMissingBundles	p7/SmartPoint.AssetAssistant.AssetManager.cs	AssetAssistant	verified pilot 7 round 1, 2026-12-04
+SmartPoint.AssetAssistant.AssetManager::ProcessRequestItem(IAssetRequestItem)	p7/SmartPoint.AssetAssistant.AssetManager.cs	AssetAssistant	verified pilot 7 round 1, 2026-12-04
+EvEntityCommand::ScriptMove(Single)	b1/EvEntityCommand.ScriptMove.cs	Assembly-CSharp	verified batch 1 round 1, 2026-12-05
+FieldManager::ZoneChangeSetZenmetu(ZoneID)	b1/FieldManager.ZoneChangeSetZenmetu.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+FieldPlayerEntity::CheckIceFloor(Single)	b1/FieldPlayerEntity.CheckIceFloor.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+Dpr.BallDeco.BallDecoWork::SwapCapsuleExtraData(Int32,Int32,Int32,Int32)	b1/Dpr.BallDeco.BallDecoWork.SwapCapsuleExtraData.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BagItemPanel::SetupCategoryButtons(Int32,CategoryType[])	b1/Dpr.UI.BagItemPanel.SetupCategoryButtons.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+Dpr.EncountTools::GetTrainerExParams(TrainerID,TrainerID,TrainerID,BtlRule,ArenaID&,BattleSetupEffectId&,EffectBattleID&)	b1/Dpr.EncountTools.GetTrainerExParams.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+BattleObjectEntity.CharaAutomaticBlinkProcess::DecideNextBlinkPhase()	b1/BattleObjectEntity.CharaAutomaticBlinkProcess.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+BattleObjectEntity.CharaAutomaticBlinkProcess::OnUpdateBlink(Single)	b1/BattleObjectEntity.CharaAutomaticBlinkProcess.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+Dpr.Sequence.SequenceSystem::get_MaxTime	b1/Dpr.Sequence.SequenceSystem.MaxTime.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleViewSystem::StartSetView()	b1/Dpr.Battle.View.Systems.BattleViewSystem.StartSetView.cs	Assembly-CSharp	verified batch 1 round 2, 2026-12-05
+Dpr.BallDeco.AffixSealData::GetPosition()	b2/Dpr.BallDeco.AffixSealData.GetPosition.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Battle.View.Playables.CameraFilePlayable::.ctor()	b2/Dpr.Battle.View.Playables.CameraFilePlayable..ctor.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_SpecialChainAttakDefine(SequenceFile,ISequenceViewSystem,CommandParam)	b2/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::CheckSpecialChainAttakDefine(SequenceFile,ISequenceViewSystem,CommandParam)	b2/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Battle.View.VectorHash`2::AddVector(TKey,HashSet`1)	b2/Dpr.Battle.View.VectorHash.AddVector.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Contest.AudienceGenerator.AudienceObj::OnUpdate()	b2/Dpr.Contest.AudienceGenerator.AudienceObj.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestUtils::CreateTrainerSimpleParam(TrainerType,Int32)	b2/Dpr.Contest.ContestUtils.CreateTrainerSimpleParam.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.Contest.ContestViewSystem::__UpdateSequence__()	b2/Dpr.Contest.ContestViewSystem.__UpdateSequence__.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmd_HIT_DOOR_ANIME_WAIT()	b2/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmd_DOOR_ENABLE_SET()	b2/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.UI.BagItemPanel::MoveCategorySelect(Int32)	b2/Dpr.UI.BagItemPanel.MoveCategorySelect.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.UI.BoxItem::Setup(Param)	b2/Dpr.UI.BoxItem.Setup.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.UI.BoxListItem::SetPokemonChips(Int32,SEARCH_DATA)	b2/Dpr.UI.BoxListItem.SetPokemonChips.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.UI.Capsule2DViewController::FindShownSealAt(Vector3,AffixSealData[],Int32)	b2/Dpr.UI.Capsule2DViewController.UpdateGridCells.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.Capsule2DViewController::UpdateGridCells(AffixSealData[],Int32)	b2/Dpr.UI.Capsule2DViewController.UpdateGridCells.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TargetSelectCursor::SetCursorFrame(BtlvPos,WazaTarget)	b2/Dpr.UI.TargetSelectCursor.SetCursorFrame.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Dpr.UI.UITweener::PlayArrowTween(RectTransform,ArrowDirection)	b2/Dpr.UI.UITweener.PlayArrowTween.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Effect.ParticleToCanvas::.cctor()	b2/Effect.ParticleToCanvas..cctor.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+PlayerWork::SetSealData(Int32,SaveSealData)	b2/PlayerWork.SetSealData.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+PlayReportManager::SaveCheckPointEvent(Int32)	b2/PlayReportManager.SaveCheckPointEvent.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+Pml.PokeParty::GetMemberCountEx(CountType,Byte)	b2/Pml.PokeParty.GetMemberCountEx.cs	Assembly-CSharp	rewritten 2026-12-25
+Pml.PokeParty::IsMemberOfKind(PokemonParam,CountType)	b2/Pml.PokeParty.GetMemberCountEx.cs	Assembly-CSharp	rewritten 2026-12-25
+RaycastTarget::OnPopulateMesh(VertexHelper)	b2/RaycastTarget.OnPopulateMesh.cs	Assembly-CSharp	verified batch 2 round 2, 2026-12-05
+# b3: batch 3. Iterators and lambdas are whole methods with their own state machines / closures; PlayerWork get_GimmickGearRotate is
+# the getter only (the generated setter stays). Ours in it: SendSelectPokemonData's PC log line, ReceiveGift's Nuzlocke OnObtain
+KinomiObject::Setup(ObjectType)	b3/KinomiObject.Setup.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+BattleMatchingManager::SendSelectPokemonData()	b3/BattleMatchingManager.SendSelectPokemonData.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+BtlTowerWork::SetBP(Int32)	b3/BtlTowerWork.SetBP.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+DPData.PoffinSaveData::SortPoffin()	b3/DPData.PoffinSaveData.SortPoffin.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::PreloadCameraAnimationTrainer(SequenceFile,ISequenceViewSystem,CommandParam)	b3/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::CNT_SEQ_FUNC_DEF_CameraMoveRelativeStage(SequenceFile,ISequenceViewSystem,CommandParam)	b3/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_ModelAttachTrainer(SequenceFile,ISequenceViewSystem,CommandParam)	b3/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Battle.View.Systems.BattleSequenceSystem::CNT_SEQ_FUNC_DEF_ContestModelAttachTrainer(SequenceFile,ISequenceViewSystem,CommandParam)	b3/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Battle.View.Systems.BattleSequenceSystem::TryGetTrainerAndModels(ISequenceViewSystem,SEQ_DEF_TRAINER,Int32,BOTrainer&,List`1&)	b3/Dpr.Battle.View.Systems.BattleSequenceSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.AudienceGenerator::MovePositionX(Single,Camera)	b3/Dpr.Contest.AudienceGenerator.MovePositionX.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.Contest.DanceSection::UpdatePlayer(Single)	b3/Dpr.Contest.DanceSection.UpdatePlayer.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.DanceSection::PerformDancerAction(ADancePlayer)	b3/Dpr.Contest.DanceSection.UpdatePlayer.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.UIPlayerStatus::Initialize(Single)	b3/Dpr.Contest.UIPlayerStatus.Initialize.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.Field.Walking.WalkingAIManager::CommonSetUp(FieldObjectEntity)	b3/Dpr.Field.Walking.WalkingAIManager.CommonSetUp.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UI.BadgeCaseObject::SetupModels()	b3/Dpr.UI.BadgeCaseObject.SetupModels.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SetNavigateBoxSelect(NavigateType,UINavigator,Boolean)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UI.BoxWindow::DropToBox(Int32)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::FindFreeSlotsForDrop(Int32,PokemonParam)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::ListPlacesOfDrop(List`1)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::MoveCarriedToOtherBox(Int32,List`1,PokemonParam)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::HideIconsAfterDrop(Int32)	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::MoveRangeTeamByTeam()	b3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UI.GiftListWindow::ReceiveGift(Int32)	b3/Dpr.UI.GiftListWindow.ReceiveGift.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UI.Townmap::SetupSymbols()	b3/Dpr.UI.Townmap.SetupSymbols.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIContPokeSelect::CloseSingleMode()	b3/Dpr.UI.UIContPokeSelect.CloseSingleMode.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Dpr.UnderGround.UgNPCTalkModel::.ctor(SheetSheet1)	b3/Dpr.UnderGround.UgNPCTalkModel..ctor.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+EncountDataWork::GetUrayamaIndex(Int32)	b3/EncountDataWork.GetUrayamaIndex.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+InterviewWork::SetTopicRecord(Type)	b3/InterviewWork.SetTopicRecord.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+PlayerWork::get_GimmickGearRotate	b3/PlayerWork.get_GimmickGearRotate.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+SmartPoint.Components.DebugMenu.MenuInstance::AddMenu(MenuInstance)	b3/SmartPoint.Components.DebugMenu.MenuInstance.AddMenu.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+TelescopeNagisa::Start(Vector2Int)	b3/TelescopeNagisa.Start.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+UnionRoomManager::SetMatchingParam(MatchingParam)	b3/UnionRoomManager.SetMatchingParam.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Viewer::Start()	b3/Viewer.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Viewer::CreateLoadMenu(MenuInstance)	b3/Viewer.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+Viewer::AddInstanceItem(String,GameObject)	b3/Viewer.cs	Assembly-CSharp	verified batch 3 round 2, 2026-12-05
+# b4: batch 4. Constructors with parameters are replaced as constructors
+BtlTowerWork::AddChallengeCount()	b4/BtlTowerWork.AddChallengeCount.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+ColiseumRoomManager::SetMatchingParam(MatchingParam)	b4/ColiseumRoomManager.SetMatchingParam.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+DendouiriWork::SetPokeMember()	b4/DendouiriWork.SetPokeMember.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.Battle.View.Systems.BattleSequenceSystem::BTL_SEQ_FUNC_DEF_ParticleMoveRelativeParticle(SequenceFile,ISequenceViewSystem,CommandParam)	b4/Dpr.Battle.View.Systems.BattleSequenceSystem.BTL_SEQ_FUNC_DEF_ParticleMoveRelativeParticle.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+# DigBoard(): BuildupMap / DepositMap are stored in the properties' backing fields
+Dpr.DigFossil.DigBoard::.ctor()	b4/Dpr.DigFossil.DigBoard.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UI.CardModelViewController.<>c__DisplayClass47_0::<LoadModels>b__0(RequestEventType,String,Object)	b4/Dpr.UI.CardModelViewController.c__DisplayClass47_0.LoadModels_b__0.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05 (r165: port-clean display-class lambda form (i) - the clean DisplayClass47_0.LoadModels_b__0 body as a static hook over the generated closure's fields)
+Dpr.DigFossil.DigBoard::DigHumerOrPickaxe(Int32,Int32,Boolean)	b4/Dpr.DigFossil.DigBoard.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.DigFossil.DigBoard::GetTreasurePartsRandomMax`1(List`1&,RatioId)	b4/Dpr.DigFossil.DigBoard.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.DigFossil.DigBoard::RandomBuildUp()	b4/Dpr.DigFossil.DigBoard.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.DigFossil.DigBuildupViewManager::Initialize(Int32[]&)	b4/Dpr.DigFossil.DigBuildupViewManager.Initialize.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.DigFossil.DigFossilController::BeginResults()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::CloseMessageOnPress()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::ExplainToFirstTimer()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::FinishDigging()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::LeaveWithFinds()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::OnUpdate(Single)	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::OpenGame()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::ShowFinds()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::ShowItems(Action)	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigFossilController::ShowStoneBox()	b4/Dpr.DigFossil.DigFossilController.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigMasterDataManager.DepositItemData::GetRatio(RatioId)	b4/Dpr.DigFossil.DigMasterDataManager.DepositItemData.GetRatio.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.DigFossil.DigMasterDataManager::ShapeRotationRight`1(T[]&)	b4/Dpr.DigFossil.DigMasterDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigMasterDataManager::ToShape(String&)	b4/Dpr.DigFossil.DigMasterDataManager.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmd_DOOR_FORCE_ANIME_END()	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmdColosseumMapChangeIn()	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmdImageClipPreviewConProc()	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.EvScript.EvDataManager::EvCmdUnionProc()	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.EvScript.EvDataManager::ChooseUnionMatching(Boolean,String&)	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.EvScript.EvDataManager::MakeUnionMatchingParam(Boolean,Boolean)	b4/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Field.FieldEncount::ApplyAgbSlot(MonsLv[]&,Sheettable)	b4/Dpr.Field.FieldEncount.ApplyAgbSlot.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.Field.SwayGrass::LotSwayGrass(Vector2Int&,Single)	b4/Dpr.Field.SwayGrass.LotSwayGrass.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.Field.Walking.WalkingCharacterModel::.ctor(WalkData)	b4/Dpr.Field.Walking.WalkingCharacterModel..ctor.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.FureaiHiroba.PokeWalkManager::MyUpdate(Single)	b4/Dpr.FureaiHiroba.PokeWalkManager.MyUpdate.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.SealPreview.SealPreviewController::ActivateOperation(Transform)	b4/Dpr.SealPreview.SealPreviewController.ActivateOperation.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.SealPreview.SealPreviewViewSystem::Initialize()	b4/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.SealPreview.SealPreviewViewSystem::StartGround()	b4/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.SubContents.NetUseManager`1::OnDestroy()	b4/Dpr.SubContents.NetUseManager`1.OnDestroy.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UI.HallOfFameWindow::SetupItems()	b4/Dpr.UI.HallOfFameWindow.SetupItems.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UI.PokemonStatusPanelAbility::Setup(PokemonParam)	b4/Dpr.UI.PokemonStatusPanelAbility.Setup.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UI.SealEditSceneController::UpdatePallet()	b4/Dpr.UI.SealEditSceneController.UpdatePallet.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.ShopBoutique::OnUpdate(Single)	b4/Dpr.UI.ShopBoutique.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.ShopBoutique::SwitchModelLook()	b4/Dpr.UI.ShopBoutique.OnUpdate.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TownmapFacility::Setup(Cell)	b4/Dpr.UI.TownmapFacility.Setup.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TownmapFacility::IsRowFlagSet(SYSFLAG_INDEX)	b4/Dpr.UI.TownmapFacility.Setup.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TownmapFacility::SetupFacilityItems(SheetData)	b4/Dpr.UI.TownmapFacility.Setup.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TownmapFacility::SetupGuideTexts(SheetData)	b4/Dpr.UI.TownmapFacility.Setup.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TownmapWindowBase::Fly(Townmap)	b4/Dpr.UI.TownmapWindowBase.Fly.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UI.UIModelViewController::SetupCharacterModel(TrainerType)	b4/Dpr.UI.UIModelViewController.SetupCharacterModel.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIModelViewController::MakeMenuTrainerParam(TrainerType)	b4/Dpr.UI.UIModelViewController.SetupCharacterModel.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIPofinResult::SetData(PofinCookModel)	b4/Dpr.UI.UIPofinResult.SetData.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UnderGround.StatueBuff::CalcStatueData()	b4/Dpr.UnderGround.StatueBuff.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UnderGround.StatueBuff::UpdateIcons()	b4/Dpr.UnderGround.StatueBuff.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::CheckWall()	b4/Dpr.UnderGround.UgFieldManager.CheckWall.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+INL1.IlcaNetSession::UpdateDispatchWorkerTh()	b4/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+INL1.IlcaNetSession::IsSuspendDispatchWanted()	b4/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::RunSuspendDispatchRound()	b4/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::UpdateDispatchWorkerThSuspend()	b4/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+PlayReportManager::SaveReportLog_BallDecoration(UInt32[],UInt32)	b4/PlayReportManager.SaveReportLog_BallDecoration.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+Pml.Personal.EvolveTableExtensions::GetEvolutionCondition(SheetEvolve,MonsNo)	b4/Pml.Personal.EvolveTableExtensions.GetEvolutionCondition_MonsNo.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+PofinCookModel::.ctor(Single,Int32,Int32,Int32,ItemInfo[])	b4/PofinCookModel.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+PofinCookModel::GetPofinData()	b4/PofinCookModel.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+SystemTimeWork::GetStartTime()	b4/SystemTimeWork.GetStartTime.cs	Assembly-CSharp	verified batch 4 round 2, 2026-12-05
+# b5: batch 5. The iterators CloseMenuUICoroutine<T> and ChangeWeather replace the generated ones
+BallDecoMatching::ReceiveBallDecoData(NetDataAttachSealNetData)	b5/BallDecoMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+BallDecoMatching::TryCopyToEmptyCapsule(CapsuleData)	b5/BallDecoMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+BallDecoMatching::TryReadCapsule(BallDecoData,CapsuleData&)	b5/BallDecoMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+BallDecoMatching::SendBallDecoData()	b5/BallDecoMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+BattleMatchingManager::ReceiveCancelPokemonData(NetDataBattleMatchingCancelPokemon)	b5/BattleMatchingManager.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BattleMatchingManager::ReceiveDecideRuleMemberData(NetDataBattleMatchingDecideRuleMember)	b5/BattleMatchingManager.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BattleMatchingManager::ReceiveLeaveData(NetDataBattleMatchingLeave)	b5/BattleMatchingManager.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BattleTowerLot::GetMatchingIndex(UInt32,UInt32,UInt32)	b5/BattleTowerLot.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BattleTowerLot::LotTrainer(UInt64,UInt32,UInt32,UInt32,UInt64[]&)	b5/BattleTowerLot.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BtlTowerWork::SetRank(Int32,Byte)	b5/BtlTowerWork.cs	Assembly-CSharp	rewritten 2026-12-25
+BtlTowerWork::Clear()	b5/BtlTowerWork.cs	Assembly-CSharp	rewritten 2026-12-25
+BtlTowerWork::UpdateRenshou(Int32,UInt32)	b5/BtlTowerWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BtlTowerWork::AddLose(Int32)	b5/BtlTowerWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+BtlTowerWork::ChangeModeEnum(Int32,TowerLotRule&,TowerLotCls&)	b5/BtlTowerWork.cs	Assembly-CSharp	rewritten 2026-12-25
+BtlTowerWork::GetNowModeEnum(TowerLotRule&,TowerLotCls&)	b5/BtlTowerWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+DPData.PoffinSaveData::_DebugFull(Int32)	b5/DPData.PoffinSaveData.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+DPData.POKETCH_DATA::PoketoreSetCount(UInt16,Int32)	b5/DPData.POKETCH_DATA.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.BallDeco.BallDecoWork::CopyTradeCapsuleData(CapsuleData,Int32)	b5/Dpr.BallDeco.BallDecoWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.BallDeco.BallDecoWork::GetCanCopySealCount(Int32)	b5/Dpr.BallDeco.BallDecoWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.BallDeco.BallDecoWork::RemoveAffixSealData(Int32,Int32)	b5/Dpr.BallDeco.BallDecoWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.BallDeco.BallDecoWork::SwapCapsuleData(Int32,Int32)	b5/Dpr.BallDeco.BallDecoWork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Battle.Logic.BTL_SERVER::checkRaidBossCaptureResult()	b5/Dpr.Battle.Logic.BTL_SERVER.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Battle.Logic.BTL_SERVER::checkRaidBossCaptureResult(RAIDBOSS_CAPTURE_RESULT&,BTL_CLIENT_ID)	b5/Dpr.Battle.Logic.BTL_SERVER.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Battle.View.Mathe::SecondToFrame(Single&)	b5/Dpr.Battle.View.Mathe.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Battle.View.Systems.BattleViewUISystem::CloseMenuUICoroutine`1(Action`1,Boolean)	b5/Dpr.Battle.View.Systems.BattleViewUISystem.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Battle.View.Systems.BattleWeatherSystem::ChangeWeather(BtlvWeather)	b5/Dpr.Battle.View.Systems.BattleWeatherSystem.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.ContestController::ApplyReceivedPlayerResultScore()	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.ContestController::OnChangeSectionWaitAsync()	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.ContestController::OnRecievePacket(Byte,PacketReader)	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestController::LimitStartCountdown(Single)	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestController::FollowOtherDancer(SendDataType,PacketReader)	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestController::StoreResultScoreOfPlayer(ResultScore)	b5/Dpr.Contest.ContestController.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestDataModel::SetWazaEffectData(CaptureData)	b5/Dpr.Contest.ContestDataModel.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.ContestMatchingNetwork::SendEntryPlayerDataToAll(Int32,Single,AffixSealData[])	b5/Dpr.Contest.ContestMatchingNetwork.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.ContestMatchingNetwork::ReceiveEntryPlayerData(PacketReader)	b5/Dpr.Contest.ContestMatchingNetwork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestMatchingNetwork::StoreEntryBall(EntryPlayerData,ContestEntryPlayerData&)	b5/Dpr.Contest.ContestMatchingNetwork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestMatchingNetwork::StoreEntryPokemon(EntryPlayerData,ContestEntryPlayerData&)	b5/Dpr.Contest.ContestMatchingNetwork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestMatchingNetwork::StoreEntryTrainer(EntryPlayerData,ContestEntryPlayerData&)	b5/Dpr.Contest.ContestMatchingNetwork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestViewSystem::SeqComFunc_MoveSpecialPos(ITranslationObject,Int32,SEQ_DEF_SPPOS,Vector3,Boolean,Boolean)	b5/Dpr.Contest.ContestViewSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestWork::SaveContestPhotoData(CategoryID,RankID,CaptureData)	b5/Dpr.Contest.ContestWork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestWork::Spread(Vector3,Single&,Single&,Single&)	b5/Dpr.Contest.ContestWork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ContestWork::StorePhotoEffect(CON_PHOTO_FX_DATA&,WazaEffectData)	b5/Dpr.Contest.ContestWork.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.DanceSection::ReceiveScore(ScoreNetData)	b5/Dpr.Contest.DanceSection.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Contest.DanceSection::ReceiveLaunchSkill(LaunchSkillNetData)	b5/Dpr.Contest.DanceSection.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Field.FieldEncount::ApplyDayTime(MonsLv[]&,Sheettable)	b5/Dpr.Field.FieldEncount.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.Field.Walking.UGBaseState::isDontEnterArea(Vector3,Single)	b5/Dpr.Field.Walking.UGBaseState.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.SecretBase.StateMachine`2::AddState(StateBase`2)	b5/Dpr.SecretBase.StateMachine`2.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+Dpr.UnderGround.UgPokeLottery.TypeAndSize::Equals(Object)	b5/Dpr.UnderGround.UgPokeLottery.TypeAndSize.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+PlayReportManager::SaveReportLog_FossilDigging(UInt32,Boolean,UInt32[],UInt32)	b5/PlayReportManager.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05
+UgMainProc.<>c__DisplayClass8_1::<EncountMonsLot>b__6(KeyValuePair`2)	b5/UgMainProc.c__DisplayClass8_1.cs	Assembly-CSharp	verified batch 5 round 1, 2026-12-05 (r165: port-clean display-class lambda form (i) - the clean DisplayClass8_1.EncountMonsLot_b__6 body as a static hook; posList / index through the closure chain)
+# b6: batch 6. Iterators replace the generated state machines; of UgItemInfo only the setter of bIsNew
+Dpr.Contest.ResultDataModel::CalcAddRankPoint()	b6/Dpr.Contest.ResultDataModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Contest.ResultTotalScores::UpdateAnounceWinner(Single)	b6/Dpr.Contest.ResultTotalScores.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Contest.ResultTotalScores::ShowBestPerformerMessage(ResultPlayerDataModel)	b6/Dpr.Contest.ResultTotalScores.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Demo.Demo_Trade::Main()	b6/Dpr.Demo.Demo_Trade.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.DigFossil.DigFossilController::GameInitialize()	b6/Dpr.DigFossil.DigFossilController.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.DigFossil.DigStoneBoxResult::ChangeStep(Step)	b6/Dpr.DigFossil.DigStoneBoxResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigStoneBoxResult::WaitIn(Step)	b6/Dpr.DigFossil.DigStoneBoxResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigStoneBoxResult::RevealStatue()	b6/Dpr.DigFossil.DigStoneBoxResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigStoneBoxResult::UncoverPicture(Color,Single,Step)	b6/Dpr.DigFossil.DigStoneBoxResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.EncountTools::SetupBattleTowerTrainer(BATTLE_SETUP_PARAM,PokeParty,BtlRule,ArenaID,SYS_WEATHER,TowerTrID,PokeParty,SealTemplateID[],TowerTrID,PokeParty,SealTemplateID[],TowerLotResult)	b6/Dpr.EncountTools.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmdUgShopMenuInit()	b6/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::EvCmd_PLAY_REPORT_BTLTOWER_WIN()	b6/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.EvScript.EvDataManager::<EvCmdAzukariyaStoreUI>b__1477_1(BoxWindow,SelectedPokemon[])	b6/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Field.Walking.FieldPokeTalkModel::LotteryItem(Int32)	b6/Dpr.Field.Walking.FieldPokeTalkModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Field.Walking.ListExtension::GetRandomofMaxpriority`1(List`1)	b6/Dpr.Field.Walking.ListExtension.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Field.Walking.SanpoPairActionCommon::DoAction(AIModel)	b6/Dpr.Field.Walking.SanpoPairActionCommon.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Field.Walking.SanpoPairEngi::DoAction(AIModel)	b6/Dpr.Field.Walking.SanpoPairEngi.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+# PlayerNear reads the backing field of the event OnPlayerNear
+Dpr.FureaiHiroba.FureaiPokeController::PlayerNear()	b6/Dpr.FureaiHiroba.FureaiPokeController.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Field.Walking.ListExtension.<>c__DisplayClass4_0`2::<FindMin>b__0(TSource)	b6/Dpr.Field.Walking.ListExtension.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05 (r165: port-clean display-class lambda form (ii) - hook calls the added clean helper with the closure's self / selector)
+Dpr.Field.Walking.ListExtension.<>c__DisplayClass5_0`2::<FindMax>b__0(TSource)	b6/Dpr.Field.Walking.ListExtension.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05 (r165: port-clean display-class lambda form (ii) - hook calls the added clean helper with the closure's self / selector)
+Dpr.Field.Walking.SanpoUroUro.<>c__DisplayClass1_0::<DoAction>b__1()	b6/Dpr.Field.Walking.SanpoUroUro.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05 (r165: port-clean display-class lambda form (ii) - hook calls the added clean static DoAction_b__1(m, ref elapsedTime, RotY))
+Dpr.FureaiHiroba.PofinManager::Start()	b6/Dpr.FureaiHiroba.PofinManager.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.FureaiHiroba.PokeSanpoModel::SetDefaultDirection(Int32)	b6/Dpr.FureaiHiroba.PokeSanpoModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.FureaiHiroba.PokeWalkerDebug::Update()	b6/Dpr.FureaiHiroba.PokeWalkerDebug.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.FureaiHiroba.PokeWalkManager::AddPoke(FureaiPokeModel)	b6/Dpr.FureaiHiroba.PokeWalkManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.FureaiHiroba.PokeWalkManager::SortWalkersBySpeed()	b6/Dpr.FureaiHiroba.PokeWalkManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.GMS.GMSPointDataModel::ChangeMarkHistoryData(Int32)	b6/Dpr.GMS.GMSPointDataModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSPointDataModel::MoveTopNewHistoryData()	b6/Dpr.GMS.GMSPointDataModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSSceneDataModel::IE_CreatePointHistoryData()	b6/Dpr.GMS.GMSSceneDataModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSSceneDataModel::OnReceivePokeData(Int32,Byte[])	b6/Dpr.GMS.GMSSceneDataModel.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSWork::SwapHistoryData(Int32,Int32,Int32,Int32)	b6/Dpr.GMS.GMSWork.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSWork::ResetAllPointHistoryData()	b6/Dpr.GMS.GMSWork.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.GMS.GMSWork::ApplyReportData_MagicalTrade(TradeResultData)	b6/Dpr.GMS.GMSWork.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Item.UgItemInfo::set_bIsNew	b6/Dpr.Item.UgItemInfo.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Message.FormatTagCommon::GetDEGenderQty(MessageTagDataModel,String[])	b6/Dpr.Message.FormatTagCommon.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.Message.MessageTagAnalyzer::ColorTagAnalysis(ColorTagInfo)	b6/Dpr.Message.MessageTagAnalyzer.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.Message.MessageTagAnalyzer::GetColorMark(LMSColor)	b6/Dpr.Message.MessageTagAnalyzer.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.SealPreview.SealPreviewViewSystem::ResetPokemon(BtlvPos,Int32,SEQ_DEF_MOVETYPE,SEQ_DEF_DEFAULT_PLACEMENT)	b6/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.SealPreview.SealPreviewViewSystem::SeqComFunc_MoveRelativePoke(ITranslationObject,Int32,RELARIVE_POKE_OPTION,Boolean)	b6/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.SealPreview.SealPreviewViewSystem::__UpdateSuspendSequenceSystem__()	b6/Dpr.SealPreview.SealPreviewViewSystem.cs	Assembly-CSharp	verified batch 6 round 2, 2026-12-05
+Dpr.SecretBase.ListView`2::AddItem(Data)	b6/Dpr.SecretBase.ListView`2.cs	Assembly-CSharp	rewritten 2026-12-25
+# b7: batch 7. Iterators replace the generated state machines; for lambdas whose host method stays generated the hook calls the clean
+# named method with the captured values. Ours in it: BoxWindow.BeginRangeCursorMove uses PcPlatform.PcUiRoot.UnitScale
+Dpr.SecretBase.PlacementData::UpdateGraphic(Boolean)	b7/Dpr.SecretBase.PlacementData.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StateStatueWindow::Execute(StatuePlacementEditController)	b7/Dpr.SecretBase.StateStatueWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StatuePlacementEditController::ApplyRoom(AssetRequestOperation)	b7/Dpr.SecretBase.StatuePlacementEditController.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StatuePlacementEditController::StatueItemOperation(List`1)	b7/Dpr.SecretBase.StatuePlacementEditController.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StatuePlacementManger::SetPlacementCursorRect(RectInt)	b7/Dpr.SecretBase.StatuePlacementManger.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StatuePlacementManger::SetStatueDir(PlacementData,Int32)	b7/Dpr.SecretBase.StatuePlacementManger.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SecretBase.StatuePoseController::.ctor()	b7/Dpr.SecretBase.StatuePoseController.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.SubContents.NetUseManager`1::Start()	b7/Dpr.SubContents.NetUseManager`1.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxInfinityScroll::SetSelect(Int32,List`1)	b7/Dpr.UI.BoxInfinityScroll.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxSearchPanel::CreateSearchDataListCore(Int32,MessageMsgFile)	b7/Dpr.UI.BoxSearchPanel.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxTextSelector::OnRequiredItemData(IUIButton)	b7/Dpr.UI.BoxTextSelector.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::AddRegistTeam(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::BeginIconSelect(UINavigator,Boolean)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::BeginPartyByParty(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::BeginRangeCursorMove()	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::BeginRegistTeamByTray(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::BeginTeamPartyByParty(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::FillPartyGap(UINavigator,Int32,Boolean,Action)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::GetStatusParams(ItemType,Int32)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::MoveLastTeamPartyByParty(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::SendTeamMemberToEnd(Int32,Int32)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::MoveLastTeamPartyByTray(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::MoveRangePartyByParty()	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::MoveTrayByTray(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::OpOpen(UIWindowID)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::RangeUnregistTeam()	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SetRangeNavigateInTray(NavigateType,Boolean)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SwapPartyByParty(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SwapRegistTeamByTray(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SwapTeamPartyByParty(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.BoxWindow::SwapTrayByTray(UINavigator,UINavigator)	b7/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.Capsule3DViewController::Raycast(Vector3,Seal3DObject&)	b7/Dpr.UI.Capsule3DViewController.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.ContestMatchingCategoryAndRank::OnReceivePlayerSkillData(SkillPointNetData)	b7/Dpr.UI.ContestMatchingCategoryAndRank.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.ContestMatchingPreparation::ForceCloseUIWindow()	b7/Dpr.UI.ContestMatchingPreparation.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftContentsPanel::SetContentsText(RecvData)	b7/Dpr.UI.GiftContentsPanel.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftHistoryWindow::OnRequiredItemData(IUIButton)	b7/Dpr.UI.GiftHistoryWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftHistoryWindow::OnSelectItemScrollViewItem(IUIButton)	b7/Dpr.UI.GiftHistoryWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftHistoryWindow::Setup(RecvData[])	b7/Dpr.UI.GiftHistoryWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftListItemButton::Set(RecvData)	b7/Dpr.UI.GiftListItemButton.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftListItemInfo::Create(Byte[])	b7/Dpr.UI.GiftListItemInfo.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftMessageUtility.<>c__DisplayClass18_0::<SetTitleText>b__2()	b7/Dpr.UI.GiftMessageUtility.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftMessageUtility.<>c__DisplayClass18_0::<SetTitleText>b__5()	b7/Dpr.UI.GiftMessageUtility.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.GiftWindow::OnCloseMainMenuWindow(UIWindow)	b7/Dpr.UI.GiftWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.HallOfFameWindow::OpOpen(Param,UIWindowID)	b7/Dpr.UI.HallOfFameWindow.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.ItemSelectAmount::ChangeAmount(Int32)	b7/Dpr.UI.ItemSelectAmount.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.ItemSelectAmount::NudgeAmountArrow(Boolean)	b7/Dpr.UI.ItemSelectAmount.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PokemonStatusPanelRibbon::OnSelectItemScrollViewItem(IUIButton)	b7/Dpr.UI.PokemonStatusPanelRibbon.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.PokemonStatusPanelTrainerMemo.<>c__DisplayClass16_0::<SetupEncounterText>b__0()	b7/Dpr.UI.PokemonStatusPanelTrainerMemo.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.PoketchAppCalc::OnUpdateControl(Boolean,PoketchButton,TouchState)	b7/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.PoketchAppDotArt::SetPixelColor(Int32,Int32,Int32)	b7/Dpr.UI.PoketchAppDotArt.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+Dpr.UI.PoketchAppDowsing::UpdateDowsing(Single)	b7/Dpr.UI.PoketchAppDowsing.cs	Assembly-CSharp	verified batch 7 round 2, 2026-12-05
+# f1: AddCapture's generated body is only a marker, which kept the player in the battle after a catch
+PlayReportManager::AddCapture()	f1/PlayReportManager.cs	Assembly-CSharp	verified fast1 round 1, 2026-12-05
+PlayReportManager::PoketoreCount()	f1/PlayReportManager.cs	Assembly-CSharp	verified fast1 round 1, 2026-12-05
+PlayReportManager::AddPokemonInfo(PlayReportEvent,UInt32[],UInt32[],UInt32,UInt32)	f1/PlayReportManager.cs	Assembly-CSharp	verified fast1 round 1, 2026-12-05
+# b8: batch 8. Iterators and named lambdas as in batch 7.
+Dpr.UI.PoketchAppMapMarking::OnClose()	b8/Dpr.UI.PoketchAppMapMarking.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.PoketchAppMapMarking::OnOpen()	b8/Dpr.UI.PoketchAppMapMarking.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.PoketchAppPokeList::OnUpdateControl(Boolean,PoketchButton,TouchState)	b8/Dpr.UI.PoketchAppPokeList.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppPokeList::LooksWellOnWatch(PoketchPokeListButton)	b8/Dpr.UI.PoketchAppPokeList.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppPokeList::PassVibrationTo(PoketchPokeListButton)	b8/Dpr.UI.PoketchAppPokeList.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppPokeList::SetPokeIcons()	b8/Dpr.UI.PoketchAppPokeList.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ReportWindow::OpOpen(UIWindowID)	b8/Dpr.UI.ReportWindow.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ReportWindowBase::OpClose(UnityAction`1,UIWindowID)	b8/Dpr.UI.ReportWindowBase.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ReportWindowBase::Setup()	b8/Dpr.UI.ReportWindowBase.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ShopBoutique::ChangeDress()	b8/Dpr.UI.ShopBoutique.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.TrainingWindow::CheckItem(TrainingItemBase)	b8/Dpr.UI.TrainingWindow.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.TrainingWindow::OpOpen(Param,UIWindowID)	b8/Dpr.UI.TrainingWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TrainingWindow::CheckAllEnabledStats()	b8/Dpr.UI.TrainingWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TrainingWindow::SetupRows()	b8/Dpr.UI.TrainingWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TrainingWindow::ShowOwnedItem()	b8/Dpr.UI.TrainingWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.TvRankingWindow::OpOpen(Param,UIWindowID)	b8/Dpr.UI.TvRankingWindow.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIBag::OpOpen(UIWindowID)	b8/Dpr.UI.UIBag.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIBag::FillContent()	b8/Dpr.UI.UIBag.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIBag::PrepareSurroundings()	b8/Dpr.UI.UIBag.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIContBoutique::ChangeSelectDressIcon()	b8/Dpr.UI.UIContBoutique.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIContestPhoto::LoadWazaFx()	b8/Dpr.UI.UIContestPhoto.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIManager::ClearAtlasSprites()	b8/Dpr.UI.UIManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIManager::GetDistributionDatas(Boolean)	b8/Dpr.UI.UIManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIPofinCase::OnRequiredItemData(IUIButton)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIPofinCase::OnSelectItemScrollViewItem(IUIButton)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIPofinCase::ClearNewMark(UIPofinCase_ItemButton,Int32,PoffinData)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIPofinCase::RestartNewMarkWait(UIPofinCase_ItemButton,Int32,PoffinData)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UISellItemUg::SetupCategoryData()	b8/Dpr.UI.UISellItemUg.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.ZukanDescriptionPanel::MoveZukanInfoSelect(Int32)	b8/Dpr.UI.ZukanDescriptionPanel.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ZukanDescriptionPanel::UpdateLanguageButtons()	b8/Dpr.UI.ZukanDescriptionPanel.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ZukanHabitatTownmap::GetMapchipData(Vector2Int,HabitatType,TimeZoneType)	b8/Dpr.UI.ZukanHabitatTownmap.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.ZukanHabitatTownmap::SetupHabitat(List`1,SheetDistributionTable,HabitatType,TimeZoneType)	b8/Dpr.UI.ZukanHabitatTownmap.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::CreateReturnPoint()	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::CreateSecretBase(UgSecretBase)	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::CreateSecretBaseRandom(Int32)	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::CreateTonarihoriGrids(Vector2Int)	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::DebugDrawPokeRate()	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::GetHoleCreatePosition(UgSecretBase)	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::Start()	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+EncountDataWork::ChangeUrayamaIndex(Int32)	b8/EncountDataWork.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+EncountDataWork::SetUrayamaIndex(UInt32)	b8/EncountDataWork.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+FieldObjectMoveCode::FieldOBJ_MoveRewar_Move(Single)	b8/FieldObjectMoveCode.cs	Assembly-CSharp	rewritten 2026-12-25
+LayoutLogObserver::OnClick()	b8/LayoutLogObserver.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+LayoutLogObserver::OnUpdate(Single)	b8/LayoutLogObserver.cs	Assembly-CSharp	rewritten 2026-12-25
+LayoutWatchObserver::OnClick()	b8/LayoutWatchObserver.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+LayoutWatchObserver::OnRebuildLayout()	b8/LayoutWatchObserver.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager.<>c__DisplayClass95_0::<OnZoneChangeAfter>b__0()	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgPokeLottery.<>c__DisplayClass13_0::<GetFilteredListWithTypeAndSize>b__0(KeyValuePair`2)	b8/Dpr.UnderGround.UgPokeLottery.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgPokeLottery.<>c__DisplayClass13_0::<GetFilteredListWithTypeAndSize>b__1(KeyValuePair`2)	b8/Dpr.UnderGround.UgPokeLottery.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgPokeLottery.<>c__DisplayClass14_0::<CreateSlots>b__0(KeyValuePair`2)	b8/Dpr.UnderGround.UgPokeLottery.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgPokeLottery.<>c__DisplayClass14_1::<CreateSlots>b__1(KeyValuePair`2)	b8/Dpr.UnderGround.UgPokeLottery.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIPofinCase.<>c__DisplayClass35_0::<ShowItemContextMenu>b__1(ContextMenuItem)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UI.UIPofinCase.<>c__DisplayClass35_0::<ShowItemContextMenu>b__4(Int32)	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIPofinCase::ReturnToListAfterFeeding()	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UIPofinCase::ShowPoffinListControls()	b8/Dpr.UI.UIPofinCase.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.UISeal.<>c__DisplayClass69_0::<OpenCapsuleContextMenu>b__2(BoxWindow,SelectedPokemon[])	b8/Dpr.UI.UISeal.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+Dpr.UnderGround.UgFieldManager::<CreateOtherTonariHori>g__CreateDigPoint|209_0(Int32,DigPos,<>c__DisplayClass209_0&)	b8/Dpr.UnderGround.UgFieldManager.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+EncountDataWork::GetMovePokeData(MonsNo,MV_POKE_DATA&)	b8/EncountDataWork.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+FieldCamera::SetTempNormalCamera(Single,Single,Single,Single,Single,Boolean,Single)	b8/FieldCamera.cs	Assembly-CSharp	verified batch 8 round 2, 2026-12-05
+# b9: batch 9. Pml.DebugViewTable is filled at run time from the user's own metadata; of UVConnection only the indexer's setter;
+# LMSFlowNodeData's layout is in layouts.tsv
+LayoutWatchObserver::OnUpdate(Single)	b9/LayoutWatchObserver.cs	Assembly-CSharp	rewritten 2026-12-25
+MeshNormalSmoother::Add(Mesh)	b9/MeshNormalSmoother.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MeshNormalSmoother::Bake()	b9/MeshNormalSmoother.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::AddRecvData(RecvData)	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::ConvertData`1(Byte[],Int32)	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::ConvertMysteryGiftData(Byte[],MysteryGiftData&)	b9/MysteryGiftWork.cs	Assembly-CSharp	rewritten 2026-12-25
+MysteryGiftWork::CreateRecvData(MysteryGiftData)	b9/MysteryGiftWork.cs	Assembly-CSharp	rewritten 2026-12-25
+MysteryGiftWork::DebugOneDayHistory(Int32)	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::GetPokemonNameAndLanguage(MysteryGiftPokemonData,MyStatus,String&,String&,Byte&)	b9/MysteryGiftWork.cs	Assembly-CSharp	rewritten 2026-12-25
+MysteryGiftWork::GetRecvDatas()	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::IncNgCount()	b9/MysteryGiftWork.cs	Assembly-CSharp	rewritten 2026-12-25
+MysteryGiftWork::ResetOneDayReceivedDatas()	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::SetOnceReceiveFlag(UInt16)	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+MysteryGiftWork::SetOneDayReceiveFlag(UInt16,Int64)	b9/MysteryGiftWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Nintendo.MessageStudio.Lib.BinMsgFile::GetLabel(Int32)	b9/Nintendo.MessageStudio.Lib.BinMsgFile.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Nintendo.MessageStudio.Lib.TagProcessorBase::ProcessSystemTag(UInt16,Byte[])	b9/Nintendo.MessageStudio.Lib.TagProcessorBase.cs	Assembly-CSharp	rewritten 2026-12-25
+OpcController::SetNetData(INetData)	b9/OpcController.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+PlayReportManager::SaveReportLog_Statue(UInt32[],UInt32)	b9/PlayReportManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+PlayerWork::SetPhotoDataByCategoryID(CategoryID,CON_PHOTO_DATA)	b9/PlayerWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Pml.DebugViewTable::.cctor()	b9/Pml.DebugViewTable.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Pml.PokePara.Accessor::GetBankUniqueID()	b9/Pml.PokePara.Accessor.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Pml.PokePara.Accessor::SetBankUniqueID(UInt64)	b9/Pml.PokePara.Accessor.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+Pml.UgFather.UgFatherDataManager::CreatePedestalSellItemData(Int32)	b9/Pml.UgFather.UgFatherDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Pml.UgFather.UgFatherDataManager::LotUGFBuyDatasByCategory(SheetBuyBase[]&,UgItemCategory,Int32,Int32,Byte,List`1)	b9/Pml.UgFather.UgFatherDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Pml.UgFather.UgFatherDataManager::DrawGoods(SheetBuyBase[],Int32,Int32)	b9/Pml.UgFather.UgFatherDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Pml.UgFather.UgFatherDataManager::RowAt(List`1,Int32)	b9/Pml.UgFather.UgFatherDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+Pml.UgFather.UgFatherDataManager::MakePiecesText(Int32)	b9/Pml.UgFather.UgFatherDataManager.cs	Assembly-CSharp	rewritten 2026-12-25
+PofinPlayingPokeManager::CompleteAction(PofinCookModel)	b9/PofinPlayingPokeManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+RecodeMatching::ReceiveRecodeData(NetDataRecodeData)	b9/RecodeMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+RecodeMatching::SendRecodeData()	b9/RecodeMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+RecodeMatching::MakeOwnRecodeHead()	b9/RecodeMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+RecodeMatching::WithCheckedGroupNames(RANDOM_SEED,Int32)	b9/RecodeMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+RecodeMatching::WriteTvTopics(NetRecodeData&,RecordData)	b9/RecodeMatching.cs	Assembly-CSharp	rewritten 2026-12-25
+RecodeMatching::StartRecodeTradeFlow()	b9/RecodeMatching.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+RecordWork::PatchLanguage()	b9/RecordWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+RecordWork::SetOtherRecord(RANDOM_SEED,RECORD&,RECORD_HEAD&)	b9/RecordWork.cs	Assembly-CSharp	rewritten 2026-12-25
+RecordWork::FindPartner(RECORD_HEAD&,RANDOM_SEED&)	b9/RecordWork.cs	Assembly-CSharp	rewritten 2026-12-25
+SkyColorSettings::QueryProperty()	b9/SkyColorSettings.cs	Assembly-CSharp	rewritten 2026-12-25
+SmartPoint.AssetAssistant.AssetBundleDownloadManifest::Append(String,AssetBundleDownloadManifest)	b9/SmartPoint.AssetAssistant.AssetBundleDownloadManifest.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.AssetBundleDownloadManifest::MarkDifference(AssetBundleDownloadManifest)	b9/SmartPoint.AssetAssistant.AssetBundleDownloadManifest.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.AssetBundleMemory::LoadFromFile(String)	b9/SmartPoint.AssetAssistant.AssetBundleMemory.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.AssetManager::OnStreamWriteFinished(IAsyncResult)	b9/SmartPoint.AssetAssistant.AssetManager.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.RecordedHash::Equals(Object)	b9/SmartPoint.AssetAssistant.RecordedHash.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.RecordedHash::Parse(String)	b9/SmartPoint.AssetAssistant.RecordedHash.cs	AssetAssistant	rewritten 2026-12-25
+SmartPoint.AssetAssistant.RecordedHash::SwapEndian(UInt32)	b9/SmartPoint.AssetAssistant.RecordedHash.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.Serializer::ToBase64String(Object)	b9/SmartPoint.AssetAssistant.Serializer.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.UnityExtensions.TransformExtensions::InverseTransformBounds(Transform,Bounds)	b9/SmartPoint.AssetAssistant.UnityExtensions.TransformExtensions.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.AssetAssistant.UnityExtensions.TransformExtensions::TransformBounds(Matrix4x4,Bounds)	b9/SmartPoint.AssetAssistant.UnityExtensions.TransformExtensions.cs	AssetAssistant	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.Components.LayoutScrollView::UpdateCells(Rect)	b9/SmartPoint.Components.LayoutScrollView.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+SmartPoint.Components.PlayerPrefsProvider`1::Clear()	b9/SmartPoint.Components.PlayerPrefsProvider`1.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+SystemTimeWork::PenaltyOff_DailyEventLastTime()	b9/SystemTimeWork.cs	Assembly-CSharp	rewritten 2026-12-25
+SystemTimeWork::SetStartTime(Boolean)	b9/SystemTimeWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+TowerLotResult::GetSealTemplates(Int32)	b9/TowerLotResult.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+TradeSecurityController::CreateTradeStateModel(Int32)	b9/TradeSecurityController.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+TradeSelectPokeModel::BoxCloseComplete()	b9/TradeSelectPokeModel.cs	Assembly-CSharp	rewritten 2026-12-25
+TrainerSystem::CreateTowerLotResult(TowerLotRule,TowerLotCls,Int32,Int32,UInt64)	b9/TrainerSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+TrainerSystem::DrawDoubleStock(Xoroshiro128Plus,SheetTowerMatching)	b9/TrainerSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+TrainerSystem::DrawSingleStock(Xoroshiro128Plus,SheetTowerMatching)	b9/TrainerSystem.cs	Assembly-CSharp	rewritten 2026-12-25
+UVConnection::set_Item(Int32)	b9/UVConnection.cs	Assembly-CSharp	rewritten 2026-12-25
+UgEncountProc::EncountLot(LotReuest)	b9/UgEncountProc.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::MyUpdate(Single)	b9/UgNetworkManager.cs	Assembly-CSharp	rewritten 2026-12-25
+UgNetworkManager::TellSwimChange()	b9/UgNetworkManager.cs	Assembly-CSharp	rewritten 2026-12-25
+UgNetworkManager::OnCreateOpc(Int32)	b9/UgNetworkManager.cs	Assembly-CSharp	rewritten 2026-12-25
+UgNetworkManager::OnReceiveData(INetData)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::OnReceiveJoinData(INetData)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::OnReceiveSecretBase_Info(INetData)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::OnReceiveZoneData(INetData)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::SendMySecretBaseData(Int32)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::SendSecretBaseInfo(Int32)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::SendToSameZonePlayers`1(ANetData`1,Boolean)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UgNetworkManager::SetMatchingParam(MatchingParam)	b9/UgNetworkManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnionContextMenu.<>c__DisplayClass30_0::<CreateContextBattleTypeMenu>b__0(ContextMenuItem)	b9/UnionContextMenu.cs	Assembly-CSharp	rewritten 2026-12-25
+UnionContextMenu::StartBattleRecruitment(OnlinePlayerCharacter)	b9/UnionContextMenu.cs	Assembly-CSharp	rewritten 2026-12-25
+UnionRoomManager::SendStandbyPlayerData(Int32)	b9/UnionRoomManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnionStateController::ReciveMatchWaitListData(NetDataStandbyWaitListData)	b9/UnionStateController.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnionStateController::SendRecodeData(RECORD,Int32)	b9/UnionStateController.cs	Assembly-CSharp	rewritten 2026-12-25
+UnionStateController::CopyTvTopics(RecordData,NetRecodeData&)	b9/UnionStateController.cs	Assembly-CSharp	rewritten 2026-12-25
+UnionStateController::SendStandbyPlayerData(Int32)	b9/UnionStateController.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnionWork::GetNetRecodeData(RecordData)	b9/UnionWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnionWork::GetTvRecodeData(NetDataRecodeData)	b9/UnionWork.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnknownTbl::ANNOON_Table(Int32,Int32)	b9/UnknownTbl.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnmanagedMemoryManager::ReadArray`1(IntPtr,Int32,T[]&)	b9/UnmanagedMemoryManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnmanagedMemoryManager::ReadList`1(IntPtr,Int32,List`1&)	b9/UnmanagedMemoryManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnmanagedMemoryManager::ReadObject`1(IntPtr,T&)	b9/UnmanagedMemoryManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnmanagedMemoryManager::WriteArray`1(T[],Int32&)	b9/UnmanagedMemoryManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+UnmanagedMemoryManager::WriteList`1(List`1,Int32&)	b9/UnmanagedMemoryManager.cs	Assembly-CSharp	verified batch 9 round 1-2, 2026-12-05
+# f2: methods with our edits whose places the generated code has inlined away. The iterator ResultCommonItems brings its own state
+# machine (the generated one stays, unreferenced)
+Dpr.Contest.ContestController::DoNextSection()	f2/Dpr.Contest.ContestController.cs	Assembly-CSharp	verified fast2 round 1, 2026-12-05
+Dpr.DigFossil.DigItemResult::ResultCommonItems(Vector2,Action)	f2/Dpr.DigFossil.DigItemResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigItemResult::AddHiddenResultRow(DepositItemData)	f2/Dpr.DigFossil.DigItemResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.DigFossil.DigItemResult::ShowMessageUntilConfirmed(Action`1)	f2/Dpr.DigFossil.DigItemResult.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.GMS.GMSCamera::UpdateMove(Single)	f2/Dpr.GMS.GMSCamera.cs	Assembly-CSharp	verified fast2 round 1, 2026-12-05
+Dpr.UI.BoxWindow::OnUpdate(Single)	f2/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified fast2 round 1, 2026-12-05
+Dpr.UI.SealEditSceneController::OnUpdate3DMode(Single)	f2/Dpr.UI.SealEditSceneController.cs	Assembly-CSharp	verified fast2 round 1, 2026-12-05
+# b10: batch 10. Iterators are keyed on their host method; compiler-made lambdas and local functions come with their host's row;
+# PoketchAppCalc.ConsoleQuotient (with ConsoleRoundsUp, CoefficientOf, ScaleOf, WordOf) is an added helper of ExecuteCalc; IlcaNetTransport has five
+Dpr.Battle.View.Systems.BattleCameraSystem::RunWaitCameraForSequence(Boolean)	b10/Dpr.Battle.View.Systems.BattleCameraSystem.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.Battle.View.Systems.BattleViewUISystem::MessageWindowCoroutine()	b10/Dpr.Battle.View.Systems.BattleViewUISystem.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.Field.Walking.WalkingCollisionModelBase::ObjectCollisionUpdate(Single,Boolean)	b10/Dpr.Field.Walking.WalkingCollisionModelBase.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.FieldGridCollision::CheckGriCollisionMoveEntity(Vector3&,Vector3&,Single&,Vector3,Vector3,Single,ICheckGridFunc,GridCollisionIgnoreDir)	b10/Dpr.FieldGridCollision.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.SequenceEditor.SequenceCameraObject::SetRotationFreeze(Boolean,Nullable`1)	b10/Dpr.SequenceEditor.SequenceCameraObject.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.SubContents.Utils::WaitFrameCoroutine(Int32,Action)	b10/Dpr.SubContents.Utils.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+FieldCanvas::_deleteBalloon(Balloon,Boolean)	b10/FieldCanvas.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::.cctor()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+BattleRuleSelectWindow::SelectRule(Int32)	b10/BattleRuleSelectWindow.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.Demo.Demo_PoffinEat::Enter()	b10/Dpr.Demo.Demo_PoffinEat.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.Field.Walking.SanpoPairActionCommon::WaitFrame(Int32)	b10/Dpr.Field.Walking.SanpoPairActionCommon.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.ANetData`1::.ctor()	b10/Dpr.NetworkUtils.ANetData`1.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.ANetData`1::ConvertBytesToStruct(PacketReader)	b10/Dpr.NetworkUtils.ANetData`1.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.ANetData`1::ConvertStructToBytes()	b10/Dpr.NetworkUtils.ANetData`1.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.ANetData`1::CreateDataBuffer()	b10/Dpr.NetworkUtils.ANetData`1.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.ANetData`1::ReadRecieveData(PacketReader)	b10/Dpr.NetworkUtils.ANetData`1.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.NetworkManager.<>c__DisplayClass39_0::<DoStartSession>b__0(Boolean,SessionErrorType)	b10/Dpr.NetworkUtils.NetworkManager.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.NetworkUtils.NetworkManager::OpenErrorDialog(UInt32,Action`1)	b10/Dpr.NetworkUtils.NetworkManager.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.SubContents.Utils::OtherPlayerRising(Single,FieldObjectEntity,Action)	b10/Dpr.SubContents.Utils.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.UI.PoketchAppCalc::ExecuteCalc(Decimal,CalcCode)	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	verified batch10 round 2, 2026-12-11
+Dpr.UI.PoketchAppCalc::UpdateNumberImage()	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+Dpr.UI.UIBattleMatchingTeamSelect::CheckIllegal(Action)	b10/Dpr.UI.UIBattleMatchingTeamSelect.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetBase::DisplayErrorAppletWorkerThread()	b10/INL1.IlcaNetBase.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetBase::ErrorViewerOriginal(UInt32,String,String,String)	b10/INL1.IlcaNetBase.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetBase::ErrorViewerGate	b10/INL1.IlcaNetBase.cs	Assembly-CSharp	added field (error viewer reserved before its worker starts), 2026-12-12
+INL1.IlcaNetBase::PlatformInitialize()	b10/INL1.IlcaNetBase.cs	Assembly-CSharp	verified batch10 round 2, 2026-12-11
+INL1.IlcaNetBase::PlatformInitialize2()	b10/INL1.IlcaNetBase.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetServerDelivery::FileCountNameArrayGet(UInt32,Byte[])	b10/INL1.IlcaNetServerDelivery.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetServerValidate.CheckResponse::DeserializeBinary(Byte[])	b10/INL1.IlcaNetServerValidate.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetServerValidate.PublicKeyResponse::DeserializeBinary(Byte[])	b10/INL1.IlcaNetServerValidate.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::CallBackExtension(List`1,Boolean)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::CallbackEventQueueCore(List`1&)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::DangerousEmergencyError(Int32)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::RequestNetworkLoss(ResultValue,UInt32)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::RequestError(Result)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::ErrorResultGetForFamily()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::GameState_AsyncWaitCore()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::GameState_ErrorHandling(Boolean)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetSession::GameState_JoinProcessAll()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::TryAgainAfter(ResultValue)	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::SearchAnew()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::PickNextFoundRoom()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetSession::IsAllNetworkAsyncCompleted()	b10/INL1.IlcaNetSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+INL1.IlcaNetTransport::CheckPacketSendable(PacketWriter,IlcaNetPacketType)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::CheckSessionUsable()	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::EndSessionIfLost(Result)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::FinishUnreliableSend(Result,UInt32)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::IsSomebodyElse(UInt64)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::Recv(PacketReader&)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::SendCore(PacketWriter,IlcaNetPacketType,Boolean)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+INL1.IlcaNetTransport::SendTo(PacketWriter,IlcaNetPacketType,Int32)	b10/INL1.IlcaNetTransport.cs	Assembly-CSharp	rewritten 2026-12-25
+LayoutLogObserver::IsReady()	b10/LayoutLogObserver.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+LayoutWatchObserver::IsReady()	b10/LayoutWatchObserver.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexAssets.Common::CoreInitCB(AsyncResult)	b10/NexAssets.Common.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexAssets.Common::ExecAfterLogin(CORE_ARG)	b10/NexAssets.Common.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexAssets.Common::GetNgsInfo()	b10/NexAssets.Common.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ArrayToArray`1(List`1,T[])	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ListToArray`1(List`1,List`1)	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ListToArray`2(List`1,List`1)	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::StringToArray(List`1,String)	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ToArray`1(T[]&,Int32)	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ToList`1(List`1&)	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail.CppArray::ToList`2()	b10/NexPlugin.Detail.CppArray.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail::AsyncResultCallback(List`1&)	b10/NexPlugin.Detail.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.Detail::ExchangePtrToStruct`1(IntPtr)	b10/NexPlugin.Detail.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+NexPlugin.IEnumerableExtensions::JoinString`1(IEnumerable`1)	b10/NexPlugin.IEnumerableExtensions.cs	Assembly-CSharp	rewritten 2026-12-25
+PiaPlugin::HandleErrorAsync(Result)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::InitializeFramework(InitializeFrameworkSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterInitializeInternetSetting(InitializeInternetSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterInitializeLocalSetting(InitializeLocalSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterInitializeSessionSetting(InitializeSessionSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterInitializeTransportSetting(InitializeTransportSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterJoinRandomSessionSetting(JoinRandomSessionSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterStartupNetworkSetting(StartupNetworkSetting)	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPlugin::RegisterStartupSessionSetting(StartupSessionSetting,PlayerInfo[])	b10/PiaPlugin.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession.SessionSearchCriteriaNative::.ctor(SessionSearchCriteria)	b10/PiaPluginSession.SessionSearchCriteriaNative.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession::BrowseSessionAsync(SessionSearchCriteria)	b10/PiaPluginSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession::CreateSessionAsync(CreateSessionSetting)	b10/PiaPluginSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession::GetBrowsedSessionProperty(UInt32)	b10/PiaPluginSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession::JoinSessionAsync(JoinSessionSetting)	b10/PiaPluginSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginSession::UpdateSessionSettingAsync(UpdateSessionSetting)	b10/PiaPluginSession.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+PiaPluginTransport::SetEmulationSetting(EmulationSetting)	b10/PiaPluginTransport.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+SmartPoint.Components.DebugMonitor::LogCallback(String,String,LogType)	b10/SmartPoint.Components.DebugMonitor.cs	Assembly-CSharp	verified batch10 round 1, 2026-12-11
+TransitionAnimation::AgEntityTransitionAnimationStop(FieldCharacterEntity,Single,Single,Boolean,Action,Boolean)	b10/TransitionAnimation.cs	Assembly-CSharp	verified batch10 round 2, 2026-12-11
+Dpr.UI.PoketchAppCalc::CoefficientOf(Int32[])	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppCalc::ConsoleQuotient(Decimal,Decimal)	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppCalc::ConsoleRoundsUp(BigInteger,BigInteger,Boolean)	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppCalc::ScaleOf(Int32[])	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.PoketchAppCalc::WordOf(BigInteger,Int32)	b10/Dpr.UI.PoketchAppCalc.cs	Assembly-CSharp	rewritten 2026-12-25
+# f3: our added members that were edited copies of game methods, written again from a specification
+ColiseumRoomManager::SendPosDataTick()	f3/ColiseumRoomManager.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+ColiseumRoomManager::pcPosTick	f3/ColiseumRoomManager.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+UnionRoomManager::SendPosDataTick()	f3/UnionRoomManager.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+UnionRoomManager::pcPosTick	f3/UnionRoomManager.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+Dpr.Field.FieldEncount::PcRollSymbol(Boolean)	f3/Dpr.Field.FieldEncount.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+FieldManager::PcSymbolBattle(EncountResult,PokeParty,Boolean)	f3/FieldManager.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+SmartPoint.AssetAssistant.Sequencer::FinishStartup()	f3/SmartPoint.AssetAssistant.Sequencer.cs	AssetAssistant	verified fast3 round 1, 2026-12-11
+Dpr.UI.UIBag::Lumi_UseWazaMachineNoBreak(PokemonParam,WazaNo)	f3/Dpr.UI.UIBag.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+Dpr.UI.BoxWindow::SetRawMessage(String,Action,Action)	f3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+Dpr.UI.BoxWindow::NzWithdrawRefused(ItemType,ItemType)	f3/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+Dpr.UI.UIMsgWindowController::OpenRawMsgWindow(String,Boolean,Action,Action)	f3/Dpr.UI.UIMsgWindowController.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+Dpr.NX.SaveSystem::ReadSideFile(String)	f3/Dpr.NX.SaveSystem.cs	Assembly-CSharp	verified fast3 round 1, 2026-12-11
+# b11: batch 11, BoxWindow methods carrying our edits (Nuzlocke box rules, Lumi egg release, PC judge hint) that cannot be hooks
+Dpr.UI.BoxWindow::BeginSwap()	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch11 round 2, 2026-12-11
+Dpr.UI.BoxWindow::BeginRangeSwap()	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch11 round 2, 2026-12-11
+Dpr.UI.BoxWindow::MoveRangeTrayByParty()	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::ReadPlaceNumberForDeposit(UINavigator)	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::WouldDepositLastFighters(List`1,List`1)	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::ListCapsuleNotesAfterDeposit(List`1,List`1,Int32,List`1)	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	rewritten 2026-12-25
+Dpr.UI.BoxWindow::OnContextMenu(ContextMenuItem)	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch11 round 2, 2026-12-11
+Dpr.UI.BoxWindow::SetupKeyguide()	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch11 round 2, 2026-12-11
+Dpr.UI.BoxWindow::UpdatePlusMinusButton(Single)	b11/Dpr.UI.BoxWindow.cs	Assembly-CSharp	verified batch11 round 2, 2026-12-11
+# b12: batch 12, the three OpcManager.CreateCharacter (multiplayer looks) and EvDataManager EvCmdAddPokemonUI / EvCmdNameInPoke (Lumi,
+# randomizer gift), with our edits that cannot be hooks
+ColiseumOpcManager::CreateCharacter(INetData)	b12/ColiseumOpcManager.cs	Assembly-CSharp	verified batch12 round 1, 2026-12-11
+UgOpcManager::CreateCharacter(INetData)	b12/UgOpcManager.cs	Assembly-CSharp	verified batch12 round 1, 2026-12-11
+UnionOpcManager::CreateCharacter(INetData)	b12/UnionOpcManager.cs	Assembly-CSharp	verified batch12 round 1, 2026-12-11
+Dpr.EvScript.EvDataManager::EvCmdAddPokemonUI()	b12/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch12 round 1, 2026-12-11
+Dpr.EvScript.EvDataManager::EvCmdNameInPoke()	b12/Dpr.EvScript.EvDataManager.cs	Assembly-CSharp	verified batch12 round 1, 2026-12-11
+# b13: batch 13, TrainerWork's int overloads, which the generator leaves without a body, carrying our Lumi packed-bit edit
+TrainerWork::SetWinFlag(Int32)	b13/TrainerWork.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+TrainerWork::ResetWinFlag(Int32)	b13/TrainerWork.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+TrainerWork::SetBattleSaercher(Int32)	b13/TrainerWork.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+TrainerWork::ReSetBattleSaercher(Int32)	b13/TrainerWork.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+# b13, part 2: Balloon / ShopBoutiqueChange / SecretBaseController, also without a generated body, carrying our edits (PcAtlas sprite
+# lookup, Lumi boutique branch, safe-area menu point)
+Balloon::PlayAnimation(Int32,SpriteAtlas)	b13/Balloon.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+Dpr.UI.ShopBoutiqueChange::SetupBoutiqueItemParams(List`1)	b13/Dpr.UI.ShopBoutiqueChange.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+Dpr.SecretBase.SecretBaseController::ShowPcContextMenu()	b13/Dpr.SecretBase.SecretBaseController.cs	Assembly-CSharp	verified batch13 round 1, 2026-12-11
+# b14: batch 14, methods without a generated body, with our edits (PC console line; 30 Hz position sampling) and two security limits of
+# ours (bounded replay of parked matching messages; at most 256 parked)
+BattleMatchingManager::ReceiveData(INetData)	b14/BattleMatchingManager.cs	Assembly-CSharp	verified batch14 round 2, 2026-12-11
+BattleMatchingManager::CheckReceivedPacket()	b14/BattleMatchingManager.cs	Assembly-CSharp	verified batch14 round 2, 2026-12-11
+UgNetworkManager::SendSameZone(Boolean)	b14/UgNetworkManager.cs	Assembly-CSharp	verified batch14 round 2, 2026-12-11

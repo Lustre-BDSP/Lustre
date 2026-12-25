@@ -1,0 +1,2 @@
+type	Dpr.UI.XMenuTop	-	Dpr.UI.patch_XMenuTop
+check_divs	Dpr.UI.XMenuTop::OpUpdateTownmapGuideMessageWindow()@MoveNext	all	Dpr.UI.patch_XMenuTop::-

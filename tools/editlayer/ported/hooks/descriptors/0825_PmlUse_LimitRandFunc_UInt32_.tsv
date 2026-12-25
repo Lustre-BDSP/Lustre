@@ -1,0 +1,2 @@
+type	Pml.PmlUse	-	Pml.patch_PmlUse
+check_divs	Pml.PmlUse::LimitRandFunc(UInt32)	all	Pml.patch_PmlUse::-

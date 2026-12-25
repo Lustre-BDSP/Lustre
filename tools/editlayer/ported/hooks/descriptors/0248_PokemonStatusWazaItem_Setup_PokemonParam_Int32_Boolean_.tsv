@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonStatusWazaItem	-	Dpr.UI.patch_PokemonStatusWazaItem
+wrap_call	Dpr.UI.PokemonStatusWazaItem::Setup(PokemonParam,Int32,Boolean)	GetType#0/1$WazaDataSystem/1	Dpr.UI.patch_PokemonStatusWazaItem::Setup__h0_248	^pokemonParam

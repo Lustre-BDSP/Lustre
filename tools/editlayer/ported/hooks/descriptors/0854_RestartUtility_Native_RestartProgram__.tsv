@@ -1,0 +1,2 @@
+type	RestartUtility	-	patch_RestartUtility
+replace	RestartUtility::Native_RestartProgram()	-	patch_RestartUtility::Native_RestartProgram__replace_854

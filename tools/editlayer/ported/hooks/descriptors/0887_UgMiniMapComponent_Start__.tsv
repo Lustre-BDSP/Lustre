@@ -1,0 +1,2 @@
+type	UgMiniMapComponent	-	patch_UgMiniMapComponent
+exit	UgMiniMapComponent::Start()	all	patch_UgMiniMapComponent::Start__h0_887

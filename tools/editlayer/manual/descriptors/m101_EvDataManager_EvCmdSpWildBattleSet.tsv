@@ -1,0 +1,2 @@
+# replaces ported 0126_EvDataManager_EvCmdSpWildBattleSet__
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdSpWildBattleSet()	EventWildBattle#0/1	Dpr.EvScript.patch_EvDataManager_m101::SpWildBattleSet__m101

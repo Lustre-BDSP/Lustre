@@ -1,0 +1,2 @@
+type	nn.friends.UserPresence	-	nn.friends.patch_UserPresence
+replace	nn.friends.UserPresence::DeclareOpenOnlinePlaySession(UserPresence&)	-	nn.friends.patch_UserPresence::DeclareOpenOnlinePlaySession__replace_1050

@@ -1,0 +1,7 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+replace	Dpr.Movie.MoviePlayer::Stop()	-	Dpr.Movie.patch_MoviePlayer::Stop__m024
+replace	Dpr.Movie.MoviePlayer::JumpTo(Single)	-	Dpr.Movie.patch_MoviePlayer::JumpTo__m024
+replace	Dpr.Movie.MoviePlayer::IsLoop()	-	Dpr.Movie.patch_MoviePlayer::IsLoop__m024
+replace	Dpr.Movie.MoviePlayer::GetTime()	-	Dpr.Movie.patch_MoviePlayer::GetTime__m024
+replace	Dpr.Movie.MoviePlayer::GetLength()	-	Dpr.Movie.patch_MoviePlayer::GetLength__m024
+replace	Dpr.Movie.MoviePlayer::OnRenderObject()	-	Dpr.Movie.patch_MoviePlayer::OnRenderObject__m024

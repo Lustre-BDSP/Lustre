@@ -1,0 +1,2 @@
+type	Dpr.UI.UIZukan	-	Dpr.UI.patch_UIZukan
+entry	Dpr.UI.UIZukan::OnUpdateDefault()	-	Dpr.UI.patch_UIZukan::OnUpdateDefault__h0_317

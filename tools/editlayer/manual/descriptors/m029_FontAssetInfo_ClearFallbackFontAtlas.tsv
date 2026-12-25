@@ -1,0 +1,2 @@
+type	Dpr.Message.FontAssetInfo	-	Dpr.Message.patch_FontAssetInfo
+entry_skip	Dpr.Message.FontAssetInfo::ClearFallbackFontAtlas()	-	Dpr.Message.patch_FontAssetInfo::ClearFallbackFontAtlas__m029

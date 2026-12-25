@@ -1,0 +1,6 @@
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#2/8	Dpr.UI.patch_BoxStatusPanel_m109::Row0__m109
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#3/8	Dpr.UI.patch_BoxStatusPanel_m109::Row1__m109
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#4/8	Dpr.UI.patch_BoxStatusPanel_m109::Row2__m109
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#5/8	Dpr.UI.patch_BoxStatusPanel_m109::Row3__m109
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#6/8	Dpr.UI.patch_BoxStatusPanel_m109::Row4__m109
+after_call	Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	SetupMessage#7/8	Dpr.UI.patch_BoxStatusPanel_m109::Row5__m109

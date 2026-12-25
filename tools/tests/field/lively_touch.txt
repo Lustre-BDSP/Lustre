@@ -1,0 +1,150 @@
+# save: after_05_starter.bin
+# into a sleeping wild Pokemon from every side: its battle starts, it gets up while the screen closes, another one sleeps on over it
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+gameoption roaming 2
+gameoption roaming.count 0
+gameoption roaming.chase 0
+givepoke 448 60 0
+partyswap 1 2
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 438 725
+lively hour 23
+wait 1
+lively drop
+lively spawn 403 5 0 m 0 -4 battle asleep
+lively spawn 25 5 0 m -5 -5 battle asleep
+wait 3
+lively wait w0 Sleep 12 1
+lively wait w1 Sleep 12 1
+wait 1
+tp 438 724
+wait 0.6
+assert lively w0 Sleep 1
+lively cam w0 40 3 1.2
+shotin 0.1 touch_south 24 0.12
+stick L 0 1 0.6
+wait 2
+viewcam off
+waitbattle 60
+wait 4
+shot touch_south_foe
+wait 5
+shot touch_south_battle
+advance 200
+shotin 0 back_south 14 0.35
+waitfield 200
+waitidle 60
+lively state
+assert lively w0 Sleep 1
+wait 2
+tp 438 725
+lively hour 23
+wait 1
+lively drop
+lively spawn 448 5 0 m 0 -4 battle asleep
+lively spawn 25 5 0 m -5 -5 battle asleep
+wait 3
+lively wait w0 Sleep 12 1
+lively wait w1 Sleep 12 1
+wait 1
+tp 438 718
+wait 0.6
+assert lively w0 Sleep 1
+lively cam w0 40 3 1.2
+shotin 0.1 touch_north 24 0.12
+stick L 0 -1 0.6
+wait 2
+viewcam off
+waitbattle 60
+wait 4
+shot touch_north_foe
+wait 5
+shot touch_north_battle
+advance 200
+shotin 0 back_north 14 0.35
+waitfield 200
+waitidle 60
+lively state
+assert lively w0 Sleep 1
+wait 2
+tp 438 725
+lively hour 23
+wait 1
+lively drop
+lively spawn 399 5 0 m 0 -4 battle asleep
+lively spawn 25 5 0 m -5 -5 battle asleep
+wait 3
+lively wait w0 Sleep 12 1
+lively wait w1 Sleep 12 1
+wait 1
+tp 435 721
+wait 0.6
+assert lively w0 Sleep 1
+lively cam w0 40 3 1.2
+shotin 0.1 touch_west 24 0.12
+stick L 1 0 0.6
+wait 2
+viewcam off
+waitbattle 60
+wait 4
+shot touch_west_foe
+wait 5
+shot touch_west_battle
+advance 200
+shotin 0 back_west 14 0.35
+waitfield 200
+waitidle 60
+lively state
+assert lively w0 Sleep 1
+wait 2
+tp 438 725
+lively hour 23
+wait 1
+lively drop
+lively spawn 143 5 0 m 0 -4 battle asleep
+lively spawn 25 5 0 m -5 -5 battle asleep
+wait 3
+lively wait w0 Sleep 12 1
+lively wait w1 Sleep 12 1
+wait 1
+tp 441 721
+wait 0.6
+assert lively w0 Sleep 1
+lively cam w0 40 3 1.2
+shotin 0.1 touch_east 24 0.12
+stick L -1 0 0.6
+wait 2
+viewcam off
+waitbattle 60
+wait 4
+shot touch_east_foe
+wait 5
+shot touch_east_battle
+advance 200
+shotin 0 back_east 14 0.35
+waitfield 200
+waitidle 60
+lively state
+assert lively w0 Sleep 1
+wait 2
+# the menu is open: it breathes on
+press X
+wait 2
+shot menu_a
+lively state
+wait 0.7
+shot menu_b
+lively state
+assert lively w0 Sleep 1
+press B
+wait 1
+quit

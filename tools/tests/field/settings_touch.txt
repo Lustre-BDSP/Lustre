@@ -1,0 +1,232 @@
+# save: rtv_t_turtwig_outside.bin
+# The options window by touch: as settings_mouse.txt, every press a tap.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+setui touch on
+options
+setui until open 20
+wait 2
+setui point tab 1
+wait 0.25
+setui press
+wait 0.35
+assert setui page 1
+setui point tab 2
+wait 0.25
+setui press
+wait 0.35
+assert setui page 2
+setui point tab 3
+wait 0.25
+setui press
+wait 0.35
+assert setui page 3
+setui point tab 4
+wait 0.25
+setui press
+wait 0.35
+assert setui page 4
+setui point tab 5
+wait 0.25
+setui press
+wait 0.35
+assert setui page 5
+setui point tab 0
+wait 0.25
+setui press
+wait 0.35
+assert setui page 0
+assert setui value 1 0
+setui point choice 2 1
+wait 0.25
+setui press
+wait 0.35
+assert setui row 2
+assert setui value 2 1
+setui point choice 2 0
+wait 0.25
+setui press
+wait 0.35
+assert setui value 2 0
+setui point row 1 right
+wait 0.25
+setui press
+wait 0.35
+assert setui row 1
+assert setui value 1 1
+setui point row 1 left
+wait 0.25
+setui press
+wait 0.35
+assert setui value 1 0
+setui point row 5
+wait 0.25
+setui press
+wait 0.35
+assert setui row 5
+assert setui page 0
+setui point tab 5
+wait 0.25
+setui press
+wait 0.35
+setui point row 0 right
+wait 0.25
+setui press
+wait 0.35
+assert setui value 0 1
+setui point row 0 left
+wait 0.25
+setui press
+wait 0.35
+assert setui value 0 0
+setui point row 0 value
+wait 0.25
+setui press
+wait 0.35
+assert setui value 0 1
+setui point row 0 value
+wait 0.25
+setui press
+wait 0.35
+assert setui value 0 0
+setui point row 0 right
+wait 0.25
+setui press 0.001
+wait 0.3
+assert setui value 0 1
+setui point row 0 left
+wait 0.25
+setui press 0.001
+wait 0.3
+assert setui value 0 0
+setui point row 0 right
+setui press 0.05
+wait 0.1
+setui point row 0 right
+setui press 0.05
+wait 0.1
+setui point row 0 right
+setui press 0.05
+wait 0.1
+setui point row 0 right
+setui press 0.05
+wait 0.1
+wait 0.3
+assert setui value 0 0
+setui point key A
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+setui point row 0 right
+wait 0.25
+setui press
+wait 0.35
+wait 0.5
+assert setui menu
+assert setui value 0 0
+setui point tab 2
+wait 0.25
+setui press
+wait 0.35
+assert setui menu
+assert setui page 5
+setui point menu 1
+wait 0.25
+setui press
+wait 0.35
+setui until nomenu 15
+assert setui open
+wait 1
+setui point key A text
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+setui point menu 1
+wait 0.25
+setui press
+wait 0.35
+setui until nomenu 15
+assert setui open
+wait 1
+setui point key Y
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+setui point menu 1
+wait 0.25
+setui press
+wait 0.35
+setui until nomenu 15
+assert setui open
+wait 1
+setui point key Y text
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+setui point menu 1
+wait 0.25
+setui press
+wait 0.35
+setui until nomenu 15
+assert setui open
+wait 1
+setui point tab 0
+wait 0.25
+setui press
+wait 0.35
+setui point choice 2 1
+wait 0.25
+setui press
+wait 0.35
+assert setui value 2 1
+setui point key B text
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+shot touch_end
+setui point menu 0
+wait 0.25
+setui press
+wait 0.35
+wait 3
+press A
+setui until closed 20
+waitidle 30
+options
+setui until open 20
+wait 2
+assert setui value 2 1
+setui point key Y
+wait 0.25
+setui press
+wait 0.35
+setui until menu 15
+wait 0.5
+setui point menu 0
+wait 0.25
+setui press
+wait 0.35
+wait 3
+press A
+wait 3
+assert setui value 2 0
+assert setui open
+setui point key B
+wait 0.25
+setui press
+wait 0.35
+setui until closed 20
+quit

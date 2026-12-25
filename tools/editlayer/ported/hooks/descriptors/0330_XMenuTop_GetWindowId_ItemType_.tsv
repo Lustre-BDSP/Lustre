@@ -1,0 +1,2 @@
+type	Dpr.UI.XMenuTop	-	Dpr.UI.patch_XMenuTop
+entry_skip	Dpr.UI.XMenuTop::GetWindowId(ItemType)	-	Dpr.UI.patch_XMenuTop::GetWindowId__h0_330

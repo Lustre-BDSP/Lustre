@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::DeclareOpenOnlinePlaySession(Uid)	-	nn.friends.patch_Friends::DeclareOpenOnlinePlaySession__replace_1015

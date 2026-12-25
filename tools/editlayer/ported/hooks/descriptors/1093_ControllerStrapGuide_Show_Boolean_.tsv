@@ -1,0 +1,3 @@
+type	nn.hid.ControllerStrapGuide	-	nn.hid.patch_ControllerStrapGuide
+drop_call	nn.hid.ControllerStrapGuide::Show(Boolean)	Begin#0/1$?	nn.hid.patch_ControllerStrapGuide::-
+drop_call	nn.hid.ControllerStrapGuide::Show(Boolean)	End#0/1$?	nn.hid.patch_ControllerStrapGuide::-

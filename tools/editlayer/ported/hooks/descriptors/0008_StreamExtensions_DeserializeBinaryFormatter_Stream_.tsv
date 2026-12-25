@@ -1,0 +1,2 @@
+type	SmartPoint.AssetAssistant.StreamExtensions	-	SmartPoint.AssetAssistant.patch_StreamExtensions
+replace	SmartPoint.AssetAssistant.StreamExtensions::DeserializeBinaryFormatter(Stream)	-	SmartPoint.AssetAssistant.patch_StreamExtensions::DeserializeBinaryFormatter__replace_8

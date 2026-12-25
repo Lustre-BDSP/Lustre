@@ -1,0 +1,2 @@
+type	Dpr.Contest.ContestController	-	Dpr.Contest.patch_ContestController
+init	Dpr.Contest.ContestController	.ctor	Dpr.Contest.patch_ContestController::__init_pcDanceEndWaitStart

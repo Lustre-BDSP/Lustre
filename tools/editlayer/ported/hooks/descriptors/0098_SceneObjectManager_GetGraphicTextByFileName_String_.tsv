@@ -1,0 +1,2 @@
+type	Dpr.Contest.SceneObjectManager	-	Dpr.Contest.patch_SceneObjectManager
+wrap_call	Dpr.Contest.SceneObjectManager::GetGraphicTextByFileName(String)	GetSprite#0/1$SpriteAtlas/1	Dpr.Contest.patch_SceneObjectManager::GetGraphicTextByFileName__h0_98

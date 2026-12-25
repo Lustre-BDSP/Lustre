@@ -1,0 +1,2 @@
+type	nn.hid.TouchScreen	-	nn.hid.patch_TouchScreen
+replace	nn.hid.TouchScreen::GetStates(TouchScreenState11[],Int32)	-	nn.hid.patch_TouchScreen::GetStates__replace_1190

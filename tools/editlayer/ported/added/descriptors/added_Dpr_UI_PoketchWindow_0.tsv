@@ -1,0 +1,5 @@
+type	Dpr.UI.PoketchWindow	-	Dpr.UI.patch_PoketchWindow
+init	Dpr.UI.PoketchWindow	.ctor	Dpr.UI.patch_PoketchWindow::__init__pcRectFrame
+init	Dpr.UI.PoketchWindow	.cctor	Dpr.UI.patch_PoketchWindow::__sinit__pcGraphics
+init	Dpr.UI.PoketchWindow	.cctor	Dpr.UI.patch_PoketchWindow::__sinit__pcCorners
+init	Dpr.UI.PoketchWindow	.ctor	Dpr.UI.patch_PoketchWindow::__init__pcResizeKey

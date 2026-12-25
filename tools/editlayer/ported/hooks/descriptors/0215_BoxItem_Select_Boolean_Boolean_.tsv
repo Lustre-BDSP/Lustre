@@ -1,0 +1,2 @@
+type	Dpr.UI.BoxItem	-	Dpr.UI.patch_BoxItem
+wrap_call	Dpr.UI.BoxItem::Select(Boolean,Boolean)	.ctor:Vector3#0/1	Dpr.UI.patch_BoxItem::Select__h0_215	^isSelect

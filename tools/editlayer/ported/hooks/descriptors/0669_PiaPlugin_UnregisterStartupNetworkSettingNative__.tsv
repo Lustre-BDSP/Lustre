@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterStartupNetworkSettingNative()	-	patch_PiaPlugin::UnregisterStartupNetworkSettingNative__replace_669

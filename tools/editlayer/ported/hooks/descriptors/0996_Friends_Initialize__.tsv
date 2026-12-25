@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::Initialize()	-	nn.friends.patch_Friends::Initialize__replace_996

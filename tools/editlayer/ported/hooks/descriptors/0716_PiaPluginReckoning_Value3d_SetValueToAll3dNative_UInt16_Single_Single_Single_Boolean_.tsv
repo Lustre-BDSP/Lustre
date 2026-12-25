@@ -1,0 +1,2 @@
+type	PiaPluginReckoning.Value3d	-	patch_PiaPluginReckoning_Value3d
+replace	PiaPluginReckoning.Value3d::SetValueToAll3dNative(UInt16,Single,Single,Single,Boolean)	-	patch_PiaPluginReckoning_Value3d::SetValueToAll3dNative__replace_716

@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdSpWildBattleSet()	EventWildBattle#0/1$FieldManager/9~dom=SetBattleReturn:EvDataManager/0	Dpr.EvScript.patch_EvDataManager::EvCmdSpWildBattleSet__h0_126	GetArgInt#0/5@0|GetArgInt,GetArgInt,GetArgInt,GetArgInt,GetArgInt,SetBattleReturn,EventWildBattle|EvDataManager/1,EvDataManager/1,EvDataManager/1,EvDataManager/1,EvDataManager/1,EvDataManager/0,FieldManager/9

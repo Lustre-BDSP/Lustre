@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonParty	-	Dpr.UI.patch_PokemonParty
+before_call	Dpr.UI.PokemonParty::OnUpdate(Single,UIInputController)	ldfld:Dpr.UI.PokemonParty::_fromSwapItem#0/1	Dpr.UI.patch_PokemonParty::OnUpdate__h0_242

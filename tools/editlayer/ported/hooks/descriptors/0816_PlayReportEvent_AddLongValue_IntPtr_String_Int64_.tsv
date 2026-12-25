@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::AddLongValue(IntPtr,String,Int64)	-	patch_PlayReportEvent::AddLongValue__replace_816

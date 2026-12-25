@@ -1,0 +1,3 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+drop_call	nn.swkbd.Swkbd::ShowKeyboard(StringBuilder,ShowKeyboardArg,Boolean)	Begin#0/1$?	nn.swkbd.patch_Swkbd::-
+drop_call	nn.swkbd.Swkbd::ShowKeyboard(StringBuilder,ShowKeyboardArg,Boolean)	End#0/1$?	nn.swkbd.patch_Swkbd::-

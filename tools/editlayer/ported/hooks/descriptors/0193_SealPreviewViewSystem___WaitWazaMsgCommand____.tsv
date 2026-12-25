@@ -1,0 +1,2 @@
+type	Dpr.SealPreview.SealPreviewViewSystem	-	Dpr.SealPreview.patch_SealPreviewViewSystem
+store_value	Dpr.SealPreview.SealPreviewViewSystem::__WaitWazaMsgCommand__()	=m_wazaMsgFrame#0/1	Dpr.SealPreview.patch_SealPreviewViewSystem::__WaitWazaMsgCommand____h0_193

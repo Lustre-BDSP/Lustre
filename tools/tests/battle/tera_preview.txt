@@ -1,0 +1,48 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. The preview uses Archaludon's primary Steel type.
+# Exercise the saved option path without a test-only Tera type or activation override.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.anim 1
+assert inuse mega.tera 0
+gameoption mega.tera 1
+assert inuse mega.tera 1
+givepoke 1018 80 0
+partyswap 1 2
+setmoves 1 851
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+assert mega offered yes
+mega arm
+ff 1
+wait 6
+press A
+wait 48
+mega state
+assert probe tera_started 1 1
+assert probe tera_opening_wait 1 1
+assert probe tera_scene_change 1 1
+# Short ends with the shatter at tick 500, before the full scene roar at 746.
+assert probe tera_scene_roar 0 0
+assert probe tera_opening_done 1 1
+assert probe tera_scene_complete 1 1
+assert probe tera_blast_active 1 100
+assert probe tera_damage 1 100
+assert probe sv_move_complete 1 1
+assert mega teraused 0 yes
+assert mega used 0 no
+assert mega hurt 1 815 yes
+# Steel Tera Blast requests two reactions at ticks 164 and 172 but the move applies damage once.
+assert probe move_defender_reaction 2 2
+assert probe move_gauge_apply 1 1
+gameoption mega.tera 0
+assert inuse mega.tera 0
+quit

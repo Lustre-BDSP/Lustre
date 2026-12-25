@@ -1,0 +1,3 @@
+before_call_skip	Dpr.Battle.Logic.Section_UseItem_Core::useBall(BTL_POKEPARAM,UInt16,Boolean&,Boolean&,POKE_CAPTURED_CONTEXT)	decideBallTarget#0/1	Dpr.Battle.Logic.patch_Section_UseItem_Core_m041::useBall__m041_cheat
+wrap_call	Dpr.Battle.Logic.Section_UseItem_Core::useBall(BTL_POKEPARAM,UInt16,Boolean&,Boolean&,POKE_CAPTURED_CONTEXT)	GetCompetitor#0/1	Dpr.Battle.Logic.patch_Section_UseItem_Core_m041::useBall__m041_competitor
+wrap_call	Dpr.Battle.Logic.Section_UseItem_Core::useBall(BTL_POKEPARAM,UInt16,Boolean&,Boolean&,POKE_CAPTURED_CONTEXT)	JudgeCapture#0/1	Dpr.Battle.Logic.patch_Section_UseItem_Core_m041::useBall__m041_judge

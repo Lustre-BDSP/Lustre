@@ -1,0 +1,2 @@
+type	Dpr.UI.BoxWindow	-	Dpr.UI.patch_BoxWindow
+before_call	Dpr.UI.BoxWindow::SwapTrayByParty(UINavigator,UINavigator)	UpdatePokemon#0/1$BoxPokemonWork/3~dom=ReplaceMember:PokeParty/2	Dpr.UI.patch_BoxWindow::SwapTrayByParty__h0_226	%UpdatePokemon#0/1$BoxPokemonWork/3~dom=ReplaceMember:PokeParty/2%%0

@@ -1,0 +1,2 @@
+type	PiaPluginClone.Atomic	-	patch_PiaPluginClone_Atomic
+replace	PiaPluginClone.Atomic::UnlockNative(UInt32)	-	patch_PiaPluginClone_Atomic::UnlockNative__replace_709

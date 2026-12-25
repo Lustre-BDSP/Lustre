@@ -1,0 +1,2 @@
+type	nn.hid.ControllerSupport	-	nn.hid.patch_ControllerSupport
+replace	nn.hid.ControllerSupport::SetExplainText(ControllerSupportArg&,String,NpadId)	-	nn.hid.patch_ControllerSupport::SetExplainText__replace_1096

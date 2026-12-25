@@ -1,0 +1,2 @@
+type	nn.err.Error	-	nn.err.patch_Error
+replace	nn.err.Error::ShowUnacceptableAddOnContentVersion()	-	nn.err.patch_Error::ShowUnacceptableAddOnContentVersion__replace_972

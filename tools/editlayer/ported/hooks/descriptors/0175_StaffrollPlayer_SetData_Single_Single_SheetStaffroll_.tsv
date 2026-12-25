@@ -1,0 +1,3 @@
+type	Dpr.Movie.StaffrollPlayer	-	Dpr.Movie.patch_StaffrollPlayer
+store_value	Dpr.Movie.StaffrollPlayer::SetData(Single,Single,SheetStaffroll)	=y#0/2	Dpr.Movie.patch_StaffrollPlayer::SetData__h0_175
+store_value	Dpr.Movie.StaffrollPlayer::SetData(Single,Single,SheetStaffroll)	=y#1/2	Dpr.Movie.patch_StaffrollPlayer::SetData__h1_175

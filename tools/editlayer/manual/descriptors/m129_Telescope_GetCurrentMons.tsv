@@ -1,0 +1,1 @@
+wrap_call	Telescope::GetCurrentMons(MonsNo&,UInt16&)	GetSafariScopeMonster#0/1	patch_Telescope_m129::Scope__m129

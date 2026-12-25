@@ -1,0 +1,2 @@
+type	Dpr.SecretBase.StatueVibration	-	Dpr.SecretBase.patch_StatueVibration
+entry	Dpr.SecretBase.StatueVibration::.ctor()	-	Dpr.SecretBase.patch_StatueVibration::ctor__h0_199

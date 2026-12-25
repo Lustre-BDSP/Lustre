@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_CompleteSuspendedPostObjectAsync(UInt32,IntPtr,CppArray&,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_CompleteSuspendedPostObjectAsync__replace_489

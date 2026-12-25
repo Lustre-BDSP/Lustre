@@ -1,0 +1,2 @@
+type	Balloon	-	patch_Balloon
+wrap_call	Balloon::SetFukidashiImg(SpriteAtlas,Int32)	GetSprite#0/1$SpriteAtlas/1	patch_Balloon::SetFukidashiImg__h0_13

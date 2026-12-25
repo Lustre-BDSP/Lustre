@@ -1,0 +1,27 @@
+{
+  "Format": 1,
+  "Allowances": [
+    {
+      "Name": "quick-search-startup",
+      "Reason": "Unity's Quick Search indexes on Editor start-up and its default database lookup throws in a batch Editor; Editor-only, no game or Lustre code on the stack",
+      "Kind": "Exception",
+      "Message": "ArgumentOutOfRangeException: Index was out of range.",
+      "Origin": "UnityEditor.Search.SearchDatabase.GetDefaultSearchDatabase()",
+      "OriginDepth": 6,
+      "Phase": "startup",
+      "Editor": "7000.0.0b2"
+    },
+    {
+      "Name": "tmp-font-asset-unload",
+      "Reason": "ugui's TMP_FontAsset.OnDestroy destroys its atlas and material when the game's Editor bundle emulation unloads the font bundles at Play exit; the Editor refuses to destroy assets (a built player has no such rule)",
+      "Kind": "Error",
+      "Message": "Destroying assets is not permitted to avoid data loss.",
+      "Origin": "TMPro.TMP_FontAsset.OnDestroy()",
+      "OriginDepth": 1,
+      "Phase": "exit",
+      "Editor": "7000.0.0b2",
+      "Package": "com.unity.ugui",
+      "PackageVersion": "7.0.0"
+    }
+  ]
+}

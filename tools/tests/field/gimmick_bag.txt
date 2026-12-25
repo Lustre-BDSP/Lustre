@@ -1,0 +1,114 @@
+# save: after_05_starter.bin
+# National Dex: the Mega Stones, orbs, Z-Crystals and the Z-Power Ring come into the Bag once, not Gengarite and the Mega Ring; the two
+# pockets with buttons, stick, mouse and touch; sorting; a stone given to a Pokemon; the sell window has no such pockets.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 1
+shot gb_00notice
+assert probe gimmick_bag 1 1
+assert item 660 1
+assert item 534 1
+assert item 535 1
+assert item 776 1
+assert item 794 1
+assert item 921 1
+assert item 933 1
+assert item 656 0
+assert item 696 0
+givepoke 6 60 0
+randomencounters off
+wait 5
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot gb_01medicine
+press Left
+wait 1
+shot gb_02key
+press Left
+wait 1
+shot gb_03crystals
+assert text Z-Crystals
+stick L -1 0 0.12
+wait 1
+shot gb_04stones
+assert text Mega Stones
+press Down
+wait 0.5
+stick L 0 -1 0.12
+wait 0.8
+shot gb_05down
+click L 755 72
+wait 1
+shot gb_06mouse_medicine
+tap 1113 72
+wait 1
+shot gb_07touch_crystals
+assert text Z-Crystals
+click L 1069 72
+wait 1
+shot gb_08mouse_stones
+assert text Mega Stones
+mouse 900 300
+wait 0.8
+shot gb_09hover
+pointat text Charizardite X
+wait 0.6
+press A
+wait 1
+shot gb_10menu
+pointat text Give
+wait 0.4
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 2.5
+shot gb_11given
+press A
+wait 1.5
+assert partyitem 2 660
+assert item 660 0
+repeat 7 B 1
+waitidle 30
+save
+# (loaded again in gimmick_bag_again)
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+click L 1069 72
+wait 1
+press X
+wait 1
+shot gb_12sort
+press Down
+wait 0.5
+press A
+wait 1.5
+shot gb_12sorted
+press A
+wait 1
+click L 1113 72
+wait 1
+press X
+wait 1
+press A
+wait 1.5
+shot gb_12crystals
+press A
+wait 1
+repeat 7 B 1
+waitidle 30
+openwindow sell
+wait 3
+shot gb_13shop
+repeat 5 B 1
+quit

@@ -1,0 +1,2 @@
+type	SwitchNotification	-	patch_SwitchNotification
+replace	SwitchNotification::SetFocusHandlingModeSuspend()	-	patch_SwitchNotification::SetFocusHandlingModeSuspend__replace_864

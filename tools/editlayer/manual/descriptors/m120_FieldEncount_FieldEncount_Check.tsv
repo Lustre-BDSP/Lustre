@@ -1,0 +1,3 @@
+entry_skip	Dpr.Field.FieldEncount::FieldEncount_Check(FieldObjectEntity,Boolean)	-	Dpr.Field.patch_FieldEncount_m120::Lumi__m120
+wrap_call	Dpr.Field.FieldEncount::FieldEncount_Check(FieldObjectEntity,Boolean)	SwayGrass_CheckSpEncount#0/1	Dpr.Field.patch_FieldEncount_m120::Sway__m120
+before_call_skip	Dpr.Field.FieldEncount::FieldEncount_Check(FieldObjectEntity,Boolean)	GetSytemFlag#0/1	Dpr.Field.patch_FieldEncount_m120::Roaming__m120

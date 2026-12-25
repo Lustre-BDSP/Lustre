@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+exit	Dpr.EvScript.EvDataManager::EvCmdPcRecoverAnm()	all	Dpr.EvScript.patch_EvDataManager::EvCmdPcRecoverAnm__h0_134

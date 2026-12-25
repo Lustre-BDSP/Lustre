@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+entry_skip	Dpr.Field.FieldEncount::SetFishingEncount(FishingRod,Vector2Int)	-	Dpr.Field.patch_FieldEncount::SetFishingEncount__h0_141

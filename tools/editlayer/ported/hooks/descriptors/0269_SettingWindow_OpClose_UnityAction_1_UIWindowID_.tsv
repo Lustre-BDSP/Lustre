@@ -1,0 +1,2 @@
+type	Dpr.UI.SettingWindow	-	Dpr.UI.patch_SettingWindow
+before_call	Dpr.UI.SettingWindow::OpClose(UnityAction`1,UIWindowID)@MoveNext	OpPlayCloseWindowAnimationAndWaiting#0/1$UIWindow/1~dom=CloseMessageWindow:UIWindow/0	Dpr.UI.patch_SettingWindow::OpClose__h0_269

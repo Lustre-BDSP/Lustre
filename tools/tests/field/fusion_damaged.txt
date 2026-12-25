@@ -1,0 +1,179 @@
+# save: after_05_starter.bin
+# A damaged and a missing record: separating is refused with a plain line and changes nothing; the bytes stay.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 646 70 0
+givepoke 643 62 0
+giveitem 628 1
+fusion keep dam 3
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 3 A 1
+assert party 2
+assert fusion 0 stored
+repeat 7 B 1
+waitidle 30
+fusion damage 0 100
+assert fusion 0 damaged
+fusion keepblock damaged
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 1
+assert text can’t be separated
+shot dam_1slot
+repeat 7 B 1
+waitidle 30
+assert party 2
+assert partyform 2 1
+assert item 629 1
+fusion block damaged
+fusion damage 0 100
+assert fusion 0 stored
+fusion damage 0 -1
+assert fusion 0 damaged
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 1
+assert text can’t be separated
+shot dam_2header
+repeat 7 B 1
+waitidle 30
+fusion damage 0 -1
+assert fusion 0 stored
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 2 A 1
+assert party 3
+assert partyform 2 0
+fusion same dam 3
+assert fusion 0 empty
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert party 2
+repeat 7 B 1
+waitidle 30
+fusion forget
+assert fusion 0 empty
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 1
+assert text can’t be separated
+shot dam_3none
+repeat 7 B 1
+waitidle 30
+assert party 2
+assert partyform 2 1
+assert item 629 1
+quit

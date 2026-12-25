@@ -1,0 +1,3 @@
+entry	FieldEventTrainEntity::OnUpdate(Single)	-	patch_FieldEventTrainEntity_m106::Entry__m106
+wrap_call	FieldEventTrainEntity::OnUpdate(Single)	MoveTime#1/4	patch_FieldEventTrainEntity_m106::MoveRate__m106
+wrap_call	FieldEventTrainEntity::OnUpdate(Single)	MoveTime#2/4	patch_FieldEventTrainEntity_m106::WaitArrival__m106

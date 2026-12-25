@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleViewSystem	-	Dpr.Battle.View.Systems.patch_BattleViewSystem
+store_value	Dpr.Battle.View.Systems.BattleViewSystem::WaitWazaMsgCommand()	=m_wazaMsgFrame#0/1	Dpr.Battle.View.Systems.patch_BattleViewSystem::WaitWazaMsgCommand__h0_76

@@ -1,0 +1,2 @@
+type	nn.irsensor.IrCamera	-	nn.irsensor.patch_IrCamera
+replace	nn.irsensor.IrCamera::CheckFirmwareUpdateNecessity(Boolean&,IrCameraHandle)	-	nn.irsensor.patch_IrCamera::CheckFirmwareUpdateNecessity__replace_1232

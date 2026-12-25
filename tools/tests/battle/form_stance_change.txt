@@ -1,0 +1,62 @@
+# save: after_05_starter.bin
+# Stance Change: Blade before an attack, Shield before King's Shield, nothing for another move; contact with King's Shield costs Attack.
+# A Ditto turned into it keeps the form it copied.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 681 80 0
+partyswap 1 2
+setmoves 1 588 533 14 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot stance_0
+ff 4
+assert mega stat 0 681 attack 70 125
+ff 1
+mega turn 533 pick=1
+shotin 1 stance_change 10 1
+ff 4
+mega ready
+assert mega form 0 681 1
+assert mega stat 0 681 attack 200 285
+assert mega stat 0 681 defence 70 125
+ff 1
+wait 1
+shot stance_1
+ff 4
+mega turn 14
+assert mega form 0 681 1
+mega foe 332
+mega turn 588
+assert mega form 0 681 0
+assert mega rank 1 202 1 -1
+mega foe 150
+mega turn 533
+assert mega form 0 681 1
+# the Blade Forme leaves with Flip Turn and is the Shield Forme again
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega form 0 681 0
+assert probe form_stance_1 2
+assert probe form_stance_0 1
+assert mega nolines 0
+quit

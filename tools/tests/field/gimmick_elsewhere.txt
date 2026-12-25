@@ -1,0 +1,58 @@
+# save: after_05_starter.bin
+# The Bag from other places: in a battle (the game's own four pockets), and from the party menu (a crystal given there); the Boxes: gimmick_box.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+giveitem 17 3
+givepoke 25 60 0
+press X
+wait 2
+xmenu select Pokemon
+press A
+wait 2.5
+pointat party 1
+wait 0.5
+press A
+wait 1
+shot ge_0party
+pointat text Item
+wait 0.4
+press A
+wait 1
+shot ge_1item
+pointat text Give
+wait 0.4
+press A
+wait 2.5
+shot ge_2bag
+click L 1113 72
+wait 1
+pointat text Electrium Z
+wait 0.6
+shot ge_3crystals
+press A
+wait 2.5
+shot ge_4given
+press A
+wait 1.5
+assert partyitem 2 779
+assert item 779 0
+repeat 7 B 1
+waitidle 30
+wildbattle 242 20
+waitbattle 60
+mega ready
+wait 1
+shot ge_7menu
+pointat text Bag
+wait 0.5
+press A
+wait 3
+shot ge_8battlebag
+press Right
+wait 1
+shot ge_9battlebag
+quit

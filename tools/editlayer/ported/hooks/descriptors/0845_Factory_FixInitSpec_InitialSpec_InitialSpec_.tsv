@@ -1,0 +1,2 @@
+type	Pml.PokePara.Factory	-	Pml.PokePara.patch_Factory
+condition	Pml.PokePara.Factory::FixInitSpec(InitialSpec,InitialSpec)	ASSERT#0/1$GFL/1	Pml.PokePara.patch_Factory::FixInitSpec__h0_845

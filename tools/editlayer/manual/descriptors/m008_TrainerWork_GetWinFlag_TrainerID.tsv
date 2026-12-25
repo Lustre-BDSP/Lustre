@@ -1,0 +1,2 @@
+type	TrainerWork	-	patch_TrainerWork
+entry_skip	TrainerWork::GetWinFlag(TrainerID)	-	patch_TrainerWork::GetWinFlag__m008

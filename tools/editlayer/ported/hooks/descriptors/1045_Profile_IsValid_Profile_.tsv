@@ -1,0 +1,2 @@
+type	nn.friends.Profile	-	nn.friends.patch_Profile
+replace	nn.friends.Profile::IsValid(Profile)	-	nn.friends.patch_Profile::IsValid__replace_1045

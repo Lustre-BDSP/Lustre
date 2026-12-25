@@ -1,0 +1,3 @@
+type	Dpr.Field.Walking.WalkData	-	Dpr.Field.Walking.patch_WalkData
+wrap_call	Dpr.Field.Walking.WalkData::Move(Single,Single,Single,Single)	Clamp#0/1$Mathf/3~dom=Min:Mathf/2	Dpr.Field.Walking.patch_WalkData::Move__h0_153	^deltaTime;^Accelarate
+exit	Dpr.Field.Walking.WalkData::Move(Single,Single,Single,Single)	all	Dpr.Field.Walking.patch_WalkData::Move__h1_153

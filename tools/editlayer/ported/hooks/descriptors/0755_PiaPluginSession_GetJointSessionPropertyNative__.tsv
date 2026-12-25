@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetJointSessionPropertyNative()	-	patch_PiaPluginSession::GetJointSessionPropertyNative__replace_755

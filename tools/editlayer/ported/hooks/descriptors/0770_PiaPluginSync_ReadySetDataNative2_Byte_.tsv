@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::ReadySetDataNative2(Byte)	-	patch_PiaPluginSync::ReadySetDataNative2__replace_770

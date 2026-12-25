@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Handler.Item	-	Dpr.Battle.Logic.Handler.patch_Item
+entry_skip	Dpr.Battle.Logic.Handler.Item::handler_Naganegi(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.Handler.patch_Item::handler_Naganegi__h0_40

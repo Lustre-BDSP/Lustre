@@ -1,0 +1,2 @@
+type	nn.oe.ProgramTotalActiveTime	-	nn.oe.patch_ProgramTotalActiveTime
+replace	nn.oe.ProgramTotalActiveTime::GetNanoseconds()	-	nn.oe.patch_ProgramTotalActiveTime::GetNanoseconds__replace_1253

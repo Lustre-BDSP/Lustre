@@ -1,0 +1,2 @@
+type	Dpr.UI.UIZukanRegister	-	Dpr.UI.patch_UIZukanRegister
+entry_skip	Dpr.UI.UIZukanRegister::ShowInputNickNameMessage()	-	Dpr.UI.patch_UIZukanRegister::ShowInputNickNameMessage__h0_320

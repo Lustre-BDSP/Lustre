@@ -1,0 +1,2 @@
+type	Pml.PokeParty	-	Pml.patch_PokeParty
+replace	Pml.PokeParty::RecoverAll()	-	Pml.patch_PokeParty::RecoverAll__replace_846

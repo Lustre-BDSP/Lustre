@@ -1,0 +1,6 @@
+type	Dpr.UI.UIBag	-	Dpr.UI.patch_UIBag
+wrap_call	Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)	.ctor:Vector3#0/1	Dpr.UI.patch_UIBag::MenuPos__m151
+wrap_call	Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)@lambda#9/10:0	IsHpZero#0/1	Dpr.UI.patch_UIBag::Revive__m151
+wrap_call	Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)@lambda#9/10:0	IsUseSpray#0/1	Dpr.UI.patch_UIBag::Spray__m151
+before_call_skip	Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)@lambda#9/10:0	UseDSPlayerItem#0/1	Dpr.UI.patch_UIBag::DsPlayer__m151	&item
+wrap_call	Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)	GetFieldFunctionType#1/2	Dpr.UI.patch_UIBag::Function__m151

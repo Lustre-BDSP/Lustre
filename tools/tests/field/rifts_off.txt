@@ -1,0 +1,73 @@
+# save: after_05_starter.bin
+# rifts switched off and Reduce Flashing switched on and off during a visit: the sky goes on from where it is, the tear still leads back
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+givepoke 448 100 0
+partyswap 1 2
+warp R208
+waitzone R208 120
+waitidle 120
+rift item 1
+partner 0
+wait 4
+rift here 646 0 3 open
+wait 1.5
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 3
+rift state
+shotin 0 off_turning 4 0.5
+wait 2.5
+rift state
+gfxset reduce_flashing on
+rift state
+shot off_calm_0
+wait 0.1
+rift state
+wait 3
+rift state
+shot off_calm_3
+gfxset reduce_flashing off
+rift state
+wait 0.1
+shot off_again
+wait 1
+rift state
+gameoption natdex.rifts 0
+wait 1
+assert rift visit 1
+tp 19 20
+wait 1
+rift side -1 0
+wait 0.4
+stick L 0 -1 0.06
+wait 0.3
+press A
+wait 1.5
+assert rift talk 0
+waittext Yes timeout=12
+wait 0.6
+press A
+waitzone R208 60
+waitidle 60
+wait 3
+assert rift visit 0
+assert rift allowed 0
+assert rift shown 0
+shot off_out
+quit

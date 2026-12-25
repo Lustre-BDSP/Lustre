@@ -1,0 +1,59 @@
+# save: after_05_starter.bin
+# Gen 9 move rules, second battle: the storms in rain, Salt Cure under Magic Guard and through Transform.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 89 850
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 ability 28
+# The storms never miss in rain (evasion +6)
+mega set 1 350 hp 100%
+mega turn 240
+mega set 1 350 rank 7 6
+mega mark
+mega turn 846
+assert mega lost 1 350 5 90
+mega set 1 350 hp 100%
+mega mark
+mega turn 848
+assert mega lost 1 350 3 90
+mega set 1 350 hp 100%
+mega mark
+mega turn 847
+assert mega lost 1 350 5 95
+mega set 1 350 rank 7 0
+mega set 1 350 hp 100%
+# Salt Cure: not through Magic Guard, still there after Transform
+mega set 1 350 ability 98
+mega set 1 350 hp 100%
+mega turn 864
+mega set 1 350 hp 100%
+mega mark
+mega turn 150
+assert mega lost 1 350 0 0
+mega set 1 350 ability 63
+mega mark
+mega turn 150
+assert mega lost 1 350 24 26
+mega set 1 350 hp 100%
+mega foe 144
+mega turn 150
+mega foe 150
+mega mark
+mega turn 150
+assert mega lost 1 350 11 26
+quit

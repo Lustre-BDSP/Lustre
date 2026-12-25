@@ -1,0 +1,2 @@
+type	Dpr.UI.CardModelViewController	-	Dpr.UI.patch_CardModelViewController
+wrap_call	Dpr.UI.CardModelViewController::CreateRenderTexture(RawImage)	.ctor:RenderTexture#0/1	Dpr.UI.patch_CardModelViewController::CreateRenderTexture__m012	^rawImage

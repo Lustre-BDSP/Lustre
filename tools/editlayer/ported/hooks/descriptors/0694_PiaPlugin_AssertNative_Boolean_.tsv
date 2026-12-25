@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::AssertNative(Boolean)	-	patch_PiaPlugin::AssertNative__replace_694

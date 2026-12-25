@@ -1,0 +1,2 @@
+type	SwitchNativeUtils	-	patch_SwitchNativeUtils
+replace	SwitchNativeUtils::Native_SetExpectedVolumeBalance(Single,Single)	-	patch_SwitchNativeUtils::Native_SetExpectedVolumeBalance__replace_861

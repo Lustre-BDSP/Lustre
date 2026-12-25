@@ -1,0 +1,2 @@
+type	Dpr.UI.NowloadingController	-	Dpr.UI.patch_NowloadingController
+before_call	Dpr.UI.NowloadingController::Awake()	SetActive#0/1$NowloadingController/1~dom=RegisterNowloading:?	Dpr.UI.patch_NowloadingController::Awake__h0_239

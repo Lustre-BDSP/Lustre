@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::Initialize(IntPtr&,IntPtr&,Boolean)	-	nn.ngc.patch_ProfanityFilter::Initialize__replace_1240

@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_DeleteObjectAsyncByDataList(UInt32,IntPtr,CppArray&,Int32,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_DeleteObjectAsyncByDataList__replace_493

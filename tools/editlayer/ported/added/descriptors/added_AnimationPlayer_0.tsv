@@ -1,0 +1,5 @@
+type	AnimationPlayer	-	patch_AnimationPlayer
+init	AnimationPlayer	.ctor	patch_AnimationPlayer::__init__pcPlaying
+init	AnimationPlayer	.ctor	patch_AnimationPlayer::__init__pcLoopAt
+init	AnimationPlayer	.cctor	patch_AnimationPlayer::__sinit_PcRng
+init	AnimationPlayer	.cctor	patch_AnimationPlayer::__sinit_PcLogSwitches

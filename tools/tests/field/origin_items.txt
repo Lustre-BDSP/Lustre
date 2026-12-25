@@ -1,0 +1,68 @@
+# save: after_05_starter.bin
+# Spear Pillar: no item balls before the Hall of Fame; after it the Adamant Crystal and the Lustrous Globe, once each.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+setwork 84 5
+setwork 468 1
+warp D05R0114
+waitzone D05R0114 90
+wait 5
+waitidle 60
+tp 31 27
+wait 3
+shot fp_0before
+warp T01
+waitzone T01 90
+wait 2
+waitidle 60
+setsys 5 1
+warp D05R0114
+waitzone D05R0114 90
+wait 5
+waitidle 60
+shot fp_1arrive
+tp 31 30
+wait 2
+shot fp_2path
+tp 31 27
+wait 3
+shot fp_3balls
+goto 28 25 30
+press Up
+wait 1
+press A
+wait 2
+shot fp_4got
+repeat 5 A 1.2
+waitidle 30
+assert item 1777 1
+goto 34 25 30
+press Up
+wait 1
+press A
+wait 2
+shot fp_5got
+repeat 5 A 1.2
+waitidle 30
+assert item 1778 1
+tp 31 27
+wait 2
+shot fp_6empty
+warp T01
+waitzone T01 90
+wait 2
+waitidle 60
+warp D05R0114
+waitzone D05R0114 90
+wait 5
+waitidle 60
+tp 31 27
+wait 3
+shot fp_7again
+assert item 1777 1
+save 60
+quit

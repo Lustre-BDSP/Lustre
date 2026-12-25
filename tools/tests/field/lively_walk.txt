@@ -1,0 +1,56 @@
+# save: after_05_starter.bin
+# the same walk with the option off and on: a loop that travels, feet against the ground
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 194 50 1
+givepoke 906 50 0
+warp R208
+waitzone R208 120
+waitidle 120
+tp 442 727
+lively hour 13
+partner 1
+wait 4
+gameoption lively 0
+wait 2
+lively cam f 90 3 1
+shotin 0.3 walk194_off 14 0.08
+stick L -1 0 1
+wait 3
+shotin 0.05 turn194_off 12 0.08
+stick L 1 0 1
+wait 3
+gameoption lively 1
+wait 2
+lively cam f 90 3 1
+shotin 0.3 walk194_on 14 0.08
+stick L -1 0 1
+wait 3
+shotin 0.05 turn194_on 12 0.08
+stick L 1 0 1
+wait 3
+partner 2
+wait 4
+gameoption lively 0
+wait 2
+lively cam f 90 3 1
+shotin 0.3 walk906_off 14 0.08
+stick L -1 0 1
+wait 3
+shotin 0.05 turn906_off 12 0.08
+stick L 1 0 1
+wait 3
+gameoption lively 1
+wait 2
+lively cam f 90 3 1
+shotin 0.3 walk906_on 14 0.08
+stick L -1 0 1
+wait 3
+shotin 0.05 turn906_on 12 0.08
+stick L 1 0 1
+wait 3
+quit

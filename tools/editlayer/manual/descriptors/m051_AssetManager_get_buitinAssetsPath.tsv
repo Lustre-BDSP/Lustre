@@ -1,0 +1,2 @@
+type	SmartPoint.AssetAssistant.AssetManager	-	SmartPoint.AssetAssistant.patch_AssetManager
+wrap_call	SmartPoint.AssetAssistant.AssetManager::get_buitinAssetsPath	get_streamingAssetsPath#0/1	SmartPoint.AssetAssistant.patch_AssetManager::BuiltinAssetsPath__m051

@@ -1,0 +1,49 @@
+# save: after_05_starter.bin
+# Ogerpon's masks strengthen the moves of the Ogerpon that wears one (120%; form 3 = the Cornerstone Mask) and of no other Pokemon.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 483 80 0
+setmoves 2 337
+holditem 2 2406
+givepoke 1017 80 3
+setmoves 3 402
+holditem 3 2406
+partyswap 1 2
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+assert mega item 0 483 2406
+mega calc dialga_mask 0 483 1 143 337
+mega set 0 483 item 0
+mega calc dialga_bare 0 483 1 143 337
+assert mega ratio dialga_mask dialga_bare 100 100
+mega set 1 143 hp 1
+mega turn 337 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+partyswap 1 3
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+assert mega item 0 1017 2406
+mega calc ogerpon_mask 0 1017 1 143 402
+mega set 0 1017 item 0
+mega calc ogerpon_bare 0 1017 1 143 402
+assert mega ratio ogerpon_mask ogerpon_bare 118 122
+quit

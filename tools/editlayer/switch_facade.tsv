@@ -1,0 +1,16 @@
+# The Switch API members the generated game code still calls (IL2CPP inlined the methods uDPR had made PC code, or uDPR compiled the
+# call out of a method the edit layer keeps generated): graft facademembers adds them to the UnityEngine.SwitchModule facade with the
+# behaviour of uDPR's PC code at that place (uDPR is MIT, credited). member (Type::Name(argc)) <tab> noop |
+# return <value> <tab> the uDPR body it mirrors. Enum values from the game's metadata (FocusState InFocus 1 / OutOfFocus 2,
+# OperationMode Handheld 0 / Console 1).
+UnityEngine.Switch.NetworkInterfaceWrapper::IsNetworkAvailable(0)	return false	uDPR NetworkManager.IsNetworkAvailable (PC: returns false - "does not exist off-Switch")
+UnityEngine.Switch.Notification::SetFocusHandlingMode(1)	noop	uDPR SwitchNotification.SetFocusHandlingModeSuspend / Notify (PC: empty body; IL2CPP inlined Suspend into OnRuntimeMethodLoad)
+UnityEngine.Switch.Notification::GetCurrentFocusState(0)	return 2	uDPR FieldManager resume check / SwitchNotification.NotificationMessageReceived (PC: the focus check is compiled out - never InFocus)
+UnityEngine.Switch.Operation::get_mode(0)	return 1	uDPR PlayReportManager.SaveCheckPointEvent (PC: no <a game text> entry - Console = not mobile) / NotificationMessageReceived (PC: never subscribed)
+UnityEngine.Switch.Performance::get_mode(0)	return 0	uDPR SwitchNotification.NotificationMessageReceived (PC: never subscribed - unreached)
+UnityEngine.Switch.SwitchVideoPlayer::get_isLooping(0)	return false	uDPR MoviePlayer.IsLoopSwitch (PC: no SwitchVideoPlayer exists - InitializeSwitch KEPT never makes one; the inlined copies null-check it)
+UnityEngine.Switch.SwitchVideoPlayer::GetCurrentTime(0)	return 0	uDPR MoviePlayer.GetTimeSwitch (PC: no SwitchVideoPlayer exists)
+UnityEngine.Switch.SwitchVideoPlayer::GetVideoLength(0)	return 0	uDPR MoviePlayer.GetLengthSwitch (PC: no SwitchVideoPlayer exists)
+UnityEngine.Switch.SwitchVideoPlayer::JumpTo(1)	noop	uDPR MoviePlayer.JumpToSwitch (PC: no SwitchVideoPlayer exists)
+UnityEngine.Switch.SwitchVideoPlayer::Stop(0)	noop	uDPR MoviePlayer.StopSwitch (KEPT PC body stops the VideoPlayer instead; no SwitchVideoPlayer exists)
+UnityEngine.Switch.SwitchVideoPlayer::Update(0)	noop	uDPR MoviePlayer.UpdateSwitch (PC: no SwitchVideoPlayer exists)

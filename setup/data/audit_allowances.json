@@ -1,0 +1,62 @@
+{
+  "Format": 2,
+  "AssetCounts": {
+    "Prefabs": 7289,
+    "Scenes": 11
+  },
+  "Review": "docs/cleanroom/AUDIT_ALLOWANCES.md",
+  "PathHash": "sha256 of the asset path as the audit reports it (UTF-8, 'Assets/...')",
+  "Rules": [
+    {
+      "Kind": "prefab_missing",
+      "Count": 1,
+      "Reason": "One unresolved component in each of these converted prefabs; the native audit and the static script-reference check agree.",
+      "PathHashes": [
+        "f2e5b231ba4e8d0491a7e67f07871d646dbd9aa6ad9fb493b77305e0e0c839da",
+        "1577b8178986b048a262400c4923be7d16ff04e71397db011111e0888afb1521",
+        "e615f78119c20ac805795e46105e1b17098623ed2a494ef2824b057e0e83ab71",
+        "0a416d569ec7c10548f209c1e16205060fa0795570f445607ed93bf597d4d51c",
+        "f95d53708fb84e9f0ed2d8fc13913b84c5485fee8ca4ee71493068afb315710b",
+        "b042a8804e27be46c1888ed81a56e20c5c51f20c4873fe31c906083247cd9f7f",
+        "419c462323677ce65f12cb60ee84d403056e4ea241bddf73905ed120b0eebfd5"
+      ]
+    },
+    {
+      "Kind": "prefab_missing",
+      "Count": 1,
+      "Reason": "One unresolved script reference on this converted prefab's root; native and static checks agree.",
+      "PathHashes": [
+        "ebfcc637ef67db633fa05fefc272747230558e6021fee121c1ea20722bbe5794"
+      ]
+    },
+    {
+      "Kind": "scene_missing",
+      "Count": 1,
+      "Reason": "Each of these old demo scenes holds one explicit null script reference.",
+      "PathHashes": [
+        "8b66822a8f98595fd18d613a3eaba6b0ad1e64b75897f240a694add9b6e6a025",
+        "8b8a014defe8e68494c70307d49bcb5923eb69057ddb23a2e028d54426b70a08"
+      ]
+    },
+    {
+      "Kind": "scriptable_missing",
+      "Count": 1,
+      "ReportedType": "null",
+      "Reason": "These converted configuration assets keep unresolved script references; the native asset-type check reports null for them.",
+      "PathHashes": [
+        "dc7414149d0176720c9cdf8584e9b54cd58fa14ffce8c353a78ee0762121be00",
+        "4ffc27d09352262416e1239a7c87a9be63516d9b21951df5e1db78fecfb77aa1",
+        "9b01fee5fcaa79826cdde5d6489182f40ce1c9a97e565c0ff2a3e1745cac0866",
+        "6044ec7850e5471f1bd27286dab01df6054d6aae1e9804f1859dd57ff24e3d9b"
+      ]
+    },
+    {
+      "Kind": "pink_material",
+      "Count": 1,
+      "Reason": "This material has a null serialized shader; it is the only material the native audit reports.",
+      "PathHashes": [
+        "2b1da358829f73c100b4f1a5910a790923a1d4235e2cfc5ee04386e012b43795"
+      ]
+    }
+  ]
+}

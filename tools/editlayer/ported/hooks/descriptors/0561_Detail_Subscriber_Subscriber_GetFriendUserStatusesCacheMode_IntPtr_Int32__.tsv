@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Subscriber	-	NexPlugin.patch_Detail_Subscriber
+replace	NexPlugin.Detail.Subscriber::Subscriber_GetFriendUserStatusesCacheMode(IntPtr,Int32&)	-	NexPlugin.patch_Detail_Subscriber::Subscriber_GetFriendUserStatusesCacheMode__replace_561

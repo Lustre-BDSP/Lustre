@@ -1,0 +1,2 @@
+type	Dpr.UI.ShopBase	-	Dpr.UI.patch_ShopBase
+entry	Dpr.UI.ShopBase::UpdateSelect(Single,Int32,Boolean)	-	Dpr.UI.patch_ShopBase::UpdateSelect__h0_274

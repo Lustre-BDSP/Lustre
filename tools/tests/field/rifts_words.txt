@@ -1,0 +1,247 @@
+# save: after_05_starter.bin
+# our texts in every language: letters, widths, the two longest ones and the flute in the Bag
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+rift item 1
+warp R208
+waitzone R208 120
+waitidle 120
+tp 438 722
+rift language 2
+wait 7
+rift words
+rift say 1
+wait 5
+shot wen_1
+press A
+wait 4
+shot wen_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wen_2
+press A
+wait 4
+shot wen_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 3
+wait 7
+rift words
+rift say 1
+wait 5
+shot wfr_1
+press A
+wait 4
+shot wfr_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wfr_2
+press A
+wait 4
+shot wfr_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 4
+wait 7
+rift words
+rift say 1
+wait 5
+shot wit_1
+press A
+wait 4
+shot wit_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wit_2
+press A
+wait 4
+shot wit_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 5
+wait 7
+rift words
+rift say 1
+wait 5
+shot wde_1
+press A
+wait 4
+shot wde_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wde_2
+press A
+wait 4
+shot wde_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 7
+wait 7
+rift words
+rift say 1
+wait 5
+shot wes_1
+press A
+wait 4
+shot wes_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wes_2
+press A
+wait 4
+shot wes_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 1
+wait 7
+rift words
+rift say 1
+wait 5
+shot wjk_1
+press A
+wait 4
+shot wjk_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wjk_2
+press A
+wait 4
+shot wjk_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 1 kanji
+wait 7
+rift words
+rift say 1
+wait 5
+shot wjj_1
+press A
+wait 4
+shot wjj_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wjj_2
+press A
+wait 4
+shot wjj_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 8
+wait 7
+rift words
+rift say 1
+wait 5
+shot wko_1
+press A
+wait 4
+shot wko_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wko_2
+press A
+wait 4
+shot wko_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 9
+wait 7
+rift words
+rift say 1
+wait 5
+shot wzs_1
+press A
+wait 4
+shot wzs_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wzs_2
+press A
+wait 4
+shot wzs_2b
+press A
+wait 1
+advance 20
+waitidle 20
+rift language 10
+wait 7
+rift words
+rift say 1
+wait 5
+shot wzt_1
+press A
+wait 4
+shot wzt_1b
+press A
+wait 1
+advance 20
+waitidle 20
+rift say 2
+wait 5
+shot wzt_2
+press A
+wait 4
+shot wzt_2b
+press A
+wait 1
+advance 20
+waitidle 20
+quit

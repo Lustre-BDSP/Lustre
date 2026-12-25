@@ -1,0 +1,71 @@
+# save: after_05_starter.bin
+# a walk in one world, host: a rift opened, a visit, a battle there and back again (pairs with rf_link_join)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 448 100 0
+partyswap 1 2
+rift champion
+rift item 1
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+rift here 461 0 5
+mpwait avatars 1 timeout=120
+wait 3
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Close it timeout=12
+wait 0.6
+press A
+wait 14
+assert rift open 1
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 6
+assert rift model 1
+tp 14 23
+wait 0.5
+stick L 0 1 1.7
+waitbattle 60
+wait 5
+advance 200
+waitfield 200
+waitidle 60
+wait 2
+assert rift over 1
+tp 19 20
+wait 0.3
+stick L 0 -1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Yes timeout=12
+wait 0.6
+press A
+waitzone R208 60
+waitidle 60
+wait 6
+assert rift visit 0
+mpwait avatars 1 timeout=60
+wait 5
+mpleave
+quit

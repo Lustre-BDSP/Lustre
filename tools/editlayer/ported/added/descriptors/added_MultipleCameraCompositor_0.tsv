@@ -1,0 +1,2 @@
+type	MultipleCameraCompositor	-	patch_MultipleCameraCompositor
+init	MultipleCameraCompositor	.ctor	patch_MultipleCameraCompositor::__init__urpJobs

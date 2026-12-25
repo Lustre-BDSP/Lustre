@@ -1,0 +1,3 @@
+type	ZukanWork	-	patch_ZukanWork
+entry_skip	ZukanWork::SeeCount(Boolean)	-	patch_ZukanWork::SeeCount__h0_901
+exit	ZukanWork::SeeCount(Boolean)	all	patch_ZukanWork::SeeCount__h1_901	get_zukan#0/1

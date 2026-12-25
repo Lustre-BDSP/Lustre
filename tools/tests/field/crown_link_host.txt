@@ -1,0 +1,37 @@
+# save: after_05_starter.bin
+# Link battle. The host's Zacian holds the Rusted Sword and knows Iron Head, which is Behemoth Blade in battle only; the two games differ about
+# Behemoth Blade alone. Both players read it and choose again; the battle starts once the games agree. Host; pairs with crown_link_join.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 888 50 0
+partyswap 1 2
+holditem 1 1103
+setmoves 1 442
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=300
+mpanswer allow
+mpwait members 2 timeout=30
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 8
+mpinvite battle single
+mpwait battlestep Matching timeout=120
+mpwait teamcheck different press=A timeout=200
+wait 1.2
+shot ck_h_differs
+assert teamtext Zacian
+assert teamtext moves
+mpwait battlestep Matching timeout=5
+wait 5
+mpwait battlestep Battle press=A timeout=400
+mpwait teamcheck same timeout=5
+mpwait battleresult battled press=A timeout=900
+wait 6
+mpleave
+quit

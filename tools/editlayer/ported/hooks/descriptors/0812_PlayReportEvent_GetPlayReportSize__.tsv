@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::GetPlayReportSize()	-	patch_PlayReportEvent::GetPlayReportSize__replace_812

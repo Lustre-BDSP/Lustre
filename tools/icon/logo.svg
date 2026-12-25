@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- Lustre's logo: a platinum L, folded from one strip, holds the drop of the icon in its corner. -->
+  <defs>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="62" y1="50" x2="308" y2="728">
+      <stop offset="0" stop-color="#697584"/>
+      <stop offset=".22" stop-color="#b4bfca"/>
+      <stop offset=".38" stop-color="#808d9b"/>
+      <stop offset=".54" stop-color="#f3f7fa"/>
+      <stop offset=".68" stop-color="#98a5b3"/>
+      <stop offset="1" stop-color="#566271"/>
+    </linearGradient>
+    <linearGradient id="foot" gradientUnits="userSpaceOnUse" x1="135.8" y1="728" x2="875.6" y2="974">
+      <stop offset="0" stop-color="#75818f"/>
+      <stop offset=".2" stop-color="#9aa7b4"/>
+      <stop offset=".4" stop-color="#f3f7fa"/>
+      <stop offset=".56" stop-color="#a7b3bf"/>
+      <stop offset=".78" stop-color="#7d8a98"/>
+      <stop offset="1" stop-color="#566271"/>
+    </linearGradient>
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="580.4" x2="0" y2="728">
+      <stop offset="0" stop-color="#141c29" stop-opacity="0"/><stop offset="1" stop-color="#141c29" stop-opacity=".75"/>
+    </linearGradient>
+    <pattern id="brushed" patternUnits="userSpaceOnUse" width="9" height="1024">
+      <path d="M2 0 V1024" stroke="#ffffff" stroke-width="2" opacity=".2"/><path d="M6 0 V1024" stroke="#2b384b" stroke-width="2" opacity=".14"/>
+    </pattern>
+    <radialGradient id="pearl" gradientUnits="userSpaceOnUse" cx="512" cy="660" r="350" fx="420" fy="690">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f8f1ee"/><stop offset=".62" stop-color="#dcd6df"/>
+      <stop offset=".88" stop-color="#a4acc0"/><stop offset="1" stop-color="#8790a8"/>
+    </radialGradient>
+    <clipPath id="ball"><circle cx="512" cy="660" r="350"/></clipPath>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="31.5"/></filter>
+    <clipPath id="drop"><path d="M512 40 L640 262 L772 420 C830 490 852 560 852 636 A340 340 0 0 1 172 636 C172 560 194 490 252 420 L384 262 Z"/></clipPath>
+  </defs>
+  <path fill="url(#stem)" d="M62 50 L308 296 V974 L62 728 Z"/>
+  <path fill="url(#brushed)" d="M62 50 L308 296 V974 L62 728 Z"/>
+  <path fill="url(#shade)" d="M62 580.4 H308 V728 H62 Z"/>
+  <path fill="url(#foot)" d="M62 728 H728 L974 974 H308 Z"/>
+  <!-- the drop stands in the corner: its foot on the metal, its tip level with the cut of the stem -->
+  <g transform="translate(532 516) scale(.62) translate(-512 -636)">
+  <g clip-path="url(#drop)">
+    <rect x="150" y="400" width="724" height="600" fill="url(#pearl)"/>
+    <g filter="url(#soft)">
+      <path fill="#efb0bc" opacity=".9" d="M250 860 C480 960 760 860 860 600 C900 860 620 1010 420 980 Z"/>
+      <path fill="#bcd6ee" opacity=".9" d="M150 640 C180 820 260 900 380 960 L200 980 L120 800 Z"/>
+      <path fill="#ffffff" d="M230 640 C270 740 340 790 430 800 C340 850 230 780 230 640 Z"/>
+    </g>
+    <!-- the diamond: large crisp planes, light on the left, dark on the right, that end in one point -->
+    <path fill="#dcebf7" stroke="#dcebf7" d="M512 40 L384 262 L494 350 Z"/>
+    <path fill="#4a739e" stroke="#4a739e" d="M512 40 L494 350 L640 262 Z"/>
+    <path fill="#a3c4e2" stroke="#a3c4e2" d="M384 262 L252 420 L372 500 Z"/>
+    <path fill="#ffffff" stroke="#ffffff" d="M384 262 L372 500 L494 350 Z"/>
+    <path fill="#c6dcf0" stroke="#c6dcf0" d="M494 350 L372 500 L504 742 Z"/>
+    <path fill="#7ba0c5" stroke="#7ba0c5" d="M494 350 L504 742 L624 520 Z"/>
+    <path fill="#2f4f76" stroke="#2f4f76" d="M494 350 L624 520 L640 262 Z"/>
+    <path fill="#1b3553" stroke="#1b3553" d="M640 262 L624 520 L772 420 Z"/>
+    <path fill="#d3e5f4" stroke="#d3e5f4" d="M252 420 L130 520 L330 622 L372 500 Z"/>
+    <path fill="#f4faff" stroke="#f4faff" d="M372 500 L330 622 L504 742 Z"/>
+    <path fill="#4a739e" stroke="#4a739e" d="M624 520 L504 742 L690 628 Z"/>
+    <path fill="#2f4f76" stroke="#2f4f76" d="M624 520 L690 628 L900 520 L772 420 Z"/>
+  </g>
+  </g>
+</svg>

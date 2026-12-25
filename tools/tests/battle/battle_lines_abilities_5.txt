@@ -1,0 +1,24 @@
+# save: after_05_starter.bin
+# No battle line without a text: all abilities from 1 to 155, two a turn. Long: about 9 s a turn, more than 5 minutes.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 208 100 0
+partyswap 1 2
+setmoves 1 33
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemysolo
+enemymoves 33
+waitbattle 60
+mega ready
+mega walk abilities 1 155
+assert mega nolines 0
+quit

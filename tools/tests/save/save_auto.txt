@@ -1,0 +1,21 @@
+# save: after_05_starter.bin
+# The autosave of a door, with the option on; with it off (config AutoReport 1) the main save stays as it was.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+config AutoReport 0
+setwork 157 1
+givepoke 133 34 0
+warp C01
+waitzone C01 60
+waitidle 60
+saving no
+gotodoor C01PC0101 60
+waitzone C01PC0101 60
+wait 8
+saving no
+saving line no
+quit

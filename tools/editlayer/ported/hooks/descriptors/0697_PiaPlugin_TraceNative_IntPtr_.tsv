@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::TraceNative(IntPtr)	-	patch_PiaPlugin::TraceNative__replace_697

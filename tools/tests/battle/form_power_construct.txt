@@ -1,0 +1,64 @@
+# save: after_05_starter.bin
+# Power Construct: the 10% Zygarde here and the 50% one there turn Complete at half the HP or less, their HP grows, and they stay so through a switch.
+# Mega Evolution is open to the Complete Forme only. The party keeps its own form.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 718 80 2
+partyswap 1 2
+givepoke 151 100
+partyswap 2 3
+setmoves 1 150 812
+trainerbattle GINGAM_01
+enemypoke 718 80 0 3
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot construct_0
+ff 4
+assert mega stat 0 718 max_hp 175 220
+mega turn 150
+assert mega form 0 718 2
+mega set 0 718 hp 50%
+mega set 1 718 hp 40%
+ff 1
+mega turn 150 pick=1
+shotin 1 construct_change 18 1
+ff 4
+mega ready
+assert mega form 0 718 4
+assert mega form 1 718 4
+assert mega stat 0 718 max_hp 430 490
+assert mega stat 0 718 hp 330 400
+ff 1
+wait 1
+shot construct_1
+ff 4
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega form 0 718 4
+mega set 1 718 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+assert idle
+assert partyform 1 2
+assert mega nolines 0
+quit

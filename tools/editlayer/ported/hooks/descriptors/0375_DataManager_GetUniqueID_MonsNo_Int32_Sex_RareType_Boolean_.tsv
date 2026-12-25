@@ -1,0 +1,2 @@
+type	GameData.DataManager	-	GameData.patch_DataManager
+entry_skip	GameData.DataManager::GetUniqueID(MonsNo,Int32,Sex,RareType,Boolean)	-	GameData.patch_DataManager::GetUniqueID__h0_375

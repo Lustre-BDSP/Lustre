@@ -1,0 +1,3 @@
+type	nn.err.Error	-	nn.err.patch_Error
+drop_call	nn.err.Error::ShowUnacceptableApplicationVersion(Boolean)	Begin#0/1$?	nn.err.patch_Error::-
+drop_call	nn.err.Error::ShowUnacceptableApplicationVersion(Boolean)	End#0/1$?	nn.err.patch_Error::-

@@ -1,0 +1,2 @@
+type	nn.fs.SaveData	-	nn.fs.patch_SaveData
+replace	nn.fs.SaveData::IsExisting(UInt64,Uid)	-	nn.fs.patch_SaveData::IsExisting__replace_1089

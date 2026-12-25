@@ -1,0 +1,73 @@
+# save: after_05_starter.bin
+# Gulp Missile: Surf brings an Arrokuda above half the HP, Dive a Pikachu at half or less. The next hit costs the attacker a quarter of its HP and
+# Defense or paralyzes it. A knocked out Cramorant spits as well.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 845 80 0
+partyswap 1 2
+setmoves 1 150 57 291 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot gulp_0
+ff 4
+ff 1
+mega turn 57 pick=1
+shotin 1 gulp_surf 12 1
+ff 4
+mega ready
+assert mega form 0 845 1
+ff 1
+wait 1
+shot gulp_1
+ff 4
+mega set 1 202 hp 100%
+mega foe 332
+mega mark
+ff 1
+mega turn 150 pick=1
+shotin 1 gulp_spit 12 1
+ff 4
+mega ready
+assert mega form 0 845 0
+assert mega lost 1 202 24 26
+assert mega rank 1 202 2 -1
+assert mega front 0 845
+mega foe 150
+mega set 0 845 hp 40%
+ff 1
+mega turn 291 pick=1
+shotin 1 gulp_dive 20 1
+ff 4
+mega ready
+assert mega form 0 845 2
+ff 1
+wait 1
+shot gulp_2
+ff 4
+mega set 1 202 hp 100%
+mega foe 332
+mega mark
+mega set 0 845 hp 1
+mega turn 150 pick=1
+waittext fainted timeout=90
+wait 3
+assert mega lost 1 202 24 26
+assert mega sick 1 202 1 yes
+assert probe form_gulp_spit_1 1
+assert probe form_gulp_spit_2 1
+assert mega nolines 0
+quit

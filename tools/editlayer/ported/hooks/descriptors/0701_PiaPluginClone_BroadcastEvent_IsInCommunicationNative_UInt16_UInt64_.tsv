@@ -1,0 +1,2 @@
+type	PiaPluginClone.BroadcastEvent	-	patch_PiaPluginClone_BroadcastEvent
+replace	PiaPluginClone.BroadcastEvent::IsInCommunicationNative(UInt16,UInt64)	-	patch_PiaPluginClone_BroadcastEvent::IsInCommunicationNative__replace_701

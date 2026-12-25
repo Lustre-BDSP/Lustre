@@ -1,0 +1,2 @@
+type	nn.friends.Friend	-	nn.friends.patch_Friend
+replace	nn.friends.Friend::GetPresence(Friend,FriendPresence&)	-	nn.friends.patch_Friend::GetPresence__replace_985

@@ -1,0 +1,2 @@
+type	nn.hid.VibrationFile	-	nn.hid.patch_VibrationFile
+replace	nn.hid.VibrationFile::CalculateSize(VibrationValueArrayInfo)	-	nn.hid.patch_VibrationFile::CalculateSize__replace_1205

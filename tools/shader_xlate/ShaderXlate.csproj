@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Build template: prepare.py copies it into a new work directory next to the verified, patched sources. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AssemblyName>Lustre.ShaderXlate</AssemblyName>
+    <NoWarn>CS1591;CS8632</NoWarn>
+    <NuGetAudit>false</NuGetAudit>
+    <!-- No build-machine paths in the shipped assembly: deterministic output, source paths mapped to /_ (PDB path included). -->
+    <Deterministic>true</Deterministic>
+    <PathMap>$(MSBuildProjectDirectory)=/_</PathMap>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.0.0" />
+    <Compile Include="source/**/*.cs" />
+    <Compile Include="Shims.cs" />
+    <EmbeddedResource Include="source/Ryujinx.Graphics.Shader/CodeGen/Glsl/HelperFunctions/*.glsl"
+                      LogicalName="$(AssemblyName).Ryujinx.Graphics.Shader.CodeGen.Glsl.HelperFunctions.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Target Name="RequirePreparedSource" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('source-inputs.json')" Text="Run prepare.py into a new work directory before building this template." />
+  </Target>
+</Project>

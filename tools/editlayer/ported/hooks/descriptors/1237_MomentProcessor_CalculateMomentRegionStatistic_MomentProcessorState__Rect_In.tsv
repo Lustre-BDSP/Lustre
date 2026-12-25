@@ -1,0 +1,2 @@
+type	nn.irsensor.MomentProcessor	-	nn.irsensor.patch_MomentProcessor
+replace	nn.irsensor.MomentProcessor::CalculateMomentRegionStatistic(MomentProcessorState&,Rect,Int32,Int32,Int32,Int32)	-	nn.irsensor.patch_MomentProcessor::CalculateMomentRegionStatistic__replace_1237

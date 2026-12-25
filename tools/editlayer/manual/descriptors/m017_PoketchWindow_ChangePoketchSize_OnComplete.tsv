@@ -1,0 +1,5 @@
+type	Dpr.UI.PoketchWindow	-	Dpr.UI.patch_PoketchWindow
+store_value	Dpr.UI.PoketchWindow::ChangePoketchSize(Boolean,UnityAction)@lambda#1/2:0	=_cursorMinX#0/1	Dpr.UI.patch_PoketchWindow::ChangePoketchSize__m017_MinX
+store_value	Dpr.UI.PoketchWindow::ChangePoketchSize(Boolean,UnityAction)@lambda#1/2:0	=_cursorMaxX#0/1	Dpr.UI.patch_PoketchWindow::ChangePoketchSize__m017_MaxX
+store_value	Dpr.UI.PoketchWindow::ChangePoketchSize(Boolean,UnityAction)@lambda#1/2:0	=_cursorMinY#0/1	Dpr.UI.patch_PoketchWindow::ChangePoketchSize__m017_MinY
+store_value	Dpr.UI.PoketchWindow::ChangePoketchSize(Boolean,UnityAction)@lambda#1/2:0	=_cursorMaxY#0/1	Dpr.UI.patch_PoketchWindow::ChangePoketchSize__m017_MaxY

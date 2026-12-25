@@ -1,0 +1,2 @@
+type	Dpr.NX.ClockSnapshot	-	Dpr.NX.patch_ClockSnapshot
+replace	Dpr.NX.ClockSnapshot::GetClockSnapshot(IntPtr)	-	Dpr.NX.patch_ClockSnapshot::GetClockSnapshot__replace_185

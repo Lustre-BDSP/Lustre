@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Exp	-	Dpr.Battle.Logic.patch_Exp
+entry_skip	Dpr.Battle.Logic.Exp::getexp_calc_adjust_level(UInt32,UInt16,UInt16)	-	Dpr.Battle.Logic.patch_Exp::getexp_calc_adjust_level__h0_39

@@ -1,0 +1,2 @@
+type	PiaPluginTransport	-	patch_PiaPluginTransport
+replace	PiaPluginTransport::GetTransportAnalysisDataNative2(IntPtr)	-	patch_PiaPluginTransport::GetTransportAnalysisDataNative2__replace_781

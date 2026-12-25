@@ -1,0 +1,2 @@
+wrap_call	Pml.Personal.PersonalSystem::GetMonsName(MonsNo)	GetNameMessage#0/1	Pml.Personal.patch_PersonalSystem_m174::Name__m174	^monsNo
+wrap_call	Pml.Personal.PersonalSystem::GetMonsName(MonsNo,MsgLangId)	GetNameMessage#0/1	Pml.Personal.patch_PersonalSystem_m174::LanguageName__m174	^monsNo

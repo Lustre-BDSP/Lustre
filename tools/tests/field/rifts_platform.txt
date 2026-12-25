@@ -1,0 +1,115 @@
+# save: after_05_starter.bin
+# the platform of a visit: edges, the old door, partner, touching from every side, twice into one tear. The sky behind a tear with the place where it was opened in it, from three places
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+givepoke 448 100 0
+partyswap 1 2
+warp R208
+waitzone R208 120
+waitidle 120
+rift item 1
+partner 1
+wait 2
+rift here 984 0 3 open
+wait 1.5
+stick L 0 1 0.08
+wait 0.3
+tp 439 721
+wait 1
+rift note
+press A
+wait 4.5
+press A
+wait 1.5
+waitzone D10R0902 60
+waitidle 60
+wait 5
+assert rift allowed 1
+assert rift partner 1
+shot tour_partner
+tp 12 22
+wait 0.3
+stick L 0 -1 1.2
+wait 0.3
+assert zone D10R0902
+tp 14 23
+wait 0.3
+stick L 0 -1 1.2
+wait 0.3
+assert zone D10R0902
+tp 16 23
+wait 0.3
+stick L 0 -1 1.2
+wait 0.3
+assert zone D10R0902
+tp 19 20
+wait 0.3
+stick L 0 -1 1.2
+wait 0.3
+assert zone D10R0902
+where
+shot tour_south
+tp 7 15
+wait 0.3
+stick L -1 0 1.5
+wait 0.3
+assert zone D10R0902
+where
+shot tour_west
+tp 25 15
+wait 0.3
+stick L 1 0 1.5
+wait 0.3
+assert zone D10R0902
+where
+shot tour_east
+tp 12 6
+wait 0.3
+stick L 0 1 1.5
+wait 0.3
+assert zone D10R0902
+where
+shot tour_north
+assert rift over 0
+tp 19 20
+wait 0.3
+stick L 0 -1 0.1
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Yes timeout=12
+wait 0.6
+press A
+waitzone R208 60
+waitidle 60
+wait 3
+assert rift allowed 0
+assert rift partner 1
+rift same
+tp 439 721
+wait 0.3
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+wait 1.5
+waitzone D10R0902 60
+waitidle 60
+wait 5
+assert rift model 1
+assert rift species 984
+shot tour_again
+tp 16 6
+wait 0.5
+stick L 0 -1 1.5
+waitbattle 40
+quit

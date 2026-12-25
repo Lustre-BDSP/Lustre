@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Mathe	-	Dpr.Battle.View.patch_Mathe
+exit	Dpr.Battle.View.Mathe::FrameToSecond(Int32&)	all	Dpr.Battle.View.patch_Mathe::FrameToSecond__h0_64

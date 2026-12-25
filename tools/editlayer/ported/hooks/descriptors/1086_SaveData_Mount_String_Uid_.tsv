@@ -1,0 +1,2 @@
+type	nn.fs.SaveData	-	nn.fs.patch_SaveData
+replace	nn.fs.SaveData::Mount(String,Uid)	-	nn.fs.patch_SaveData::Mount__replace_1086

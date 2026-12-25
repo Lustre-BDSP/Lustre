@@ -1,0 +1,41 @@
+# save: after_05_starter.bin
+# Cud Chew: Farigiraf eats its Berry again at the end of the next turn, once.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 981 100 0
+partyswap 1 2
+setability 1 291
+holditem 1 155
+setmoves 1 150
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 33
+waitbattle 60
+mega ready
+mega set 0 981 hp 40%
+mega foe 33
+mega turn 150
+assert mega item 0 981 0
+assert probe gen9ab_cudchew 0 0
+mega foe 150
+mega mark
+mega turn 150 pick=1
+ff 1
+waittext Cud Chew timeout=60
+shotin 0.2 cudchew 8 0.25
+ff 4
+mega ready
+assert probe gen9ab_cudchew 1 1
+assert mega lost 0 981 -9 -1
+mega turn 150
+mega turn 150
+assert probe gen9ab_cudchew 1 1
+quit

@@ -1,0 +1,2 @@
+# replaces ported 0032_BattleCounter__ctor__
+wrap_call	Dpr.Battle.Logic.BattleCounter::.ctor()	Initialize#0/1	Dpr.Battle.Logic.patch_BattleCounter_m060::Ctor__m060

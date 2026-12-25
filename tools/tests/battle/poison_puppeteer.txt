@@ -1,0 +1,37 @@
+# save: after_05_starter.bin
+# Poison Puppeteer: what Pecharunt badly poisons is confused too. Telekinesis, which nobody can learn, fails without an error.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 1025 100 0
+partyswap 1 2
+setability 1 310
+setmoves 1 92
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega seed 3
+mega turn 477 pick=1
+waittext But it failed timeout=60
+mega ready
+assert mega sick 1 202 6 no
+mega set 0 1025 ability 310
+mega turn 92 pick=1
+ff 1
+waittext Poison Puppeteer timeout=60
+shotin 0.2 puppeteer 6 0.25
+ff 4
+mega ready
+assert mega sick 1 202 5 yes
+assert mega sick 1 202 6 yes
+assert probe gen9ab_poisonpuppeteer 1 1
+quit

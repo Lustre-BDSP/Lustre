@@ -1,0 +1,2 @@
+type	Dpr.UI.Townmap	-	Dpr.UI.patch_Townmap
+entry	Dpr.UI.Townmap::OnUpdate(Single,UIInputController)	-	Dpr.UI.patch_Townmap::OnUpdate__h0_286

@@ -1,0 +1,2 @@
+condition	UgMainProc::CreatePoke(PokemonParam,Vector3)	!GetUgPokeData#0/1	Ug.patch_UgMainProc_m113::Egg__m113
+wrap_call	UgMainProc::CreatePoke(PokemonParam,Vector3)@lambda#0/1:1	GetPokemonCatalog#0/1	Ug.patch_UgMainProc_m113::Catalog__m113	&param

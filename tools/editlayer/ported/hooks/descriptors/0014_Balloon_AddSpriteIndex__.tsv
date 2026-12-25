@@ -1,0 +1,2 @@
+type	Balloon	-	patch_Balloon
+wrap_call	Balloon::AddSpriteIndex()	GetSprite#0/1$SpriteAtlas/1	patch_Balloon::AddSpriteIndex__h0_14

@@ -1,0 +1,2 @@
+type	Dpr.SubContents.ColiseumPlayerMove	-	Dpr.SubContents.patch_ColiseumPlayerMove
+wrap_call	Dpr.SubContents.ColiseumPlayerMove::UpdateLeave(Single)	Lerp#0/1$Vector3/3~dom=Clamp01:Mathf/1	Dpr.SubContents.patch_ColiseumPlayerMove::UpdateLeave__h0_207

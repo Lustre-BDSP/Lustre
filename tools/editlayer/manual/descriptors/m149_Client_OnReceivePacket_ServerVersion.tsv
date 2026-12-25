@@ -1,0 +1,1 @@
+entry_skip	Dpr.Battle.Logic.Net.Client::OnReceivePacket_ServerVersion(ServerVersion&,Int32)	-	Dpr.Battle.Logic.Net.patch_Client_m149::Refuse__m149

@@ -1,0 +1,5 @@
+store_value	EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)	=useCancel#0/1	patch_EvolveDemoTools_m093::DoEvolve__m093_cancel
+after_call	EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)@lambda#0/1:1	AddPokemonHistory#0/1	patch_EvolveDemoTools_m093::DoEvolve__m093_tell	&poke
+wrap_call	EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)	CanEvolveByTrade#0/1	patch_EvolveDemoTools_m168::Trade__m168	^param
+wrap_call	EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)	CanEvolveByItem#0/1	patch_EvolveDemoTools_m168::Item__m168	^param
+wrap_call	EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)	CanEvolve#0/1	patch_EvolveDemoTools_m168::Level__m168	^param

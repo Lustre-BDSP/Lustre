@@ -1,0 +1,25 @@
+<!-- The in-player converter (Assets/Scripts/_Ours/Player/Converter) built outside Unity for fast checks: C# 9 as the player's
+     scripts. net10.0, not netstandard2.1: ScriptTrees compiles against the generator's AsmResolver build (net10.0), as
+     Lustre.Player does in the CoreCLR player. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../../Assets/Scripts/_Ours/Player/Converter/**/*.cs" />
+    <!-- ClipUpgrade reads its options through PcPlatform.PcEnvironment. -->
+    <Compile Include="../../../Assets/Scripts/_Ours/Player/PcPlatform/PcEnvironment.cs" />
+    <Reference Include="SharpCompress"><HintPath>../../../Assets/Plugins/SharpCompress/SharpCompress.dll</HintPath></Reference>
+    <!-- ScriptTrees reads the generated assemblies with AsmResolver: the generator stage's copy (setup stage `generator`,
+         not in the repository), so run that stage before building this project. -->
+    <Reference Include="AsmResolver"><HintPath>../../../Assets/Plugins/Cpp2IL/AsmResolver.dll</HintPath></Reference>
+    <Reference Include="AsmResolver.DotNet"><HintPath>../../../Assets/Plugins/Cpp2IL/AsmResolver.DotNet.dll</HintPath></Reference>
+    <Reference Include="AsmResolver.PE"><HintPath>../../../Assets/Plugins/Cpp2IL/AsmResolver.PE.dll</HintPath></Reference>
+    <Reference Include="AsmResolver.PE.File"><HintPath>../../../Assets/Plugins/Cpp2IL/AsmResolver.PE.File.dll</HintPath></Reference>
+  </ItemGroup>
+</Project>

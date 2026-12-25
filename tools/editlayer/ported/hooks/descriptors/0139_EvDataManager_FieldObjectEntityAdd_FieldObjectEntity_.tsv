@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+after_call	Dpr.EvScript.EvDataManager::FieldObjectEntityAdd(FieldObjectEntity)	=FieldObjectIndex#0/1	Dpr.EvScript.patch_EvDataManager::FieldObjectEntityAdd__h0_139

@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <!-- Lustre's icon, drawn by hand for 16 pixels. -->
+  <path fill="#f3d3d9" d="M8 0 L10 4 L12.4 6.6 C13.4 7.8 13.5 9 13.5 10 A5.5 5.5 0 0 1 2.5 10 C2.5 9 2.6 7.8 3.6 6.6 L6 4 Z"/>
+  <path fill="#b9d5ee" d="M8 0 L6 4 L3.6 6.6 L2.8 8.2 L8 11.5 Z"/>
+  <path fill="#23415f" d="M8 0 L10 4 L12.4 6.6 L13.2 8.2 L8 11.5 Z"/>
+  <path fill="#6c7887" d="M5.5 14.9 Q11.4 14 13.5 9 V10 A5.5 5.5 0 0 1 5.5 14.9 Z"/>
+</svg>

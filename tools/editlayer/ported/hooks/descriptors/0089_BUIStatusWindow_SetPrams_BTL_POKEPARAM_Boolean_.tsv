@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.UI.BUIStatusWindow	-	Dpr.Battle.View.UI.patch_BUIStatusWindow
+after_call	Dpr.Battle.View.UI.BUIStatusWindow::SetPrams(BTL_POKEPARAM,Boolean)	set_text#0/1	Dpr.Battle.View.UI.patch_BUIStatusWindow::SetPrams__h0_89

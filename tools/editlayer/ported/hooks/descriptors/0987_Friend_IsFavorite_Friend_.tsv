@@ -1,0 +1,2 @@
+type	nn.friends.Friend	-	nn.friends.patch_Friend
+replace	nn.friends.Friend::IsFavorite(Friend)	-	nn.friends.patch_Friend::IsFavorite__replace_987

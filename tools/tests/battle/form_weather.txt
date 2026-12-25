@@ -1,0 +1,53 @@
+# save: after_05_starter.bin
+# Forecast and Flower Gift: Castform and Cherrim follow the weather, and lose the form with it.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 351 80 0
+partyswap 1 2
+givepoke 421 80 0
+partyswap 2 3
+setmoves 1 150 241 240 258
+setmoves 2 150 241 240 258
+setability 1 59
+setability 2 122
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 202 100
+enemymoves 150
+enemypoke 202 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot weather_0
+ff 4
+mega turn 241 150
+assert mega form 0 351 1
+assert mega form 0 421 1
+ff 1
+wait 1
+shot weather_sun
+ff 4
+mega turn 240 150
+assert mega form 0 351 2
+assert mega form 0 421 0
+ff 1
+wait 1
+shot weather_rain
+ff 4
+mega turn 258 150
+assert mega form 0 351 3
+ff 1
+wait 1
+shot weather_hail
+ff 4
+assert mega nolines 0
+quit

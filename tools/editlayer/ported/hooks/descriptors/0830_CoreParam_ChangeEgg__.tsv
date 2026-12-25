@@ -1,0 +1,2 @@
+type	Pml.PokePara.CoreParam	-	Pml.PokePara.patch_CoreParam
+wrap_call	Pml.PokePara.CoreParam::ChangeEgg()	GetMonsName#0/1$PersonalSystem/2~dom=GetLangId:CoreParam/0	Pml.PokePara.patch_CoreParam::ChangeEgg__h0_830

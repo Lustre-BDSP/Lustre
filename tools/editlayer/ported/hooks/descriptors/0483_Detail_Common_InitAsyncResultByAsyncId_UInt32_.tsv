@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::InitAsyncResultByAsyncId(UInt32)	-	NexPlugin.patch_Detail_Common::InitAsyncResultByAsyncId__replace_483

@@ -1,0 +1,2 @@
+type	Dpr.UI.SettingWindow	-	Dpr.UI.patch_SettingWindow
+entry_skip	Dpr.UI.SettingWindow::OnMenuItemValueChaged(SettingMenuItem)	-	Dpr.UI.patch_SettingWindow::OnMenuItemValueChaged__h0_268

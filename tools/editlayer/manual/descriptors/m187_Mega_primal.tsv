@@ -1,0 +1,5 @@
+exit	Dpr.Battle.Logic.Handler.Item::handler_Aiironotama_Shinka(EventHandlerArgs&,Byte)	all	Dpr.Battle.Logic.Handler.patch_Item_m187::BlueOrb__m187
+exit	Dpr.Battle.Logic.Handler.Item::handler_Beniironotama_Shinka(EventHandlerArgs&,Byte)	all	Dpr.Battle.Logic.Handler.patch_Item_m187::RedOrb__m187
+entry_skip	Dpr.Battle.Logic.Handler.Tokusei::handler_Amefurasi(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.Handler.patch_Tokusei_m187::Drizzle__m187
+entry_skip	Dpr.Battle.Logic.Handler.Tokusei::handler_Hideri(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.Handler.patch_Tokusei_m187::Drought__m187
+entry_skip	Dpr.Battle.View.Systems.BattleWeatherSystem::Request(BtlWeather,Action`2)	-	Dpr.Battle.View.Systems.patch_BattleWeatherSystem_m187::Request__m187

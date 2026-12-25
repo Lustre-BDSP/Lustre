@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::GetRttNative(UInt64)	-	patch_PiaPlugin::GetRttNative__replace_690

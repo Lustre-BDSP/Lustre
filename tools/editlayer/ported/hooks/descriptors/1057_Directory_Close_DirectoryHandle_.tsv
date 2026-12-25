@@ -1,0 +1,2 @@
+type	nn.fs.Directory	-	nn.fs.patch_Directory
+replace	nn.fs.Directory::Close(DirectoryHandle)	-	nn.fs.patch_Directory::Close__replace_1057

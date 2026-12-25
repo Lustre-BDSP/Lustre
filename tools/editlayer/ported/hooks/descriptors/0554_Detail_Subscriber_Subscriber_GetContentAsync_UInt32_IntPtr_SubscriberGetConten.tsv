@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Subscriber	-	NexPlugin.patch_Detail_Subscriber
+replace	NexPlugin.Detail.Subscriber::Subscriber_GetContentAsync(UInt32,IntPtr,SubscriberGetContentParamInt&,Int32)	-	NexPlugin.patch_Detail_Subscriber::Subscriber_GetContentAsync__replace_554

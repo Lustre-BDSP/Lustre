@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetConstantIdListNative(IntPtr&,Int32&)	-	patch_PiaPluginSession::GetConstantIdListNative__replace_749

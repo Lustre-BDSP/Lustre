@@ -1,0 +1,2 @@
+type	nn.friends.Friend	-	nn.friends.patch_Friend
+replace	nn.friends.Friend::GetAccountId(Friend)	-	nn.friends.patch_Friend::GetAccountId__replace_983

@@ -1,0 +1,2 @@
+# replaces ported 0156_WalkingCollisionModelBase_UpdateCollisionCount__
+store_value	Dpr.Field.Walking.WalkingCollisionModelBase::UpdateCollisionCount()	=CollidedCount#0/1	Dpr.Field.Walking.patch_WalkingCollisionModelBase_m083::UpdateCollisionCount__m083

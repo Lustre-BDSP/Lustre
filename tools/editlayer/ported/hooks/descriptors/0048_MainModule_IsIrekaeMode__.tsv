@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.MainModule	-	Dpr.Battle.Logic.patch_MainModule
+exit	Dpr.Battle.Logic.MainModule::IsIrekaeMode()	all	Dpr.Battle.Logic.patch_MainModule::IsIrekaeMode__h0_48

@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::StopWatermarkNative()	-	patch_PiaPlugin::StopWatermarkNative__replace_688

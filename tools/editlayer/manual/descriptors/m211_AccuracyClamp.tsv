@@ -1,0 +1,1 @@
+replace	Dpr.Battle.Logic.calc::HitPer(Byte,Byte)	-	Dpr.Battle.Logic.patch_calc_m211::HitPer__m211

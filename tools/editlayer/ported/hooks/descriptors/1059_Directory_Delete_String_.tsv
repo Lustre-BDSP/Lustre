@@ -1,0 +1,2 @@
+type	nn.fs.Directory	-	nn.fs.patch_Directory
+replace	nn.fs.Directory::Delete(String)	-	nn.fs.patch_Directory::Delete__replace_1059

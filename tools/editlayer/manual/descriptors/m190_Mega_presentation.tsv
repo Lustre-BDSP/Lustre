@@ -1,0 +1,2 @@
+entry_skip	Dpr.Battle.View.Systems.BattleViewSystem::CMD_ChangeForm_Start(BtlvPos)	-	Dpr.Battle.View.Systems.patch_BattleViewSystem_m190::Start__m190
+entry_skip	Dpr.Battle.View.Systems.BattleViewSystem::CMD_ChangeForm_Wait()	-	Dpr.Battle.View.Systems.patch_BattleViewSystem_m190::Wait__m190

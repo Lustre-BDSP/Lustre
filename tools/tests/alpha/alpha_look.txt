@@ -1,0 +1,114 @@
+# save: after_05_starter.bin
+# Every kind of eyes: painted on the skin (25, 129), a layer under the sheet (448, 95, 130), imported rigs (700 sheet, 887, 936, 570, 658), and a
+# species without separate eyes (41: only bigger). Then a caught one as a follower: big, its own eyes.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption roaming 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 25 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_25
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 129 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_129
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 448 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_448
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 95 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_95
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 700 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_700
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 887 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_887
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 936 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_936
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 570 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_570
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 41 0 near=3 still
+wait 5
+alpha list
+viewcam 0.9 1.3 2.2 1
+wait 0.5
+shot al_look_41
+viewcam off
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+givepoke 448 60 0
+partyswap 1 last
+alpha make 1
+partner 0
+wait 5
+assert alpha eyes none
+shot al_follow_448
+assert alpha follower big
+quit

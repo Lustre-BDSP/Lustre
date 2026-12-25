@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::Initialize()	-	nn.account.patch_Account::Initialize__replace_915

@@ -1,0 +1,2 @@
+condition	Dpr.Field.Walking.FieldWalkingManager::NPCToPartner()	get_entity#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m112::Controller__m112
+before_call_skip	Dpr.Field.Walking.FieldWalkingManager::NPCToPartner()	remove_OnSceneInitEvent#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m112::Remove__m112

@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.SmartDeviceVoiceChat	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat
+replace	NexPlugin.Detail.SmartDeviceVoiceChat::SmartDeviceVoiceChat_LeaveRoom(SmartDeviceVoiceChatLeaveRoomParamInt&)	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat::SmartDeviceVoiceChat_LeaveRoom__replace_552

@@ -1,0 +1,2 @@
+type	SwitchNotification	-	patch_SwitchNotification
+replace	SwitchNotification::OnMessage_PerformanceModeChanged()	-	patch_SwitchNotification::OnMessage_PerformanceModeChanged__replace_868

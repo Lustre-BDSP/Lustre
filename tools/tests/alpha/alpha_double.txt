@@ -1,0 +1,32 @@
+# save: after_05_starter.bin
+# The two largest kinds as the player's own Alphas in a double battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+givepoke 321 60 0
+givepoke 130 60 0
+partyswap 1 2
+partyswap 2 3
+alpha make 1
+alpha make 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+trainerbattle GINGAM_01 GINGAM_02
+waitbattle 60
+mega ready
+alpha list
+assert alpha eyes none
+wait 1
+shot al_double_0
+wait 4
+shot al_double_1
+wait 4
+shot al_double_2
+quit

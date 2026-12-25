@@ -1,0 +1,2 @@
+type	nn.hid.Npad	-	nn.hid.patch_Npad
+replace	nn.hid.Npad::BindStyleSetUpdateEvent(NpadId)	-	nn.hid.patch_Npad::BindStyleSetUpdateEvent__replace_1105

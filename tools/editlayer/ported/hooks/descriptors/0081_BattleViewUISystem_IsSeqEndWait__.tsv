@@ -1,0 +1,3 @@
+type	Dpr.Battle.View.Systems.BattleViewUISystem	-	Dpr.Battle.View.Systems.patch_BattleViewUISystem
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::IsSeqEndWait()	=SeqEndWaitSafetyCount#0/3	Dpr.Battle.View.Systems.patch_BattleViewUISystem::IsSeqEndWait__h0_81
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::IsSeqEndWait()	=SeqEndWaitSafetyCount#1/3	Dpr.Battle.View.Systems.patch_BattleViewUISystem::IsSeqEndWait__h1_81

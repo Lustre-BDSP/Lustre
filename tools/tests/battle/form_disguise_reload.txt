@@ -1,0 +1,15 @@
+# save: after_form_disguise.bin
+# The save form_disguise wrote after a battle with the busted form: the party's Mimikyu has its disguise.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+assert partyform 1 0
+assert mega nolines 0
+quit

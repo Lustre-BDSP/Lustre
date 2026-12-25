@@ -1,0 +1,2 @@
+type	Dpr.UI.BattleMatchingSelectPokemon	-	Dpr.UI.patch_BattleMatchingSelectPokemon
+before_call	Dpr.UI.BattleMatchingSelectPokemon::ChangeState(State)	=_ready#0/1	Dpr.UI.patch_BattleMatchingSelectPokemon::ChangeState__h0_214

@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+entry_skip	Dpr.Field.FieldEncount::MapEncountCheck(UInt32,Int32,Boolean)	-	Dpr.Field.patch_FieldEncount::MapEncountCheck__h0_143

@@ -1,0 +1,3 @@
+type	Dpr.Battle.View.Systems.BattleViewUISystem	-	Dpr.Battle.View.Systems.patch_BattleViewUISystem
+condition	Dpr.Battle.View.Systems.BattleViewUISystem::Wait()	!=seqDotDispWaitTime#0/1	Dpr.Battle.View.Systems.patch_BattleViewUISystem::Wait__h0_82
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::Wait()	=seqDotDispWaitTime#0/2	Dpr.Battle.View.Systems.patch_BattleViewUISystem::Wait__h1_82

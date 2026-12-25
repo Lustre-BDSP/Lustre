@@ -1,0 +1,2 @@
+type	nn.oe.HealthWarningForRegionChina	-	nn.oe.patch_HealthWarningForRegionChina
+replace	nn.oe.HealthWarningForRegionChina::IsDisappeared()	-	nn.oe.patch_HealthWarningForRegionChina::IsDisappeared__replace_1251

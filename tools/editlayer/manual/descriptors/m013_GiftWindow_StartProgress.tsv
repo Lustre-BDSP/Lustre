@@ -1,0 +1,4 @@
+type	Dpr.UI.GiftWindow	-	Dpr.UI.patch_GiftWindow
+store_value	Dpr.UI.GiftWindow::StartProgress(Int32)@MoveNext	=&i#0/3	Dpr.UI.patch_GiftWindow::StartProgress__m013_0	&i
+store_value	Dpr.UI.GiftWindow::StartProgress(Int32)@MoveNext	=&i#1/3	Dpr.UI.patch_GiftWindow::StartProgress__m013_1	&i
+store_value	Dpr.UI.GiftWindow::StartProgress(Int32)@MoveNext	=&i#2/3	Dpr.UI.patch_GiftWindow::StartProgress__m013_2	&i

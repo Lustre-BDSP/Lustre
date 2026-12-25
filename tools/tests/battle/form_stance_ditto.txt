@@ -1,0 +1,33 @@
+# save: after_05_starter.bin
+# A Ditto that turned into Aegislash attacks and stays in the form it copied; the real one changes. Disguise is not given to one that turned into Mimikyu.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 681 80 0
+partyswap 1 2
+setmoves 1 588 533 14 150
+trainerbattle GINGAM_01
+enemypoke 132 100
+enemymoves 144
+enemysolo
+waitbattle 60
+mega ready
+mega set 0 681 hp 100%
+mega turn 14
+assert mega type 1 132 8 7
+mega foe 533
+mega turn 588
+assert mega form 1 132 0
+assert mega form 0 681 0
+mega turn 533
+assert mega form 0 681 1
+assert mega form 1 132 0
+assert mega nolines 0
+quit

@@ -1,0 +1,62 @@
+# save: after_05_starter.bin
+# Shields Down: the shell above half the HP, the core of the same colour at half or less. The shell takes no poison and no drowsiness, the core does.
+# Rest works for the core only. Two colours, one of them shiny.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 774 80 2 m shiny
+partyswap 1 2
+setmoves 1 150 156
+trainerbattle GINGAM_01
+enemypoke 774 80 0 5
+enemymoves 92
+enemysolo
+waitbattle 60
+mega ready
+mega seed 5
+ff 1
+wait 1
+shot shields_0
+ff 4
+mega turn 150
+assert mega form 0 774 2
+assert mega sick 0 774 5 no
+mega foe 281
+mega turn 150
+assert mega sick 0 774 14 no
+assert probe form_shields_guard 2
+mega foe 150
+mega set 0 774 hp 90%
+mega turn 156
+assert mega sick 0 774 2 no
+mega set 0 774 hp 50%
+mega set 1 774 hp 40%
+ff 1
+mega turn 150 pick=1
+shotin 1 shields_change 14 1
+ff 4
+mega ready
+assert mega form 0 774 9
+assert mega form 1 774 12
+assert mega stat 0 774 agility 170 240
+ff 1
+wait 1
+shot shields_1
+ff 4
+mega foe 281
+mega turn 150
+assert mega sick 0 774 14 yes
+mega set 0 774 hp 100%
+mega foe 150
+mega turn 150
+assert mega form 0 774 2
+assert mega form 1 774 12
+assert mega nolines 0
+quit

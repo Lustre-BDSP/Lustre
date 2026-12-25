@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensor	-	nn.hid.patch_SixAxisSensor
+replace	nn.hid.SixAxisSensor::Stop(SixAxisSensorHandle)	-	nn.hid.patch_SixAxisSensor::Stop__replace_1150

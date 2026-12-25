@@ -1,0 +1,29 @@
+# save: after_05_starter.bin
+# The marked Pokemon is in the air (Fly) at the turn end: it still loses HP, but no scene and never the full attack plays.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 934 80 0
+partyswap 1 2
+setmoves 1 864
+wildbattle 143 60
+enemymoves 19
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+wait 2
+press A
+wait 24
+mega state
+assert probe sv_move_complete 1 1
+assert probe gen9_saltcure_damage 1 1
+assert probe saltcure_turn_complete 0 0
+assert probe move_turn_unavailable 1 1
+assert mega hurt 1 143 yes
+quit

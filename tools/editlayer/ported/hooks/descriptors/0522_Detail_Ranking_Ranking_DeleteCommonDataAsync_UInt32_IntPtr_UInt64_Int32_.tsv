@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_DeleteCommonDataAsync(UInt32,IntPtr,UInt64,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_DeleteCommonDataAsync__replace_522

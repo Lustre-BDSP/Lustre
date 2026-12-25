@@ -1,0 +1,2 @@
+type	PiaPluginTransport.TransportAnalysisData	-	patch_PiaPluginTransport_TransportAnalysisData
+replace	PiaPluginTransport.TransportAnalysisData::PrintNative(IntPtr,Boolean,Boolean)	-	patch_PiaPluginTransport_TransportAnalysisData::PrintNative__replace_782

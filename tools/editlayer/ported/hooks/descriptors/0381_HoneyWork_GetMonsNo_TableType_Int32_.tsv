@@ -1,0 +1,2 @@
+type	HoneyWork	-	patch_HoneyWork
+entry_skip	HoneyWork::GetMonsNo(TableType,Int32)	-	patch_HoneyWork::GetMonsNo__h0_381

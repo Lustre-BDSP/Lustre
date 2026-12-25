@@ -1,0 +1,20 @@
+# save: after_05_starter.bin
+# The test commands themselves: ruletweak off puts back what was there first, also after two changes or on a species that is off;
+# finite waits for its answer (the quit right after it).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert ruletweak power 33 40
+ruletweak power 33 10
+ruletweak power 33 20
+assert ruletweak power 33 20
+ruletweak drop 1
+ruletweak drop 1
+assert ruletweak valid 1 0
+ruletweak off
+assert ruletweak power 33 40
+assert ruletweak valid 1 1
+finite
+quit

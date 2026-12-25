@@ -1,0 +1,98 @@
+# save: after_05_starter.bin
+# Form changes in battle, an ordinary Pokemon and then the same one as an Alpha: the Alpha is as much bigger after the change as before.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+config BattleRule 1
+givepoke 681 80 0
+partyswap 1 last
+setmoves 1 533 14 425
+wildbattle 92 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alf_681_0
+mega turn 533 pick=1
+mega ready
+assert mega form 0 681 1
+wait 1
+bodies
+shot alf_681_1
+alpha list
+assert alpha eyes none
+mega turn 425 pick=1
+advance 90
+waitfield 120
+waitidle 120
+alpha make 1
+setmoves 1 533 14 425
+wildbattle 92 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alf_681_alpha_0
+mega turn 533 pick=1
+mega ready
+assert mega form 0 681 1
+wait 1
+bodies
+shot alf_681_alpha_1
+alpha list
+assert alpha eyes none
+mega turn 425 pick=1
+advance 90
+waitfield 120
+waitidle 120
+givepoke 778 80 0
+partyswap 1 last
+setmoves 1 150 63
+wildbattle 129 5
+enemymoves 55
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alf_778_0
+mega turn 150 pick=1
+mega ready
+assert mega form 0 778 1
+wait 1
+bodies
+shot alf_778_1
+alpha list
+assert alpha eyes none
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+alpha make 1
+setmoves 1 150 63
+wildbattle 129 5
+enemymoves 55
+waitbattle 60
+mega ready
+wait 1
+bodies
+shot alf_778_alpha_0
+mega turn 150 pick=1
+mega ready
+assert mega form 0 778 1
+wait 1
+bodies
+shot alf_778_alpha_1
+alpha list
+assert alpha eyes none
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

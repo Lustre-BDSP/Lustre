@@ -1,0 +1,2 @@
+type	Dpr.Movie.TitlePlayer	-	Dpr.Movie.patch_TitlePlayer
+replace	Dpr.Movie.TitlePlayer::EndMovie()	-	Dpr.Movie.patch_TitlePlayer::EndMovie__m025

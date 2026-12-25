@@ -1,0 +1,2 @@
+wrap_call	Dpr.EvScript.EvDataManager::ObjectTurn(Single,Single,Vector3&,FieldObjectEntity,Int32)	Lerp#0/1	Dpr.EvScript.patch_EvDataManager_m080::ObjectTurn__m080_lerp
+wrap_call	Dpr.EvScript.EvDataManager::ObjectTurn(Single,Single,Vector3&,FieldObjectEntity,Int32)	Play#1/3	Dpr.EvScript.patch_EvDataManager_m080::ObjectTurn__m080_walk	^myEntity

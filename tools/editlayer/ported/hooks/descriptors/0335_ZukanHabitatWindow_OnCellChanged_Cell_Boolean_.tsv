@@ -1,0 +1,2 @@
+type	Dpr.UI.ZukanHabitatWindow	-	Dpr.UI.patch_ZukanHabitatWindow
+store_value	Dpr.UI.ZukanHabitatWindow::OnCellChanged(Cell,Boolean)	=y#0/1	Dpr.UI.patch_ZukanHabitatWindow::OnCellChanged__h0_335	*ToCellIconPos#0/1$Townmap/1~dom=ToCellPos:Townmap/1

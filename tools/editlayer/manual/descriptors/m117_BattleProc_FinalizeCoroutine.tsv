@@ -1,0 +1,1 @@
+insert_yield	Dpr.Battle.Logic.BattleProc::FinalizeCoroutine()@MoveNext	set_valid#0/1	Dpr.Battle.Logic.patch_BattleProc_m117::Deliver__m117

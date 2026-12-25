@@ -1,0 +1,38 @@
+# save: after_05_starter.bin
+# This water's own table: a bite, an Alpha, caught; its mark stays, its eyes are its own. Then an ordinary one with the option off.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+gameoption cheat.catch 1
+giveitem 4 10
+givepoke 149 100 0
+partyswap 1 2
+warp R218
+waitzone R218 60
+wait 4
+alpha next
+alpha fish 3
+waitbattle 60
+assert alpha enemy yes
+mega ready
+shot al_fish_own
+press X
+advance 120
+waitfield 120
+assert party 3
+assert alpha party 3 yes
+partyswap 1 last
+partner 0
+wait 5
+assert alpha follower big
+assert alpha eyes none
+shot al_fish_follow
+gameoption alpha 0
+alpha fish 3
+waitbattle 60
+assert alpha enemy no
+quit

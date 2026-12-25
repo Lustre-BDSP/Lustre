@@ -1,0 +1,2 @@
+type	nn.hid.Vibration	-	nn.hid.patch_Vibration
+replace	nn.hid.Vibration::GetDeviceHandles(VibrationDeviceHandle[],Int32,NpadId,NpadStyle)	-	nn.hid.patch_Vibration::GetDeviceHandles__replace_1196

@@ -1,0 +1,2 @@
+type	EncountDataWork	-	patch_EncountDataWork
+check_divs	EncountDataWork::MovePoke_RandomZone(Int32)	all	patch_EncountDataWork::-

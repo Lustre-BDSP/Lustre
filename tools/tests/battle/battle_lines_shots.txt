@@ -1,0 +1,80 @@
+# save: after_05_starter.bin
+# Seven of ten battle lines (the others: battle_lines_shots_2) that BDSP has no text for, each on screen (pictures line_*.png; a layer of output 46).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega foe 150
+mega seed 3
+mega turn 753 pick=1
+ff 1
+waittext because of Octolock timeout=60
+shotin 0.2 line_octolock 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega turn 752 pick=1
+ff 1
+waittext teatime timeout=60
+shotin 0.2 line_teatime 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega turn 446
+mega set 1 202 hp 100%
+mega turn 756 pick=1
+ff 1
+waittext swapped the battle effects timeout=60
+shotin 0.2 line_court_change 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega turn 749 pick=1
+ff 1
+waittext weaker to fire timeout=60
+shotin 0.2 line_tar_shot 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega turn 748 pick=1
+ff 1
+waittext No Retreat! timeout=60
+shotin 0.2 line_no_retreat 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega turn 864 pick=1
+ff 1
+waittext being salt cured timeout=60
+shotin 0.2 line_salt_cure 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega enter 0 151 285
+mega turn 150 pick=1
+ff 1
+waittext Sword of Ruin weakened timeout=60
+shotin 0.2 line_sword_of_ruin 5 0.2
+wait 1.4
+ff 4
+mega ready
+assert mega nolines 0
+quit

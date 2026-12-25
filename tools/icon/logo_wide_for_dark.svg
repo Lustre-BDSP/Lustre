@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3010 1024">
+  <!-- Lustre's logo with the name, for a dark ground. The letters are outlines of Adwaita Sans (Inter), SIL Open Font License 1.1. -->
+  <defs>
+    <linearGradient id="stem" gradientUnits="userSpaceOnUse" x1="62" y1="50" x2="308" y2="728">
+      <stop offset="0" stop-color="#697584"/>
+      <stop offset=".22" stop-color="#b4bfca"/>
+      <stop offset=".38" stop-color="#808d9b"/>
+      <stop offset=".54" stop-color="#f3f7fa"/>
+      <stop offset=".68" stop-color="#98a5b3"/>
+      <stop offset="1" stop-color="#566271"/>
+    </linearGradient>
+    <linearGradient id="foot" gradientUnits="userSpaceOnUse" x1="135.8" y1="728" x2="875.6" y2="974">
+      <stop offset="0" stop-color="#75818f"/>
+      <stop offset=".2" stop-color="#9aa7b4"/>
+      <stop offset=".4" stop-color="#f3f7fa"/>
+      <stop offset=".56" stop-color="#a7b3bf"/>
+      <stop offset=".78" stop-color="#7d8a98"/>
+      <stop offset="1" stop-color="#566271"/>
+    </linearGradient>
+    <linearGradient id="shade" gradientUnits="userSpaceOnUse" x1="0" y1="580.4" x2="0" y2="728">
+      <stop offset="0" stop-color="#141c29" stop-opacity="0"/><stop offset="1" stop-color="#141c29" stop-opacity=".75"/>
+    </linearGradient>
+    <pattern id="brushed" patternUnits="userSpaceOnUse" width="9" height="1024">
+      <path d="M2 0 V1024" stroke="#ffffff" stroke-width="2" opacity=".2"/><path d="M6 0 V1024" stroke="#2b384b" stroke-width="2" opacity=".14"/>
+    </pattern>
+    <radialGradient id="pearl" gradientUnits="userSpaceOnUse" cx="512" cy="660" r="350" fx="420" fy="690">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#f8f1ee"/><stop offset=".62" stop-color="#dcd6df"/>
+      <stop offset=".88" stop-color="#a4acc0"/><stop offset="1" stop-color="#8790a8"/>
+    </radialGradient>
+    <clipPath id="ball"><circle cx="512" cy="660" r="350"/></clipPath>
+    <filter id="soft" filterUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><feGaussianBlur stdDeviation="31.5"/></filter>
+    <clipPath id="drop"><path d="M512 40 L640 262 L772 420 C830 490 852 560 852 636 A340 340 0 0 1 172 636 C172 560 194 490 252 420 L384 262 Z"/></clipPath>
+  </defs>
+  <path fill="url(#stem)" d="M62 50 L308 296 V974 L62 728 Z"/>
+  <path fill="url(#brushed)" d="M62 50 L308 296 V974 L62 728 Z"/>
+  <path fill="url(#shade)" d="M62 580.4 H308 V728 H62 Z"/>
+  <path fill="url(#foot)" d="M62 728 H728 L974 974 H308 Z"/>
+  <!-- the drop stands in the corner: its foot on the metal, its tip level with the cut of the stem -->
+  <g transform="translate(532 516) scale(.62) translate(-512 -636)">
+  <g clip-path="url(#drop)">
+    <rect x="150" y="400" width="724" height="600" fill="url(#pearl)"/>
+    <g filter="url(#soft)">
+      <path fill="#efb0bc" opacity=".9" d="M250 860 C480 960 760 860 860 600 C900 860 620 1010 420 980 Z"/>
+      <path fill="#bcd6ee" opacity=".9" d="M150 640 C180 820 260 900 380 960 L200 980 L120 800 Z"/>
+      <path fill="#ffffff" d="M230 640 C270 740 340 790 430 800 C340 850 230 780 230 640 Z"/>
+    </g>
+    <!-- the diamond: large crisp planes, light on the left, dark on the right, that end in one point -->
+    <path fill="#dcebf7" stroke="#dcebf7" d="M512 40 L384 262 L494 350 Z"/>
+    <path fill="#4a739e" stroke="#4a739e" d="M512 40 L494 350 L640 262 Z"/>
+    <path fill="#a3c4e2" stroke="#a3c4e2" d="M384 262 L252 420 L372 500 Z"/>
+    <path fill="#ffffff" stroke="#ffffff" d="M384 262 L372 500 L494 350 Z"/>
+    <path fill="#c6dcf0" stroke="#c6dcf0" d="M494 350 L372 500 L504 742 Z"/>
+    <path fill="#7ba0c5" stroke="#7ba0c5" d="M494 350 L504 742 L624 520 Z"/>
+    <path fill="#2f4f76" stroke="#2f4f76" d="M494 350 L624 520 L640 262 Z"/>
+    <path fill="#1b3553" stroke="#1b3553" d="M640 262 L624 520 L772 420 Z"/>
+    <path fill="#d3e5f4" stroke="#d3e5f4" d="M252 420 L130 520 L330 622 L372 500 Z"/>
+    <path fill="#f4faff" stroke="#f4faff" d="M372 500 L330 622 L504 742 Z"/>
+    <path fill="#4a739e" stroke="#4a739e" d="M624 520 L504 742 L690 628 Z"/>
+    <path fill="#2f4f76" stroke="#2f4f76" d="M624 520 L690 628 L900 520 L772 420 Z"/>
+  </g>
+  </g>
+  <g fill="#eef3f7">
+    <path d="M1197.5 767V297H1248.8V721.3H1477.3V767Z"/>
+    <path d="M1666.1 773.1Q1632.3 773.1 1604.4 758.4Q1576.5 743.6 1560 714.4Q1543.6 685.2 1543.6 642.2V433.9H1592V638.9Q1592 682.7 1614.1 705.6Q1636.2 728.6 1674.8 728.6Q1700.2 728.6 1720.9 718.3Q1741.6 708 1753.9 686.4Q1766.1 664.9 1766.1 631.8V433.9H1814.5V767H1767.2V686.9H1780.8Q1765.1 731.1 1735.4 752.1Q1705.6 773.1 1666.1 773.1Z"/>
+    <path d="M2019 774.1Q1983.2 774.1 1954.6 762.3Q1925.9 750.4 1908.4 726.7Q1890.8 702.9 1888.7 667.3H1936.6Q1939.3 698.5 1960.2 715.4Q1981 732.3 2017.9 732.3Q2054.4 732.3 2075.4 716.7Q2096.5 701.1 2096.5 677.1Q2096.5 657 2082 645.5Q2067.5 634 2043.4 628.5L1989.3 615.8Q1943.3 604.9 1919.8 582Q1896.2 559.1 1896.2 523.3Q1896.2 495 1911.3 473.2Q1926.5 451.4 1953.6 439.1Q1980.6 426.7 2016 426.7Q2050.6 426.7 2077.8 439.7Q2105 452.7 2120.9 476.6Q2136.9 500.5 2138 533.6H2090.7Q2089.9 504.7 2069.9 486.7Q2049.9 468.6 2016 468.6Q1983.5 468.6 1964.1 484.3Q1944.6 500 1944.6 523.3Q1944.6 543.3 1959.2 555.2Q1973.8 567.1 1999.4 573.2L2053.7 585.9Q2100.6 597 2122.9 618.7Q2145.2 640.4 2145.2 676Q2145.2 706.6 2128.8 728.6Q2112.4 750.7 2083.8 762.4Q2055.3 774.1 2019 774.1Z"/>
+    <path d="M2357.7 433.9V475.7H2182.8V433.9ZM2241.1 343.1H2289.5V688.6Q2289.5 708.6 2298 716.9Q2306.6 725.2 2327.7 725.2Q2334.8 725.2 2342.9 725.2Q2350.9 725.2 2357.7 725.2V767Q2349.8 767 2340.5 767Q2331.2 767 2323.3 767Q2282 767 2261.5 748.6Q2241.1 730.1 2241.1 693.5Z"/>
+    <path d="M2422.7 767V433.9H2469V487.6H2470.1Q2479.7 461.2 2500.8 445.2Q2521.9 429.3 2553.8 429.3Q2560.5 429.3 2565.9 429.8Q2571.4 430.4 2574.5 430.9V479.3Q2571.5 478.5 2563.5 477.3Q2555.5 476 2545.1 476Q2525.1 476 2508.2 485.3Q2491.3 494.5 2481.2 513.2Q2471.2 532 2471.2 560.7V767Z"/>
+    <path d="M2771.7 774.2Q2723.6 774.2 2689.3 751.9Q2654.9 729.5 2636.6 690.3Q2618.3 651.1 2618.3 601Q2618.3 550.3 2637.4 511Q2656.6 471.7 2690.5 449.2Q2724.5 426.7 2768.5 426.7Q2802.8 426.7 2830.5 439.3Q2858.2 451.9 2878 475.1Q2897.8 498.2 2908.3 530Q2918.9 561.7 2918.9 600V613.8H2643.9V572H2891.6L2871 586.3Q2871 551.1 2858.2 525Q2845.4 498.9 2822.4 484.5Q2799.3 470.2 2768.5 470.2Q2737.6 470.2 2714.7 484.7Q2691.7 499.3 2678.9 525.7Q2666.1 552.1 2666.1 587.8V607.6Q2666.1 643.5 2678.6 671.2Q2691.1 698.9 2714.8 714.5Q2738.4 730.2 2771.7 730.2Q2796 730.2 2815 722.3Q2833.9 714.4 2846.6 700.2Q2859.3 686 2864.7 667.3H2913.2Q2906.7 699.1 2886.7 723.2Q2866.8 747.3 2837.1 760.8Q2807.5 774.2 2771.7 774.2Z"/>
+  </g>
+</svg>

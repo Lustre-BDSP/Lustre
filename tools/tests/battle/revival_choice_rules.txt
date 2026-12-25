@@ -1,0 +1,80 @@
+# save: after_05_starter.bin
+# Revival Blessing: an answer the host refuses, a recording's old rule, and U-turn's own screen afterwards.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+givepoke 134 80 0
+givepoke 923 80 0
+partyswap 1 4
+setmoves 1 863 150 369
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega foe 150
+mega set 0 151 hp 0
+mega set 0 387 hp 0
+mega mark
+# the host knows the chosen one has not fainted: it takes the first fainted one
+mega turn 863 pick=1
+ff 1
+waittext Choose a Pok timeout=60
+mega hostset 0 151 hp 1
+wait 1
+press A
+wait 1.5
+press Down
+wait 1
+press A
+wait 1
+press A
+ff 4
+mega ready
+assert probe revival_fallback 1 1
+assert probe revival_chosen_3 1 1
+assert mega lost 0 387 -51 -47
+# a recording has no such stop: the first fainted one at once
+mega set 0 151 hp 0
+mega set 0 387 hp 0
+mega mark
+mega set 0 923 pp 863
+mega recplay 1
+mega turn 863
+mega recplay 0
+assert probe revival_asked 1 1
+assert mega lost 0 151 -51 -49
+assert mega lost 0 387 0 0
+# U-turn: the ordinary screen, a living Pokemon goes in, a fainted one is refused by the game's own line
+mega turn 369 pick=1
+ff 1
+wait 18
+assert probe revival_prompt 1 1
+pointat party 3
+wait 0.3
+click L
+wait 1
+pointat ctx 0
+wait 0.3
+click L
+wait 1.5
+assert text no energy left
+press A
+wait 1.5
+pointat party 2
+wait 0.3
+click L
+wait 1
+pointat ctx 0
+wait 0.3
+click L
+ff 4
+mega ready
+assert mega front 0 134
+quit

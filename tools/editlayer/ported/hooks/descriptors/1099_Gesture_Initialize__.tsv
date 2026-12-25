@@ -1,0 +1,2 @@
+type	nn.hid.Gesture	-	nn.hid.patch_Gesture
+replace	nn.hid.Gesture::Initialize()	-	nn.hid.patch_Gesture::Initialize__replace_1099

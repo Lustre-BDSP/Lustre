@@ -1,0 +1,4 @@
+entry_skip	Dpr.UI.ZukanCompareWindow::UpdateLoadModelRequest(Single)	-	Dpr.UI.patch_ZukanCompareWindow_m105::Skip__m105
+store_value	Dpr.UI.ZukanCompareWindow::UpdateLoadModelRequest(Single)	=loadModelCount#0/2	Dpr.UI.patch_ZukanCompareWindow_m105::Count__m105
+condition	Dpr.UI.ZukanCompareWindow::UpdateTrans(Single)	=loadModelCount#1/2	Dpr.UI.patch_ZukanCompareWindow_m105::Cond__m105
+store_value	Dpr.UI.ZukanCompareWindow::UpdateTrans(Single)	=loadModelCount#0/2	Dpr.UI.patch_ZukanCompareWindow_m105::Count__m105

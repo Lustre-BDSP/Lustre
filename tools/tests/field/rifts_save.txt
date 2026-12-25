@@ -1,0 +1,53 @@
+# save: after_05_starter.bin
+# a save made inside the distorted room: the flags its scripts write are not in it (the file goes to rifts_save_back)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+rift item 1
+warp R208
+waitzone R208 120
+waitidle 120
+assert flag 1301 0
+assert flag 1327 1
+assert flag 1661 0
+assert flag 1663 0
+assert flag 1691 0
+assert flag 1692 0
+assert sys 773 0
+assert sys 910 0
+rift here 646 0 3 open
+wait 2
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 3
+assert rift visit 1
+assert flag 1301 0
+assert flag 1327 1
+assert flag 1661 0
+assert flag 1663 0
+assert flag 1691 0
+assert flag 1692 0
+assert sys 773 0
+assert sys 910 0
+save 30
+assert probe rift_saved_outside 1
+assert rift visit 1
+assert zone D10R0902
+wait 2
+save 30
+wait 2
+quit

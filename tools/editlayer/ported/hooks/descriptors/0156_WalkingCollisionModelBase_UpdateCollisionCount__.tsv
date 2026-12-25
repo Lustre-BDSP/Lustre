@@ -1,0 +1,2 @@
+type	Dpr.Field.Walking.WalkingCollisionModelBase	-	Dpr.Field.Walking.patch_WalkingCollisionModelBase
+store_value	Dpr.Field.Walking.WalkingCollisionModelBase::UpdateCollisionCount()	set_CollidedCount#0/1	Dpr.Field.Walking.patch_WalkingCollisionModelBase::UpdateCollisionCount__h0_156

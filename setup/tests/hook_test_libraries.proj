@@ -1,0 +1,15 @@
+<!-- Puts AsmResolver, the version the player uses (THIRD_PARTY.md), into the NuGet cache for the hook tests:
+     dotnet restore setup/tests/hook_test_libraries.proj -->
+<Project>
+  <PropertyGroup>
+    <MSBuildProjectExtensionsPath>$([System.IO.Path]::GetTempPath())/lustre-hook-test-libraries/</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="AsmResolver.DotNet" Version="6.0.1" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+</Project>

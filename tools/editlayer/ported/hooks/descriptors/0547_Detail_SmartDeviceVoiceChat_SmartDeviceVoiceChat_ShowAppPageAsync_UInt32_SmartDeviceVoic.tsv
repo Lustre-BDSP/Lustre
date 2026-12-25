@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.SmartDeviceVoiceChat	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat
+replace	NexPlugin.Detail.SmartDeviceVoiceChat::SmartDeviceVoiceChat_ShowAppPageAsync(UInt32,SmartDeviceVoiceChatShowAppPageParamInt&)	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat::SmartDeviceVoiceChat_ShowAppPageAsync__replace_547

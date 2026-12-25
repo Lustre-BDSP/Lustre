@@ -1,0 +1,2 @@
+type	Dpr.UI.BadgeGetViewController	-	Dpr.UI.patch_BadgeGetViewController
+wrap_call	Dpr.UI.BadgeGetViewController::CreateRenderTexture(RawImage)	.ctor:RenderTexture#0/1	Dpr.UI.patch_BadgeGetViewController::CreateRenderTexture__h0_212	get_rect#0/1

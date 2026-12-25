@@ -1,0 +1,19 @@
+# save: spinda.bin
+# With the save spinda_own wrote (KEEP_SAVE=1, or copied to the runner's saves as spinda.bin): both keep their spots.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+wait 3
+spots 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+partner 2
+wait 5
+spots 3
+quit

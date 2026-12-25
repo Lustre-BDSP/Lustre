@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_UploadScoreAsync(UInt32,IntPtr,RankingScoreDataInt&,UInt64,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_UploadScoreAsync__replace_524

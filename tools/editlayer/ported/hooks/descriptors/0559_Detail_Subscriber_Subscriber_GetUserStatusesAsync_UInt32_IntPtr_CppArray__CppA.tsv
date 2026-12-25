@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Subscriber	-	NexPlugin.patch_Detail_Subscriber
+replace	NexPlugin.Detail.Subscriber::Subscriber_GetUserStatusesAsync(UInt32,IntPtr,CppArray&,CppArray&,Int32)	-	NexPlugin.patch_Detail_Subscriber::Subscriber_GetUserStatusesAsync__replace_559

@@ -1,0 +1,2 @@
+type	Dpr.SecretBase.StatueSelectWindow.NGMotionMono	-	Dpr.SecretBase.patch_StatueSelectWindow_NGMotionMono
+entry_skip	Dpr.SecretBase.StatueSelectWindow.NGMotionMono::Update()	-	Dpr.SecretBase.patch_StatueSelectWindow_NGMotionMono::Update__h0_198

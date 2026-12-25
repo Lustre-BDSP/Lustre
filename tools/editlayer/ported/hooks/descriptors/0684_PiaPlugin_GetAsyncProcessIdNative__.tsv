@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::GetAsyncProcessIdNative()	-	patch_PiaPlugin::GetAsyncProcessIdNative__replace_684

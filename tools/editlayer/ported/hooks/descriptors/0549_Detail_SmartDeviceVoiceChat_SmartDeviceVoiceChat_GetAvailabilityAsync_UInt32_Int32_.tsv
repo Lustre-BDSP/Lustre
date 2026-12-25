@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.SmartDeviceVoiceChat	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat
+replace	NexPlugin.Detail.SmartDeviceVoiceChat::SmartDeviceVoiceChat_GetAvailabilityAsync(UInt32,Int32)	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat::SmartDeviceVoiceChat_GetAvailabilityAsync__replace_549

@@ -1,0 +1,45 @@
+# save: after_05_starter.bin
+# Pikachu uses its primary Electric type and the native battle mesh.
+# Thunderbolt uses the stock battle command after activation.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.anim 1
+assert inuse mega.tera 0
+gameoption mega.tera 1
+assert inuse mega.tera 1
+givepoke 25 80 0
+partyswap 1 2
+setmoves 1 85
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+assert mega offered yes
+mega arm
+ff 1
+wait 6
+press A
+wait 48
+mega state
+assert probe tera_started 1 1
+assert probe tera_opening_wait 1 1
+assert probe tera_scene_change 1 1
+# Short ends with the shatter at tick 500, before the full scene roar at 746.
+assert probe tera_scene_roar 0 0
+assert probe tera_opening_done 1 1
+assert probe tera_scene_complete 1 1
+assert probe tera_blast_active 0 0
+assert probe tera_damage 1 100
+assert probe sv_move_complete 0 0
+assert mega teraused 0 yes
+assert mega used 0 no
+assert mega hurt 1 815 yes
+gameoption mega.tera 0
+assert inuse mega.tera 0
+quit

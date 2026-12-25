@@ -1,0 +1,2 @@
+type	Dpr.Demo.Demo_PoffinEat	-	Dpr.Demo.patch_Demo_PoffinEat
+store_value	Dpr.Demo.Demo_PoffinEat::Enter()@MoveNext	=&waitCount#1/2	Dpr.Demo.patch_Demo_PoffinEat::Enter__h0_105	&waitCount

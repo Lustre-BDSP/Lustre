@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+entry	Dpr.EvScript.EvDataManager::EvCmdKasekiCount()	-	Dpr.EvScript.patch_EvDataManager::EvCmdKasekiCount__h0_131

@@ -1,0 +1,3 @@
+type	Dpr.Battle.Logic.BTL_CLIENT	-	Dpr.Battle.Logic.patch_ZGesture_m193
+entry_skip	Dpr.Battle.Logic.BTL_CLIENT::scProc_ACT_WazaEffect(Int32&,Int32[])	-	Dpr.Battle.Logic.patch_ZGesture_m193::Wait__m193
+entry_skip	Dpr.Battle.Logic.BTL_CLIENT::scProc_ACT_EffectByPos(Int32&,Int32[])	-	Dpr.Battle.Logic.patch_ZGesture_m193::Opening__m193

@@ -1,0 +1,24 @@
+# save: after_05_starter.bin
+# No battle line without a text: the newer games' moves with a message of their own, two a turn (part 2 of 5).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 208 100 0
+partyswap 1 2
+setmoves 1 33
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemysolo
+enemymoves 33
+waitbattle 60
+mega ready
+mega walk list moves 507 510 511 513 516 518 519 520 521 553 554 561 564 566 569 575 576 578 579 582 587 588 593
+assert mega nolines 0
+quit

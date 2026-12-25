@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetOkText(KeyboardConfig&,String)	-	nn.swkbd.patch_Swkbd::SetOkText__replace_1265

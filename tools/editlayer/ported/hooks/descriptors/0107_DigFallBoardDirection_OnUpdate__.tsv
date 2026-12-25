@@ -1,0 +1,2 @@
+type	Dpr.DigFossil.DigFallBoardDirection	-	Dpr.DigFossil.patch_DigFallBoardDirection
+store_value	Dpr.DigFossil.DigFallBoardDirection::OnUpdate()	set_localPosition#0/1	Dpr.DigFossil.patch_DigFallBoardDirection::OnUpdate__h0_107

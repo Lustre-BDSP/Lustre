@@ -1,0 +1,24 @@
+# save: after_05_starter.bin
+# No battle line without a text: the newer games' held items with a message of their own, two a turn (part 2 of 2).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleAnim 1
+givepoke 208 100 0
+partyswap 1 2
+setmoves 1 33
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemysolo
+enemymoves 33
+waitbattle 60
+mega ready
+mega walk list items 562 563 564 639 640 644 648 649 650 686 687 688 715 846 879 880 881 882 883 884 1118 1119 1120 1121 1122 1123
+assert mega nolines 0
+quit

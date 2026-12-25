@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetSessionOpenStatusNative()	-	patch_PiaPluginSession::GetSessionOpenStatusNative__replace_759

@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleViewSystem	-	Dpr.Battle.View.Systems.patch_BattleViewSystem
+wrap_call	Dpr.Battle.View.Systems.BattleViewSystem::SeqComFunc_MoveSpecialPos(ITranslationObject,Int32,SEQ_DEF_SPPOS,Vector3,Boolean,Boolean)	get_targetFrameRate#0/1	Dpr.Battle.View.Systems.patch_BattleViewSystem::SeqComFunc_MoveSpecialPos__h0_75

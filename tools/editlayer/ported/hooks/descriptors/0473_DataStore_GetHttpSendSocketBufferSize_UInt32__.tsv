@@ -1,0 +1,2 @@
+type	NexPlugin.DataStore	-	NexPlugin.patch_DataStore
+replace	NexPlugin.DataStore::GetHttpSendSocketBufferSize(UInt32&)	-	NexPlugin.patch_DataStore::GetHttpSendSocketBufferSize__replace_473

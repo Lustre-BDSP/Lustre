@@ -1,0 +1,25 @@
+# save: after_05_starter.bin
+# The option: off by default, beside the visible wild Pokemon, on with a press; the multiplayer checks with the Alpha follower.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpselftest
+options
+wait 2
+optrow alpha
+wait 1
+assert optrow alpha 0 open
+press Right
+wait 1
+assert optrow alpha 1 open
+shot al_option
+press B
+wait 2
+press A
+wait 2
+press A
+wait 2
+assert inuse alpha 1
+quit

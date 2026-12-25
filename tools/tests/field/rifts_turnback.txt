@@ -1,0 +1,43 @@
+# save: after_05_starter.bin
+# Turnback Cave without the Paradox Pokemon (import output 54): every room has a full table of the game's own
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+wildtable D17R0101
+wildtable D17R0102
+wildtable D17R0103
+wildtable D17R0104
+wildtable D17R0105
+wildtable D17R0106
+wildtable D17R0107
+wildtable D17R0108
+wildtable D17R0109
+wildtable D17R0110
+wildtable D17R0111
+wildtable D17R0112
+wildtable D17R0113
+wildtable D17R0114
+wildtable D17R0115
+wildtable D17R0116
+wildtable D17R0117
+wildtable D17R0118
+wildtable D17R0119
+wildtable D17R0120
+wildtable D17R0121
+wildtable D17R0122
+wildtable D18
+warp D17R0102
+wait 8
+wildsim 400
+warp D17R0110
+wait 8
+wildsim 400
+warp D17R0118
+wait 8
+wildsim 400
+quit

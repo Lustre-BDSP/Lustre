@@ -1,0 +1,2 @@
+type	TairyouHasseiPokeManager	-	patch_TairyouHasseiPokeManager
+wrap_call	TairyouHasseiPokeManager::Loading()	Format#0/1$String/2~dom=TairyouHassei_MonsLv:ZoneWork/1	patch_TairyouHasseiPokeManager::Loading__h0_870

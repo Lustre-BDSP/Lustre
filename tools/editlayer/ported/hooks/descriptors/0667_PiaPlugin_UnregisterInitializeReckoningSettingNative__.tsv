@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterInitializeReckoningSettingNative()	-	patch_PiaPlugin::UnregisterInitializeReckoningSettingNative__replace_667

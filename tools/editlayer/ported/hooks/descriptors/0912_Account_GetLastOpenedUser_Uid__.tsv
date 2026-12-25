@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::GetLastOpenedUser(Uid&)	-	nn.account.patch_Account::GetLastOpenedUser__replace_912

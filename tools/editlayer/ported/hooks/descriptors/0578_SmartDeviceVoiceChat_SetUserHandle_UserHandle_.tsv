@@ -1,0 +1,2 @@
+type	NexPlugin.SmartDeviceVoiceChat	-	NexPlugin.patch_SmartDeviceVoiceChat
+replace	NexPlugin.SmartDeviceVoiceChat::SetUserHandle(UserHandle)	-	NexPlugin.patch_SmartDeviceVoiceChat::SetUserHandle__replace_578

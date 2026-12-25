@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_RateObjectsWithPostingAsync(UInt32,IntPtr,Int32,CppArray&,CppArray&,CppArray&,Int32,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_RateObjectsWithPostingAsync__replace_504

@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::SetMaskMode(IntPtr,MaskMode)	-	nn.ngc.patch_ProfanityFilter::SetMaskMode__replace_1244

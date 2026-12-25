@@ -1,0 +1,2 @@
+type	nn.ec.Shop	-	nn.ec.patch_Shop
+replace	nn.ec.Shop::ShowEnterCodeScene(UserHandle)	-	nn.ec.patch_Shop::ShowEnterCodeScene__replace_962

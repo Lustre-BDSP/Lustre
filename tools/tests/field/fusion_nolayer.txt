@@ -1,0 +1,15 @@
+# save: after_fusion_kyurem_white.bin
+# TEST-ONLY data without the National Dex layer: a save with a fusion is loaded and saved; the record and the fused Pokemon keep their bytes.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 2
+assert fusion 0 stored
+fusion stored kyurem_white 0
+fusion keep nolayer 2
+save 60
+fusion same nolayer 2
+fusion stored kyurem_white 0
+quit

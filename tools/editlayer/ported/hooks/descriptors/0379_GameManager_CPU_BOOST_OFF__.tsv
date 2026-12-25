@@ -1,0 +1,2 @@
+type	GameManager	-	patch_GameManager
+drop_call	GameManager::CPU_BOOST_OFF()	SetCpuBoostMode#0/1$?	patch_GameManager::-

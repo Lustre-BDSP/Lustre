@@ -1,0 +1,2 @@
+type	nn.irsensor.ImageProcessor	-	nn.irsensor.patch_ImageProcessor
+replace	nn.irsensor.ImageProcessor::StopAsync(IrCameraHandle)	-	nn.irsensor.patch_ImageProcessor::StopAsync__replace_1218

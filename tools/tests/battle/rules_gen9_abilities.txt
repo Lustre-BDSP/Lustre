@@ -1,0 +1,106 @@
+# save: after_05_starter.bin
+# Gen 9 ability rules, one battle (see rules_gen8).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 89 53
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 ability 28
+# Mycelium Might: abilities are ignored during the holder's status move only (the holder is not the player's first Pokemon,
+# whose number 0 hid the fault)
+mega calc bolt 0 151 1 350 85
+mega set 1 350 ability 298
+mega set 0 151 ability 26
+mega turn 150
+mega calc quake 1 350 0 151 89
+mega calc foebolt 1 350 0 151 85
+assert mega ratio quake foebolt 0 5
+mega foe 89
+mega mark
+mega turn 150
+assert mega lost 0 151 0 0
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 hp 100%
+# Electromorphosis: hit, then one Electric move at double power
+mega set 0 151 ability 280
+mega set 0 151 rank 5 6
+mega foe 33
+mega turn 150
+mega foe 150
+mega calc charged 0 151 1 350 85
+assert mega ratio charged bolt 195 205
+mega turn 85
+mega calc spent 0 151 1 350 85
+assert mega ratio spent bolt 99 101
+mega set 1 350 hp 100%
+mega set 0 151 hp 100%
+# Wind Rider and Wind Power: their side's Tailwind
+mega set 0 151 rank 5 0
+mega set 0 151 ability 274
+mega turn 366
+assert mega rank 0 151 1 1
+mega set 0 151 rank 1 0
+mega turn 150
+mega turn 150
+mega turn 150
+mega set 0 151 ability 277
+mega turn 366
+mega calc wind 0 151 1 350 85
+assert mega ratio wind bolt 195 205
+mega turn 85
+mega set 1 350 hp 100%
+# Mold Breaker against a Gen 9 ability
+mega set 1 350 ability 273
+mega set 0 151 ability 28
+mega mark
+mega turn 53
+assert mega lost 1 350 0 0
+mega set 0 151 ability 104
+mega mark
+mega turn 53
+assert mega lost 1 350 3 60
+mega set 1 350 hp 100%
+mega set 1 350 rank 2 0
+mega set 1 350 ability 63
+# Protosynthesis: the stat is chosen when the sun comes and stays
+mega set 0 151 ability 281
+mega set 0 151 rank 1 1
+mega calc quake2 0 151 1 350 89
+mega turn 241
+mega calc sun1 0 151 1 350 89
+assert mega ratio sun1 quake2 126 134
+mega set 0 151 rank 3 6
+mega calc sun2 0 151 1 350 89
+assert mega ratio sun2 quake2 126 134
+# Zero to Hero cannot be swapped away
+mega set 0 151 ability 28
+mega set 1 350 ability 278
+mega turn 285
+assert mega ability 1 350 278
+assert mega ability 0 151 28
+mega set 1 350 ability 63
+# Opportunist: the foe's Swords Dance, copied once its action is over
+mega set 0 151 ability 290
+mega set 0 151 rank 1 0
+mega set 0 151 rank 3 0
+mega set 1 350 rank 1 0
+mega foe 14
+mega turn 150
+assert mega rank 0 151 1 2
+assert mega rank 1 350 1 2
+quit

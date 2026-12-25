@@ -1,0 +1,37 @@
+# (KEEP_SAVE=1 with rifts_save's file) it loads in front of the tear, which is still open; in, and the game is left inside
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+assert zone R208
+assert rift visit 0
+assert rift item 1
+assert rift open 1
+assert rift shown 1
+assert flag 1301 0
+assert flag 1327 1
+assert flag 1661 0
+assert flag 1663 0
+assert flag 1691 0
+assert flag 1692 0
+assert sys 773 0
+assert sys 910 0
+where
+wait 1
+shot loaded
+rift state
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 3
+assert rift model 1
+quit

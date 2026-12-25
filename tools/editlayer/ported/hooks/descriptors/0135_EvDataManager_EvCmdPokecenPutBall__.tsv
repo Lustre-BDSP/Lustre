@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+after_call	Dpr.EvScript.EvDataManager::EvCmdPokecenPutBall()	PutBall#0/1$FieldPokemonCenterEntity/2	Dpr.EvScript.patch_EvDataManager::EvCmdPokecenPutBall__h0_135	GetArgInt#0/1$EvDataManager/1;%<PutBall#0/1$FieldPokemonCenterEntity/2%%2;%>DisplayIcon#0/1$FieldPokemonCenterMonitorEntity/2%%2;GetMemberCount#0/1$PokeParty/0

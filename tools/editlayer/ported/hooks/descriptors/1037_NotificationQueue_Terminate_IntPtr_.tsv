@@ -1,0 +1,2 @@
+type	nn.friends.NotificationQueue	-	nn.friends.patch_NotificationQueue
+replace	nn.friends.NotificationQueue::Terminate(IntPtr)	-	nn.friends.patch_NotificationQueue::Terminate__replace_1037

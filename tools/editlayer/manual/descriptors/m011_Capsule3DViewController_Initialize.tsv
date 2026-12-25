@@ -1,0 +1,2 @@
+type	Dpr.UI.Capsule3DViewController	-	Dpr.UI.patch_Capsule3DViewController
+wrap_call	Dpr.UI.Capsule3DViewController::Initialize(RawImage)	.ctor:RenderTexture#0/1	Dpr.UI.patch_Capsule3DViewController::Initialize__m011	^rawImage

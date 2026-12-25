@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.BattleMultipleCameraCompositor	-	Dpr.Battle.View.patch_BattleMultipleCameraCompositor
+init	Dpr.Battle.View.BattleMultipleCameraCompositor	.ctor	Dpr.Battle.View.patch_BattleMultipleCameraCompositor::__init__urpJobs

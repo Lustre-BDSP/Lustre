@@ -1,0 +1,2 @@
+type	EvEntityCommand	-	patch_EvEntityCommand
+before_call_skip	EvEntityCommand::GetIsDirPlayWalking()	Abs#0/1$Mathf/1	patch_EvEntityCommand::GetIsDirPlayWalking__h0_347

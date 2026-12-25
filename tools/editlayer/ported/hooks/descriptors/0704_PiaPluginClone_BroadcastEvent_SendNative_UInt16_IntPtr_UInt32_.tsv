@@ -1,0 +1,2 @@
+type	PiaPluginClone.BroadcastEvent	-	patch_PiaPluginClone_BroadcastEvent
+replace	PiaPluginClone.BroadcastEvent::SendNative(UInt16,IntPtr,UInt32)	-	patch_PiaPluginClone_BroadcastEvent::SendNative__replace_704

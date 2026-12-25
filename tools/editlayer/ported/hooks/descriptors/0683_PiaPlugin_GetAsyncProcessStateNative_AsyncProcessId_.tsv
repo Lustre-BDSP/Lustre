@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::GetAsyncProcessStateNative(AsyncProcessId)	-	patch_PiaPlugin::GetAsyncProcessStateNative__replace_683

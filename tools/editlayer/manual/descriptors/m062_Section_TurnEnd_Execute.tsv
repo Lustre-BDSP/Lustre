@@ -1,0 +1,1 @@
+wrap_call	Dpr.Battle.Logic.Section_TurnEnd::Execute(Result,Description&)	IncBattleCount#0/1	Dpr.Battle.Logic.patch_Section_TurnEnd_m062::Execute__m062

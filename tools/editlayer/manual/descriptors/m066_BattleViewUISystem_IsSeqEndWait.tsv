@@ -1,0 +1,2 @@
+# replaces ported 0081_BattleViewUISystem_IsSeqEndWait__
+store_value	Dpr.Battle.View.Systems.BattleViewUISystem::IsSeqEndWait()	=SeqEndWaitSafetyCount#1/2	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m066::IsSeqEndWait__m066

@@ -1,0 +1,1 @@
+wrap_call	Dpr.EvScript.EvDataManager::BattleTrainer(TrainerID,TrainerID,TrainerID)	SetupBattleTrainer#0/1	Dpr.EvScript.patch_EvDataManager_m076::BattleTrainer__m076

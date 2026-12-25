@@ -1,0 +1,2 @@
+type	nn.hid.Npad	-	nn.hid.patch_Npad
+replace	nn.hid.Npad::SetSupportedStyleSet(NpadStyle)	-	nn.hid.patch_Npad::SetSupportedStyleSet__replace_1102

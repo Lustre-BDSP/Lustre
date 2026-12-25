@@ -1,0 +1,29 @@
+# Shining Pearl 1.3.0: Diamond's key file mapped to this game's addresses.
+# Pokemon BD 1.3.0 (exefs/main, Unity 2019.4.27f1 IL2CPP, NSO): the codegen helpers game code calls - none of the il2cpp API
+# is exported, so Cpp2IL's own search finds nothing. Each was identified in the decompressed exefs/main:
+il2cpp_codegen_object_new=0x9AEA0          # new object
+SzArrayNew=0x9AD50                         # new one-dimensional array
+il2cpp_vm_object_is_inst=0x9AE60           # type test (found by uDPR)
+il2cpp_vm_object_box=0x9AE70               # box a value (found by uDPR)
+il2cpp_codegen_runtime_class_init=0x9AE30  # static constructor check
+il2cpp_codegen_raise_exception=0x9AE10     # (exception, NULL), never returns
+il2cpp_codegen_write_barrier=0x9AC70       # the write barrier after a reference store
+il2cpp_runtime_class_init_actual=0x44E38   # class initialisation; called when the class is not initialized yet, before generic statics
+il2cpp_codegen_get_interface_invoke_data_slow=0x45044  # (obj/klass, interface class, slot) -> VirtualInvokeData: the miss path of the inlined interface-offset loop
+il2cpp_codegen_initialize_method=0x9AD20   # per-method metadata initialisation
+# helpers that build an exception for the caller to raise (injected checks): ThrowHelperRecovery cannot read their shape here
+exception:0x9AF30=System.IndexOutOfRangeException  # index out of range
+exception:0x9AF00=System.ArrayTypeMismatchException  # array covariance check failed
+exception:0x9AEF0=System.OverflowException  # checked arithmetic
+il2cpp_vm_exception_raise=0x44B34          # what il2cpp_codegen_raise_exception and the raise-* helpers call; lets IsExceptionRaiser follow them
+exception:0x9AEC0=System.NullReferenceException  # throws itself
+exception:0x9B0A0=System.InvalidCastException  # castclass failure
+il2cpp_vm_object_unbox=0x9AE80         # unbox a value
+raiser:0x9AEC0=1                         # the null reference helper: never returns
+raiser:0x9B0A0=1                         # the invalid cast helper: never returns
+# The keys below were added later, mapped from Diamond's in the same way.
+il2cpp_codegen_marshal_string=0x9B150     # a C# string to a newly allocated UTF-8 string (null for null)
+il2cpp_codegen_marshal_free=0x9B200       # its release
+il2cpp_codegen_type_append_assembly_name=0x9B090  # put in front of Type.GetType(string[, bool])
+il2cpp_codegen_md_array_new=0x9AD60       # `new T[a, b]`: a multi-dimensional array
+il2cpp_codegen_marshal_delegate=0x9B210   # a delegate to a native function pointer (null for null)

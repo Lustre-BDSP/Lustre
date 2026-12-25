@@ -1,0 +1,3 @@
+type	MirrorPlane	-	patch_MirrorPlane
+init	MirrorPlane	.cctor	patch_MirrorPlane::__sinit__urpMirrors
+init	MirrorPlane	.ctor	patch_MirrorPlane::__init__urpJobs

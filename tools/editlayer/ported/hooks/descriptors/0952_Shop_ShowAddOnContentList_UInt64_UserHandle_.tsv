@@ -1,0 +1,2 @@
+type	nn.ec.Shop	-	nn.ec.patch_Shop
+replace	nn.ec.Shop::ShowAddOnContentList(UInt64,UserHandle)	-	nn.ec.patch_Shop::ShowAddOnContentList__replace_952

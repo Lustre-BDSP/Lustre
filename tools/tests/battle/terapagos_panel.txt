@@ -1,0 +1,48 @@
+# save: after_05_starter.bin
+# The ability panel names Terapagos' ability of the moment: Tera Shift as it enters, Tera Shell as a full-HP hit is resisted, Teraform
+# Zero as the Stellar Form ends the rain. (Violet's ability labels skip a number: the names were one off from Tera Shift on.)
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.tera 1
+givepoke 1024 80 0
+partyswap 1 2
+setmoves 1 240 906
+wildbattle 68 30
+enemymoves 370
+waittext Tera Shift timeout=120
+ff 1
+shotin 0.2 panel_shift 4 0.2
+ff 4
+waitbattle 60
+mega moves 60
+wait 1
+press A
+waittext Tera Shell timeout=60
+ff 1
+shotin 0.2 panel_shell 20 0.2
+wait 5
+ff 4
+wait 16
+assert mega weather 2
+mega moves 60
+assert mega offered yes
+mega arm
+ff 1
+wait 6
+press Down
+wait 1
+press A
+waittext Teraform Zero timeout=90
+shotin 0.2 panel_zero 6 0.2
+wait 20
+assert probe gen9ab_terashift 1 1
+assert probe gen9ab_terashell 1 1
+assert probe gen9ab_teraformzero 1 1
+gameoption mega.tera 0
+quit

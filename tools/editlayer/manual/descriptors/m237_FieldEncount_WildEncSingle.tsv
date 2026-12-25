@@ -1,0 +1,1 @@
+entry_skip	Dpr.Field.FieldEncount::WildEncSingle(PokemonParam,EncountResult&,Sheettable,MonsLv[],ENC_FLD_SPA,SWAY_ENC_INFO)	-	Dpr.Field.patch_FieldEncount_m237::LumiSlots__m237

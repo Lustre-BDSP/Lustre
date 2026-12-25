@@ -1,0 +1,4 @@
+type	SmartPoint.AssetAssistant.AssetManager	-	SmartPoint.AssetAssistant.patch_AssetManager
+before_call	SmartPoint.AssetAssistant.AssetManager::SetupOperation()@MoveNext	get_preloadRequests#0/1	SmartPoint.AssetAssistant.patch_AssetManager::SetupOperation__m023_mods
+wrap_call	SmartPoint.AssetAssistant.AssetManager::SetupOperation()@MoveNext	WarmupAllShaders#0/1	SmartPoint.AssetAssistant.patch_AssetManager::SetupOperation__m023_warmup
+wrap_call	SmartPoint.AssetAssistant.AssetManager::SetupOperation()@MoveNext	Load#3/4	SmartPoint.AssetAssistant.patch_AssetManager::SetupOperation__m023_manifest

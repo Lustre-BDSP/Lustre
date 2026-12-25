@@ -1,0 +1,2 @@
+type	TrainerWork	-	patch_TrainerWork
+entry_skip	TrainerWork::GetBattleSearcher(Int32)	-	patch_TrainerWork::GetBattleSearcher__h0_883

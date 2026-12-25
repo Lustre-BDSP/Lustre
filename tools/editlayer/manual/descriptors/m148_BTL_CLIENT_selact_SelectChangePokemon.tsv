@@ -1,0 +1,2 @@
+before_call_skip	Dpr.Battle.Logic.BTL_CLIENT::selact_SelectChangePokemon(Int32&)	GetPartyDataConst#0/1	Dpr.Battle.Logic.patch_BTL_CLIENT_m148::Nz__m148	%>selItemWork_Reserve#0/1%%2
+wrap_call	Dpr.Battle.Logic.BTL_CLIENT::selact_SelectChangePokemon(Int32&)	checkForbidChangeEscapeCommon#0/1	Dpr.Battle.Logic.patch_BTL_CLIENT_m164::Common__m164

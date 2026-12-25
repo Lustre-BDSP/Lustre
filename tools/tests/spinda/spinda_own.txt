@@ -1,0 +1,99 @@
+# save: after_05_starter.bin
+# Spinda's spots follow its personality value: own and opposing in one battle, behind the player, in the summary and the box, in the
+# scenes of a trade, an egg and a Mystery Gift, and after saving and loading (spinda_load).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 327 30 0
+givepoke 327 30 0 f shiny
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+partner 0
+wait 5
+spots 1
+viewcam 0.9 1.0 1.6 0.6
+wait 0.5
+shot sp_follow
+viewcam off
+wildbattle 327 20
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+spots 1
+spots enemy
+shot sp_battle
+alpha front 0
+wait 0.5
+shot sp_own
+alpha front 1
+wait 0.5
+shot sp_foe
+alpha front off
+press Down
+wait 0.5
+press Down
+wait 0.5
+press Down
+wait 0.5
+press A
+advance 120
+waitfield 120
+waitidle 120
+mouse 10 10
+press X
+wait 2
+click L 320 150
+wait 3
+click L 120 92
+wait 1.5
+click L 590 120
+wait 5
+shot sp_summary
+spots 1
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+waitidle 30
+openwindow box
+wait 6
+press Left
+wait 3
+shot sp_box
+spots 1
+press B
+wait 3
+spots keep 1
+save 60
+resetprobes
+demo trade 1 3
+wait 5.5
+spots
+shot sp_trade_0
+wait 21
+spots
+shot sp_trade_1
+repeat 16 B 1.6
+wait 10
+demo hatch 3
+wait 16
+spots 3
+shot sp_hatch
+repeat 14 B 1.6
+wait 10
+demo gift 1
+wait 16
+spots 1
+shot sp_gift
+quit

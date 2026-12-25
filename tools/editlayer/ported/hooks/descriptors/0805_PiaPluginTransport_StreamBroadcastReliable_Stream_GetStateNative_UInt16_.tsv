@@ -1,0 +1,2 @@
+type	PiaPluginTransport.StreamBroadcastReliable	-	patch_PiaPluginTransport_StreamBroadcastReliable
+replace	PiaPluginTransport.StreamBroadcastReliable::Stream_GetStateNative(UInt16)	-	patch_PiaPluginTransport_StreamBroadcastReliable::Stream_GetStateNative__replace_805

@@ -1,0 +1,2 @@
+type	Dpr.UI.WazaManagePokemonStausPanel	-	Dpr.UI.patch_WazaManagePokemonStausPanel
+wrap_call	Dpr.UI.WazaManagePokemonStausPanel::Setup(PokemonParam,Boolean)	GetWazaNo#0/1$CoreParam/1	Dpr.UI.patch_WazaManagePokemonStausPanel::Setup__h0_323

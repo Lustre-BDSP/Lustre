@@ -1,0 +1,5 @@
+type	Dpr.Demo.Demo_Gosanke	-	Dpr.Demo.patch_Demo_Gosanke
+store_value	Dpr.Demo.Demo_Gosanke::Enter()@MoveNext	=monsno#0/3	Dpr.Demo.patch_Demo_Gosanke::Enter__h0_102
+store_value	Dpr.Demo.Demo_Gosanke::Enter()@MoveNext	=monsno#1/3	Dpr.Demo.patch_Demo_Gosanke::Enter__h1_102
+store_value	Dpr.Demo.Demo_Gosanke::Enter()@MoveNext	=monsno#2/3	Dpr.Demo.patch_Demo_Gosanke::Enter__h2_102
+before_call	Dpr.Demo.Demo_Gosanke::Enter()@MoveNext	GetPokemonCatalog#0/3@5|LoadBackGround,LoadAsset,AddComponent,Play,GetComponent,GetPokemonCatalog,GetPokemonCatalog,GetPokemonCatalog,LoadPokeAsset,LoadPokeAsset,LoadPokeAsset|DemoBase/2,Utils/5,GameObject/0,Animator/2,Component/0,Utils/1,Utils/1,Utils/1,DemoBase/4,DemoBase/4,DemoBase/4~dom=GetComponent:Component/0	Dpr.Demo.patch_Demo_Gosanke::Enter__h3_102

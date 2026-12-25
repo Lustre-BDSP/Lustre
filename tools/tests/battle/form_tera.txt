@@ -1,0 +1,40 @@
+# save: after_05_starter.bin
+# A Terastallized Morpeko keeps its mode.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+gameoption mega.tera 1
+givepoke 877 80 0
+partyswap 1 2
+setmoves 1 150 783 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega turn 150
+assert mega form 0 877 1
+mega moves 60
+assert mega offered yes
+mega arm
+wait 1
+press A
+mega ready t=120
+assert mega form 0 877 1
+mega turn 150
+assert mega form 0 877 1
+ff 1
+wait 1
+shot gimmick_tera
+ff 4
+gameoption mega.tera 0
+assert mega nolines 0
+quit

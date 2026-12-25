@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppPokeHistory	-	Dpr.UI.patch_PoketchAppPokeHistory
+wrap_call	Dpr.UI.PoketchAppPokeHistory::OnInitialize()	SetFloat#0/1$Material/2~dom=PropertyToID:Shader/1	Dpr.UI.patch_PoketchAppPokeHistory::OnInitialize__h0_257

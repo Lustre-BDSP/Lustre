@@ -1,0 +1,13 @@
+{
+  "Format": 1,
+  "Id": "System.Runtime.CompilerServices.Unsafe",
+  "Version": "6.0.0",
+  "Repository": "https://github.com/dotnet/runtime",
+  "Commit": "4822e3c3aa77eb82b2fb33c9321f923cf11ddde6",
+  "Files": {
+    "system.runtime.compilerservices.unsafe.6.0.0.nupkg": "6c41b53e70e9eee298cff3a02ce5acdd15b04125589be0273f0566026720a762",
+    "lib/netstandard2.0/System.Runtime.CompilerServices.Unsafe.dll": "01748200f2400c742aa689f1f5101bd6298efdfd92c00c18f4fa473847235ba9",
+    "LICENSE.TXT": "d7a68596ab69b06f51ca278a6545148e4269a9381c26d597c13df5d88e08cf5b",
+    "THIRD-PARTY-NOTICES.TXT": "a6344bfb229bc08d1071cec400eea216e307439f961c5943ec1b56d2245acb95"
+  }
+}

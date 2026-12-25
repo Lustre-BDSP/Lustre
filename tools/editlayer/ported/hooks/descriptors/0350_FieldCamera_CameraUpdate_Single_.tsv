@@ -1,0 +1,2 @@
+type	FieldCamera	-	patch_FieldCamera
+wrap_call	FieldCamera::CameraUpdate(Single)	Lerp#0/2@1|GetSysFlag,Lerp,Lerp|FlagWork/1,Vector3/3,Mathf/3~dom=GetSysFlag:FlagWork/1	patch_FieldCamera::CameraUpdate__h0_350	^deltaTime

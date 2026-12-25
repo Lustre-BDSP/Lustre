@@ -1,0 +1,3 @@
+type	Snowfield	-	patch_Snowfield
+condition	Snowfield::OnUpdate()	SetGlobalFloat#0/1$Shader/2	patch_Snowfield::OnUpdate__h0_860
+wrap_call	Snowfield::OnUpdate()	ExecuteCommandBuffer#0/1$Graphics/1~dom=SetPropertyBlock:Renderer/1	patch_Snowfield::OnUpdate__h1_860

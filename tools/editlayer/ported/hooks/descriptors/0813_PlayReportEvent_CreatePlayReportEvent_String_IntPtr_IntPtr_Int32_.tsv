@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::CreatePlayReportEvent(String,IntPtr,IntPtr,Int32)	-	patch_PlayReportEvent::CreatePlayReportEvent__replace_813

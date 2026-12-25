@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonPartyItem	-	Dpr.UI.patch_PokemonPartyItem
+store_value	Dpr.UI.PokemonPartyItem::SetSwapPosition(Vector3)	set_position#0/1	Dpr.UI.patch_PokemonPartyItem::SetSwapPosition__h0_244

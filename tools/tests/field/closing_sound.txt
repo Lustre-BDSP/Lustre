@@ -1,0 +1,12 @@
+# save: rtv_t_turtwig_outside.bin
+# Closing the game while Wwise's output thread stands still (Linux, no sound device). Wwise then never finishes its stop: the
+# game must end by itself after 5 s, exit code 0, with "exit: closing stood still" in the log.
+# With `closing off` before `closing stall` it never ends, as it was.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+closing stall
+wait 3
+quit

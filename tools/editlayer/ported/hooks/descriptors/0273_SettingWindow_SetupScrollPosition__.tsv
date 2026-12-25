@@ -1,0 +1,2 @@
+type	Dpr.UI.SettingWindow	-	Dpr.UI.patch_SettingWindow
+before_call_skip	Dpr.UI.SettingWindow::SetupScrollPosition()	set_verticalNormalizedPosition#0/1	Dpr.UI.patch_SettingWindow::SetupScrollPosition__h0_273

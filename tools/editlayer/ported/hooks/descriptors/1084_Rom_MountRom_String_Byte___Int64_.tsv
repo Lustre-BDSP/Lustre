@@ -1,0 +1,2 @@
+type	nn.fs.Rom	-	nn.fs.patch_Rom
+replace	nn.fs.Rom::MountRom(String,Byte[],Int64)	-	nn.fs.patch_Rom::MountRom__replace_1084

@@ -1,0 +1,91 @@
+# save: after_05_starter.bin
+# A second fusion while one exists, and separating with a full party: refused, nothing changes.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 646 70 0
+givepoke 643 62 0
+givepoke 646 50 0
+givepoke 644 62 0
+giveitem 628 1
+fusion keep first 3
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+press A
+wait 1
+assert party 4
+assert partyform 2 1
+assert item 629 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text any effect
+shot ref_8second
+press A
+wait 1
+givepoke 129 5
+givepoke 129 5
+assert party 6
+repeat 6 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 0.8
+assert text enough room
+shot ref_9full
+press A
+wait 1
+assert partyform 2 1
+fusion stored first 0
+repeat 6 B 1
+waitidle 30
+quit

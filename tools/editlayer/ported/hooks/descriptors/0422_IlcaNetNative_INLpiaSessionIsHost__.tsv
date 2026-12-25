@@ -1,0 +1,2 @@
+type	INL1.IlcaNetNative	-	INL1.patch_IlcaNetNative
+replace	INL1.IlcaNetNative::INLpiaSessionIsHost()	-	INL1.patch_IlcaNetNative::INLpiaSessionIsHost__replace_422

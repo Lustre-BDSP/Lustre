@@ -1,0 +1,3 @@
+type	Dpr.NX.SaveSystem	-	Dpr.NX.patch_SaveSystem
+before_call	Dpr.NX.SaveSystem::Save(Byte[],Boolean,Boolean)	Commit#0/1$FileSystem/1	Dpr.NX.patch_SaveSystem::Save__h0_187
+wrap_method	Dpr.NX.SaveSystem::Save(Byte[],Boolean,Boolean)	Dpr.NX.patch_SaveSystem::Save__orig	Dpr.NX.patch_SaveSystem::Save__wrap_187

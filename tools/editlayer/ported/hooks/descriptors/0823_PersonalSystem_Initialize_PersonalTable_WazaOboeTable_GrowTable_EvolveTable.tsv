@@ -1,0 +1,2 @@
+type	Pml.Personal.PersonalSystem	-	Pml.Personal.patch_PersonalSystem
+before_call	Pml.Personal.PersonalSystem::Initialize(PersonalTable,WazaOboeTable,GrowTable,EvolveTable)	=m_allGrowData#0/1	Pml.Personal.patch_PersonalSystem::Initialize__h0_823

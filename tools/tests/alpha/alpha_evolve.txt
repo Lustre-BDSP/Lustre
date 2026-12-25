@@ -1,0 +1,41 @@
+# save: after_05_starter.bin
+# An Alpha evolves (the game's own models, then an imported one): the mark, the size and its own eyes stay.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+givepoke 129 25 0
+givepoke 935 30 0
+partyswap 1 2
+alpha make 1
+alpha make 3
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+partner 0
+wait 5
+assert alpha follower big
+levelevolve 1 130
+wait 6
+shot al_evolve_demo_0
+wait 5
+shot al_evolve_demo_1
+advance 120
+waitidle 120
+alpha list
+assert partymon 1 130
+assert alpha party 1 yes
+assert alpha eyes none
+partner 0
+wait 5
+assert alpha follower big
+assert alpha eyes none
+viewcam 6 3 10 3
+wait 0.5
+shot al_evolve_130
+viewcam off
+save 60
+quit

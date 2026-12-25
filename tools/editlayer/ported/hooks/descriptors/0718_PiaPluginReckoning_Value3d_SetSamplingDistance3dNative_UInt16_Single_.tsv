@@ -1,0 +1,2 @@
+type	PiaPluginReckoning.Value3d	-	patch_PiaPluginReckoning_Value3d
+replace	PiaPluginReckoning.Value3d::SetSamplingDistance3dNative(UInt16,Single)	-	patch_PiaPluginReckoning_Value3d::SetSamplingDistance3dNative__replace_718

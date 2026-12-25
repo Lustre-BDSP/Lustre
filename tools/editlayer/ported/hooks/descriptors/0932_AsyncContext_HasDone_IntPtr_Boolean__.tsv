@@ -1,0 +1,2 @@
+type	nn.account.AsyncContext	-	nn.account.patch_AsyncContext
+replace	nn.account.AsyncContext::HasDone(IntPtr,Boolean&)	-	nn.account.patch_AsyncContext::HasDone__replace_932

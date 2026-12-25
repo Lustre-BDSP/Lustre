@@ -1,0 +1,101 @@
+# save: after_05_starter.bin
+# Alphas on the hook, from the cast to the battle: the intro and the battle's first picture (a small, a tiny, a long one), each rod.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption mega 1
+givepoke 149 100 0
+partyswap 1 2
+warp R218
+waitzone R218 60
+wait 4
+alpha next
+alpha fish 1 129
+wait 0.6
+shot al_fish_129_a
+wait 0.8
+shot al_fish_129_b
+wait 1
+shot al_fish_129_c
+wait 1.2
+shot al_fish_129_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_129_e
+alpha list
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_fish_129_front
+alpha front off
+mega turn 406 pick=1
+advance 120
+waitfield 120
+alpha next
+alpha fish 2 456
+wait 0.6
+shot al_fish_456_a
+wait 0.8
+shot al_fish_456_b
+wait 1
+shot al_fish_456_c
+wait 1.2
+shot al_fish_456_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_456_e
+alpha list
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_fish_456_front
+alpha front off
+mega turn 406 pick=1
+advance 120
+waitfield 120
+alpha next
+alpha fish 3 130
+wait 0.6
+shot al_fish_130_a
+wait 0.8
+shot al_fish_130_b
+wait 1
+shot al_fish_130_c
+wait 1.2
+shot al_fish_130_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_130_e
+alpha list
+assert alpha eyes 1
+alpha front
+wait 0.5
+shot al_fish_130_front
+alpha front off
+mega turn 406 pick=1
+advance 120
+waitfield 120
+warp W226
+waitzone W226 60
+wait 3
+tp 731 351
+wait 1
+mega rock
+wait 1
+alpha next
+alpha fish 3
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fish_surf
+quit

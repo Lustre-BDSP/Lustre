@@ -1,0 +1,66 @@
+# save: after_05_starter.bin
+# Revival Blessing in a link battle, host side (pairs with revival_link_join): each side chooses, then both at once with the host out of time.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 151 100
+givepoke 923 80
+partyswap 1 3
+setmoves 1 863 150
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 8
+mpinvite battle single
+mpwait battlestep Matching timeout=120
+mpwait battlestep Battle press=A timeout=300
+mega ready t=240
+mega set * 151 hp 0
+mega set * 387 hp 0
+mega mark
+mega turn 863 pick=1
+waittext Choose a Pok timeout=90
+wait 1
+press A
+wait 1.5
+repeat 2 Down 0.7
+press A
+wait 1
+press A
+mega ready t=120
+assert mega lost * 387 -51 -47
+assert mega lost * 151 0 0
+# the guest's turn to choose
+mega set * 149 hp 0
+mega set * 350 hp 0
+mega mark
+mega turn 150 t=180
+assert mega lost * 350 -51 -49
+assert mega lost * 149 0 0
+# both at once; no answer here
+mega set * 151 hp 0
+mega set * 387 hp 0
+mega set * 149 hp 0
+mega set * 350 hp 0
+mega set * 923 pp 863
+mega set * 134 pp 863
+mega mark
+mega cmdlimit 8
+mega turn 863 t=240
+assert probe revival_timeout 1 1
+assert mega lost * 151 -51 -49
+assert mega lost * 387 0 0
+assert mega lost * 149 -51 -49
+assert mega lost * 350 0 0
+mega state
+wait 6
+mpleave
+quit

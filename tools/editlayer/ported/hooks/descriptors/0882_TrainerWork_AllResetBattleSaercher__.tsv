@@ -1,0 +1,2 @@
+type	TrainerWork	-	patch_TrainerWork
+entry_skip	TrainerWork::AllResetBattleSaercher()	-	patch_TrainerWork::AllResetBattleSaercher__h0_882

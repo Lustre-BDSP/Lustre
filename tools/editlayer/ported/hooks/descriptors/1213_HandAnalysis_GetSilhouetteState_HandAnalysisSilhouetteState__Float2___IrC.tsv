@@ -1,0 +1,2 @@
+type	nn.irsensor.HandAnalysis	-	nn.irsensor.patch_HandAnalysis
+replace	nn.irsensor.HandAnalysis::GetSilhouetteState(HandAnalysisSilhouetteState&,Float2[],IrCameraHandle)	-	nn.irsensor.patch_HandAnalysis::GetSilhouetteState__replace_1213

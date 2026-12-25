@@ -1,0 +1,2 @@
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdHoneyTreeBattleSet()	Range#0/1	Dpr.EvScript.patch_EvDataManager_m097::HoneyTree__m097_level
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdHoneyTreeBattleSet()	EventWildBattle#0/1	Dpr.EvScript.patch_EvDataManager_m097::HoneyTree__m097_battle

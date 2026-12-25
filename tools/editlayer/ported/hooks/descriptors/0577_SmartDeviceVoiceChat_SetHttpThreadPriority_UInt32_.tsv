@@ -1,0 +1,2 @@
+type	NexPlugin.SmartDeviceVoiceChat	-	NexPlugin.patch_SmartDeviceVoiceChat
+replace	NexPlugin.SmartDeviceVoiceChat::SetHttpThreadPriority(UInt32)	-	NexPlugin.patch_SmartDeviceVoiceChat::SetHttpThreadPriority__replace_577

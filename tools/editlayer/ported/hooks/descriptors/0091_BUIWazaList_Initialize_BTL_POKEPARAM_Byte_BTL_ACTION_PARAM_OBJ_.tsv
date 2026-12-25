@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.UI.BUIWazaList	-	Dpr.Battle.View.UI.patch_BUIWazaList
+wrap_call	Dpr.Battle.View.UI.BUIWazaList::Initialize(BTL_POKEPARAM,Byte,BTL_ACTION_PARAM_OBJ)	GetType#0/1$WAZADATA/1~dom=WAZA_GetID:BTL_POKEPARAM/1	Dpr.Battle.View.UI.patch_BUIWazaList::Initialize__h0_91	^bpp

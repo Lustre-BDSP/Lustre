@@ -1,0 +1,2 @@
+type	Dpr.NX.ClockSnapshot	-	Dpr.NX.patch_ClockSnapshot
+replace	Dpr.NX.ClockSnapshot::GetSnapshotSize()	-	Dpr.NX.patch_ClockSnapshot::GetSnapshotSize__replace_184

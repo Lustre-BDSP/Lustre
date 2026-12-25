@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_TouchObjectAsync(UInt32,IntPtr,DataStoreTouchObjectParamInt&,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_TouchObjectAsync__replace_496

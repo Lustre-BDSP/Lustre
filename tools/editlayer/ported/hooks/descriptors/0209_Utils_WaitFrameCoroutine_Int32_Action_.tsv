@@ -1,0 +1,2 @@
+type	Dpr.SubContents.Utils	-	Dpr.SubContents.patch_Utils
+store_value	Dpr.SubContents.Utils::WaitFrameCoroutine(Int32,Action)@MoveNext	=&frame#0/1	Dpr.SubContents.patch_Utils::WaitFrameCoroutine__h0_209	&frame

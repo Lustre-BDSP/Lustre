@@ -1,0 +1,2 @@
+type	nn.hid.NpadJoyDual	-	nn.hid.patch_NpadJoyDual
+replace	nn.hid.NpadJoyDual::GetStates(NpadStateArrayItem[],Int32,NpadId)	-	nn.hid.patch_NpadJoyDual::GetStates__replace_1139

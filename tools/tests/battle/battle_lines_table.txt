@@ -1,0 +1,16 @@
+# save: after_05_starter.bin
+# Every battle line a move, an ability or an item can ask for has a text, and no line has a third row that does not scroll (a layer of output 46).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+wildbattle 399 5
+waitbattle 30
+mega ready
+assert mega table
+quit

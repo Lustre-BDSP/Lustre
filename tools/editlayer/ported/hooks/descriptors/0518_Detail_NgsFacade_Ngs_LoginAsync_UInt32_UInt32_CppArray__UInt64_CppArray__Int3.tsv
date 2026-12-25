@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.NgsFacade	-	NexPlugin.patch_Detail_NgsFacade
+replace	NexPlugin.Detail.NgsFacade::Ngs_LoginAsync(UInt32,UInt32,CppArray&,UInt64,CppArray&,Int32)	-	NexPlugin.patch_Detail_NgsFacade::Ngs_LoginAsync__replace_518

@@ -1,0 +1,2 @@
+type	Dpr.UI.ShopBuy	-	Dpr.UI.patch_ShopBuy
+before_call	Dpr.UI.ShopBuy::OpOpen(Param)@MoveNext	Setup#0/1$UIScrollView/4	Dpr.UI.patch_ShopBuy::OpOpen__h0_277	&param

@@ -1,0 +1,2 @@
+type	Dpr.Field.Walking.FieldPokeTalkModel	-	Dpr.Field.Walking.patch_FieldPokeTalkModel
+before_call	Dpr.Field.Walking.FieldPokeTalkModel::WalkUpdate(Single)	RareMonohiroi#0/1$TvWork/2~dom=KinomiID_to_ItemID:Utils/1	Dpr.Field.Walking.patch_FieldPokeTalkModel::WalkUpdate__h0_149

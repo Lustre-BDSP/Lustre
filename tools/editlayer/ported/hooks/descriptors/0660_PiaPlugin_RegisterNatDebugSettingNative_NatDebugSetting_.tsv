@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::RegisterNatDebugSettingNative(NatDebugSetting)	-	patch_PiaPlugin::RegisterNatDebugSettingNative__replace_660

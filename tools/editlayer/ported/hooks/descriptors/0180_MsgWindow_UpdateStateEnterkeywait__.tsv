@@ -1,0 +1,2 @@
+type	Dpr.MsgWindow.MsgWindow	-	Dpr.MsgWindow.patch_MsgWindow
+entry	Dpr.MsgWindow.MsgWindow::UpdateStateEnterkeywait()	-	Dpr.MsgWindow.patch_MsgWindow::UpdateStateEnterkeywait__h0_180

@@ -1,0 +1,31 @@
+# save: after_05_starter.bin
+# Requires the Legends Arceus import. Lunar Blessing refreshes the gauge
+# at tick 43 without triggering a hit on Cinderace or on Cresselia.
+# Quick Attack can damage Cresselia first, allowing the heal to succeed.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 488 80 0
+partyswap 1 2
+setmoves 1 849
+wildbattle 815 70
+enemymoves 98
+waitbattle 30
+mega moves 60
+ff 1
+wait 2
+press A
+wait 27
+mega state
+assert probe sv_move 1 1
+assert probe sv_move_complete 1 1
+assert probe move_defender_reaction 0 0
+assert probe move_second_reaction 0 0
+assert probe move_gauge_apply 1 1
+assert mega hurt 1 815 no
+quit

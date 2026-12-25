@@ -1,0 +1,36 @@
+# save: after_05_starter.bin
+# No Z-Move without the Z-Power Ring, not even when the move list is made to ask for it; the Mega Ring does not stand in for it.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 4
+gameoption mega 1
+gameoption mega.anim 1
+giveitem 696 1
+giveitem 933 -1
+assert item 933 0
+givepoke 25 60 0
+partyswap 1 2
+setmoves 1 85
+holditem 1 779
+wildbattle 242 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+assert mega offers none
+press A
+mega moves 60
+assert probe type_z_used 0 0
+giveitem 933 1
+press A
+mega moves 60
+assert mega offers Z
+shot barr_one
+mega arm z
+press A
+mega moves 60
+assert probe type_z_used 1 1
+quit

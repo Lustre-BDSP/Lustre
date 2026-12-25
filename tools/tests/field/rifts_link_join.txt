@@ -1,0 +1,26 @@
+# a walk in one world, joiner: sees no tear of the host; the host is gone while they visit, and back after (pairs with rf_link_host)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 442 722
+mpwait avatars 1 timeout=120
+wait 8
+assert rift tears 0
+shot link_sees
+mpwait avatars 0 timeout=90
+shot link_gone
+mpwait avatars 1 timeout=200
+wait 25
+shot link_back
+assert rift visit 0
+mpleave
+quit

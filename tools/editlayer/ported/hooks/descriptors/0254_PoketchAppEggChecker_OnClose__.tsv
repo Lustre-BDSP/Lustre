@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppEggChecker	-	Dpr.UI.patch_PoketchAppEggChecker
+entry	Dpr.UI.PoketchAppEggChecker::OnClose()	-	Dpr.UI.patch_PoketchAppEggChecker::OnClose__h0_254

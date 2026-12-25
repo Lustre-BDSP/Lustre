@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::EndNative()	-	patch_PiaPluginSync::EndNative__replace_765

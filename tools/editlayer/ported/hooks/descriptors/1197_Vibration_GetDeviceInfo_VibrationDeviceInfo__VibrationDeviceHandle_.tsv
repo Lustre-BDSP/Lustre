@@ -1,0 +1,2 @@
+type	nn.hid.Vibration	-	nn.hid.patch_Vibration
+replace	nn.hid.Vibration::GetDeviceInfo(VibrationDeviceInfo&,VibrationDeviceHandle)	-	nn.hid.patch_Vibration::GetDeviceInfo__replace_1197

@@ -1,0 +1,2 @@
+entry_skip	BattleMatchingManager::SendReadyData()	-	patch_BattleMatchingManager_m232::Ready__m232
+exit	BattleMatchingManager::ChangeState(MatchingState)	all	patch_BattleMatchingManager_m232::Setup__m232

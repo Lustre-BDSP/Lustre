@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensor	-	nn.hid.patch_SixAxisSensor
+replace	nn.hid.SixAxisSensor::IsFirmwareUpdateAvailableForSixAxisSensor(SixAxisSensorHandle)	-	nn.hid.patch_SixAxisSensor::IsFirmwareUpdateAvailableForSixAxisSensor__replace_1161

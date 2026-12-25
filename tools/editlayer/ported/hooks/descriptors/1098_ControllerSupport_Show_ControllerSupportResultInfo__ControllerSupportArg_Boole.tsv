@@ -1,0 +1,3 @@
+type	nn.hid.ControllerSupport	-	nn.hid.patch_ControllerSupport
+drop_call	nn.hid.ControllerSupport::Show(ControllerSupportResultInfo&,ControllerSupportArg,Boolean)	Begin#0/1$?	nn.hid.patch_ControllerSupport::-
+drop_call	nn.hid.ControllerSupport::Show(ControllerSupportResultInfo&,ControllerSupportArg,Boolean)	End#0/1$?	nn.hid.patch_ControllerSupport::-

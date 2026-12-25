@@ -1,0 +1,3 @@
+entry_skip	Dpr.UI.ZukanInfo::SetupUITexts(UIText,UIText,UIText,UIText,UIText,UIText)	-	Dpr.UI.patch_ZukanInfo_m231::Texts__m231
+exit	Dpr.UI.ZukanInfo::.ctor(MonsNo,Boolean)	all	Dpr.UI.patch_ZukanInfo_m231::Shown__m231
+exit	Dpr.UI.ZukanDescriptionPanel::UpdateFormTextActive()	all	Dpr.UI.patch_ZukanDescriptionPanel_m231::Bar__m231

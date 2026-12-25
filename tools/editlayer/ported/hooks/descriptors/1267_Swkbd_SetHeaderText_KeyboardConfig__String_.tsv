@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetHeaderText(KeyboardConfig&,String)	-	nn.swkbd.patch_Swkbd::SetHeaderText__replace_1267

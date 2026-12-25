@@ -1,0 +1,1 @@
+wrap_call	Dpr.UI.PokemonWindow::OnUpdate(Single)	IsPushButton#1/4	Dpr.UI.patch_PokemonWindow_m102::OnUpdate__m102

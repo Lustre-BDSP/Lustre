@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.BattleStr	-	Dpr.Battle.Logic.patch_BattleStr
+entry_skip	Dpr.Battle.Logic.BattleStr::MakeStringStdWithArgArray(Int32,Int32[])	-	Dpr.Battle.Logic.patch_BattleStr::MakeStringStdWithArgArray__h0_35

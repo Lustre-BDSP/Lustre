@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterInitializeLanSettingNative()	-	patch_PiaPlugin::UnregisterInitializeLanSettingNative__replace_662

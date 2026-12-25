@@ -1,0 +1,2 @@
+type	PiaPluginUtil	-	patch_PiaPluginUtil
+replace	PiaPluginUtil::UnityLog(String)	-	patch_PiaPluginUtil::UnityLog__replace_811

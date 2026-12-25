@@ -1,0 +1,2 @@
+type	PiaPluginClone.BroadcastEvent	-	patch_PiaPluginClone_BroadcastEvent
+replace	PiaPluginClone.BroadcastEvent::GetEventStateStationNative(UInt16,UInt64)	-	patch_PiaPluginClone_BroadcastEvent::GetEventStateStationNative__replace_700

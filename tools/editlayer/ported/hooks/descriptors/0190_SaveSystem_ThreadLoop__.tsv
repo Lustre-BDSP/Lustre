@@ -1,0 +1,2 @@
+type	Dpr.NX.SaveSystem	-	Dpr.NX.patch_SaveSystem
+wrap_call	Dpr.NX.SaveSystem::ThreadLoop()	Save#0/1$SaveSystem/3	Dpr.NX.patch_SaveSystem::ThreadLoop__h0_190

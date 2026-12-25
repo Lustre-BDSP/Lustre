@@ -1,0 +1,2 @@
+# replaces ported 0291_UIBag_UseWazaMachine_PokemonParam_ItemInfo_
+before_call_skip	Dpr.UI.UIBag::UseWazaMachine(PokemonParam,ItemInfo)	.ctor:Action#0/3~in_condition	Dpr.UI.patch_UIBag_m147::Reuse__m147

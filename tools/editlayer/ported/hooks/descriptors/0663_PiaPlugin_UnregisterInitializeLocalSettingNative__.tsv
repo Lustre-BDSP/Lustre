@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterInitializeLocalSettingNative()	-	patch_PiaPlugin::UnregisterInitializeLocalSettingNative__replace_663

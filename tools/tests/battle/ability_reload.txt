@@ -1,0 +1,13 @@
+# save: after_ability_keep.bin
+# With the save ability_keep wrote (copied to the runner's saves): loading it gave the Tatsugiri Commander (needs an import of output 48).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 4
+assert partyability 2 279
+assert partyability 3 86 no
+assert partyability 4 109
+quit

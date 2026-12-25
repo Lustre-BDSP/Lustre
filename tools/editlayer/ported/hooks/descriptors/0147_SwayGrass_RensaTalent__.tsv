@@ -1,0 +1,2 @@
+type	Dpr.Field.SwayGrass	-	Dpr.Field.patch_SwayGrass
+entry_skip	Dpr.Field.SwayGrass::RensaTalent()	-	Dpr.Field.patch_SwayGrass::RensaTalent__h0_147

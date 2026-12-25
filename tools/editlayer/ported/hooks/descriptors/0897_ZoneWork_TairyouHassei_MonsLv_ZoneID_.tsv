@@ -1,0 +1,2 @@
+type	ZoneWork	-	patch_ZoneWork
+replace	ZoneWork::TairyouHassei_MonsLv(ZoneID)	-	patch_ZoneWork::TairyouHassei_MonsLv__replace_897

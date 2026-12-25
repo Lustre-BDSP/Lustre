@@ -1,0 +1,3 @@
+type	UgMiniMapComponent	-	patch_UgMiniMapComponent
+init	UgMiniMapComponent	.cctor	patch_UgMiniMapComponent::__sinit_PcRef
+init	UgMiniMapComponent	.cctor	patch_UgMiniMapComponent::__sinit_PcTopLeft

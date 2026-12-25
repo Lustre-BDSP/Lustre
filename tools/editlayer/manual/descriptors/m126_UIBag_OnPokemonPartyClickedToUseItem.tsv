@@ -1,0 +1,4 @@
+before_call_skip	Dpr.UI.UIBag::OnPokemonPartyClickedToUseItem(PokemonPartyItem,Int32)	GetFieldFunctionType#0/1	Dpr.UI.patch_UIBag_m126::Refuse__m126
+wrap_call	Dpr.UI.UIBag::OnPokemonPartyClickedToUseItem(PokemonPartyItem,Int32)	GetLevel#0/1	Dpr.UI.patch_UIBag_m126::Level__m126
+entry	Dpr.UI.UIBag::OnPokemonPartyClickedToUseItem(PokemonPartyItem,Int32)	-	Dpr.UI.patch_UIBag_m126::Chosen__m126
+wrap_call	Dpr.UI.UIBag.<>c__DisplayClass133_2::<OnPokemonPartyClickedToUseItem>g__DecideAction|3(Int32)	Open#0/1	Dpr.UI.patch_UIBag_m126::Open__m126	^amount

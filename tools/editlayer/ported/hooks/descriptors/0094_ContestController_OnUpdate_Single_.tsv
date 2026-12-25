@@ -1,0 +1,2 @@
+type	Dpr.Contest.ContestController	-	Dpr.Contest.patch_ContestController
+entry	Dpr.Contest.ContestController::OnUpdate(Single)	-	Dpr.Contest.patch_ContestController::OnUpdate__h0_94

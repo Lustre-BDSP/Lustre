@@ -1,0 +1,1 @@
+entry_skip	Dpr.Battle.Logic.BattleViewBase::GetUiDisplay_WazaType(WazaNo,BTL_POKEPARAM)	-	Dpr.Battle.Logic.patch_BattleViewBase_m128::WazaType__m128

@@ -1,0 +1,74 @@
+# save: after_05_starter.bin
+# Ultra Burst from Dawn Wings Necrozma: back in its fused form after the battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption mega 1
+giveitem 923 1
+giveitem 696 1
+givepoke 800 70 0
+setmoves 2 94 427
+givepoke 792 70 0
+giveitem 944 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text N-Lunarizer
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 5 A 1.2
+assert partyform 2 2
+repeat 6 B 1
+waitidle 30
+setmoves 2 714 94 427 408
+holditem 2 923
+partyswap 1 2
+givepoke 151 100
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+shot fu_0battle
+mega state
+mega moves 60
+assert mega offered yes
+mega arm
+mega turn 408
+mega ready t=120
+mega state
+assert mega form 0 800 3
+shot fu_1ultra
+mega set 1 143 hp 1
+mega turn 408 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+partyswap 1 2
+assert partyform 2 2
+assert fusion 2 stored
+quit

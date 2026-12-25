@@ -1,0 +1,2 @@
+type	FieldManager	-	patch_FieldManager
+entry_skip	FieldManager::.ctor()@lambda#1/2:1	-	patch_FieldManager::CtorResume__m019

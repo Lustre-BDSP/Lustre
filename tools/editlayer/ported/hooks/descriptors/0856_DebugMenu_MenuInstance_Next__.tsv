@@ -1,0 +1,2 @@
+type	SmartPoint.Components.DebugMenu.MenuInstance	-	SmartPoint.Components.patch_DebugMenu_MenuInstance
+check_divs	SmartPoint.Components.DebugMenu.MenuInstance::Next()	all	SmartPoint.Components.patch_DebugMenu_MenuInstance::-

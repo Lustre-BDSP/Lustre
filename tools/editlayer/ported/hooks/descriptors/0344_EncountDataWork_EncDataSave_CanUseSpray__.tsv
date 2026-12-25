@@ -1,0 +1,2 @@
+type	EncountDataWork	-	patch_EncountDataWork
+entry_skip	EncountDataWork::EncDataSave_CanUseSpray()	-	patch_EncountDataWork::EncDataSave_CanUseSpray__h0_344

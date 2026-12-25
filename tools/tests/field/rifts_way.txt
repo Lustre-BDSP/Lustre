@@ -1,0 +1,80 @@
+# save: after_05_starter.bin
+# the whole way: the hint without the flute, in, a battle, out again; a strong one closes by itself
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+givepoke 448 100 0
+partyswap 1 2
+warp R208
+waitzone R208 120
+waitidle 120
+assert rift item 0
+rift here 461 0 5
+wait 1.5
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 2
+shot hint_only
+press A
+wait 1
+assert rift open 0
+rift item 1
+press A
+wait 4.5
+press A
+waittext Close it timeout=12
+wait 0.6
+press A
+wait 14
+assert rift open 1
+save 30
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+assert rift model 1
+assert rift visit 1
+save 30
+tp 14 23
+wait 0.5
+stick L 0 1 1.7
+waitbattle 60
+wait 8
+shot strong_battle
+advance 200
+waitfield 200
+waitidle 60
+wait 2
+rift state
+assert rift over 1
+tp 19 20
+wait 0.3
+stick L 0 -1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Yes timeout=12
+wait 0.6
+shot ask_back
+press A
+waitzone R208 60
+waitidle 60
+wait 5
+assert rift visit 0
+assert rift shown 0
+assert rift tears 6
+rift state
+quit

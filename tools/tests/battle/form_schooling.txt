@@ -1,0 +1,49 @@
+# save: after_05_starter.bin
+# Schooling: a school on entry from level 20 on, alone at a quarter of the HP or less at the end of a turn, a school again above it. One of level 19 stays alone.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 746 80 0
+partyswap 1 2
+setmoves 1 150 812
+trainerbattle GINGAM_01
+enemypoke 746 19
+enemymoves 150
+enemysolo
+waitbattle 60
+ff 1
+waittext school timeout=60
+shotin 0.5 school_in 6 1
+ff 4
+mega ready
+assert mega form 0 746 1
+assert mega form 1 746 0
+assert mega stat 0 746 attack 200 285
+ff 1
+wait 1
+shot school_1
+ff 4
+mega set 0 746 hp 25%
+ff 1
+mega turn 150 pick=1
+shotin 1 school_change 14 1
+ff 4
+mega ready
+assert mega form 0 746 0
+assert mega form 1 746 0
+ff 1
+wait 1
+shot school_0
+ff 4
+mega set 0 746 hp 60%
+mega turn 150
+assert mega form 0 746 1
+assert mega nolines 0
+quit

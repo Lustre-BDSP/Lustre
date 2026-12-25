@@ -1,0 +1,2 @@
+type	Dpr.SubContents.ColiseumPlayerMove	-	Dpr.SubContents.patch_ColiseumPlayerMove
+wrap_call	Dpr.SubContents.ColiseumPlayerMove::UpdateArrive(Single)	Lerp#0/1$Vector3/3~dom=IsInDistance:Utils/3	Dpr.SubContents.patch_ColiseumPlayerMove::UpdateArrive__h0_206

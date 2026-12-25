@@ -1,0 +1,68 @@
+# save: after_05_starter.bin
+# Caught and kept: catch, party, summary with its mark, follower, box, save (alpha_reload reads the save again). Its own eyes from the catch on.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+gameoption cheat.catch 1
+setsys 24 1
+giveitem 4 10
+givepoke 149 100 0
+partyswap 1 2
+warp R209
+waitzone R209 60
+wait 4
+alpha next
+encounter 120
+waitbattle 60
+assert alpha enemy yes
+mega ready
+press X
+advance 120
+waitfield 120
+alpha list
+assert party 3
+assert alpha party 3 yes
+assert alpha party 1 no
+partyswap 1 last
+partner 0
+wait 5
+shot al_caught_follow
+assert alpha follower big
+assert alpha eyes none
+mouse 10 10
+press X
+wait 2
+click L 320 150
+wait 3
+click L 120 92
+wait 1.5
+click L 590 120
+wait 5
+shot al_summary
+assert alpha eyes none
+press Left
+wait 2
+shot al_mark_tab
+press A
+wait 2
+shot al_mark
+press B
+wait 1
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+wait 1.5
+press B
+waitidle 30
+openwindow box
+wait 6
+shot al_box
+press B
+wait 3
+save 60
+quit

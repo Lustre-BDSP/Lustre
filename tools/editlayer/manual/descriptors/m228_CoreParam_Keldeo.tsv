@@ -1,0 +1,2 @@
+exit	Pml.PokePara.CoreParam::SetWaza(Byte,WazaNo)	all	Pml.PokePara.patch_CoreParam_m228::Set__m228
+exit	Pml.PokePara.CoreParam::RemoveWaza(Byte)	all	Pml.PokePara.patch_CoreParam_m228::Remove__m228

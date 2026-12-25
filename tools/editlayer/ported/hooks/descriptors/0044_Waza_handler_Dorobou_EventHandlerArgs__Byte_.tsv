@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Handler.Waza	-	Dpr.Battle.Logic.Handler.patch_Waza
+entry_skip	Dpr.Battle.Logic.Handler.Waza::handler_Dorobou(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.Handler.patch_Waza::handler_Dorobou__h0_44

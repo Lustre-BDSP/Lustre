@@ -1,0 +1,29 @@
+# a walk in one world, joiner: sees what the host partner does (pairs with lively_link_host)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 3
+stick L 0 -1 0.4
+lively cam p 40 2.3 0.9
+lively wait p Glad 40
+shotin 0.05 lvl_glad 6 0.3
+lively wait p Sleep 30 1
+shotin 0.05 lvl_sleep 4 0.5
+lively state
+lively wait p None 40
+shotin 0.05 lvl_wake 4 0.3
+wait 1.5
+worldstate followers 1
+mpleave
+quit

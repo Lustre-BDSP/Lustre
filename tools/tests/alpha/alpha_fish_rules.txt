@@ -1,0 +1,45 @@
+# save: after_05_starter.bin
+# On the hook of each rod: the rules, the odds, and where never; the Feebas tiles; off with the option.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+warp R218
+waitzone R218 60
+wait 4
+alpha sample 300 none rod=3
+gameoption alpha 1
+alpha sample 200 all rod=1
+alpha sample 200 all rod=2
+alpha sample 200 all rod=3
+alpha sample 6000 rod=3
+gameoption roaming 1
+alpha sample 6000 rod=1
+gameoption roaming 0
+setsys 8 1
+alpha next
+alpha sample 200 none rod=3
+setsys 8 0
+setsys 2 1
+alpha next
+alpha sample 200 none rod=3
+setsys 2 0
+alpha next off
+rnd set global 9999 0 1 1234abcd
+alpha sample 300 all rod=3
+rnd set off 100 1 0 0
+gameoption nz.level_cap 1
+gameoption nz.enabled 1
+wait 3
+advance 20
+alpha sample 200 all rod=3
+gameoption nz.enabled 0
+wait 1
+advance 20
+warp D05R0113
+waitzone D05R0113 60
+wait 4
+alpha sample 200 all rod=1 feebas
+alpha sample 200 all rod=3 feebas
+quit

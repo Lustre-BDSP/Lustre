@@ -1,0 +1,2 @@
+type	Pml.Local.RandomGenerator	-	Pml.Local.patch_RandomGenerator
+check_divs	Pml.Local.RandomGenerator::GetRand(UInt32)	all	Pml.Local.patch_RandomGenerator::-

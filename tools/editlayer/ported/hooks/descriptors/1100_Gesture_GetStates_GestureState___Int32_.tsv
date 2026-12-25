@@ -1,0 +1,2 @@
+type	nn.hid.Gesture	-	nn.hid.patch_Gesture
+replace	nn.hid.Gesture::GetStates(GestureState[],Int32)	-	nn.hid.patch_Gesture::GetStates__replace_1100

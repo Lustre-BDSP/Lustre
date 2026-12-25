@@ -1,0 +1,2 @@
+type	nn.irsensor.ImageTransferProcessor	-	nn.irsensor.patch_ImageTransferProcessor
+replace	nn.irsensor.ImageTransferProcessor::DestroyWorkBuffer(IntPtr)	-	nn.irsensor.patch_ImageTransferProcessor::DestroyWorkBuffer__replace_1227

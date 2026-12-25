@@ -1,0 +1,2 @@
+type	nn.hid.Npad	-	nn.hid.patch_Npad
+replace	nn.hid.Npad::GetPlayerLedPattern(NpadId)	-	nn.hid.patch_Npad::GetPlayerLedPattern__replace_1110

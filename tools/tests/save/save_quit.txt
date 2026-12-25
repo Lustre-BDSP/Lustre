@@ -1,0 +1,14 @@
+# save: after_05_starter.bin
+# Closing the game while it saves: it writes, then closes; the Pokemon given last is in the save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 129 12 0
+saving no
+save 60 start
+quit
+wait 20
+saving no

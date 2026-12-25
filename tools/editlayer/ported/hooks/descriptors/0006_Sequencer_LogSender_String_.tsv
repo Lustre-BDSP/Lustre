@@ -1,0 +1,2 @@
+type	SmartPoint.AssetAssistant.Sequencer	-	SmartPoint.AssetAssistant.patch_Sequencer
+wrap_call	SmartPoint.AssetAssistant.Sequencer::LogSender(String)@MoveNext	Post#0/1$UnityWebRequest/2~dom=FormatMessage:Sequencer/1	SmartPoint.AssetAssistant.patch_Sequencer::LogSender__h0_6

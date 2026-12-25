@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::AddBoolValue(IntPtr,String,Boolean)	-	patch_PlayReportEvent::AddBoolValue__replace_815

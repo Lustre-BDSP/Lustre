@@ -1,0 +1,2 @@
+wrap_call	INL1.PacketReader::ReadObjectOut(Object&)	.ctor:BinaryFormatter#0/1	INL1.patch_PacketNrbf_m154::NoFormatter__m154
+wrap_call	INL1.PacketReader::ReadObjectOut(Object&)	Deserialize#0/1	INL1.patch_PacketNrbf_m154::Deserialize__m154

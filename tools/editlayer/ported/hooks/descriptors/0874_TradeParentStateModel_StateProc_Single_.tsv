@@ -1,0 +1,2 @@
+type	TradeParentStateModel	-	patch_TradeParentStateModel
+store_value	TradeParentStateModel::StateProc(Single)	=waitRndTime#0/1	patch_TradeParentStateModel::StateProc__h0_874

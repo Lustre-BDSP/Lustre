@@ -1,0 +1,2 @@
+type	PiaPluginTransport.Reliable	-	patch_PiaPluginTransport_Reliable
+replace	PiaPluginTransport.Reliable::ReceiveReliableNative(UInt16,UInt64&,IntPtr,UInt32&,UInt32)	-	patch_PiaPluginTransport_Reliable::ReceiveReliableNative__replace_790

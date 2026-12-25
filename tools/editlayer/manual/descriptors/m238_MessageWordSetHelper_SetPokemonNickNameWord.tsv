@@ -1,0 +1,2 @@
+wrap_call	Dpr.Message.MessageWordSetHelper::SetPokemonNickNameWord(Int32,CoreParam,Boolean)	GetMonsName#0/1	Dpr.Message.patch_MessageWordSetHelper_m238::Name__m238	^pp
+wrap_call	Dpr.Message.MessageWordSetHelper::SetPokemonNickNameWord(Int32,CoreParam,Boolean)	GetNameMessageDataModel#0/1	Dpr.Message.patch_MessageWordSetHelper_m238::Word__m238	^pp

@@ -1,0 +1,103 @@
+# save: after_05_starter.bin
+# The picture is the right way up at every render scale and with every upscaler: outdoors, in a room, with a menu open, in a battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+upscaling 0.67 fsr4
+wait 1.5
+upright
+upscaling 0.5 fsr3
+wait 1.5
+upright
+upscaling 0.77 fsr2
+wait 1.5
+upright
+upscaling 0.33 stp
+wait 1.5
+upright
+upscaling 0.67 fsr1
+wait 1.5
+upright
+upscaling 0.5 bilinear
+wait 1.5
+upright
+upscaling 0.77 point
+wait 1.5
+upright
+upscaling native_aa fsr4
+wait 1.5
+upright
+upscaling native_aa stp
+wait 1.5
+upright
+upscaling 0.59 auto
+wait 1.5
+upright
+upscaling 1 auto
+wait 1.5
+upright
+shot up_field
+warp T01R0202
+wait 6
+waitidle 60
+upscaling 0.67 fsr4
+wait 1.5
+upright
+upscaling 0.5 fsr3
+wait 1.5
+upright
+upscaling 0.77 fsr2
+wait 1.5
+upright
+upscaling 0.33 stp
+wait 1.5
+upright
+upscaling 1 auto
+wait 1.5
+upright
+upscaling 0.67 stp
+wait 1.5
+upright
+shot up_room
+press X
+wait 2
+upscaling 0.67 fsr4
+wait 1.5
+upright
+upscaling 1 auto
+wait 1.5
+upright
+upscaling 0.5 stp
+wait 1.5
+upright
+shot up_menu
+press B
+wait 2
+warp T01
+wait 6
+waitidle 60
+wildbattle 396 5
+waitbattle 90
+wait 12
+upscaling 0.67 fsr4
+wait 1.5
+upright
+upscaling 0.5 stp
+wait 1.5
+upright
+upscaling native_aa fsr4
+wait 1.5
+upright
+upscaling 0.77 fsr1
+wait 1.5
+upright
+upscaling 1 auto
+wait 1.5
+upright
+upscaling 0.67 fsr3
+wait 1.5
+upright
+shot up_battle
+quit

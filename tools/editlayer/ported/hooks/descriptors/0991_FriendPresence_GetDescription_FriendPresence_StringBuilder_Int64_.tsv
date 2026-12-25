@@ -1,0 +1,2 @@
+type	nn.friends.FriendPresence	-	nn.friends.patch_FriendPresence
+replace	nn.friends.FriendPresence::GetDescription(FriendPresence,StringBuilder,Int64)	-	nn.friends.patch_FriendPresence::GetDescription__replace_991

@@ -1,0 +1,61 @@
+# The checks that need neither Unity nor a game dump (python tools/check.py), on the three systems Lustre is released for.
+# A whole player is not built here: that needs Unity, Wwise, DOTween Pro and somebody's own copy of the game.
+name: Checks
+
+on:
+  push:
+    branches: [main, "ci/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  checks:
+    name: ${{ matrix.system }}, ${{ matrix.group }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Linux, os: ubuntu-24.04, group: setup }
+          - { system: Linux, os: ubuntu-24.04, group: maintenance }
+          - { system: Windows, os: windows-2025, group: setup }
+          - { system: Windows, os: windows-2025, group: maintenance }
+          - { system: Mac, os: macos-15, group: setup }
+          - { system: Mac, os: macos-15, group: maintenance }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      PYTHONUTF8: "1"
+      CC_WIN: ${{ matrix.system == 'Linux' && 'x86_64-w64-mingw32-gcc' || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      # the hook tests build the graft library against AsmResolver; without it they skip themselves
+      - name: Fetch AsmResolver
+        if: matrix.group == 'setup'
+        run: dotnet restore setup/tests/hook_test_libraries.proj
+      - name: Fetch the Windows cross-compiler for the launcher tests
+        if: matrix.system == 'Linux' && matrix.group == 'setup'
+        run: sudo apt-get update -q && sudo apt-get install -qy --no-install-recommends gcc-mingw-w64-x86-64 mingw-w64-x86-64-dev
+      # (Windows and the Mac name their temporary folder through a short name or a link; the setup refuses such paths, and so its tests need a real one)
+      - name: Check
+        run: python tools/check.py --group ${{ matrix.group }}
+        env:
+          TMPDIR: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
+          TMP: ${{ runner.temp }}

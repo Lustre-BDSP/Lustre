@@ -1,0 +1,3 @@
+type	GameManager	-	patch_GameManager
+drop_call	GameManager::OnetimeInitializeOperation()@MoveNext	SetConfiguration#0/1$?~dom=NowLoadingOpen:UIManager/3	patch_GameManager::-
+wrap_call	GameManager::OnetimeInitializeOperation()@MoveNext	get_Now#0/1	patch_GameManager::OnetimeInitializeOperation__h1_377

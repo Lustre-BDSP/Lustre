@@ -1,0 +1,53 @@
+# save: after_05_starter.bin
+# Mixed gimmicks: a Z-Crystal and Terastallization; the bar dims on a move that cannot be a Z-Move; the Z-Move, then the other; without the
+# Z-Power Ring no Z-Move.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 4
+gameoption mega 1
+gameoption mega.anim 1
+gameoption mega.tera 1
+gameoption mega.multigimmick 1
+givepoke 25 60 0
+partyswap 1 2
+setmoves 1 85 98
+holditem 1 779
+wildbattle 242 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+wait 1
+assert mega offers Z+Tera
+press R
+wait 0.4
+assert mega chosen Z
+shot barz_0z
+press Down
+wait 0.6
+shot barz_1dim
+press Up
+wait 0.5
+press A
+ff 4
+mega moves 60
+mega state
+assert probe type_z_used 1 1
+assert probe tera_started 0 0
+assert mega offers Tera
+ff 1
+wait 1
+press R
+wait 0.4
+assert mega chosen Tera
+press A
+ff 4
+mega moves 60
+assert probe tera_started 1 1
+assert probe type_z_used 1 1
+assert mega offers none
+quit

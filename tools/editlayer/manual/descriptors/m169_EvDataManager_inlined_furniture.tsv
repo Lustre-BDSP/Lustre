@@ -1,0 +1,3 @@
+after_call	Dpr.EvScript.EvDataManager::LoadObjectCreate_BOX(LoadObjectData)	=FieldObjectIndex#0/1	Dpr.EvScript.patch_EvDataManager_m169::Placed__m169	%<System.Collections.Generic.List`1<FieldObjectEntity>::Add#0/1%%1
+after_call	Dpr.EvScript.EvDataManager::LoadObjectCreate_Asset(LoadObjectData)	=FieldObjectIndex#0/1	Dpr.EvScript.patch_EvDataManager_m169::Placed__m169	%<System.Collections.Generic.List`1<FieldObjectEntity>::Add#0/1%%1
+after_call	Dpr.EvScript.EvDataManager::LoadObjectCreate_KinomiGrow(SheetSheet1)	=FieldObjectIndex#0/1	Dpr.EvScript.patch_EvDataManager_m169::KinomiPlaced__m169	%<System.Collections.Generic.List`1<FieldObjectEntity>::Add#0/1%%1

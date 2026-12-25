@@ -1,0 +1,2 @@
+type	Dpr.NetworkUtils.StationWaitFrameData	-	Dpr.NetworkUtils.patch_StationWaitFrameData
+wrap_call	Dpr.NetworkUtils.StationWaitFrameData::CalcWaitTime()	get_targetFrameRate#0/1	Dpr.NetworkUtils.patch_StationWaitFrameData::CalcWaitTime__h0_192

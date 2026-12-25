@@ -1,0 +1,135 @@
+# The converter that reads the user's own game files
+
+`Assets/Scripts/_Ours/Player/Converter`
+
+## (this folder)
+
+- `AlolaArchive.cs`: read an extracted model GARC or a decrypted Alola image
+- `AlolaModel.cs`: Alola GFModel skin, material and PICA vertex layout
+- `AlolaMotion.cs`: sample Alola skeletal curves for the shared battle renderer
+- `AlphaSounds.cs`: The sounds an Alpha Pokemon makes when it appears and when it notices the player, from the player's own dump
+- `Astc.cs`: ASTC (LDR, 2D) decoder: Switch textures -> RGBA32 for GPUs without ASTC (desktop)
+- `BarryWatch.cs`: Barry's battle-size model in Luminescent Platinum is shown without its Pokétch
+- `Bc.cs`: The in-player converter: BC1 (DXT1) / BC3 (DXT5) / BC4 / BC5 texture blocks -> RGBA32, for GPUs without BCn (2026-11-29: phones - Mali, Adreno and PowerVR read ASTC / ...
+- `BchModel.cs`: unpack Gen 6 BCH resources for the common 3DS mesh reader
+- `BchMotion.cs`: Gen 6 packed battle motion channels on the BCH rig
+- `Bin.cs`: Byte readers / writers for the converter (Unity files mix big-endian headers with little-endian data)
+- `BundleCatalog.cs`: BundleCatalog (Lustre, 2026-12-11): the bundles the game itself uses, from its own catalog (StreamingAssets/AssetAssistant/Dpr.bin)
+- `BundleConverter.cs`: One Switch asset bundle -> a bundle our player (Unity 7000, Universal Render Pipeline) loads
+- `ClassTrees.cs`: Type trees of Unity's own classes (every class but MonoBehaviour), as the Switch build (Unity 2019.4) wrote them into its bundles. resources.assets carries no type trees
+- `ClipUpgrade.cs`: AnimationClips in Unity 7's layout (2026-11-21)
+- `CommonStrings.cs`: Unity's built-in type-tree string table: offset -> string (type-tree nodes name these with bit 31 set)
+- `Crunch.cs`: The in-player converter: Unity-crunched DXT1 / DXT5 (Texture2D formats DXT1Crunched 28 / DXT5Crunched 29) -> their plain DXT1 / DXT5 blocks, every mip level concatenated ...
+- `CurlNoise.cs`: The cube of signed-byte vectors FCLN samples (its size is 32 in Violet)
+- `DataDisk.cs`: Whether a disk can take a data file (docs/DATA_FILES.md): one game is one file of about 8 GB, the National Dex one of about 13 GB
+- `DataPlaces.cs`: Lustre: where the prepared data, the mods and the working files lie
+- `DataSource.cs`: What a prepared game was made for: the data file's fact "source"
+- `Etc.cs`: The in-player converter: ETC1 / ETC2 texture blocks -> RGBA32 (mods only: the game itself uses none)
+- `Etc2Enc.cs`: The in-player converter: RGBA32 -> ETC2 RGB / ETC2 RGBA8 / EAC R11 / EAC RG11 blocks (2026-11-29)
+- `GalarAttachment.cs`: Shield battler-follow controls.
+- `GalarGlare.cs`: import Shield's authored light presets and TexUtil passes
+- `GalarLocators.cs`: Shield's animated battle locator bindings
+- `GalarRadial.cs`: Shield camera-zoom motion blur.
+- `GalarRim.cs`: EffFixParamSet* overrides a parameter of every material a battler wears; the moves use it for the rim light (and for OutLineCol, the colour of an outline pass these ...
+- `GalarScale.cs`: read field-scale and camera-scale inputs from the user's Shield resources
+- `GalarScreen.cs`: Shield keeps dispersion and history independent of the scene colour filter
+- `GfModel.cs`: adapt a packed model to the shared battle rig
+- `GfPack.cs`: read named model components from a local GFLXPACK
+- `GimmickIcons.cs`: The in-player converter: the symbols of Mega Evolution, Z-Power, Ultra Burst and Terastallization for the battle's move list, as the games show them at their own battle ...
+- `HeldFiles.cs`: Lustre: which data files, and files of mods, Unity or Wwise has open
+- `HisuiFraming.cs`: how far Lustre stands back for a Legends Arceus move
+- `HisuiLook.cs`: Legends Arceus's own glow and highlight roll-off for its move scenes
+- `HisuiPost.cs`: Legends Arceus identifies these two parameter blocks by field
+- `HisuiShake.cs`: The camera shake of one move: a swing along an axis and a random drift, both at 30 steps a second
+- `IShaderBundleSourceCapture.cs`: Optional companion to IShaderRewriter
+- `IShaderRewriter.cs`: An owned converter implementation. It must preserve original Shader path IDs and compatible dependencies, produce the target engine's complete Shader type/tree state, ...
+- `Il2CppSetOption.cs`: The checks that can be switched off.
+- `InPlace.cs`: Lustre: a finished import takes its place, and a mod goes, without touching what somebody has open
+- `Json.cs`: Minimal JSON reader for the converter's packs (Unity's JsonUtility cannot read free-form objects)
+- `LargeFraming.cs`: how far the battle camera steps back for a large battler
+- `LivelyMotions.cs`: The stance a motion was made for, numbered as in the names of the games' own clips
+- `LumiOriginals.cs`: the files of Luminescent Platinum that the National Dex import reads as the mod has them
+- `Lz4.cs`: LZ4 block format (no frame): the compression of UnityFS data blocks and block info
+- `Lzma.cs`: The in-player converter: LZMA decoding for UnityFS blocks (compression 1)
+- `MegaImport.cs`: build a local Luminescent overlay from the player's dumps
+- `MegaItems.cs`: the Bag's items of the transformations
+- `MegaMessages.cs`: Ultra Sun and Let's Go battle messages to Lustre's label and tag layout
+- `MegaSources.cs`: import form rules from the player's own games
+- `MissingParts.cs`: Parts of the game that are not in its data file when a preparation ends
+- `ModImport.cs` (60 kB): The in-player converter: importing a Switch mod
+- `MotionVariants.cs`: compare and retain local animation takes by action
+- `MoveBundleUpgrade.cs`: finds shader bundles made by an older converter and builds them again
+- `NatDexBalance.cs`: Luminescent-style balance for the species rows Luminescent does not have
+- `NatDexEncounters.cs`: build a separate encounter pool for the National Dex option
+- `NatDexEvolution.cs`: add trade choices alongside Luminescent's replacements
+- `NatDexFormPeople.cs`: Both are additions of this port; neither is in the source games
+- `NatDexFossilImport.cs`: opt in only fossils whose species were installed
+- `NatDexImport.cs`: optional National Dex overlay from local dumps
+- `NatDexItems.cs`: local evolution items, shops and icons
+- `NatDexLabels.cs`: extend Luminescent UI and localized national labels
+- `NatDexMoveMedia.cs` (120 kB): prepare local move timelines and their source resources
+- `NatDexMoves.cs`: convert Scarlet/Violet moves with local battle and AI sequences
+- `NatDexNewest.cs`: One species row of an older official title, in BDSP's orders (stats HP Atk Def SpA SpD Spe; types; three abilities; level-up as (level, move))
+- `NatDexScripts.cs`: The items no shop sells (the shops are NatDexItems.Shops)
+- `NatDexSurface.cs`: The two games have different UV islands
+- `NatDexTables.cs`: build aligned Luminescent species and form tables
+- `NatDexVariants.cs`: animation donors are independent of the selected mesh
+- `NatDexVoice.cs`: build a local Wwise cry bank for otherwise silent species and forms
+- `OrderUpMaterials.cs`: Violet's Order Up fish prop materials and eye tracks
+- `PackFile.cs`: Lustre: one file that holds a whole prepared game or import ("Brilliant Diamond.lustre")
+- `PackFiles.cs`: Lustre: files on disk and files inside a Lustre data file, under one kind of path
+- `PackUpdate.cs`: Lustre: the small file beside a prepared game ("Brilliant Diamond update.lustre")
+- `Packs.cs`: The two packs a player ships next to its converter, made from that player's own build (converter/udpr_convert): - shader pack: our compiled Shader objects (Unity 7000) ...
+- `ParticleImpulse.cs`: Violet's random velocity field.
+- `ParticlePositionField.cs`: FPAD. Unlike gravity this adds a displacement directly to position on every update
+- `ParticleSeed.cs`: Violet's emitter random numbers, for the emitters that author their seed themselves: their births are the same every time
+- `PlayerUi.cs`: The in-player converter: a mod's changes to the player's own UI (its resources.assets)
+- `PreparedShaderArtifacts.cs`: copied per-call preparation data. or publication/runtime authority
+- `ResourcesBundle.cs`: The game's Resources (Switch romfs/Data/resources.assets) as one Switch-format asset bundle, which the bundle converter then turns into a bundle our player loads ...
+- `SceneProbeMath.cs`: cube-probe maths for the arena probe (PcSceneProbe)
+- `ScriptTrees.cs`: Type trees of MonoBehaviour / ScriptableObject scripts (class 114) as Unity 2019.4 (the Switch build) writes them, generated from the game's generated assemblies ...
+- `SerializedFile.cs`: Unity serialized files (the CAB-... entries of a bundle, .assets files), formats 17-21: the Switch build's (2019.4, format 21) layout, read and written
+- `SetupLock.cs`: An exclusive lock file in the data folder (LockFolder), held while a first start converts or installs and while a mod is imported
+- `SevenZip.cs`: The in-player converter: unpacking .7z mod archives
+- `SexLooks.cs`: imported Pokémon whose female has a model of its own
+- `ShaderRewriteOutputGuard.cs`: custom-writer output isolation until versioned shader caches are implemented
+- `SoundPackage.cs`: Lustre: the Wwise package of a data file or a mod folder
+- `SourceFiles.cs`: which game and which file an import could not read, in words for the player
+- `StripeTrail.cs`: One particle's strip, as Shield keeps it (Violet's is the same code): a ring of points, newest first, with its own colour, clock and length
+- `SvScreenPost.cs`: the Scarlet/Violet move timelines' screen effects - radial blur and chromatic aberration (Title/PostEffect/ RadialBlurEnable/Param, ChromaticAberationEnable/Param, and ...
+- `TeraFaintActions.cs`: The timeline runs independently of the battler's animation
+- `TeraFaintBall.cs`: import the original hand-held ball models for Violet recall
+- `TeraFaintLayers.cs`: resolve linked body effects in Violet's OutDead scenes
+- `TeraFaintRecall.cs`: resolve the linked OutDead recall effects in Violet's scene
+- `TeraMask.cs`: Violet's Ogerpon crown accessory graph
+- `TeraMedia.cs`: Crown geometry, textures and programs live together in particle banks
+- `TeraScene.cs`: A type's scene object supplies the particle components for its own tracks
+- `TextureCache.cs`: The in-player converter: transcoded textures kept by their source bytes for the rest of a conversion (2026-11-29). 70% of the base game's BC texture area is the same ...
+- `Textures.cs`: Switch texture data -> data our player samples (rules of uDPRE's converter/udpre/textures.py, MIT, u2-bot): - formats PC GPUs read as they are (DXT, BC4-7, uncompressed) ...
+- `TrainerSkin.cs`: The battle bundle discards CPU vertices after upload
+- `TrinityArchive.cs`: Read only the requested packs. The footer maps pack name hashes to 64-bit file offsets
+- `TrinityBattleModel.cs`: prepare local battle models from a Trinity archive
+- `TrinityColorFits.cs`: the HOME colour fits. The numbers are data the player carries, StreamingAssets/Lustre/colours/home-fits.tsv, which describes its own format: as array literals here they ...
+- `TrinityFace.cs`: select a visible idle jaw pose from local motions
+- `TrinityHomeGrade.cs`: match the builder's HOME color fit during model conversion
+- `TrinityModel.cs`: shared Trinity model reader.
+- `TrinityMotion.cs`: shared Trinity skeletal animation sampling
+- `TrinityParticleBanks.cs`: local particle texture and geometry banks
+- `TrinityParticles.cs` (100 kB): sample locally supplied VFXB particle tracks
+- `TrinityPresentation.cs`: prepare local battle presentation resources
+- `TrinityTexture.cs`: decode individual mip levels of a block-linear Trinity texture
+- `TrinityTimeline.cs`: read local transformation tracks during preparation
+- `TrinityTrainer.cs`: source the local trainer gesture, hand rig and accessory
+- `TrinityViewFits.cs` (130 kB): fitted viewer coefficients for locally converted models
+- `TrueSize.cs`: Luminescent draws every Pokemon at its model's own size, in metres, and an imported model is in metres too, so no scale is involved
+- `TypeTree.cs`: Type trees: the field layout every object of a type entry is serialized with
+- `TypeValue.cs`: Object data read and written through a type tree (the port of UnityPy's read_value / read_value_array)
+- `UltraDrawOrder.cs`: the draw order of an Ultra Sun effect pack's parts, from its GF material records
+- `UltraEffects.cs` (70 kB): read local Ultra Sun battle resources
+- `UltraSound.cs`: sound sequences from the user's Ultra Sun archive
+- `UltraSurfaces.cs`: Most battle surfaces of the 3DS games are an opaque colour sheet under the game's light; they draw with BDSP's own battle shader
+- `UltraWeather.cs`: Ultra Sun field weather textures, emitter timing and UV curves
+- `UnityFs.cs`: UnityFS archives (asset bundles): read formats 6-9, write the layout UnityPy's "lz4" packer writes (the layout every converted bundle the Unity 7000 player loaded in the ...
+- `WwiseCodebooks.cs` (100 kB): Made by tools/vorbis_books/make_books.py; do not edit
+- `WwiseVorbis.cs`: decodes Wwise Vorbis sounds (.wem) of the source games to PCM
+- `ZaPostChain.cs`: the Z-A post chain option (a Lustre extension, off by default)

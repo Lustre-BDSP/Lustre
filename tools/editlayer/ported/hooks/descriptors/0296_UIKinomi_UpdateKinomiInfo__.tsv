@@ -1,0 +1,2 @@
+type	Dpr.UI.UIKinomi	-	Dpr.UI.patch_UIKinomi
+wrap_call	Dpr.UI.UIKinomi::UpdateKinomiInfo()	GetSprite#0/1$SpriteAtlas/1~dom=GetIconAssetName:KinomiInfo/0	Dpr.UI.patch_UIKinomi::UpdateKinomiInfo__h0_296

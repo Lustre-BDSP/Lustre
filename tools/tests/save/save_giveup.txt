@@ -1,0 +1,24 @@
+# save: after_05_starter.bin
+# ... and holding Y goes on without it: the save from before stays, the line says so.
+# Needs another process that holds <user dir>/luminescent/.lustre-save.lock from the first "PASS saving no" on, as a second window does while it
+# imports or restores a save: flock -x <file> sleep 60
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 1 12 0
+saving no
+wait 2
+save 60 start
+wait 5
+saving line yes
+shot sv_giveup_0
+press Y 2.6
+wait 1.5
+shot sv_giveup_1
+saving no
+wait 9
+shot sv_giveup_2
+quit

@@ -1,0 +1,99 @@
+# save: after_05_starter.bin
+# Forms by held item: Origin Dialga and Palkia with the crystal and the globe (the Orbs change nothing), Drives, Memories, Masks.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 483 70 0
+givepoke 484 70 0
+givepoke 649 70 0
+givepoke 773 70 0
+givepoke 1017 70 0
+fusion hold 2 1777
+assert partyform 2 1
+fusion hold 3 1778
+assert partyform 3 1
+fusion hold 4 116
+assert partyform 4 1
+fusion hold 4 117
+assert partyform 4 2
+fusion hold 4 118
+assert partyform 4 3
+fusion hold 4 119
+assert partyform 4 4
+fusion hold 5 904
+assert partyform 5 1
+fusion hold 5 912
+assert partyform 5 9
+fusion hold 5 920
+assert partyform 5 17
+fusion hold 6 2407
+assert partyform 6 1
+fusion hold 6 2408
+assert partyform 6 2
+fusion hold 6 2406
+assert partyform 6 3
+fusion hold 2 135
+assert partyform 2 0
+fusion hold 3 136
+assert partyform 3 0
+fusion hold 4 0
+assert partyform 4 0
+fusion hold 5 0
+assert partyform 5 0
+fusion hold 6 0
+assert partyform 6 0
+fusion hold 2 1777
+assert partyform 2 1
+fusion hold 3 1778
+assert partyform 3 1
+fusion hold 4 118
+assert partyform 4 3
+fusion hold 5 912
+assert partyform 5 9
+fusion hold 6 2408
+assert partyform 6 2
+giveitem 1777 1
+press X
+wait 2
+xmenu select Pokemon
+press A
+wait 2
+shot fh_0party
+repeat 5 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+repeat 4 Left 0.8
+wait 1
+wait 1
+shot fh_1tools
+pointat text Adamant Crystal
+wait 1
+shot fh_2crystal
+repeat 5 B 1
+waitidle 30
+warp T01
+waitzone T01 60
+waitidle 60
+partner 1
+wait 4
+shot fh_3follow1
+partner 2
+wait 4
+shot fh_3follow2
+partner 3
+wait 4
+shot fh_3follow3
+partner 4
+wait 4
+shot fh_3follow4
+partner 5
+wait 4
+shot fh_3follow5
+save 60
+quit

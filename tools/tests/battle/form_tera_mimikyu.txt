@@ -1,0 +1,39 @@
+# save: after_05_starter.bin
+# Mimikyu Terastallizes and is hit: the disguise breaks, and the busted form wears the crystal.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+gameoption mega.tera 1
+givepoke 778 80 0
+partyswap 1 2
+setmoves 1 150 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega foe 332
+mega moves 60
+assert mega offered yes
+mega arm
+wait 1
+press A
+mega ready t=120
+assert mega form 0 778 1
+assert probe form_disguise_1 1
+assert probe tera_crown_new_form 1
+ff 1
+wait 1
+shot gimmick_mimikyu
+ff 4
+gameoption mega.tera 0
+assert mega nolines 0
+quit

@@ -1,0 +1,62 @@
+{
+ "data/Luminescent Platinum.lustre": {
+  "packed": "eNrt2l1ojWEcAPBz2EJhyBWl47TkYxyLMq7QVrRhPjfh4mRHHds503bWfGzKhSSEZEaUC1ppF0huyIWb3UwkX/kYycUSjZQlirM5yzqtdrkLv189/d//8z7v2/957v5v74rS8tL8QCAQTI+crAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/J/KNm/ctKGkMBDM5KMyceHMnP6YyuQ13458KH5w401FV6RhVfviOYsm9rQWNVf86NwdXFtUObf3emb9pWUPW1r2Jioe7xh/Zv7ztZNzP80+1tJ6d8G1GadnLh3Tfs+JAwAAwMj3/wNxeehvPz8pk8/rOjptT8+Z+vn5U473/m6//3FN9Fx366L1S35tO3HkUOfL8sz6WNujjq6vF4s+7j9652zj4Zamplnd3zq+R6onXHi6bVzvdCcOAAAAI9D/ry6uHKrfH07P7/cnC0ravvQ9Hxz8vhUry/LS8XLmfSUDN05Fnp1/9/n5uqZfr9dt2RrJ/t7wOvns4PZHKx+UNdSn6mKRRG3Vgt31tcnAgVB4V21dIpoKLwsVFoTC8ar0RbimIRFPxup3xpKpcHoyFU/VxPrmy/7Nh8proql4siERDjUPsd/s/xuyBbPyFzdf/bw99eqVgf2OzqzJqY4nq0any82ti0Wr9gULc/uLmTpUJXlZmxvujG49aXzyNvp27OA6/gBmn6o+"
+ },
+ "gifts/card.wb8": {
+  "text": "a card\n"
+ },
+ "mods/Playable Characters G01/Lustre/mod.json": {
+  "text": "{ \"format\": 1, \"id\": \"playable-characters-g01\", \"title\": \"Playable Characters G01\" }"
+ },
+ "saves/Brilliant Diamond/Backup.bin": {
+  "text": "made-up Backup.bin of Brilliant Diamond\n"
+ },
+ "saves/Brilliant Diamond/SaveData.bin": {
+  "text": "made-up SaveData.bin of Brilliant Diamond\n"
+ },
+ "saves/Brilliant Diamond/SaveData.bin.nuzlocke": {
+  "text": "NZLK\t1\nstate\tactive\nend\t00000000\n"
+ },
+ "saves/Brilliant Diamond/backups/2026-12-25 10.00.00/SaveData.bin": {
+  "text": "a backup\n"
+ },
+ "saves/Brilliant Diamond/randomizer.txt": {
+  "text": "mode=1\ndegree=50\nseed=00000000DEADBEEF\n"
+ },
+ "saves/Luminescent Platinum/Backup.bin": {
+  "text": "made-up Backup.bin of Luminescent Platinum\n"
+ },
+ "saves/Luminescent Platinum/SaveData.bin": {
+  "text": "made-up SaveData.bin of Luminescent Platinum\n"
+ },
+ "saves/Luminescent Platinum/SaveData.bin.dexex": {
+  "packed": "eNpziXDzZWJgYGAEYq9ABgzwk5kFSHIyBIe4BoD4QZ5uIYwMXAzeYLWMDJIMJwLv1wIA58UIfg=="
+ },
+ "saves/Luminescent Platinum/earlier saves/2026-12-25 11.00.00_replaced/SaveData.bin": {
+  "text": "an earlier one\n"
+ },
+ "saves/Lustre.ini": {
+  "text": "# Lustre keeps this file: the form of its folder, and which save folder belongs to which game. Please leave it here.\nlayout=1\nrelease=1\nfolder.vanilla=Brilliant Diamond\nfolder.luminescent=Luminescent Platinum\n"
+ },
+ "saves/Multiplayer/identity.key": {
+  "text": "udpr-identity-v1 p256 DatvL7ze3kXF+DAbOBNcJCcccZxMmPXu3jzgyxflMK4= qY59rKFE2XUAC0FZQSqCVjx8AmOUO0agYkD4UP7HE7c= +JQo41Ub0bMnr3zCqoChOYELVaZL5qe80R6eGwwTvTM=\n"
+ },
+ "saves/Multiplayer/known_players.txt": {
+  "text": "# Lustre multiplayer: players this host allowed or blocked (Multiplayer in the X menu)\nallow aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa 2026-12-24 THVuYQ==\nblock bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb 2026-12-24 THVjYXM=\n"
+ },
+ "saves/Multiplayer/profiles.txt": {
+  "text": "# Lustre multiplayer: the host's settings and saved profiles (X menu > Multiplayer). Passwords are not stored, only a key made from them.\ncurrent name= port=7777 lan=1 cheats=0 boosts=1 players=8 pw=-\nprofile RXZlbmluZw== name=THVuYSdz port=7777 lan=1 cheats=0 boosts=1 players=4 pw=-\n"
+ },
+ "saves/Multiplayer/sessions.txt": {
+  "text": "# Lustre multiplayer: the sessions you joined (X menu > Multiplayer > Join). A remembered password is kept as a key made from it.\nversion 1\nsession key=1:BKmOfayhRNl1AAtBWUEqglY8fAJjlDtGoGJA+FD+xxO3+JQo41Ub0bMnr3zCqoChOYELVaZL5qe80R6eGwwTvTM= at=host.example:7777 date=2026-12-24 fav=1 name=THVuYSdz pw=AAAAAAAAAAAAAAAAAAAAAA==:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n"
+ },
+ "saves/Multiplayer/trade.journal": {
+  "packed": "eNoLdQnxYmTyZSAMLA0YGFh8SvMSmRlYGIgBrD6lyYnFHowMo4AqAAB76gXS"
+ },
+ "screenshots/2026-12-25.png": {
+  "text": "a picture\n"
+ },
+ "settings.ini": {
+  "text": "# frames per second\nfps=60\ngame=luminescent\nkey_a=Space\noutfits_luminescent=fc0001_00:playable-characters-g01/fc0100\nnatdex_dump_violet=tid:0100000000000000|/games/violet\n"
+ }
+}

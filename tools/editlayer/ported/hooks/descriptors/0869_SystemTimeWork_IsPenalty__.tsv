@@ -1,0 +1,2 @@
+type	SystemTimeWork	-	patch_SystemTimeWork
+entry_skip	SystemTimeWork::IsPenalty()	-	patch_SystemTimeWork::IsPenalty__h0_869

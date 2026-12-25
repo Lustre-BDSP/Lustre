@@ -1,0 +1,2 @@
+type	MeshRendererDirect	-	patch_MeshRendererDirect
+replace	MeshRendererDirect::AddBatchAll(BatchRendererGroup)	-	patch_MeshRendererDirect::AddBatchAll__replace_451

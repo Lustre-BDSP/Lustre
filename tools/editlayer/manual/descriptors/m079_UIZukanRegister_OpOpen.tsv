@@ -1,0 +1,2 @@
+before_call	Dpr.UI.UIZukanRegister::OpOpen(UIWindowID)@MoveNext	SetBgmEvent#0/2	Dpr.UI.patch_UIZukanRegister_m079::OpOpen__m079_begin
+condition	Dpr.UI.UIZukanRegister::OpOpen(UIWindowID)@MoveNext	SetBgmEvent#1/2	Dpr.UI.patch_UIZukanRegister_m079::OpOpen__m079_skip

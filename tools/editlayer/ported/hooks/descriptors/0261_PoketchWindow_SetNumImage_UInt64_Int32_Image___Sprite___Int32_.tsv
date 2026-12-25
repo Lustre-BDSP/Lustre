@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchWindow	-	Dpr.UI.patch_PoketchWindow
+check_divs	Dpr.UI.PoketchWindow::SetNumImage(UInt64,Int32,Image[],Sprite[],Int32)	all	Dpr.UI.patch_PoketchWindow::-

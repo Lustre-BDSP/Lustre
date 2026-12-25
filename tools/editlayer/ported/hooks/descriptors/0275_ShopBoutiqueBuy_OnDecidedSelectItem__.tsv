@@ -1,0 +1,2 @@
+type	Dpr.UI.ShopBoutiqueBuy	-	Dpr.UI.patch_ShopBoutiqueBuy
+check_divs	Dpr.UI.ShopBoutiqueBuy::OnDecidedSelectItem()	all	Dpr.UI.patch_ShopBoutiqueBuy::-

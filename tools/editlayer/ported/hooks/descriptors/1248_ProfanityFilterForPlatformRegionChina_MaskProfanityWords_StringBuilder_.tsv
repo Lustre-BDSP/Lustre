@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilterForPlatformRegionChina	-	nn.ngc.patch_ProfanityFilterForPlatformRegionChina
+replace	nn.ngc.ProfanityFilterForPlatformRegionChina::MaskProfanityWords(StringBuilder)	-	nn.ngc.patch_ProfanityFilterForPlatformRegionChina::MaskProfanityWords__replace_1248

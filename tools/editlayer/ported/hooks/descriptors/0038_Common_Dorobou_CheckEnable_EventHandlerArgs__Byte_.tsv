@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Common	-	Dpr.Battle.Logic.patch_Common
+entry_skip	Dpr.Battle.Logic.Common::Dorobou_CheckEnable(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.patch_Common::Dorobou_CheckEnable__h0_38

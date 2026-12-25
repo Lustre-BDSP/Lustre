@@ -1,0 +1,54 @@
+# save: after_05_starter.bin
+# An imported Alpha is as big in the wild as after its catch, when the player sends it out ("bodies").
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+giveitem 696 1
+config BattleRule 1
+gameoption roaming 1
+gameoption roaming.count 0
+gameoption cheat.catch 1
+giveitem 4 10
+givepoke 149 100 0
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 936 0 near=4 still
+wait 4
+alpha touch
+waitbattle 60
+assert alpha enemy yes
+mega ready
+bodies
+alpha front
+wait 0.5
+shot alc_wild
+alpha front off
+press X
+advance 120
+waitfield 120
+assert alpha party 3 yes
+partyswap 1 3
+setmoves 1 150 63
+waitidle 60
+wildbattle 129 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+bodies
+assert alpha eyes none
+shot alc_own
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

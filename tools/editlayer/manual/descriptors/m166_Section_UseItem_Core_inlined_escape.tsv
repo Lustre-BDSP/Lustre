@@ -1,0 +1,1 @@
+wrap_call	Dpr.Battle.Logic.Section_UseItem_Core::Execute(Result,Description&)	GetRule#0/1	Dpr.Battle.Logic.patch_Section_UseItem_Core_m166::EscapeRule__m166

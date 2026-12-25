@@ -1,0 +1,1297 @@
+{
+  "Format": 1,
+  "Upstream": {
+    "Repository": "https://git.ryujinx.app/projects/Ryubing",
+    "Tag": "Canary-1.4.4",
+    "Commit": "6639e2de53d2fbd4666ce26fb086723a34d2f702",
+    "ArchiveSha256": "1b2183309e26ae42e450077059ab8a978138b0d607fb0dd7d34510bc06c4e058",
+    "ArchiveUrl": "https://git.ryujinx.app/projects/Ryubing/archive/Canary-1.4.4.tar.gz",
+    "PinEvidence": "git-archive global PAX comment in the already cached archive; selected bytes match the M1 probe before the listed Lustre edits"
+  },
+  "Files": [
+    {
+      "Path": "src/Ryujinx.Common/Memory/IArray.cs",
+      "Bytes": 709,
+      "Sha256": "0b4ba835fe89f680b0e4faff63e2f736727647a68a32f37d6ee0b193498c563b",
+      "GitBlobSha1": "3c77b039bf3a133aa4c99ab94d4f61df38b29212"
+    },
+    {
+      "Path": "src/Ryujinx.Common/Memory/StructArrayHelpers.cs",
+      "Bytes": 23101,
+      "Sha256": "ee9871e0099b206b7306214402b7241cc61d22632e5709708122f581b2d7074a",
+      "GitBlobSha1": "fcb2229a70e6c233fc4af43f5da83532e414945b"
+    },
+    {
+      "Path": "src/Ryujinx.Common/Pools/ObjectPool.cs",
+      "Bytes": 728,
+      "Sha256": "f3a449f027d1a78831badcc565293763cd4eb51a0f2fe9219778c53f5f2ea4de",
+      "GitBlobSha1": "de8534332c399026aef247a7afde2d20bf7289b9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/AlphaTestOp.cs",
+      "Bytes": 222,
+      "Sha256": "39d027f1dcd3d6936411edf7c4f512be7979140e92de9c84a507bb57e471341a",
+      "GitBlobSha1": "13958ea486b3fe95e479b8f54b0e072f6fe07dfa"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/AttributeType.cs",
+      "Bytes": 1512,
+      "Sha256": "3d4cbabfa22b5ef7e645967ce292948c9061c4ec03334f3e4abfc0621407db60",
+      "GitBlobSha1": "5244532877f1773873a9f72746b93c736f5184fc"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/BufferDescriptor.cs",
+      "Bytes": 1036,
+      "Sha256": "db6e5f75da8cba2b911a54a48e8b7ce7e9842a715c0c3d88c684dbf36a6c0c16",
+      "GitBlobSha1": "11d4e3c1165e760733241497057af5af908c8dc6"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/BufferUsageFlags.cs",
+      "Bytes": 343,
+      "Sha256": "e02fbe338d658331ddccd46181c65f9cb6b1c89043c8fd027795cc18641e233f",
+      "GitBlobSha1": "10b9848319bcdf00989b62722f1f7750acb9db43"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/CodeGenParameters.cs",
+      "Bytes": 1015,
+      "Sha256": "878f3b1d449dbe2c7d610b8d1039ba605a25a6b38b80c5cf27293c36ca52dd95",
+      "GitBlobSha1": "f692c428b8afdf28d33c121bfd16dca866b948af"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/CodeGenContext.cs",
+      "Bytes": 2564,
+      "Sha256": "4743f8ffbbd5b3e94267540d8be41f235f18a023c112d10bdd87505b559df9ae",
+      "GitBlobSha1": "cd9c712806d6ae8146b382f45fdb014b537e8615"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Declarations.cs",
+      "Bytes": 28333,
+      "Sha256": "ffda44c54eb7c503b03d90aa9708c0f661b399fc2ce98f6af74bde307b372df0",
+      "GitBlobSha1": "a7b82e742b37d343a407fa1e47a0f677885d1faf"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/DefaultNames.cs",
+      "Bytes": 443,
+      "Sha256": "a620edcb17a429e9fe126baadb098135855ce5e277aa5e5dc912c6c4e3ebd60f",
+      "GitBlobSha1": "54bf9aeb23a524b8091fced1fc91f26856719c3e"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/GlslGenerator.cs",
+      "Bytes": 6700,
+      "Sha256": "b00e56eda18b8767da0c15c7f4abf57aa3d3a2883726cc8b6496124ee8d79791",
+      "GitBlobSha1": "469c4f0a2c0ff79dbc9aa40fdb36b558abb07314"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/HelperFunctions/HelperFunctionNames.cs",
+      "Bytes": 310,
+      "Sha256": "25a1ab3fa91b4f6e3073fdffc6b714b8db2b7740d0a42063028ea9e9df5cd646",
+      "GitBlobSha1": "0b80ac2b6b288e03a60e62ac974aeedcb54c4149"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/HelperFunctions/MultiplyHighS32.glsl",
+      "Bytes": 120,
+      "Sha256": "d51c84583eadbd8cfeeb0af2f9ab2485646bf1659e6802ff32e3d4e5014c22f0",
+      "GitBlobSha1": "caad6f5696c7a43cda6ddafc82d784828ec5a38a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/HelperFunctions/MultiplyHighU32.glsl",
+      "Bytes": 125,
+      "Sha256": "f044790b6e9acce06828b60d477c0cb51f1130b8d69f70a8e2bc2b4b3049e5d0",
+      "GitBlobSha1": "617a925f6b3a2a1b7202d064e4a423263102a313"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/HelperFunctions/SwizzleAdd.glsl",
+      "Bytes": 259,
+      "Sha256": "e70dd4d494a7a8c0be381539c80efba106636e1e47a2f4872a13e3b2e31626c3",
+      "GitBlobSha1": "057cb6cac978bd444e90186b1a5031fabe83b149"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGen.cs",
+      "Bytes": 7855,
+      "Sha256": "8336af9df244ac7d674e16bfac337ccfba6f9394c036fac3499e1ac1a0876ab0",
+      "GitBlobSha1": "939b57aa7b9b13398b7bbe861b17f4c7ffc036a2"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenBallot.cs",
+      "Bytes": 922,
+      "Sha256": "50fb4a1b8a3422c225830c8d64948f54c7ae5779ace22862bc5aecf7709a66e4",
+      "GitBlobSha1": "000d7f7970af6563a360e208ce1e715c12686b02"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenCall.cs",
+      "Bytes": 947,
+      "Sha256": "e97fe36de9c26a6143be7daac67e5f5c0552e14469b01d76d642c07a8e204e63",
+      "GitBlobSha1": "9d4ea534895b0adbe001a0e27cb4594d3f5a9d88"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenFSI.cs",
+      "Bytes": 805,
+      "Sha256": "ff93f2991969ce0eadbe70dfc9ec68568792a10022030d9de5c772cb010ebd2f",
+      "GitBlobSha1": "1697aa47e778a5d98cf824896c3956c154a98338"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenHelper.cs",
+      "Bytes": 13744,
+      "Sha256": "43712b6e26ad133dbaaf7f8f36add7660c099038ac6c5b66a275af4e8b73ad95",
+      "GitBlobSha1": "4b28f3878d42fb6dc6a78d75325790d558cc891c"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenMemory.cs",
+      "Bytes": 25737,
+      "Sha256": "d4daf05c591b97f414554976de39062bf38b997bd92bdb0eb2d6c90ff4ba50f9",
+      "GitBlobSha1": "881ca0d47d3c8804a2d08503a5a2a47f7ac14a24"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenPacking.cs",
+      "Bytes": 2047,
+      "Sha256": "6638d944c53fd3a481d5bec94803c338a5ed67e444f2cf431c20b3836ea18d55",
+      "GitBlobSha1": "4469785d2a2a97f7b3ef6a50bec4fad1ed62b98c"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenShuffle.cs",
+      "Bytes": 830,
+      "Sha256": "7770f7e7ef02fa2d8dba813a6d5dce6af7c61a579384c92e4cfb690db47eb8ac",
+      "GitBlobSha1": "b72b94d90ae18f5765704d5c0a55cfbcf60e2178"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstGenVector.cs",
+      "Bytes": 1115,
+      "Sha256": "f8a7958872ecaf51cc8e8eb97d98ff997e22ffd67b314741a826a2d833b88109",
+      "GitBlobSha1": "a300c7750cedb2bca2ffef79a62260e023ecee65"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstInfo.cs",
+      "Bytes": 404,
+      "Sha256": "1d1788bd30679eb896c31013c469ddc98f7b521d4c5f1d2724ead8cd13b2a75e",
+      "GitBlobSha1": "a784e2bb31df8eef43cbe4a16555486965366b41"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/InstType.cs",
+      "Bytes": 785,
+      "Sha256": "2bc855bae537f13cc79e22165fb8799ffacd646c91d6b4539cd87e2a3befe704",
+      "GitBlobSha1": "217c6ae73349eb2499adde0104f40a8bc8154900"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/Instructions/IoMap.cs",
+      "Bytes": 8163,
+      "Sha256": "dcf94e6bcc8f30405012422a5fdff90d7540d5574538a213c6622088517dfbda",
+      "GitBlobSha1": "8c45c0b6762aae454b5449d11588646c56b696e9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/NumberFormatter.cs",
+      "Bytes": 2984,
+      "Sha256": "b9432d275e617779780a429c69207bd56bbc87c0cb22b698808fcfceda85865e",
+      "GitBlobSha1": "b32e28e04d086f8f8bc8c6c2c63104beccf7da42"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/OperandManager.cs",
+      "Bytes": 8326,
+      "Sha256": "ff203c0c196eee4f2534ca011b87b5f159e156594f2ba8c40490174e01ed4b22",
+      "GitBlobSha1": "6c20cb0c8b9e578f415b82fa2e92828eef670990"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Glsl/TypeConversion.cs",
+      "Bytes": 3280,
+      "Sha256": "8a18ffb5e94c48df01a9756f5eb89e7ee2279a7076081d71493c6b5c57cc98bd",
+      "GitBlobSha1": "3d7d0d0c1474c5f99a2ed3d68a3d3f0e63c3c2f6"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/CodeGenContext.cs",
+      "Bytes": 13145,
+      "Sha256": "db8a1b1b5e96daddf8c3f5f016a9044100684b75dde7a2ac4c710f78a033d0ac",
+      "GitBlobSha1": "3f80c2ae0145e19d143dec39ac7755d6066298a5"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/Declarations.cs",
+      "Bytes": 31351,
+      "Sha256": "63814353c4474f89624b327f464d6a417f2f73d512b3cb8f603c972da268f9d3",
+      "GitBlobSha1": "e1571fc78306d6eb2c35246a34de3fcc7e64b268"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/EnumConversion.cs",
+      "Bytes": 817,
+      "Sha256": "ae7cef29d218a116fe335b77e4a6769745fe1c6a75aa1e7903d83c6c2df331bd",
+      "GitBlobSha1": "d444588e84121e83ff4d493abb61984c8680a22b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/ImageDeclaration.cs",
+      "Bytes": 594,
+      "Sha256": "bc3afc38536e1be60e3de8c8fab67163fe17d2cb3566cd8906f668294ad0d9b0",
+      "GitBlobSha1": "1e0aee7347412e81d8f62b460e510e0a72501fe6"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/Instructions.cs",
+      "Bytes": 96447,
+      "Sha256": "c89d71e97ac66986ead1f56c7b46d4da6f3e669596ba84d52df224e0788a9eea",
+      "GitBlobSha1": "79383ec4d9e9913ae55fb9fcf5dbd12870853bc9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/IoMap.cs",
+      "Bytes": 6187,
+      "Sha256": "88c3c21c294b0dfe060a351ae8535485687b266ffc45fa148576f72529356193",
+      "GitBlobSha1": "1fd8a731a4452b48112babd57c1f6c697c42c781"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/OperationResult.cs",
+      "Bytes": 477,
+      "Sha256": "98c81ffcc10ee2f90e12052a62ffab23deee65472e4131f243ea6795b140df44",
+      "GitBlobSha1": "5be634c74d9574faca962dcf05ddaed19cc7880f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/SamplerDeclaration.cs",
+      "Bytes": 820,
+      "Sha256": "7dc23e1f5184b3864c5b0268cee0f3364c79e169a0b777a6283bc90a0fe24b4e",
+      "GitBlobSha1": "9e0ecd7947e485fd69bc6779fe26ad6cc7d0c259"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/SpirvDelegates.cs",
+      "Bytes": 9522,
+      "Sha256": "cc46a3bf06671fffa7e3606e11bde1aa2ab0c2ee332b25b0d05231560124c4c3",
+      "GitBlobSha1": "3716d76d9a37858550d6c51195fbee5f77f39df1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/CodeGen/Spirv/SpirvGenerator.cs",
+      "Bytes": 19002,
+      "Sha256": "44886a62e980a4193b9801c995a899e068979cc06b04ae866e2ce239d0d7964b",
+      "GitBlobSha1": "e1561446b9a737cc32d76e5d822307fcffc5fd49"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Constants.cs",
+      "Bytes": 457,
+      "Sha256": "1041aeb3fc09574b86adb4b725fab7bdcb8daf89d2a6e9e827331211c07a5ed9",
+      "GitBlobSha1": "6317369f0d017aa5582527255790ffaee5af561f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/Block.cs",
+      "Bytes": 4500,
+      "Sha256": "554b60321e3b5d09343ec3e7a3f7b0c516614cae128669489a7c01c32c896413",
+      "GitBlobSha1": "9264d15b9881e3096af7fbd175427f917a453dad"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/DecodedFunction.cs",
+      "Bytes": 1189,
+      "Sha256": "3a8d907bbc0185282e2f166542b57e6878575649be2c44a4e65cc1ce2ee722c9",
+      "GitBlobSha1": "ce702b2aba329f33fe32e5838d50335bb0870727"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/DecodedProgram.cs",
+      "Bytes": 2417,
+      "Sha256": "67e63657c8b5b49e1859935c6aaa71ee7bfadf96c4a6cb449be012619c53631f",
+      "GitBlobSha1": "be5d0a81b83474004dc506afe217f1ecac1953f7"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/Decoder.cs",
+      "Bytes": 34300,
+      "Sha256": "699049edb12f9042f0697d8b0b94e4683e00b83adac5b2c31c2088d1aca99dc2",
+      "GitBlobSha1": "45250a46313c25f9d3051da48e68e2b7424cc666"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/FunctionType.cs",
+      "Bytes": 165,
+      "Sha256": "c2417f5d78a5a9bfcccaf9322a73ec2cbda6c1f201860cb0f4b076460b4f73b9",
+      "GitBlobSha1": "6ea6a82aee9f5a1a579f6a0e2970537e8b553ae9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/InstDecoders.cs",
+      "Bytes": 224327,
+      "Sha256": "f217076b3878a9ed676e238373cb3d21154fcc99aa9a75ca4ba5f98948493f9e",
+      "GitBlobSha1": "8bf5671acf925f16c1de43d1c8fbbbb8a6d9569d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/InstName.cs",
+      "Bytes": 2734,
+      "Sha256": "20c1c2e313d8dba3d71f5e2e2bd5f6741ac758c4f70071ae728727a93800b03f",
+      "GitBlobSha1": "04ad9391f876db3bbc3dd5b4ab6949f5483bdd83"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/InstOp.cs",
+      "Bytes": 762,
+      "Sha256": "6bf1907e9bc6a2c7af203b784d1ae00461f4db98b548cdf90edcd42d311634d6",
+      "GitBlobSha1": "045257dc6527e8c18d61d80b8b03691b5eb697da"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/InstProps.cs",
+      "Bytes": 558,
+      "Sha256": "db17a53d511e0c989b97ea75d3a9b6d9f2d305a23178aade4530a248e445cccb",
+      "GitBlobSha1": "14cdcd06003ed20fcfb1522362819550516aa09d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/InstTable.cs",
+      "Bytes": 53755,
+      "Sha256": "dcfcb9b8fba9c3626a2865f29e95336792bc9133c1785839f222582cdd23a35f",
+      "GitBlobSha1": "35367b8df870ba0708df2cf2f7791f6819329c76"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/Register.cs",
+      "Bytes": 926,
+      "Sha256": "32642fd88b840f9f32ec421733961a6aa641080aa4a19a678f586a87e024f729",
+      "GitBlobSha1": "2e6d61996919b42d8b06a5347e98b504f942ebb7"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/RegisterConsts.cs",
+      "Bytes": 405,
+      "Sha256": "d9495bce7ccc8c69b7e170ded048ecb1b3ca10bd9566ca0db05e9ec2bf1323a4",
+      "GitBlobSha1": "416fba966e1b747c017e20d039cf3c134fb8d153"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Decoders/RegisterType.cs",
+      "Bytes": 127,
+      "Sha256": "e36ae0268f0da18b8bb11b3fcf012c039652d996a6d5d77f9b770d924766130d",
+      "GitBlobSha1": "c870464ffd6207811fd43395823e64939552a4f4"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/GpuGraphicsState.cs",
+      "Bytes": 7676,
+      "Sha256": "e231fadab19e0002c15738896c5d4d77e81fe46e0db6b4d93564a2493f89162b",
+      "GitBlobSha1": "38684002c2e3e63fdf5dc4284683a16504d051dd"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IGpuAccessor.cs",
+      "Bytes": 18150,
+      "Sha256": "bff9b5b10294b4f9742d95462d879c08c40c1eee225e79547e0c4b662b4a9bb3",
+      "GitBlobSha1": "77953df05bcaad04a46651226bd1ac81099f0ec1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/ILogger.cs",
+      "Bytes": 403,
+      "Sha256": "245c51326f614156e6694e0b2477d7a53f1ebaf2ba0f053df34804c53a19d498",
+      "GitBlobSha1": "c43067f50e60ed7a396d2519e737890a1482b5b2"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/InputTopology.cs",
+      "Bytes": 1454,
+      "Sha256": "452ece086269573775a590793c066e0ac0992f4ab2195507344f4042aeb9e17b",
+      "GitBlobSha1": "074386b5df0303bcd6d46c91b08f4ee21825f8e4"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/AttributeMap.cs",
+      "Bytes": 16526,
+      "Sha256": "2868d45e4996ff0eea1f9c7bf7146641e52b70899ee4b3bd763c1f4cbe72e255",
+      "GitBlobSha1": "b89502e168de1cfe487d02720b46aa8045210fe9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmit.cs",
+      "Bytes": 11430,
+      "Sha256": "a1f5ff712176d6e6f71968be04226efd20313e6883ccf624102916e61d8a2c4c",
+      "GitBlobSha1": "d77621db6760b050c8572ec5c2d02746283ac81c"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitAluHelper.cs",
+      "Bytes": 6490,
+      "Sha256": "08d172ecfb7fae05780b678a2336a5475fdbe8d0486ca32899090477cf5d6068",
+      "GitBlobSha1": "4370560d7771653ebfa390bd96c73bff25861d0f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitAttribute.cs",
+      "Bytes": 18368,
+      "Sha256": "58948c48aa3abdef7f0ad5195acdfbf7df4e9e943f325bdf16d169499011637a",
+      "GitBlobSha1": "2b6647cd2989dc8e69280147b96bf0f69047713a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitBarrier.cs",
+      "Bytes": 1211,
+      "Sha256": "fa25a3abc08088fa652e713091d420a5050c73616f52141e9e7af19de9103d55",
+      "GitBlobSha1": "8061aec2804b43670d79c178e578625309cb5d27"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitBitfield.cs",
+      "Bytes": 6213,
+      "Sha256": "53315251345b91deb0f6b094cc1cf0d343b0169d9a10573010cc0da96deed270",
+      "GitBlobSha1": "97b08aefdcbdca98eab20b7c3b2a933dd483e541"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitConditionCode.cs",
+      "Bytes": 3925,
+      "Sha256": "03fcbb96a26e8b4c209d89f82d96b7779e93e31cf677607a88f4be6481c7f1e4",
+      "GitBlobSha1": "b5580a37ab498ff3698a77e30eca4b280eb1d5e5"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitConversion.cs",
+      "Bytes": 14364,
+      "Sha256": "baa2d80b81846772ee0595c70ae44b6c0256752e35b06dc1b023add2a69ab3fb",
+      "GitBlobSha1": "4b917c1eb38145a65ced000d60a02f57d9370a61"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitFloatArithmetic.cs",
+      "Bytes": 20109,
+      "Sha256": "1e4d554dc3c6f068e722033a375ce1de36d9b2b5cee56867dbb10b3e148096e5",
+      "GitBlobSha1": "7d974a37072c988cbcb4ad02479b444b44e6db87"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitFloatComparison.cs",
+      "Bytes": 18935,
+      "Sha256": "64f087436cbabf08134cc7ee018ec0d252f6af6f8d41273193af26bce37b15cb",
+      "GitBlobSha1": "e70afd74cbae836d944795937ef143ba87726a92"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitFloatMinMax.cs",
+      "Bytes": 4118,
+      "Sha256": "f1c56dc651ddf3b8f7f8c9a5cf99320cd9811bb61a7eb1cfbfd406dae0b26e08",
+      "GitBlobSha1": "4a3337bca8794f8ec2cab3dbe65a90ceeb4fe12a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitFlowControl.cs",
+      "Bytes": 10733,
+      "Sha256": "a05a637abf3d7c41adfcfdb84bae8d3e9d58c51e04d8e82af18d56f21d49c401",
+      "GitBlobSha1": "e86328868a93c06cf62308ceeddbe69a2008c0c0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitHelper.cs",
+      "Bytes": 7715,
+      "Sha256": "2c7b3c3b0651d2232c9f1f2f126ca923ae5b898d0ac623c3a0d2c7a2f1503d02",
+      "GitBlobSha1": "d3623ff6f273318e6fbc31179641e81d848aab23"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitIntegerArithmetic.cs",
+      "Bytes": 23598,
+      "Sha256": "11c2e58c7b2390c6d3b87caa3cd3cc17a65b3471933a4609b0aff703ffd40632",
+      "GitBlobSha1": "2f3988119965a5a026e4f2eb0f341a89a9cd06f4"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitIntegerComparison.cs",
+      "Bytes": 12298,
+      "Sha256": "ee1eb5105f2b9110e3f99e436ca6567bccfc388f004e09a024c8fd1399e3d8a5",
+      "GitBlobSha1": "c97e53bfe38f2055fa829f61c102f44f2a7f651d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitIntegerLogical.cs",
+      "Bytes": 5727,
+      "Sha256": "6e5c1b20c2779a6aec237fb527f7a2b90f55edad9bbba2a6b94a4cc67c27df00",
+      "GitBlobSha1": "2e2d951d2aa716dfb9f93acb81a3364d1cacb9e0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitIntegerMinMax.cs",
+      "Bytes": 2394,
+      "Sha256": "7aebb95cc968fe1a6e13bebf89033c6dc7c21dcef91fff25567ce51cedc6bff5",
+      "GitBlobSha1": "f34efc6f355df1092aa31929cbca451b22437a67"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitMemory.cs",
+      "Bytes": 21079,
+      "Sha256": "5ad31e57c329960145e4d9681f1dbc15fcc4b3096382e436eb8f9831324301f2",
+      "GitBlobSha1": "154ed24fc758d4fb2b8d2be49d0c4a51321765b1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitMove.cs",
+      "Bytes": 10988,
+      "Sha256": "a25717209451d928fe7735503bc5512f146a4917b4e629e7ae2eff150926f7dc",
+      "GitBlobSha1": "4c71272743ae4c86c1159ed27b76d8e79179ba5b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitMultifunction.cs",
+      "Bytes": 3230,
+      "Sha256": "dac23a91a76af85d172b6efa095ec59a7978fd310b8de60b465e5c4b2b6895cc",
+      "GitBlobSha1": "5c079378e4da5ab1dd1880ab91ab35a058218a9f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitNop.cs",
+      "Bytes": 324,
+      "Sha256": "f806f9b3c9ef4a7feee828e00c3efe4a86984ebbc4e9a9a2e616dd4dd1a03ba7",
+      "GitBlobSha1": "28ee927d8419e96c9fe5c0b026997d427d546bc9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitPredicate.cs",
+      "Bytes": 4477,
+      "Sha256": "b7c0793484c997ef9e5324a6bec6651982a339d62666e48cfec238bb2dc57019",
+      "GitBlobSha1": "1d8651254f780fa6b4e77a9017393e6536c9fdd3"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitShift.cs",
+      "Bytes": 8172,
+      "Sha256": "85bcbf259052b35377e934eb162412e5f01687ae48e0fe510cac730967b37c9f",
+      "GitBlobSha1": "9c7899940a8ce1508d8e48471d33f0c2242d9c1b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitSurface.cs",
+      "Bytes": 24850,
+      "Sha256": "e62e8ece1cbda09e64f69baa17387cce48c3a724960bef63344c88b542b8e58f",
+      "GitBlobSha1": "2f86f044d14decb5de03ce7597c5e50616e034a1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitTexture.cs",
+      "Bytes": 42584,
+      "Sha256": "54febdae0cff25561b3d96d72c10225ccb071f3c4831b73d615fb33ab0e42e14",
+      "GitBlobSha1": "fa0b87317d1375e0719c0435285683238749821a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitVideoArithmetic.cs",
+      "Bytes": 4296,
+      "Sha256": "a2dc7d79d645b42da133552ebf9d44bb2989d05098fb3e222abe52d20b6e548a",
+      "GitBlobSha1": "a0e9fb38415abf547cdb15fd2b0e52f502a29ae0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitVideoMinMax.cs",
+      "Bytes": 6566,
+      "Sha256": "7e81865b226ac968a924ff6936846a5169a29c26df4c1f634ca2fdf249b3c87a",
+      "GitBlobSha1": "d52c972bcbee000ce23942e1f6671c6051b9b428"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitWarp.cs",
+      "Bytes": 5576,
+      "Sha256": "1e7a5705759842f895915d90d26d26f0fccab202f12dfd5c30246815dc3758fe",
+      "GitBlobSha1": "73eea5c34d25c4f63339fbfc7bd82e49c2ece42e"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/InstEmitter.cs",
+      "Bytes": 150,
+      "Sha256": "0772b825b20c739d1ee990cd191f9c267ecd72f2010e018506533226f020ef02",
+      "GitBlobSha1": "e1cef26d8a9edee4002b259eac0a55ece729df74"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Instructions/Lop3Expression.cs",
+      "Bytes": 6162,
+      "Sha256": "dad4962501e8048a8cd7da4799a56cac6e7d8aefe33452c2c00fa5e2f07feb06",
+      "GitBlobSha1": "6846ea8d6a83a82531eaf56f64f744d2fcd4e5af"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/BasicBlock.cs",
+      "Bytes": 2251,
+      "Sha256": "282e347df3155609bf80e5bc612e7988845deeebf96bf2fd52694b6fbbc91eb9",
+      "GitBlobSha1": "d3eae31088ea0dd839fb17f5c336aa8623a1bf10"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/CommentNode.cs",
+      "Bytes": 279,
+      "Sha256": "5c12ce3f08736e3e57760ed215f4dda414bcde9c17c196b6cba38e546a9d437a",
+      "GitBlobSha1": "1d33a9b02e5531490c1fba2a583edb7369d4e96e"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/Function.cs",
+      "Bytes": 650,
+      "Sha256": "28ed4985efbe31df42f52dabb5cec333727ae31e7f8ac2e93573bf7994913dad",
+      "GitBlobSha1": "a5f3e0a8c4a8e7e246ee05364f583030656de653"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/INode.cs",
+      "Bytes": 327,
+      "Sha256": "67a5223fdd6d3c465e2c6cab91b5caf3dad93c0856015ca1444632413c2aa93f",
+      "GitBlobSha1": "d5eae00b79ec13cb1571a22dc1fa2d6227ee9de2"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/Instruction.cs",
+      "Bytes": 4858,
+      "Sha256": "9493d26afd4943462d12e0f5fff8dce5569d0a06776e4d504f6322d8b335443e",
+      "GitBlobSha1": "f63a8c4beb54af55e5c3f83e81e3fde3ec975513"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/IoVariable.cs",
+      "Bytes": 1040,
+      "Sha256": "a01c7fb71efc06f479a7fedefa3086d34988516146f0e28474aa001c8a0850d0",
+      "GitBlobSha1": "21e208636e1217b1cf73001057708c2cdc6b23bb"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/IrConsts.cs",
+      "Bytes": 175,
+      "Sha256": "57dbca01e0d4e81d23d3ce398ff90c79fb1548afad5c23a5c4cac55f4d56517e",
+      "GitBlobSha1": "cc9d6cc20e2f928a762c55dc1dc8cf807b96eb5a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/Operand.cs",
+      "Bytes": 1899,
+      "Sha256": "6d663e822235789cf7460fe6ae5532b1c2fd53346dfd7b53a0385b3e85880ab1",
+      "GitBlobSha1": "19e65951a505be2d457b78c9c50f7ef658b14e4a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/OperandHelper.cs",
+      "Bytes": 1502,
+      "Sha256": "d00789b33f4f45b21d3d6f3c00d8c299fd23b565297904f18d278bd843691372",
+      "GitBlobSha1": "f883135520f19ccc72d0f7adec7dd0b91ba0bc9a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/OperandType.cs",
+      "Bytes": 233,
+      "Sha256": "ad0650f23e2d2abff90fcfbd7e55e301643f7ffea8e075c76c5a8278d5aaf25f",
+      "GitBlobSha1": "7dbd9d25d47f6e846d77a70678d6a81f0952d3ec"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/Operation.cs",
+      "Bytes": 8092,
+      "Sha256": "a3a4a47a9fe8feb2c63fba8357d2aa0cf0dc090741c584fa2695bab77750aa8a",
+      "GitBlobSha1": "dc2f56e7eb40e857e8fb8ba6fb6e83288a0641cf"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/PhiNode.cs",
+      "Bytes": 2415,
+      "Sha256": "1602ceeb4116b1de38a1503d36e78220df22eedc78423131a500d1f800e5d182",
+      "GitBlobSha1": "a32b2e9eea5a0ed93b9a5cb09d9e78cdce26df9f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/StorageKind.cs",
+      "Bytes": 1640,
+      "Sha256": "19e3cbe58df5729f83deb27fb62a8f5163adf7108786b0a85fa471da864c090d",
+      "GitBlobSha1": "2b39e85ea04ce34456d8d41d3b279fc4a0029a0c"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/TextureFlags.cs",
+      "Bytes": 689,
+      "Sha256": "ba4e8b963faada4dde765ba17694d5af6466f68bc34e4dc68bf7f685fe4f1add",
+      "GitBlobSha1": "3b0e38542d26ccde756d6e74f4141d91d4c063fe"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/IntermediateRepresentation/TextureOperation.cs",
+      "Bytes": 2018,
+      "Sha256": "265ff271a4843ce36b484f471fd19005fa68b3b7caf60459e1ba5d36ff92119c",
+      "GitBlobSha1": "7eee8f2e9c40e84d9a9da2cbdd68cbd5a4e4b1f0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/OutputTopology.cs",
+      "Bytes": 560,
+      "Sha256": "a288af1c23a7b9c52749778e27245b8fd2d10d34036c2008645289ab23aabe49",
+      "GitBlobSha1": "a517fe861693946d307a338cddc945aa38bb601a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/ResourceReservationCounts.cs",
+      "Bytes": 862,
+      "Sha256": "72bebe717cd234bb6d50b26fa61d383f40afe5e8ae151d6f649767a844fc3af1",
+      "GitBlobSha1": "c0bae8eab755966ec067228d3091951b3c3bade5"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/SamplerType.cs",
+      "Bytes": 5404,
+      "Sha256": "37ea0446fac9f1d8bc500f7e06e2b71bbd643969535330e0fb98104d179f962b",
+      "GitBlobSha1": "88449ef66786286fbe5851e5ae3e0adff74fe117"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/SetBindingPair.cs",
+      "Bytes": 115,
+      "Sha256": "8808ad2075e0a574afb96fd2df8209a0dd8f9a11ac8af29528514e89860fa85c",
+      "GitBlobSha1": "1e8a4f9c61363f3388ce9afffd5afca66511d22a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/ShaderProgram.cs",
+      "Bytes": 938,
+      "Sha256": "44321a8b8f46db602a7b552d18b179896e587ef0b1939381517abef1d265214c",
+      "GitBlobSha1": "9e62491bfc4b0ff70234dbec416aaf293e5bcdd8"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/ShaderProgramInfo.cs",
+      "Bytes": 2205,
+      "Sha256": "d687002287b46240375a234dea9275980fb6566955c27696db6254748f737668",
+      "GitBlobSha1": "22823ac38e5a7d28666a6de14135774f76f8fea4"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/ShaderStage.cs",
+      "Bytes": 1014,
+      "Sha256": "bbf921732d94ce25c928a9e7ea955bcb60e26245b150046869f939940e2a25d8",
+      "GitBlobSha1": "cbfd1aa0c5a9909c3fbf52f7ca713def481436e4"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstAssignment.cs",
+      "Bytes": 722,
+      "Sha256": "7a6505fe566fa653d1215ee4c18ac4870ac5e2e7ed72c01b7018abd73a786318",
+      "GitBlobSha1": "efda774c63902bbe37ff76cb9d01180d2bcb10bb"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstBlock.cs",
+      "Bytes": 2811,
+      "Sha256": "5c96f4a40f6825c39557838a82e2e78fe0a2d49362ced5ffc5a0ea941c943c72",
+      "GitBlobSha1": "97c0f005ec096f8f7b39d21bfaf9df23e3416f9d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstBlockType.cs",
+      "Bytes": 173,
+      "Sha256": "52bcd07c80afe49fdc9e4ab08ae09fe66f9bbd982647c74daad8675f7fdc8ffc",
+      "GitBlobSha1": "a7dcc72a104eb9f7b32fc9217eb14952e3157b7b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstBlockVisitor.cs",
+      "Bytes": 1856,
+      "Sha256": "d380b838ec5ac585de4ed441c9ea5df5f2f742c6aa8f342e710dd7764be58a9c",
+      "GitBlobSha1": "16efeff727f5d41663cccd5ddfcaf866659687ef"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstComment.cs",
+      "Bytes": 227,
+      "Sha256": "abcc88a42d63da6c32bc5ef9e3756d89c02a3164cf19ad617696ea5cbb6a12d4",
+      "GitBlobSha1": "1c82e646f964ed456921528c6f6d2af7cf23056d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstHelper.cs",
+      "Bytes": 2100,
+      "Sha256": "1304daedadbfef0e6433070fae0838564bb6bb13df6b3779080ae4922f5fca37",
+      "GitBlobSha1": "06d13c90b8a54d764cf4cab0f73110d1ccfcc0e9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstNode.cs",
+      "Bytes": 234,
+      "Sha256": "e08a57da34e2f841399ea1ff6494cea1ebea16ffb7f9e30e1351dba89d033ea3",
+      "GitBlobSha1": "0b8246171f6038087953112f08b8827122dc1e8f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstOperand.cs",
+      "Bytes": 873,
+      "Sha256": "5fea0cae650158d44adad9809474ea8f4900ea799942a852ee84b01aab49bc5f",
+      "GitBlobSha1": "28aad589fa16c54d539ae5c588f36cd1b462a14b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstOperation.cs",
+      "Bytes": 2574,
+      "Sha256": "58630ed338ae2df8de55289d24e8469b5794d6088399d427d629446f82438f27",
+      "GitBlobSha1": "46555a85a45832bc228dc4734f73914490afb959"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstOptimizer.cs",
+      "Bytes": 4917,
+      "Sha256": "b47548ab49a5a9fb57c363f4afae2018d96d09f14f728fbd3e4e2c25ef6d846c",
+      "GitBlobSha1": "3f2e4991f3b87482e8000c0679701b2c439b6aa9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/AstTextureOperation.cs",
+      "Bytes": 1415,
+      "Sha256": "0dd05f713167bc2949240abc57b843bca7604cc24def2562df4ce341ed88753b",
+      "GitBlobSha1": "867cae85364d78739961da1ed1f1ebcd17ce76b0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/BufferDefinition.cs",
+      "Bytes": 553,
+      "Sha256": "77daf4a3eb287167f49ec38320260049883d2b92fa5d36f6c95d3a403ce285dd",
+      "GitBlobSha1": "e2759480464193803745fd834f1204ab6cad6559"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/BufferLayout.cs",
+      "Bytes": 117,
+      "Sha256": "9f8433c00b4fedf77074e04839a0c4bc81c134483ef7ff169d40c89137aa2181",
+      "GitBlobSha1": "1c25ed34d9a59378460b0369ed105b8811ef8a06"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/GotoElimination.cs",
+      "Bytes": 14175,
+      "Sha256": "f1c96eeeb6c39a053331d09b19ccff6fef4a87496647f57f8d2a58d0dacc7131",
+      "GitBlobSha1": "e2e52586a7bcaf33722a852655fcd827b5ab7f56"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/GotoStatement.cs",
+      "Bytes": 592,
+      "Sha256": "80e6dc91dc9f08bd7dccc5be4302ee2f2fd454da517d018d9ae997a35b09de9c",
+      "GitBlobSha1": "4607a16c1275da47196134869c88c232a2e2690b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/HelperFunctionsMask.cs",
+      "Bytes": 240,
+      "Sha256": "fc96b24ca138122f38e1cd6bedfaca8f2036833f7f51d55c48b858061d8d8eb6",
+      "GitBlobSha1": "2a3d65e75e94f80effad87e5c6ff1f97b65f1b0d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/IAstNode.cs",
+      "Bytes": 214,
+      "Sha256": "e4b704ae1946e0dc914553a94bbecc31a7566854db323023488efcb9d79484db",
+      "GitBlobSha1": "248d8d69f35d52d58ec9d9dbfa62df03a2b8c1f3"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/InstructionInfo.cs",
+      "Bytes": 15177,
+      "Sha256": "9f8cbe1d22ee8c4cdf5c0b871981873906d53c0a507ee8f7edee82f54794c5a8",
+      "GitBlobSha1": "b2ddf6ab7a8f9cdfbdc8270a5e8b48504a160ae2"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/IoDefinition.cs",
+      "Bytes": 1367,
+      "Sha256": "f1577af6848212cf4e5497206dba1c0ca4b81f833c0174b2346e21a23a1035fd",
+      "GitBlobSha1": "0a0681fa42f6d66dcd02c8e7d10adafcd07b4b16"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/MemoryDefinition.cs",
+      "Bytes": 459,
+      "Sha256": "5f721b4b3ff304e56c354e7cc07c065d5db88803857534a37971f8741d8f90a7",
+      "GitBlobSha1": "3ea69fde11a9ba0992a5a8b3e050860dc664daa1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/OperandInfo.cs",
+      "Bytes": 927,
+      "Sha256": "97900a93d45fb12db773b63f6279eb7a4ceaae1a9e6e90fdc4fb8d2639cc0c6a",
+      "GitBlobSha1": "638a5298fe619ca54cf8935af4df5e5de948a96b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/PhiFunctions.cs",
+      "Bytes": 1481,
+      "Sha256": "6b8dbb1d780cd77eb9cda51fa98058c556bf20ea5a71b5c6b477c838b8fde688",
+      "GitBlobSha1": "90f1f2f6d84aaf8f415ba09f59d1a5969802a767"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/ShaderProperties.cs",
+      "Bytes": 4267,
+      "Sha256": "7238598605f704eece3c1a891a4fa5c07f01c9ae3c57ca524270e367f23d7fe6",
+      "GitBlobSha1": "f0f22c056309583f94c0797156bc36f726f88a4d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/StructureType.cs",
+      "Bytes": 644,
+      "Sha256": "f2951740ba3090ea47a68041daf7125fd235ec4347ff0e1f11d1aae7e998252f",
+      "GitBlobSha1": "fdf824f5793160606c88a766deca1be1316d8b4d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/StructuredFunction.cs",
+      "Bytes": 1116,
+      "Sha256": "f02ad545d20bc6d336a88f4f018839f3c64452f8d9b6df48cea13bd6e311abb3",
+      "GitBlobSha1": "79fba17cd9d1c1f19e2b07012cc8c0bf45188282"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/StructuredProgram.cs",
+      "Bytes": 16987,
+      "Sha256": "38587893a0230f6729143aa9d897ca83998f9b185fd8faa155580392c2ad4f35",
+      "GitBlobSha1": "63bd820dc212b7e10671ee7a599c6e485c2f37f9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/StructuredProgramContext.cs",
+      "Bytes": 11892,
+      "Sha256": "80a14edaeacdb915e37115451361ca0353f917ff65d33b0604c638f80bba8983",
+      "GitBlobSha1": "60bdacc02a6f30f6e75e5b44d691e53021dd3ad8"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/StructuredProgramInfo.cs",
+      "Bytes": 494,
+      "Sha256": "aa16beea89e0cbe3b63d0ea5ac9a2404453206865bd36fa9fde2035d3aee8b58",
+      "GitBlobSha1": "ded2f2a892a61172104e625d7e5d0a329f385598"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/StructuredIr/TextureDefinition.cs",
+      "Bytes": 1315,
+      "Sha256": "1ff93237e99ba7dbe282d1974858dadbc09dd211d9b3730a5d58ca444e82fa3b",
+      "GitBlobSha1": "1021dff0e8d16b652d8e46d879e54cd40cfc43ec"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/SupportBuffer.cs",
+      "Bytes": 4093,
+      "Sha256": "c34c4a966fe2a2fd2867d35c28675a362a33e00640b53031523c3cbf179195ca",
+      "GitBlobSha1": "fb624d624477fde468b11ece36bc1305f7f7bf11"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TessPatchType.cs",
+      "Bytes": 477,
+      "Sha256": "e9ad3b354df7a60f3c4e77d68e7651d4e86f1cc5c92c8bc5dbb67da6b2c29751",
+      "GitBlobSha1": "6c4fc1a30bc5df8bfab35d23c6fe0469977a7dbe"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TessSpacing.cs",
+      "Bytes": 560,
+      "Sha256": "e76d96ecf795a69dae3d4e802f74e0c74e2f94e09cbc16e5b96fe499b843f201",
+      "GitBlobSha1": "8d42ccbf12437afd6f3ea411dc612d61f127b6e6"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TextureDescriptor.cs",
+      "Bytes": 1162,
+      "Sha256": "c8a051c23d0f957a1b31d937b038267479811b9f8e50935a88fbec3882b69afe",
+      "GitBlobSha1": "1e387407d82800e86fb6c4784bd8ce3b553d83d9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TextureFormat.cs",
+      "Bytes": 4899,
+      "Sha256": "be50c441ce53c81bc64008a88bc4d193d6b68fee81ba83ea11dab5a8e1b65218",
+      "GitBlobSha1": "619598c7fa59a7e537548964c0675f030347a729"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TextureHandle.cs",
+      "Bytes": 5028,
+      "Sha256": "e72ac096d6dddcb57db0831fbf2e6d1269708f6e08446cc5f0ac5b9815c931d3",
+      "GitBlobSha1": "d2132172dd35867f7ff2203aa6b076cb8d336f24"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/TextureUsageFlags.cs",
+      "Bytes": 442,
+      "Sha256": "4526e5f4fa048afdc1b7c3da31d4c4c89f32b52f75858a5676842774b1340c1d",
+      "GitBlobSha1": "306435fd6de4a23ddb65e5f2add90dc60d99db4d"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/AggregateType.cs",
+      "Bytes": 1432,
+      "Sha256": "0dc4a1eca954c38efdd8c43f2db606803aa283af043f852f4c6251e047406eb7",
+      "GitBlobSha1": "85d58bb0a584871d8894a221301095cdfb094de6"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/AttributeConsts.cs",
+      "Bytes": 1598,
+      "Sha256": "fe14f9b58a0256ade65b1c4503205c8a7cd5d21b965ee189be4e01dc34523b74",
+      "GitBlobSha1": "c4bd2cbfa8c7c0d0fb2d5dcdc9f9de8255e7ce87"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/AttributeUsage.cs",
+      "Bytes": 5895,
+      "Sha256": "0d4b6f35b79524a9c7e3e775cdb74005655b59eb9b8f99dbf8b6e03dd8e75259",
+      "GitBlobSha1": "5504ef4ed64c968ebbb1865123c5a70e6db6f8a0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/ControlFlowGraph.cs",
+      "Bytes": 5073,
+      "Sha256": "a41e3f4e1b3fd45d3afd535f22a16d407c1337370fafc41e73cc407a3753fb2d",
+      "GitBlobSha1": "1df45a47863ca348a57636f80345d9858b9fdd1f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Dominance.cs",
+      "Bytes": 3022,
+      "Sha256": "3b27c330cdd5af10db5b027750be66e6a017951b0f0dc5e02e55109ace40a429",
+      "GitBlobSha1": "cd651ce089cd904bacb5964a4b635d85a67a8871"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/EmitterContext.cs",
+      "Bytes": 29184,
+      "Sha256": "09663ef32b645165d1603592f67e5ab41138f0f88ac249de070b3aa94f9f6cad",
+      "GitBlobSha1": "62dd9e2e76f7572ab46f761beb1c218b9299b036"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/EmitterContextInsts.cs",
+      "Bytes": 39151,
+      "Sha256": "c1bf608891a27350423961755f6f7eb7efc8dfaf7f86dabe3bfd893e623f13b6",
+      "GitBlobSha1": "3d19586dbf2ad2e0aaf24d264ac2f2aa27c2e288"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/FeatureFlags.cs",
+      "Bytes": 772,
+      "Sha256": "6f2c2ab94575b2940a42c678bcb76f37875dc7616ee5cb39945135525b0e84c6",
+      "GitBlobSha1": "82a54db8353dda14f017306d4911b8ddc4ec9d00"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/FunctionMatch.cs",
+      "Bytes": 31091,
+      "Sha256": "f5bb20c8bdb05d2f432de15908468bc2197a585339cc365940aea6b952d6357a",
+      "GitBlobSha1": "b396de06bc8e2d5d35f638ee7465bad0a3b34984"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/HelperFunctionManager.cs",
+      "Bytes": 20002,
+      "Sha256": "cbbc0a485a23907932e1479cc094d92ec781dcecbcbb6cba534a284238ceb7c9",
+      "GitBlobSha1": "ec181bb09ee5465d97eb45cf1ce3bd3a6b21d40b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/HelperFunctionName.cs",
+      "Bytes": 399,
+      "Sha256": "0ff978a8000b986953aa4138f8e50cac4e6d702dc9cb8081ce3b4658b335ceb1",
+      "GitBlobSha1": "09b17729d49878b65707c27139cbf40e731fba73"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/HostCapabilities.cs",
+      "Bytes": 1865,
+      "Sha256": "7e787d6311514adfbbc2f4f95044f1d7248f62f6d08431cff13703b9fc065b93",
+      "GitBlobSha1": "bfd85c158148fdc2cbca3573074160a01ca0036b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/IoUsage.cs",
+      "Bytes": 1098,
+      "Sha256": "ec826cfa20ab4327f794fc3ab6e725165b408dc9e5229e4df3ef817a1052d307",
+      "GitBlobSha1": "8ce2da4a031259b7e9ed5c04e0bccc2936398822"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/BindlessElimination.cs",
+      "Bytes": 20113,
+      "Sha256": "3606cd5892168d916152ad302947158355b3cf3aaef03945c774a1802ea7750a",
+      "GitBlobSha1": "c40568a6117f5820823da55ec9d61e55ea5a3532"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/BindlessToArray.cs",
+      "Bytes": 9638,
+      "Sha256": "b14c971e122e2d2d627d72cf3c5a2f2e791e494968d71694bdcf183098810d1c",
+      "GitBlobSha1": "1e0b3b645ab6691e71d6f23dea7add81f407bf84"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/BranchElimination.cs",
+      "Bytes": 1756,
+      "Sha256": "e5a9ec80e83514cee54ed07bb200c36f6bd1bf4c02a13d75e5b02164a727d212",
+      "GitBlobSha1": "ab988f70eb7e711d94921d350808ccbd28ddc469"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/ConstantFolding.cs",
+      "Bytes": 12307,
+      "Sha256": "b508b607d6d00f28df0a57e183905b6f7dd07769dadd2635ab6b1f255f1fca63",
+      "GitBlobSha1": "345e83c82f9a384b4977416372abbec869a6c1d8"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/DoubleToFloat.cs",
+      "Bytes": 2455,
+      "Sha256": "225d08884b38b28031cd8ed270326ca44bb72b39ee0d3c317732662563a2647e",
+      "GitBlobSha1": "208ca3935fc82637f4ad069d8d4cc90386759e78"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/GlobalToStorage.cs",
+      "Bytes": 43892,
+      "Sha256": "5264b335281028b1719250f83105a75912d32608b17367e049b62052a8bda86f",
+      "GitBlobSha1": "55628c88b786e0e8c54919b8112dec45c1807915"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/Optimizer.cs",
+      "Bytes": 15463,
+      "Sha256": "f62b3b85ae627c138f33699405cfdef53224b5ff296e418f41af72e4aebb90e9",
+      "GitBlobSha1": "022532af80fac8bd618c9310658402cf806eac64"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/Simplification.cs",
+      "Bytes": 7418,
+      "Sha256": "afd0edee38a8cde5a2abfb244fc027d5a10b56649aad2bf76730847e85c5de5d",
+      "GitBlobSha1": "282c136e1d2d9bf72e57885e453eddf315675189"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/Utils.cs",
+      "Bytes": 6976,
+      "Sha256": "9f2adc5fe85f799ca95b22aaf35b27a1a2cb5e310bf698abbd2aa615fcb4bff5",
+      "GitBlobSha1": "449886e11ae307fc60d06c7a961577248e1f0893"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Optimizations/XmadOptimizer.cs",
+      "Bytes": 10165,
+      "Sha256": "e866ccfcf4cc89ef2f79f07b0f44803efafbab4313c05e5353c99d474ac4df95",
+      "GitBlobSha1": "91073164d1ca64a7faf417183e7f619db46d3b9f"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/RegisterUsage.cs",
+      "Bytes": 17166,
+      "Sha256": "5dfbeaf848eaf5c7e0471bec085c35730e2cf2e67dbd253f0cb853ff6c3e5f5e",
+      "GitBlobSha1": "c6bbb49681b2c876516c9661a3bc098394f4a8a1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/ResourceManager.cs",
+      "Bytes": 22654,
+      "Sha256": "35f9da40216adcad512d49b00ed329e03d10c421a5ab10459808daa2902f2620",
+      "GitBlobSha1": "2fc15344e2cb3706477f82432dc504db522610f7"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/ResourceReservations.cs",
+      "Bytes": 7854,
+      "Sha256": "ae08a2f8dc9a5e26a883571b54d4582dbc3e6b2f1b12d6fa5c583f4d4f4b09a0",
+      "GitBlobSha1": "c89c4d0b66689afadbdded51782240c29fd3311e"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/ShaderDefinitions.cs",
+      "Bytes": 13093,
+      "Sha256": "554c0565b1ef25089a93bf91fb8a176a3d08d7239e8a37a541ce897954a46c7b",
+      "GitBlobSha1": "c11e658128f76f9424fa34d861b9c13ddec478e9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/ShaderHeader.cs",
+      "Bytes": 4516,
+      "Sha256": "0c8ba0600b5a557a29456170caf51b03ad953b5bbdebe65253dc673c01e111d0",
+      "GitBlobSha1": "0fcdff691e41160aa9d027504be27c0c01164f57"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Ssa.cs",
+      "Bytes": 11591,
+      "Sha256": "8533126b24070c555961bb72728ce5bba86ccf72b5d4bb7ef333b1736cf1449e",
+      "GitBlobSha1": "89aaa3b44c66e48de16d20b3cef80036bd972703"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TargetApi.cs",
+      "Bytes": 120,
+      "Sha256": "8ddb174b07322d80c411469b3930096f49f501c96ac9dce10f9fb96f6216665a",
+      "GitBlobSha1": "5196009373b9606884149e61297d98c6d1dbcf87"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TargetLanguage.cs",
+      "Bytes": 135,
+      "Sha256": "61d228af9ff28f0e22bf69280244c9d9499b662aca9d64811b4e7e496ae6dab9",
+      "GitBlobSha1": "863c7447bd751ef4c80d78ef4639c64c5290dd31"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TransformContext.cs",
+      "Bytes": 1349,
+      "Sha256": "2ac1c88d6d9db01a228b82f9095db59d740d591b9d89f1ec2bd92865a01469b3",
+      "GitBlobSha1": "1e87585f1802205221bfb4d516b5eb3a7bbd0065"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TransformFeedbackOutput.cs",
+      "Bytes": 459,
+      "Sha256": "c190dd23d807d013347b7018543d1293544e429e9eb84032c1347ed91f4b28c0",
+      "GitBlobSha1": "7d5c7462234ab16529b3da349ba80f722366880a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/DrawParametersReplace.cs",
+      "Bytes": 3536,
+      "Sha256": "7332f163658fd1c3e13adc50237d207371972b733a6a5489dc7fbef01c14d269",
+      "GitBlobSha1": "9e73013dbc69a7da993131d08af60346e2de3bd9"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/ForcePreciseEnable.cs",
+      "Bytes": 1555,
+      "Sha256": "38ee7389d40d742a3540211aac955ab0dec5b6bb522f25a1fda82952597c69c8",
+      "GitBlobSha1": "6b7e1410f881843a24247d27f3d917df2e57ef8b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/GeometryToCompute.cs",
+      "Bytes": 17078,
+      "Sha256": "407ac0f6e450288b0fbeb2794c242cbbdd2eede862579a580e24f3a1289a98d2",
+      "GitBlobSha1": "573acc942d8e1c2a2eabee8a8cd277517848cc92"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/ITransformPass.cs",
+      "Bytes": 447,
+      "Sha256": "28ed1477ced191ebfadd9a123cc095796e8a5c0fe5e9d5bd6ddbfa762667b892",
+      "GitBlobSha1": "0a109d1d2b9df90fb5177fc7f80d6cb59a3fb40a"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/SharedAtomicSignedCas.cs",
+      "Bytes": 2046,
+      "Sha256": "5b8c476a863268202207f524abaedd5be1fd77cc243e1e1a2de38922ced1f972",
+      "GitBlobSha1": "c556e8149d2af5a2caf67dc475e1fa0832abe672"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/SharedStoreSmallIntCas.cs",
+      "Bytes": 1959,
+      "Sha256": "635670f094e8677102a1f7758c11dd9d2961318ab64662bc2209fbdd0fb068c3",
+      "GitBlobSha1": "2852a61ad0718b718f159a8e9490cb4d412c23fb"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/ShufflePass.cs",
+      "Bytes": 2068,
+      "Sha256": "d72639e8c50d749d80e0b22591665a3e9b6ba780d99d029dfb0625335e79a3c5",
+      "GitBlobSha1": "9cb361e6ca2410bb705e96e24ad2d754515b7e64"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/TexturePass.cs",
+      "Bytes": 27598,
+      "Sha256": "f5925fe794e8ab02dc332c36fb583436d87a8630c98f7fa112e53972416625d2",
+      "GitBlobSha1": "2ec00ce2d81b51d437b79f913d532ce20c0cd5e1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/TransformPasses.cs",
+      "Bytes": 1499,
+      "Sha256": "d433875bded694adff161c7c1d35a97715d7138062e1087faf8fd3c28ce49926",
+      "GitBlobSha1": "7ff3b8bf134de3ae283733ee6395730168e2e65c"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/VectorComponentSelect.cs",
+      "Bytes": 3309,
+      "Sha256": "3b58a57ee2c1eb6fdc4510325293e8af8ad229854d58061290a56fb7f62bde34",
+      "GitBlobSha1": "e55f4355dfba4cf19ca3915ceb12ba257b92908e"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Transforms/VertexToCompute.cs",
+      "Bytes": 16708,
+      "Sha256": "22e0e3fe28ab3d6098857f872a5776a93177d56999107c0a9dc8754857296163",
+      "GitBlobSha1": "2f85a33d18959262276dd1db00d58f8460366f06"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TranslationFlags.cs",
+      "Bytes": 221,
+      "Sha256": "16f4fc8b1202b4d504c5c9c1f4f3d639ec6dfa098fd784f8451302b5d766b223",
+      "GitBlobSha1": "df1e76a1fe5602ac5b2175985e9f575d31e4d4c1"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TranslationOptions.cs",
+      "Bytes": 491,
+      "Sha256": "72f6f2c651ac79d7393f93e94840ed4aad03c406d62f62057dbaf375ce158b5f",
+      "GitBlobSha1": "d9829ac4fc01535248d21a906aceb84209f25a9b"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/Translator.cs",
+      "Bytes": 15052,
+      "Sha256": "66c413a2268b38faec700ff0b24df41decb81783c1b5afe7d8a1c290bb91b9ad",
+      "GitBlobSha1": "2a111063273ce7178df55c04df153bfdcc5853d0"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/Translation/TranslatorContext.cs",
+      "Bytes": 28240,
+      "Sha256": "57e842a2b4519ad4dfdaf2aca60dbda0d6424aec2a13c13532c2db1ea390c3b1",
+      "GitBlobSha1": "c7c5629474ecc60a7275747bbffa227704ee5c73"
+    },
+    {
+      "Path": "src/Ryujinx.Graphics.Shader/VertexInfoBuffer.cs",
+      "Bytes": 2277,
+      "Sha256": "aae42b60a56790648bdf40298e50afa7bed40da05ce296fbf0748d8c4648bd28",
+      "GitBlobSha1": "000d372dc3a33c6fa00817e8eefec7ab7db19208"
+    },
+    {
+      "Path": "src/Spv.Generator/Autogenerated/CoreGrammar.cs",
+      "Bytes": 186971,
+      "Sha256": "d1b61ec90d6fcdf83c54b02e7d7192b48a0e15f319e1205f1c85d957d96aca1c",
+      "GitBlobSha1": "086e783fb988449b9157fe8b9cb142d25db562b9"
+    },
+    {
+      "Path": "src/Spv.Generator/Autogenerated/GlslStd450Grammar.cs",
+      "Bytes": 17122,
+      "Sha256": "702963d4457b4d7183ef328e4dd111773c1eec3af64e57f1d9cbf9683ccfc508",
+      "GitBlobSha1": "394935f5af5b5b25d9c6df1467beaed69bb8e438"
+    },
+    {
+      "Path": "src/Spv.Generator/Autogenerated/OpenClGrammar.cs",
+      "Bytes": 33182,
+      "Sha256": "06b16b35fcd175e7273c37e3560cee694a20856e62f9fc007d88ba475f30c01a",
+      "GitBlobSha1": "50d54870803b5271c160cda914145c4f3c570147"
+    },
+    {
+      "Path": "src/Spv.Generator/ConstantKey.cs",
+      "Bytes": 866,
+      "Sha256": "fdf212c24934612efd7e5b47cf94d8618561eb76fa58195ce3bb8d380ba4532f",
+      "GitBlobSha1": "5359c24d6e94e81c91060be9b9ca56282259db20"
+    },
+    {
+      "Path": "src/Spv.Generator/DeterministicHashCode.cs",
+      "Bytes": 3221,
+      "Sha256": "14dba287fd4f951272fb45ae34e114bdedc049ccd425163e9f90b1deb6d63839",
+      "GitBlobSha1": "ee7ad1de025d8e7cf69032ab69d874fbf7e4ab6b"
+    },
+    {
+      "Path": "src/Spv.Generator/DeterministicStringKey.cs",
+      "Bytes": 660,
+      "Sha256": "a09fd8305c113f320f7fd9451343d0449382b7c7c6dcba73b9deddb6c8ec50a0",
+      "GitBlobSha1": "7ed14c33c3f0f89270cacaab4a1d649cca95ba81"
+    },
+    {
+      "Path": "src/Spv.Generator/GeneratorPool.cs",
+      "Bytes": 1293,
+      "Sha256": "2dac758a500b67d5f9a526d488eda3708985c8d42a561226e13e83eb5cb9fd9c",
+      "GitBlobSha1": "3c16586c958d411c692472051573b583b24e905c"
+    },
+    {
+      "Path": "src/Spv.Generator/IOperand.cs",
+      "Bytes": 243,
+      "Sha256": "1b3435e53b286cad99325a1417fd5668eac604a0ae856132f9008a2e459dd504",
+      "GitBlobSha1": "8809b606d79a972f53851fc31f85612e2b02e6eb"
+    },
+    {
+      "Path": "src/Spv.Generator/Instruction.cs",
+      "Bytes": 6836,
+      "Sha256": "d7e3f93669ebc1f14168744fd4e7416dccefd828fc90463a94bf1d475f9f23bc",
+      "GitBlobSha1": "49c9c2d90f3378e7fc01b90217d7782e979e9c04"
+    },
+    {
+      "Path": "src/Spv.Generator/InstructionOperands.cs",
+      "Bytes": 2278,
+      "Sha256": "6c5c602e2ebc4d926050d61fc17aff653d858d58a8563a5a41d47df36ac1b748",
+      "GitBlobSha1": "38c2b1f2ccb465d6d1193c229b00d4f72bf40e05"
+    },
+    {
+      "Path": "src/Spv.Generator/LICENSE",
+      "Bytes": 1023,
+      "Sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+      "GitBlobSha1": "31aa79387f27e730e33d871925e152e35e428031"
+    },
+    {
+      "Path": "src/Spv.Generator/LiteralInteger.cs",
+      "Bytes": 3362,
+      "Sha256": "cd6e87def5fbb4417f1a4680fdcd7656174b11668c6b0a64e7570a382b641ecd",
+      "GitBlobSha1": "013ca3b9455fcaf7a3ce935f3904c1ed85f325d2"
+    },
+    {
+      "Path": "src/Spv.Generator/LiteralString.cs",
+      "Bytes": 1436,
+      "Sha256": "a1bdf42ab790783a2b860fd86f62c11748a5175bb5535b08b4ef965d998b94d4",
+      "GitBlobSha1": "ed20d0e8f5e78445e58212bb067b0426d785e236"
+    },
+    {
+      "Path": "src/Spv.Generator/Module.cs",
+      "Bytes": 12290,
+      "Sha256": "bcd13e6e535ba1e81c136c96a779d7f7b0d0728f4cc4939d56e86bcee16450e1",
+      "GitBlobSha1": "b2cbb254d2d95dcb117d0811ae12dfd9f132df2b"
+    },
+    {
+      "Path": "src/Spv.Generator/OperandType.cs",
+      "Bytes": 138,
+      "Sha256": "c3e31e64d234c214c7209649d988d72e297a6213b61b9e6ae02d7f98951ed8d8",
+      "GitBlobSha1": "ddbdc89db9b397b8e49f3e5bd2235f7d350eec5d"
+    },
+    {
+      "Path": "src/Spv.Generator/TypeDeclarationKey.cs",
+      "Bytes": 902,
+      "Sha256": "5a28f3cc4b03404f6fb8aa1c8e882ceabcaba113bb7e053557e0972902712a0d",
+      "GitBlobSha1": "aaaf4fd31bd0aca822760d4b4ae304a551bf0ead"
+    },
+    {
+      "Path": "src/Spv.Generator/spirv.cs",
+      "Bytes": 59875,
+      "Sha256": "edbe69718c6fd6fa9754fead258bef34d9ea6e93d8a3c2d8db8fdd4436bd831d",
+      "GitBlobSha1": "7844c97080125bd4492a25b21358e0fc85de5c8c"
+    },
+    {
+      "Path": "LICENSE.txt",
+      "Bytes": 1081,
+      "Sha256": "781bbdf040b7d0286c47cca6bffdb9148dfe751c0c9cabdf1a1752412a2e56b4",
+      "GitBlobSha1": "818ddd76058d49f42eed9c0ecb580777c7f87d7e"
+    }
+  ]
+}

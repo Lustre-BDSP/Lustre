@@ -1,0 +1,31 @@
+{
+  "Scopes": [
+    {"Root": "Assets/Scripts", "Name": "Lustre.RestoredSources"},
+    {"Root": "Assets/DOTweenProSources", "Name": "Lustre.Tweening.Sources"},
+    {"Root": "Assets/Plugins/Demigiant/DOTween/Modules", "Name": "Lustre.Tweening.Modules.Sources"}
+  ],
+  "EditorDefinitions": [
+    {
+      "Path": "Assets/Editor/Lustre.Game.Editor.asmdef",
+      "Document": {
+        "name": "Lustre.Game.Editor", "includePlatforms": ["Editor"],
+        "references": ["Lustre.Player", "AkWwise", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime",
+                       "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.Netcode.Runtime", "Unity.NetCode",
+                       "Unity.Networking.Transport", "HybridCLR.Editor", "HybridCLR.Runtime"],
+        "overrideReferences": true,
+        "precompiledReferences": ["Assembly-CSharp.dll", "DOTween.dll", "DOTweenPro.dll", "UnityEngine.SwitchModule.dll", "Assembly-CSharp-firstpass.dll"],
+        "autoReferenced": true, "allowUnsafeCode": true
+      }
+    },
+    {
+      "Path": "Assets/DOTweenProSources/Editor/Lustre.Tweening.Editor.asmdef",
+      "Document": {
+        "name": "Lustre.Tweening.Editor", "includePlatforms": ["Editor"],
+        "references": ["Lustre.Player", "UnityEngine.UI", "Unity.TextMeshPro", "Unity.RenderPipelines.Core.Runtime", "Unity.RenderPipelines.Universal.Runtime"],
+        "autoReferenced": false, "overrideReferences": true,
+        "precompiledReferences": ["Assembly-CSharp.dll", "DOTween.dll", "DOTweenPro.dll", "DemiLib.dll", "DemiEditor.dll", "DOTweenEditor.dll",
+                                  "DOTweenProEditor.dll", "Assembly-CSharp-firstpass.dll"]
+      }
+    }
+  ]
+}

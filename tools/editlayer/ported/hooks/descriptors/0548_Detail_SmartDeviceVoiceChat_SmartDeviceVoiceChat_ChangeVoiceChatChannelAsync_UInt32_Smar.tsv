@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.SmartDeviceVoiceChat	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat
+replace	NexPlugin.Detail.SmartDeviceVoiceChat::SmartDeviceVoiceChat_ChangeVoiceChatChannelAsync(UInt32,SmartDeviceVoiceChatChangeVoiceChatChannelParamInt&,Int32)	-	NexPlugin.patch_Detail_SmartDeviceVoiceChat::SmartDeviceVoiceChat_ChangeVoiceChatChannelAsync__replace_548

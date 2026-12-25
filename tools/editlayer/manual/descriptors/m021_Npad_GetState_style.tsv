@@ -1,0 +1,2 @@
+type	nn.hid.Npad	-	nn.hid.patch_Npad
+replace	nn.hid.Npad::GetState(NpadState&,NpadId,NpadStyle)	-	nn.hid.patch_Npad::GetState__m021

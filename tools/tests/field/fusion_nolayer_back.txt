@@ -1,0 +1,33 @@
+# save: after_fusion_nolayer.bin
+# After fusion_nolayer, with the layer again: the partner comes back.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 2
+assert partyform 2 1
+fusion stored kyurem_white 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert party 3
+fusion same kyurem_white 3
+quit

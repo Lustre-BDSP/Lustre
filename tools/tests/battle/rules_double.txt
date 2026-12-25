@@ -1,0 +1,96 @@
+# save: after_05_starter.bin
+# Gen 8 / 9 rules that need two Pokemon a side: Coaching, Dragon Cheer, Good as Gold, the Ruin abilities, Expanding Force.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+givepoke 149 100 0
+partyswap 1 2
+partyswap 2 3
+givepoke 40 100 0
+partyswap 3 4
+setability 3 299
+setmoves 3 150
+setmoves 1 811 812 94 913
+setmoves 2 150 913 94 811
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 350 100
+enemymoves 150
+enemypoke 245 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+mega foe 150
+mega seed 1
+mega set 0 151 ability 28
+mega set 0 149 ability 39
+mega set 1 350 ability 63
+mega set 3 245 ability 39
+# Coaching: the ally only
+mega turn 811 150
+assert mega rank 0 149 1 1
+assert mega rank 0 149 2 1
+assert mega rank 0 151 1 0
+assert mega rank 0 151 2 0
+# Good as Gold keeps it out
+mega set 0 149 rank 1 0
+mega set 0 149 rank 2 0
+mega set 0 149 ability 283
+mega turn 811 150
+assert mega rank 0 149 1 0
+assert mega rank 0 149 2 0
+mega set 0 149 ability 39
+# Dragon Cheer: two stages for a Dragon type, one for the others
+mega turn 913 150
+assert mega crit 0 149 2
+assert mega crit 0 151 0
+mega turn 150 913
+assert mega crit 0 151 1
+# Costar, gained by Skill Swap, copies the ally's stat changes
+mega set 0 149 rank 1 2
+mega set 1 350 ability 294
+mega set 3 245 ability 294
+mega turn 285 150
+assert mega rank 0 151 1 2
+mega set 0 151 rank 1 0
+mega set 0 149 rank 1 0
+mega set 0 151 ability 28
+mega set 1 350 ability 63
+mega set 3 245 ability 39
+# Sword of Ruin twice on the field is one
+mega calc ruin0 0 151 1 350 89
+mega set 0 151 ability 285
+mega calc ruin1 0 151 1 350 89
+mega set 0 149 ability 285
+mega calc ruin2 0 151 1 350 89
+assert mega ratio ruin1 ruin0 129 137
+assert mega ratio ruin2 ruin1 99 101
+mega set 0 151 ability 28
+mega set 0 149 ability 39
+# Expanding Force on Psychic Terrain reaches both opponents
+mega turn 678 150
+mega mark
+mega turn 797 150
+assert mega lost 1 350 5 90
+assert mega lost 3 245 5 90
+# Hospitality: the ally gets a quarter of its HP back when the holder comes in
+mega set 0 149 hp 50%
+mega mark
+mega turn 812 150 pick=1
+ff 1
+wait 26
+press Down
+wait 1
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega turn 150 150
+assert mega lost 0 149 -26 -24
+quit

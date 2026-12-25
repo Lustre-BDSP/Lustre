@@ -1,0 +1,3 @@
+type	WaterInteraction	-	patch_WaterInteraction
+condition	WaterInteraction::OnUpdate()	get_activeFieldPlayer#0/1	patch_WaterInteraction::OnUpdate__h0_896
+wrap_call	WaterInteraction::OnUpdate()	ExecuteCommandBuffer#0/1$Graphics/1~dom=SetPropertyBlock:Renderer/1	patch_WaterInteraction::OnUpdate__h1_896

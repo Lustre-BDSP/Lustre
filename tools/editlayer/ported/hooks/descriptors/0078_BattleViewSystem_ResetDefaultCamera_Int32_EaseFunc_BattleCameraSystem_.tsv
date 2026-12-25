@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleViewSystem	-	Dpr.Battle.View.Systems.patch_BattleViewSystem
+before_call_skip	Dpr.Battle.View.Systems.BattleViewSystem::ResetDefaultCamera(Int32,EaseFunc,BattleCameraSystem)	ResetDefaultCameraParam#0/1$BattleViewSystem/8~dom=GetDefaultCameraParam:BattleViewSystem/8	Dpr.Battle.View.Systems.patch_BattleViewSystem::ResetDefaultCamera__h0_78

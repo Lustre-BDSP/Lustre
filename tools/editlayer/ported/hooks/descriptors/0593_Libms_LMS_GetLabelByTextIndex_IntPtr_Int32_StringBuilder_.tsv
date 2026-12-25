@@ -1,0 +1,2 @@
+type	Nintendo.MessageStudio.Lib.Libms	-	Nintendo.MessageStudio.Lib.patch_Libms
+replace	Nintendo.MessageStudio.Lib.Libms::LMS_GetLabelByTextIndex(IntPtr,Int32,StringBuilder)	-	Nintendo.MessageStudio.Lib.patch_Libms::LMS_GetLabelByTextIndex__replace_593

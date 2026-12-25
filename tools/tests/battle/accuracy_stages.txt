@@ -1,0 +1,119 @@
+# save: after_05_starter.bin
+# Accuracy and evasion stages: the game's table (33 37 42 50 60 75 100 133 166 200 233 266 300 %), limited to 100 after the
+# multiplication. 85 Thunderbolt 100, 57 Surf 100, 444 Stone Edge 80, 401 Aqua Tail 90, 87 Thunder 70 accuracy.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 85 150
+wildbattle 143 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 143 ability 39
+mega set 0 151 ability 28
+# accuracy +0, evasion +0
+mega set 0 151 rank 6 0
+mega set 1 143 rank 7 0
+mega hits h1 0 151 1 143 85 20000
+assert mega hits h1 100 100
+mega hits h2 0 151 1 143 87 20000
+assert mega hits h2 68 72
+# accuracy +5, evasion +0
+mega set 0 151 rank 6 5
+mega set 1 143 rank 7 0
+mega hits h3 0 151 1 143 85 20000
+assert mega hits h3 100 100
+mega hits h4 0 151 1 143 87 20000
+assert mega hits h4 100 100
+mega hits h5 0 151 1 143 444 20000
+assert mega hits h5 100 100
+# accuracy +6, evasion +0
+mega set 0 151 rank 6 6
+mega set 1 143 rank 7 0
+mega hits h6 0 151 1 143 85 20000
+assert mega hits h6 100 100
+mega hits h7 0 151 1 143 87 20000
+assert mega hits h7 100 100
+mega hits h8 0 151 1 143 444 20000
+assert mega hits h8 100 100
+mega hits h9 0 151 1 143 401 20000
+assert mega hits h9 100 100
+# accuracy +1, evasion +0
+mega set 0 151 rank 6 1
+mega set 1 143 rank 7 0
+mega hits h10 0 151 1 143 87 20000
+assert mega hits h10 91 95
+# accuracy -1, evasion +0
+mega set 0 151 rank 6 -1
+mega set 1 143 rank 7 0
+mega hits h11 0 151 1 143 85 20000
+assert mega hits h11 73 77
+mega hits h12 0 151 1 143 87 20000
+assert mega hits h12 50 54
+# accuracy -6, evasion +0
+mega set 0 151 rank 6 -6
+mega set 1 143 rank 7 0
+mega hits h13 0 151 1 143 85 20000
+assert mega hits h13 31 35
+# accuracy +0, evasion +6
+mega set 0 151 rank 6 0
+mega set 1 143 rank 7 6
+mega hits h14 0 151 1 143 85 20000
+assert mega hits h14 31 35
+mega hits h15 0 151 1 143 87 20000
+assert mega hits h15 21 25
+# accuracy +0, evasion -5
+mega set 0 151 rank 6 0
+mega set 1 143 rank 7 -5
+mega hits h16 0 151 1 143 85 20000
+assert mega hits h16 100 100
+mega hits h17 0 151 1 143 87 20000
+assert mega hits h17 100 100
+# accuracy +0, evasion -6
+mega set 0 151 rank 6 0
+mega set 1 143 rank 7 -6
+mega hits h18 0 151 1 143 85 20000
+assert mega hits h18 100 100
+mega hits h19 0 151 1 143 401 20000
+assert mega hits h19 100 100
+# accuracy +6, evasion +6
+mega set 0 151 rank 6 6
+mega set 1 143 rank 7 6
+mega hits h20 0 151 1 143 87 20000
+assert mega hits h20 68 72
+# accuracy +6, evasion -6
+mega set 0 151 rank 6 6
+mega set 1 143 rank 7 -6
+mega hits h21 0 151 1 143 85 20000
+assert mega hits h21 100 100
+# accuracy +6, evasion +0
+mega set 0 151 rank 6 6
+mega set 1 143 rank 7 0
+# and in play: three uses, three hits
+mega set 1 143 hp 100%
+mega mark
+mega turn 85
+assert mega lost 1 143 3 90
+mega set 1 143 hp 100%
+mega mark
+mega turn 85
+assert mega lost 1 143 3 90
+mega set 1 143 hp 100%
+mega mark
+mega turn 85
+assert mega lost 1 143 3 90
+mega set 0 151 rank 6 5
+mega set 1 143 hp 100%
+mega mark
+mega turn 85
+assert mega lost 1 143 3 90
+quit

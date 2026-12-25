@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.BTL_CLIENT	-	Dpr.Battle.Logic.patch_BTL_CLIENT
+after_call	Dpr.Battle.Logic.BTL_CLIENT::selItemWork_Reserve(Byte,UInt16,Boolean)	=bFromPokeSelect#0/1	Dpr.Battle.Logic.patch_BTL_CLIENT::selItemWork_Reserve__h0_26

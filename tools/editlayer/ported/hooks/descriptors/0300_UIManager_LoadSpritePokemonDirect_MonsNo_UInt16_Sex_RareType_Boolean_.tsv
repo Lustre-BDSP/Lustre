@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+entry_skip	Dpr.UI.UIManager::LoadSpritePokemonDirect(MonsNo,UInt16,Sex,RareType,Boolean)	-	Dpr.UI.patch_UIManager::LoadSpritePokemonDirect__h0_300

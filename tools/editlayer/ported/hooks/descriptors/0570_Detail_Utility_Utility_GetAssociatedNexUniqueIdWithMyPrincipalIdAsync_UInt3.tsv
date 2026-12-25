@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Utility	-	NexPlugin.patch_Detail_Utility
+replace	NexPlugin.Detail.Utility::Utility_GetAssociatedNexUniqueIdWithMyPrincipalIdAsync(UInt32,IntPtr,Int32)	-	NexPlugin.patch_Detail_Utility::Utility_GetAssociatedNexUniqueIdWithMyPrincipalIdAsync__replace_570

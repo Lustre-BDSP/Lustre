@@ -1,0 +1,112 @@
+# save: after_05_starter.bin
+# Techno Blast with the Burn Drive (Flareon: Flash Fire), Multi-Attack with the Ghost Memory (Snorlax: no effect), Ivy Cudgel with a mask, Origin Dialga; Knock Off takes none of the items.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+ff 4
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 649 90 0
+setmoves 2 546 442
+fusion hold 2 118
+givepoke 773 90 0
+setmoves 3 718 442
+fusion hold 3 910
+givepoke 1017 90 0
+setmoves 4 904
+fusion hold 4 2407
+givepoke 483 90 0
+setmoves 5 442 337
+fusion hold 5 1777
+partyswap 1 2
+trainerbattle GINGAM_01
+enemypoke 136 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega state
+mega turn 546
+mega ready
+mega state
+ff 1
+wait 1
+shot fbt_0drive
+ff 4
+mega set 1 136 hp 1
+mega turn 442 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyform 1 3
+partyswap 1 3
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega foe 282
+mega turn 718
+mega ready
+mega state
+ff 1
+wait 1
+shot fbt_1memory
+ff 4
+mega set 1 143 hp 1
+mega turn 442 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+partyswap 1 4
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega foe 282
+mega turn 904
+mega ready
+mega state
+ff 1
+wait 1
+shot fbt_2mask
+ff 4
+mega set 1 143 hp 1
+mega turn 904 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2407
+partyswap 1 5
+trainerbattle GINGAM_01
+enemypoke 143 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega foe 282
+mega turn 442
+mega ready
+mega state
+ff 1
+wait 1
+shot fbt_3origin
+ff 4
+mega set 1 143 hp 1
+mega turn 442 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyform 1 1
+quit

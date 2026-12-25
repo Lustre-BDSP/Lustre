@@ -1,0 +1,140 @@
+{
+"hunks": [
+[
+0,
+0,
+[
+"// Unity 6 (TextMeshPro in com.unity.ugui 2.0): its vertex layout moved the SDF scale (and bold sign) from TEXCOORD1.y to\r\n",
+"// TEXCOORD0.w and sends the face-texture UV unpacked in TEXCOORD1.xy. This shader was recovered from the game's TMP 2.x\r\n",
+"// programs, so its vertex inputs are adapted: TEXCOORD1.y -> TEXCOORD0.w, TEXCOORD1.x -> the UV re-packed as TMP 2's\r\n",
+"// PackUV did ((int)(x*511) * 4096 + (int)(y*511)); everything after the input reads is unchanged.\r\n"
+]
+],
+[
+435,
+1,
+[
+"\t\t\t\ttemp_0 = v.a4.w;\r\n"
+]
+],
+[
+449,
+1,
+[
+"\t\t\t\ttemp_14 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+1052,
+1,
+[
+"\t\t\t\ttemp_2 = v.a4.w;\r\n"
+]
+],
+[
+1060,
+1,
+[
+"\t\t\t\ttemp_10 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+1824,
+1,
+[
+"\t\t\t\ttemp_3 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+1830,
+1,
+[
+"\t\t\t\ttemp_9 = v.a4.w;\r\n"
+]
+],
+[
+2751,
+1,
+[
+"\t\t\t\ttemp_1 = v.a4.w;\r\n"
+]
+],
+[
+2756,
+1,
+[
+"\t\t\t\ttemp_6 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+3892,
+1,
+[
+"\t\t\t\ttemp_1 = v.a4.w;\r\n"
+]
+],
+[
+3895,
+1,
+[
+"\t\t\t\ttemp_4 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+9163,
+1,
+[
+"\t\t\t\ttemp_3 = v.a4.w;\r\n"
+]
+],
+[
+9172,
+1,
+[
+"\t\t\t\ttemp_12 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+9651,
+1,
+[
+"\t\t\t\ttemp_4 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+9654,
+1,
+[
+"\t\t\t\ttemp_7 = v.a4.w;\r\n"
+]
+],
+[
+10135,
+1,
+[
+"\t\t\t\ttemp_0 = v.a4.w;\r\n"
+]
+],
+[
+10143,
+1,
+[
+"\t\t\t\ttemp_8 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+],
+[
+10639,
+1,
+[
+"\t\t\t\ttemp_3 = v.a4.w;\r\n"
+]
+],
+[
+10647,
+1,
+[
+"\t\t\t\ttemp_11 = (trunc(v.a5.x * 511.0) * 4096.0 + trunc(v.a5.y * 511.0));\r\n"
+]
+]
+]
+}

@@ -1,0 +1,2 @@
+type	PiaPluginTransport.ConnectionAnalysisData	-	patch_PiaPluginTransport_ConnectionAnalysisData
+replace	PiaPluginTransport.ConnectionAnalysisData::PrintNative2(IntPtr)	-	patch_PiaPluginTransport_ConnectionAnalysisData::PrintNative2__replace_783

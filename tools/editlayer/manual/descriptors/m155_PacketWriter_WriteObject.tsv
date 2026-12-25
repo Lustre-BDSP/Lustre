@@ -1,0 +1,2 @@
+wrap_call	INL1.PacketWriter::WriteObject(Object)	.ctor:BinaryFormatter#0/1	INL1.patch_PacketNrbf_m155::NoFormatter__m155
+wrap_call	INL1.PacketWriter::WriteObject(Object)	Serialize#0/1	INL1.patch_PacketNrbf_m155::Serialize__m155

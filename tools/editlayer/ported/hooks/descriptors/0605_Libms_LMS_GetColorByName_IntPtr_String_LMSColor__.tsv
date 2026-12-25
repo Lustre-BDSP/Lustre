@@ -1,0 +1,2 @@
+type	Nintendo.MessageStudio.Lib.Libms	-	Nintendo.MessageStudio.Lib.patch_Libms
+replace	Nintendo.MessageStudio.Lib.Libms::LMS_GetColorByName(IntPtr,String,LMSColor&)	-	Nintendo.MessageStudio.Lib.patch_Libms::LMS_GetColorByName__replace_605

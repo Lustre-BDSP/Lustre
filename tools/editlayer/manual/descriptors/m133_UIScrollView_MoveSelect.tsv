@@ -1,0 +1,3 @@
+check_divs	Dpr.UI.UIScrollView::MoveSelect(Int32)	all	-
+type	Dpr.UI.UIScrollView	-	Dpr.UI.patch_UIScrollView
+exit	Dpr.UI.UIScrollView::MoveSelect(Int32)	all	Dpr.UI.patch_UIScrollView::MoveSelect__m133

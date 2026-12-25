@@ -1,0 +1,225 @@
+# save: after_05_starter.bin
+# Zygarde Cube: form and Ability; the four Nectars on Oricorio, used up; Keldeo with and without Secret Sword.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 718 70 0
+givepoke 741 40 0
+givepoke 647 60 0
+giveitem 847 1
+giveitem 853 1
+giveitem 854 1
+giveitem 855 2
+giveitem 856 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text Zygarde Cube
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+shot fc_0menu
+press A
+wait 6
+assert text transformed
+shot fc_1ten
+press A
+wait 1
+assert partyform 2 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+press Down
+wait 0.5
+press A
+wait 6
+assert text Ability
+shot fc_2ability
+press A
+wait 1
+assert partyform 2 2
+assert partyability 2 211
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+press A
+wait 6
+press A
+wait 1
+assert partyform 2 3
+assert partyability 2 211
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+press Down
+wait 0.5
+press A
+wait 6
+press A
+wait 1
+assert partyform 2 0
+assert partyability 2 188
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat text Cancel
+wait 0.6
+press A
+wait 1
+assert partyform 2 0
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+repeat 3 Left 0.8
+shot fc_3tools
+pointat text Yellow Nectar
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fc_4yellow
+press A
+wait 1
+assert partyform 3 1
+assert item 854 0
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Pink Nectar
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fc_4pink
+press A
+wait 1
+assert partyform 3 2
+assert item 855 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Purple Nectar
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fc_4purple
+press A
+wait 1
+assert partyform 3 3
+assert item 856 0
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Red Nectar
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fc_4red
+press A
+wait 1
+assert partyform 3 0
+assert item 853 0
+setmoves 4 548 57 370
+assert partyform 4 1
+shot fc_5keldeo
+setmoves 4 57 370
+assert partyform 4 0
+repeat 6 B 1
+waitidle 30
+quit

@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+wrap_call	Dpr.UI.UIManager::LoadSpritePokemon(MonsNo,UInt16,Sex,RareType,Boolean,UnityAction`1)	GetAtlasSprite#0/1$UIManager/2~dom=GetPokemonIconData:UIManager/5	Dpr.UI.patch_UIManager::LoadSpritePokemon__h0_301	^rareType;^isEgg

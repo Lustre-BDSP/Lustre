@@ -1,0 +1,2 @@
+# replaces ported 0135_EvDataManager_EvCmdPokecenPutBall__
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdPokecenPutBall()	PutBall#0/1	Dpr.EvScript.patch_EvDataManager_m092::PokecenPutBall__m092

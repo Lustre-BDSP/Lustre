@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::DestroyJointSessionAsyncNative()	-	patch_PiaPluginSession::DestroyJointSessionAsyncNative__replace_750

@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+exit	Dpr.EvScript.EvDataManager::EvCmdPokecenClearBall()	all	Dpr.EvScript.patch_EvDataManager::EvCmdPokecenClearBall__h0_136

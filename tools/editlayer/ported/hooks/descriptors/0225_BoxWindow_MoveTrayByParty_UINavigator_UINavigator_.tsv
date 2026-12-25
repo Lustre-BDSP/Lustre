@@ -1,0 +1,2 @@
+type	Dpr.UI.BoxWindow	-	Dpr.UI.patch_BoxWindow
+before_call	Dpr.UI.BoxWindow::MoveTrayByParty(UINavigator,UINavigator)	PutPokemon#0/1$BoxPokemonWork/3~dom=RemoveMember:PokeParty/1	Dpr.UI.patch_BoxWindow::MoveTrayByParty__h0_225	.ctor:PokemonParam#0/1

@@ -1,0 +1,2 @@
+type	PiaPluginClone.Atomic	-	patch_PiaPluginClone_Atomic
+replace	PiaPluginClone.Atomic::TryLockNative(UInt32,UInt32)	-	patch_PiaPluginClone_Atomic::TryLockNative__replace_708

@@ -1,0 +1,2 @@
+type	INL1.IlcaNetNative	-	INL1.patch_IlcaNetNative
+replace	INL1.IlcaNetNative::INLnifmGetCurrentPrimaryIpAddress()	-	INL1.patch_IlcaNetNative::INLnifmGetCurrentPrimaryIpAddress__replace_436

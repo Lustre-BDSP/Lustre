@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::JoinSessionAsyncNative(JoinSessionSettingNative)	-	patch_PiaPluginSession::JoinSessionAsyncNative__replace_743

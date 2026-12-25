@@ -1,0 +1,2 @@
+type	PofinCookModel	-	patch_PofinCookModel
+check_divs	PofinCookModel::CalcParam()	all	patch_PofinCookModel::-

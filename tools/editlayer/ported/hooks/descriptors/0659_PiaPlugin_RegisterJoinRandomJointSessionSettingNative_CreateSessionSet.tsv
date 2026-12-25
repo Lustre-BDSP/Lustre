@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::RegisterJoinRandomJointSessionSettingNative(CreateSessionSettingNative,SessionSearchCriteriaNative[],Int32,Boolean,Boolean,Boolean)	-	patch_PiaPlugin::RegisterJoinRandomJointSessionSettingNative__replace_659

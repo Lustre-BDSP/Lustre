@@ -1,0 +1,2 @@
+store_value	Dpr.Demo.Demo_Gosanke::SelectPoke()@MoveNext	=nowCursolPosIndex#2/3	Dpr.Demo.patch_Demo_Gosanke_m123::Cursor__m123
+wrap_call	Dpr.Demo.Demo_Gosanke::<SelectPoke>b__22_0()	PlayVoice#0/1	Dpr.Demo.patch_Demo_Gosanke_m123::Voice__m123

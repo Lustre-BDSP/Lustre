@@ -1,0 +1,2 @@
+before_call	Dpr.UI.XMenuTop::OpClose(UnityAction`1,Boolean,UIWindowID)@MoveNext	get_topMenu#0/1	Dpr.UI.patch_XMenuTop_m038::OpClose__m038_strip
+before_call	Dpr.UI.XMenuTop::OpClose(UnityAction`1,Boolean,UIWindowID)@MoveNext	set_topMenu#0/1	Dpr.UI.patch_XMenuTop_m038::OpClose__m038_restore

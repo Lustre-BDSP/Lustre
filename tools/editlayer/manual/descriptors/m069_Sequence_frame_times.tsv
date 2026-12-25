@@ -1,0 +1,2 @@
+wrap_call	Dpr.SequenceEditor.CommandParam::get_StartTime	get_targetFrameRate#0/1	patch_SequenceTime_m069::StartTime__m069
+wrap_call	Dpr.SequenceEditor.CommandParam::get_EndTime	get_targetFrameRate#0/1	patch_SequenceTime_m069::EndTime__m069

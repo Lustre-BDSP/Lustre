@@ -1,0 +1,2 @@
+type	Dpr.UI.UIBag	-	Dpr.UI.patch_UIBag
+entry	Dpr.UI.UIBag::OnUpdateDefault()	-	Dpr.UI.patch_UIBag::OnUpdateDefault__h0_288

@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleViewSystem	-	Dpr.Battle.View.Systems.patch_BattleViewSystem
+wrap_call	Dpr.Battle.View.Systems.BattleViewSystem::ResetPokemon(BtlvPos,Int32,SEQ_DEF_MOVETYPE,SEQ_DEF_DEFAULT_PLACEMENT)	get_targetFrameRate#0/1	Dpr.Battle.View.Systems.patch_BattleViewSystem::ResetPokemon__h0_80

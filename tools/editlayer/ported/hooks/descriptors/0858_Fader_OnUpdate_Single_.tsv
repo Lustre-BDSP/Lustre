@@ -1,0 +1,2 @@
+type	SmartPoint.Components.Fader	-	SmartPoint.Components.patch_Fader
+store_value	SmartPoint.Components.Fader::OnUpdate(Single)	=_fillPower#0/3	SmartPoint.Components.patch_Fader::OnUpdate__h0_858

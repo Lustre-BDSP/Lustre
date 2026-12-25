@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_ChangeAttributesAsync(UInt32,IntPtr,Int32,UInt32,RankingChangeAttributesParamInt&,UInt64,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_ChangeAttributesAsync__replace_531

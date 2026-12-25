@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterStartupSessionSettingNative()	-	patch_PiaPlugin::UnregisterStartupSessionSettingNative__replace_670

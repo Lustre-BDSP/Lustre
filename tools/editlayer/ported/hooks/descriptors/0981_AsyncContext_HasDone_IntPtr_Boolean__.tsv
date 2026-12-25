@@ -1,0 +1,2 @@
+type	nn.friends.AsyncContext	-	nn.friends.patch_AsyncContext
+replace	nn.friends.AsyncContext::HasDone(IntPtr,Boolean&)	-	nn.friends.patch_AsyncContext::HasDone__replace_981

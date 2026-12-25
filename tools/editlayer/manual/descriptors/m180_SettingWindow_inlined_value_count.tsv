@@ -1,0 +1,2 @@
+entry_skip	Dpr.UI.SettingWindow::UpdateSelectValue(Single)	-	Dpr.UI.patch_SettingWindow_m180::Locked__m180
+value_skip	Dpr.UI.SettingWindow::UpdateSelectValue(Single)	ldfld:Dpr.UI.SettingMenuItem::_itemType#0/3=>ldsfld:Dpr.UI.UIManager::StickLRight#0/2=>%Min#0/1%%1	Dpr.UI.patch_SettingWindow_m180::Maximum__m180

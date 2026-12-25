@@ -1,0 +1,2 @@
+type	FieldManager	-	patch_FieldManager
+wrap_call	FieldManager::EventWildBattle(MonsNo,Int32,Boolean,Boolean,Boolean,Byte,Boolean,Int32,Boolean)	GetMemberPointer#1/2@8|GetMemberPointer,IsEgg,GetTokuseiNo,RandomValue,GetSex,GetTokuseiNo,GetSeikaku,CreateSimpleParty,GetMemberPointer,SetTokusei3rd,EventWildBattle|PokeParty/1,CoreParam/1,CoreParam/0,RandomGroupWork/1,CoreParam/0,CoreParam/0,CoreParam/0,EncountTools/12,PokeParty/1,CoreParam/0,FieldManager/5~dom=CreateSimpleParty:EncountTools/12	patch_FieldManager::EventWildBattle__h0_359

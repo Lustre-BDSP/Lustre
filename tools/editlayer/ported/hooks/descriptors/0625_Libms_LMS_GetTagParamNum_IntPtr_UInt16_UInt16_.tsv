@@ -1,0 +1,2 @@
+type	Nintendo.MessageStudio.Lib.Libms	-	Nintendo.MessageStudio.Lib.patch_Libms
+replace	Nintendo.MessageStudio.Lib.Libms::LMS_GetTagParamNum(IntPtr,UInt16,UInt16)	-	Nintendo.MessageStudio.Lib.patch_Libms::LMS_GetTagParamNum__replace_625

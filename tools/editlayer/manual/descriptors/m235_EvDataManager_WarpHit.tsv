@@ -1,0 +1,1 @@
+before_call_skip	Dpr.EvScript.EvDataManager::WarpHit(FieldEventDoorEntity)	=Entity#0/1	Dpr.EvScript.patch_EvDataManager_m235::Locked__m235

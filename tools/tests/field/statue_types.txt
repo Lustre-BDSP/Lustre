@@ -1,0 +1,67 @@
+# save: after_05_starter.bin
+# Luminescent's hideaways and the option "Statue types (Lustre)": off, the draw is the mod's own, statues or not; on, without statues it is
+# the same Pokemon too, and with them each type comes up as Brilliant Diamond's rates and statue table say (6,000 draws and more a line, so
+# 2.5 points are about four times what chance does). The numbers of the statues are set by hand (ugstatues).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+warp C01
+waitzone C01 120
+waitidle 60
+underground lan
+wait 8
+waitidle 90
+wait 3
+where
+gameoption statues 0
+ugstatues off
+uglottery 4 200 natdex seed=11 keep=mod
+ugstatues 10 540
+uglottery 4 200 natdex seed=11 same=mod
+gameoption statues 1
+ugstatues off
+uglottery 4 200 natdex seed=11 same=mod
+ugstatues 10 60
+uglottery 4 1200 natdex seed=70 statues=2.5
+ugstatues 10 150
+uglottery 4 1200 natdex seed=160 statues=2.5
+ugstatues 10 540
+uglottery 4 1200 natdex seed=550 statues=2.5
+ugstatues 0 60
+uglottery 4 1200 natdex seed=60 statues=2.5
+ugstatues 0 150
+uglottery 4 1200 natdex seed=150 statues=2.5
+ugstatues 0 540
+uglottery 4 1200 natdex seed=540 statues=2.5
+ugstatues 14 60
+uglottery 4 1200 natdex seed=74 statues=2.5
+ugstatues 14 150
+uglottery 4 1200 natdex seed=164 statues=2.5
+ugstatues 14 540
+uglottery 4 1200 natdex seed=554 statues=2.5
+ugstatues 8 60
+uglottery 8 1200 natdex seed=68 statues=2.5
+ugstatues 8 150
+uglottery 8 1200 natdex seed=158 statues=2.5
+ugstatues 8 540
+uglottery 8 1200 natdex seed=548 statues=2.5
+ugstatues 3 60
+uglottery 8 1200 natdex seed=63 statues=2.5
+ugstatues 3 150
+uglottery 8 1200 natdex seed=153 statues=2.5
+ugstatues 3 540
+uglottery 8 1200 natdex seed=543 statues=2.5
+# two types at once (each comes up at least as often as its rate says: some Pokemon have both)
+ugstatues 10 150 2 150
+uglottery 4 1200 natdex seed=5 statues=2.5
+# a type nobody in this hideaway has (Fire): it adds nothing, the draw is the mod's own
+ugstatues 9 540
+uglottery 4 200 natdex seed=11 same=mod statues=0
+# ... and beside one that is there it takes nothing away from it
+ugstatues 9 540 10 540
+uglottery 4 1200 natdex seed=6 statues=2.5
+gameoption statues 0
+ugstatues off
+quit

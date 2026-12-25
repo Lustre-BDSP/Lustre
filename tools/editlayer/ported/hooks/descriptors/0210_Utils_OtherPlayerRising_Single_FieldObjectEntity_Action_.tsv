@@ -1,0 +1,2 @@
+type	Dpr.SubContents.Utils	-	Dpr.SubContents.patch_Utils
+store_value	Dpr.SubContents.Utils::OtherPlayerRising(Single,FieldObjectEntity,Action)@MoveNext	=&speed#1/2	Dpr.SubContents.patch_Utils::OtherPlayerRising__h0_210	&speed

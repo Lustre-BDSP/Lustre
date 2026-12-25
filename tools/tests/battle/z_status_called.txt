@@ -1,0 +1,44 @@
+# save: after_05_starter.bin
+# English Ultra Sun status text. Z-Copycat plays the Normal type gesture once, then Hydro Vortex.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.anim 0
+giveitem 696 1
+assert item 696 1
+givepoke 25 80 0
+partyswap 1 2
+setmoves 1 383
+holditem 1 776
+wildbattle 815 100
+enemymoves 55
+waitbattle 30
+mega moves 60
+mega state
+assert mega offered yes
+mega arm
+ff 1
+wait 6
+press A
+waittext boosted its accuracy using its timeout=60
+waittext copied by Copycat to its Z-Move timeout=30
+wait 40
+mega moves 60
+assert probe z_texts 1 1
+assert probe status_z_used 1 1
+assert probe status_z_pose 1 1
+assert probe status_z_text_ready 1 1
+assert probe status_z_complete 1 1
+assert probe called_z_marker 1 1
+assert probe called_z_attack 1 1
+assert probe elemental_z_complete 1 1
+assert mega ranks 0 25 0 0 0 0 0 1
+assert mega offered no
+assert mega hurt 1 815 yes
+gameoption mega.anim 0
+quit

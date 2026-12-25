@@ -1,0 +1,28 @@
+<!-- Developer host for the in-player shader converter (setup/runtime_shader_sources/convert): the same sources the player
+     compiles, built outside Unity for fast whole-bundle checks. Not shipped. Needs an existing Lustre.ShaderXlate.dll
+     (tools/shader_xlate) passed as -p:ShaderXlate=<path>; no package restore or download. -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ServerGarbageCollection>true</ServerGarbageCollection>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <NoWarn>CS0162;CS0168;CS0219;CS0414;CS0649</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Scripts/_Ours/Player/Converter/*.cs" Exclude="../../Assets/Scripts/_Ours/Player/Converter/ModImport.cs;../../Assets/Scripts/_Ours/Player/Converter/PlayerUi.cs" />
+    <Compile Include="DevShims.cs" />
+    <Compile Include="../../setup/runtime_shader_sources/codec/*.cs" />
+    <Compile Include="ShaderObjectWriter.cs" />
+    <Compile Include="../../setup/runtime_shader_sources/compiler/GlslCompiler.cs" />
+    <Compile Include="../../setup/runtime_shader_sources/convert/*.cs" />
+    <Compile Include="Program.cs" />
+    <Reference Include="SharpCompress"><HintPath>../../Assets/Plugins/SharpCompress/SharpCompress.dll</HintPath></Reference>
+    <Reference Include="Lustre.ShaderXlate"><HintPath>$(ShaderXlate)</HintPath></Reference>
+  </ItemGroup>
+</Project>

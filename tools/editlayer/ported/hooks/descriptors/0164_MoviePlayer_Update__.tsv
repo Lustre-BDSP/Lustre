@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+entry	Dpr.Movie.MoviePlayer::Update()	-	Dpr.Movie.patch_MoviePlayer::Update__h0_164

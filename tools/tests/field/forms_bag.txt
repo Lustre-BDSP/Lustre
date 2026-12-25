@@ -1,0 +1,230 @@
+# save: after_05_starter.bin
+# Hoopa with the Prison Bottle (its moves follow), and the Reveal Glass on Tornadus, Thundurus, Landorus and Enamorus.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 720 70 0
+setmoves 2 593 94 247
+givepoke 641 60 0
+givepoke 642 60 0
+givepoke 645 60 0
+givepoke 905 60 0
+giveitem 765 1
+giveitem 638 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text Prison Bottle
+wait 1
+shot fb_0bag
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 0.5
+shot fb_1hoopa
+wait 5
+shot fb_2hoopa
+press A
+wait 1.5
+shot fb_3forgot
+press A
+wait 1.5
+assert partyform 2 1
+assert partymove 2 593 no
+assert partymove 2 621
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Prison Bottle
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 0.5
+wait 0.8
+assert text any effect
+shot fb_4wrong
+press A
+wait 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Prison Bottle
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 5
+press A
+wait 1.5
+press A
+wait 1.5
+assert partyform 2 0
+assert partymove 2 593
+assert partymove 2 621 no
+assert item 765 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Reveal Glass
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fb_5glass3
+press A
+wait 1
+assert partyform 3 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Reveal Glass
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 3
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fb_5glass4
+press A
+wait 1
+assert partyform 4 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Reveal Glass
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 4
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fb_5glass5
+press A
+wait 1
+assert partyform 5 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Reveal Glass
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 5
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert text transformed
+shot fb_5glass6
+press A
+wait 1
+assert partyform 6 1
+shot fb_6all
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Reveal Glass
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 3
+wait 0.6
+press A
+wait 1.5
+wait 5
+press A
+wait 1
+assert partyform 4 0
+assert partyform 5 1
+assert item 638 1
+repeat 7 B 1
+waitidle 30
+save 60
+quit

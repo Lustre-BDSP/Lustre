@@ -1,0 +1,2 @@
+type	nn.ec.Shop	-	nn.ec.patch_Shop
+replace	nn.ec.Shop::ShowShopProductList(NsUid[],Int32,String,UserHandle)	-	nn.ec.patch_Shop::ShowShopProductList__replace_966

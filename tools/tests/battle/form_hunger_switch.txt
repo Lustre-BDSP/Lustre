@@ -1,0 +1,52 @@
+# save: after_05_starter.bin
+# Hunger Switch: the other mode at the end of every turn, without a line. Aura Wheel is Electric in one and Dark in the other, and fails for anyone else.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 877 80 0
+partyswap 1 2
+setmoves 1 150 783 812
+trainerbattle GINGAM_01
+enemypoke 232 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot hunger_0
+ff 4
+mega mark
+ff 1
+mega turn 783 pick=1
+shotin 1 hunger_change 16 1
+ff 4
+mega ready
+assert mega lost 1 232 0 0
+assert mega form 0 877 1
+ff 1
+wait 1
+shot hunger_1
+ff 4
+ff 1
+mega turn 783 pick=1
+shotin 1 hunger_wheel 12 0.5
+ff 4
+mega ready
+assert mega lost 1 232 1 100
+assert mega form 0 877 0
+assert probe wheel_dark 1
+mega foe 783
+mega mark
+mega turn 150
+assert mega lost 0 877 0 0
+assert mega form 0 877 1
+assert mega nolines 0
+quit

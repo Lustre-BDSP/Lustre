@@ -1,0 +1,3 @@
+type	Audio.AudioManager	-	Audio.patch_AudioManager
+before_call	Audio.AudioManager::Start()@MoveNext	SetActive#0/2@0|SetActive,Instantiates,Instantiates,SetActive,GetIDFromString,SetOutputVolume,GetChild,GetComponent,GetNames,Add,Load|GameObject/1,ObjectPool`2/4,ObjectPool`2/4,GameObject/1,AkSoundEngine/1,AkSoundEngine/2,Transform/1,Component/0,Enum/1,List`1/1,AudioManager/2	Audio.patch_AudioManager::Start__h0_10
+after_call	Audio.AudioManager::Start()@MoveNext	Load#0/1$AudioManager/2~dom=SetOutputVolume:AkSoundEngine/2	Audio.patch_AudioManager::Start__h1_10

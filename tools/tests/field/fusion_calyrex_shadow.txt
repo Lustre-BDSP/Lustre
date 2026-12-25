@@ -1,0 +1,71 @@
+# save: after_05_starter.bin
+# 898 fused with 897 by its item from the Bag, then saved; fusion_calyrex_shadow_back loads that save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 898 70 0
+setmoves 2 94 73 202
+givepoke 897 62 0
+setmoves 3 247 95 109
+holditem 3 234
+giveitem 1590 1
+fusion keep calyrex_shadow 3
+fusion keep calyrex_shadow_host 2
+assert fusion 3 empty
+warp T01
+waitzone T01 60
+waitidle 60
+partner 1
+wait 4
+shot ush_1before
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text Reins of Unity
+wait 1
+shot ush_2bag
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+shot ush_3which
+pointat party 2
+wait 0.6
+press A
+wait 0.7
+shot ush_4scene
+wait 0.6
+shot ush_5scene
+wait 4
+shot ush_6transformed
+assert party 2
+assert partyform 2 2
+assert partyability 2 267
+press A
+wait 1.5
+shot ush_7after
+press A
+wait 1.5
+assert partymove 2 825
+assert item 1590 0
+assert item 1591 1
+assert fusion 3 stored
+fusion stored calyrex_shadow 3
+repeat 6 B 1
+waitidle 30
+wait 3
+shot ush_8follower
+save 60
+quit

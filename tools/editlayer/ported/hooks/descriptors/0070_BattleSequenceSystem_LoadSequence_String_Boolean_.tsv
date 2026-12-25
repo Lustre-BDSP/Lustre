@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleSequenceSystem	-	Dpr.Battle.View.Systems.patch_BattleSequenceSystem
+before_call	Dpr.Battle.View.Systems.BattleSequenceSystem::LoadSequence(String,Boolean)	=_sequenceElapsedTime#0/1	Dpr.Battle.View.Systems.patch_BattleSequenceSystem::LoadSequence__h0_70

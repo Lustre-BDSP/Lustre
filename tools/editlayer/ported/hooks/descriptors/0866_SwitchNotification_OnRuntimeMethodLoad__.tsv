@@ -1,0 +1,3 @@
+type	SwitchNotification	-	patch_SwitchNotification
+drop_call	SwitchNotification::OnRuntimeMethodLoad()	SetResumeNotificationEnabled#0/1$?	patch_SwitchNotification::-
+drop_call	SwitchNotification::OnRuntimeMethodLoad()	add_notificationMessageReceived#0/1	patch_SwitchNotification::-

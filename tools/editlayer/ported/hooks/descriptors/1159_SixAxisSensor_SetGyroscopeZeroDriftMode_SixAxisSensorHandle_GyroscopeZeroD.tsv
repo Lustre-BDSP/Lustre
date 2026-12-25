@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensor	-	nn.hid.patch_SixAxisSensor
+replace	nn.hid.SixAxisSensor::SetGyroscopeZeroDriftMode(SixAxisSensorHandle,GyroscopeZeroDriftMode)	-	nn.hid.patch_SixAxisSensor::SetGyroscopeZeroDriftMode__replace_1159

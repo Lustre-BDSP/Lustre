@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.Handler.Tokusei	-	Dpr.Battle.Logic.Handler.patch_Tokusei
+condition	Dpr.Battle.Logic.Handler.Tokusei::handler_HayateNoTsubasa(EventHandlerArgs&,Byte)	!GetEventVar#1/3@3|GetEventVar,GetPokeParam,IsHPFull,GetEventVar,GetEventVar,RewriteEventVar|Common/2,Common/2,BTL_POKEPARAM/0,Common/2,Common/2,Common/3~dom=IsHPFull:BTL_POKEPARAM/0	Dpr.Battle.Logic.Handler.patch_Tokusei::handler_HayateNoTsubasa__h0_42

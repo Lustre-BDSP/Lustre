@@ -1,0 +1,2 @@
+type	PokeDupeChecker	-	patch_PokeDupeChecker
+entry_skip	PokeDupeChecker::IsDuplicatedPokemonParam(PokemonParam,List`1)	-	patch_PokeDupeChecker::IsDuplicatedPokemonParam__h0_851

@@ -1,0 +1,2 @@
+type	nn.hid.NpadJoy	-	nn.hid.patch_NpadJoy
+replace	nn.hid.NpadJoy::GetHoldType()	-	nn.hid.patch_NpadJoy::GetHoldType__replace_1129

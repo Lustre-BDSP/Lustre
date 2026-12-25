@@ -1,0 +1,2 @@
+type	ZukanWork	-	patch_ZukanWork
+entry_skip	ZukanWork::CheckZenkokuZukanCompGet()	-	patch_ZukanWork::CheckZenkokuZukanCompGet__h0_904

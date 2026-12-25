@@ -1,0 +1,2 @@
+type	FieldPlayerEntity	-	patch_FieldPlayerEntity
+after_call	FieldPlayerEntity::UpdateWalkCount()	WalkNatukiUpdate#0/1$PokeWork/1~dom=IsIgnoreEggHatchCountZone:FieldPlayerEntity/1	patch_FieldPlayerEntity::UpdateWalkCount__h0_367	%>CountPoketchPedometer#0/1$FieldPoketch/1%%0

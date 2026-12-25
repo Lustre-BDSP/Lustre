@@ -1,0 +1,66 @@
+# save: after_05_starter.bin
+# Ice Face: a physical hit does no damage and melts it, a special one goes through; hail brings the face back when it starts and on entry.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 875 80 0
+partyswap 1 2
+setmoves 1 150 258 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+ff 1
+wait 1
+shot ice_0
+ff 4
+mega mark
+mega foe 129
+mega turn 150
+assert mega form 0 875 0
+assert mega lost 0 875 1 100
+mega set 0 875 hp 100%
+mega foe 332
+mega mark
+ff 1
+mega turn 150 pick=1
+shotin 1 ice_change 12 1
+ff 4
+mega ready
+assert mega form 0 875 1
+assert mega lost 0 875 0 0
+assert mega stat 0 875 agility 190 270
+ff 1
+wait 1
+shot ice_1
+ff 4
+mega mark
+mega turn 150
+assert mega lost 0 875 1 100
+assert mega form 0 875 1
+mega foe 150
+mega set 0 875 hp 100%
+ff 1
+mega turn 258 pick=1
+shotin 1 ice_back 12 1
+ff 4
+mega ready
+assert mega form 0 875 0
+# melted again in the hail: only its next entry or new hail brings it back
+mega foe 332
+mega turn 150
+assert mega form 0 875 1
+mega foe 150
+mega turn 150
+assert mega form 0 875 1
+assert mega nolines 0
+quit

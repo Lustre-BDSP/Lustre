@@ -1,0 +1,33 @@
+# save: after_05_starter.bin
+# A trainer's Revival Blessing: its AI brings back the Pokemon whose moves hit hardest, not the first one.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 149 80 0
+partyswap 1 2
+setmoves 1 150
+trainerbattle CHAMPION_01
+enemymoves 863
+waitbattle 60
+mega ready
+mega foe 863
+# three of the Champion's six have fainted; the first of them, Roserade, has nothing strong against a Dragon type
+mega set 1 407 hp 0
+mega set 1 468 hp 0
+mega set 1 445 hp 0
+mega mark
+mega state
+mega turn 150
+assert probe revival_asked 1 1
+assert probe revival_ai_ranked 1 1
+assert probe revival_fallback 0 0
+assert mega front 1 442
+assert mega lost 1 407 0 0
+mega state
+quit

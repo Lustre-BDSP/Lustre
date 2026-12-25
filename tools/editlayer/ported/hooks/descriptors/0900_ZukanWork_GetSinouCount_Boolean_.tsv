@@ -1,0 +1,2 @@
+type	ZukanWork	-	patch_ZukanWork
+entry_skip	ZukanWork::GetSinouCount(Boolean)	-	patch_ZukanWork::GetSinouCount__h0_900

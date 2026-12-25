@@ -1,0 +1,3 @@
+type	Dpr.UI.SoftwareKeyboard	-	Dpr.UI.patch_SoftwareKeyboard
+wrap_call	Dpr.UI.SoftwareKeyboard::OpenInternal()	ShowKeyboard#0	Dpr.UI.patch_SoftwareKeyboard::ShowKeyboard__m160
+before_call_skip	Dpr.UI.SoftwareKeyboard::OpenInternal()	IsSuccess#0	Dpr.UI.patch_SoftwareKeyboard::PcKeyboardOpened__m160

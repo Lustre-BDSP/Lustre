@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+check_divs	Dpr.UI.UIManager::Repeat(Int32,Int32,Int32)	all	Dpr.UI.patch_UIManager::-

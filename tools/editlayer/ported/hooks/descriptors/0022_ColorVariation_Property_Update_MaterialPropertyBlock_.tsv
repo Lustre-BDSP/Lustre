@@ -1,0 +1,2 @@
+type	ColorVariation.Property	-	patch_ColorVariation_Property
+entry_skip	ColorVariation.Property::Update(MaterialPropertyBlock)	-	patch_ColorVariation_Property::Update__h0_22

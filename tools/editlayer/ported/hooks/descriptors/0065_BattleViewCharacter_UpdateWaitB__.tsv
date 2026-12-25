@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Objects.BattleViewCharacter	-	Dpr.Battle.View.Objects.patch_BattleViewCharacter
+store_value	Dpr.Battle.View.Objects.BattleViewCharacter::UpdateWaitB()	=_waitBCheckCnt#0/2	Dpr.Battle.View.Objects.patch_BattleViewCharacter::UpdateWaitB__h0_65

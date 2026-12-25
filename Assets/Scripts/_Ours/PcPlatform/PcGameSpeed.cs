@@ -1,0 +1,236 @@
+#if !SWITCH
+// PC platform layer: fast-forward.
+// Backported from uDPRE (PcGameSpeed / PcGameSpeedBadge of its 0.5.15 player), reproduced as read from that build. Its LAN-session check is
+// left out (this tree has no LAN play yet).
+//
+// The FastForward binding (PcBindings: Tab / left-stick click by default) toggles it (settings.ini ff_key=toggle, the default)
+// or runs it while held (ff_key=hold). While it runs, Time.timeScale = 1 / (average frame time x 30), clamped to 1 .. ff_speed
+// (2 | 3 | 4 | 6 | 8, default 4): every frame advances the game by at most one 30 fps step, so the speed-up grows with the
+// frame rate (2x at 60 fps, the full setting when uncapped - PcFrameRate fps=0). A ">> 4x" badge shows in the top-right corner.
+// Contests, Poffin cooking, movies and the in-game keyboard keep normal speed (RequireNormalSpeed), and so does a capture frame
+// rate (recordings).
+using System;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace PcPlatform
+{
+    public class PcGameSpeed : MonoBehaviour
+    {
+        static readonly int[] Speeds = { 2, 3, 4, 6, 8 };
+        public const int DefaultSpeed = 4;
+        public const bool DefaultToggle = true;
+        const string IniComment = "# fast-forward: ff_speed = 2 | 3 | 4 | 6 | 8; ff_key = toggle | hold (Options > Fast-Forward Speed / Key)";
+
+        public static int Speed { get; private set; }
+        public static bool ToggleMode { get; private set; }
+        public static bool On { get; private set; }       // wanted (key toggled on / held)
+        public static bool Active { get; private set; }   // running now
+        public static float Scale { get; private set; }
+
+        static int normalFrame = -10;
+        static bool lastHeld;
+        static bool scripted;       // a test script's `ff` request: on until `ff 1`, whatever the key mode
+        static float avgDt;
+        static float written = 1f;
+
+        public static int[] AllSpeeds { get { return (int[])Speeds.Clone(); } }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Install()
+        {
+            Speed = ReadSpeed();
+            ToggleMode = ReadToggle();
+            Scale = 1f;
+            var go = new GameObject("PcGameSpeed");
+            go.hideFlags = HideFlags.HideInHierarchy;
+            DontDestroyOnLoad(go);
+            go.AddComponent<PcGameSpeed>();
+            PcConfig.Log("fast-forward: " + Speed + "x, key " + (ToggleMode ? "toggles" : "held")
+                + " (settings.ini ff_speed / ff_key; Options > Fast-Forward Speed / Key)");
+        }
+
+        static int ReadSpeed()
+        {
+            string v = PcSettingsIni.Get("ff_speed");
+            if (v == null)
+                return DefaultSpeed;
+            v = v.Trim().TrimEnd('x', 'X');
+            return int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && Array.IndexOf(Speeds, s) >= 0 ? s : DefaultSpeed;
+        }
+
+        static bool ReadToggle()
+        {
+            string v = PcSettingsIni.Get("ff_key");
+            return v == null || v.Trim().ToLowerInvariant() != "hold";
+        }
+
+        // Test scripts (PcTest `ff`): fast-forward at that speed (one of AllSpeeds), or off for 1 or less.
+        public static void ScriptSet(int speed)
+        {
+            if (speed <= 1)
+            {
+                On = scripted = false;
+                return;
+            }
+            Speed = Array.IndexOf(Speeds, speed) >= 0 ? speed : Speeds[Speeds.Length - 1];
+            On = scripted = true;
+            PcConfig.Log("fast-forward (test script): " + Speed + "x");
+        }
+
+        // Keeps the game at normal speed this frame and the next (a scene that must not run fast calls it every frame).
+        public static void RequireNormalSpeed()
+        {
+            normalFrame = Time.frameCount;
+        }
+
+        public static void SetSpeed(int speed, bool save)
+        {
+            Speed = Array.IndexOf(Speeds, speed) >= 0 ? speed : DefaultSpeed;
+            PcConfig.Log("fast-forward speed: " + Speed + "x" + (save ? " (saved to settings.ini)" : ""));
+            if (save)
+                PcSettingsIni.Set(IniComment, "ff_speed=" + Speed);
+        }
+
+        public static void SetToggleMode(bool toggle, bool save)
+        {
+            ToggleMode = toggle;
+            PcConfig.Log("fast-forward key: " + (toggle ? "toggles" : "held") + (save ? " (saved to settings.ini)" : ""));
+            if (save)
+                PcSettingsIni.Set(IniComment, "ff_key=" + (toggle ? "toggle" : "hold"));
+        }
+
+        void Update()
+        {
+            bool held = PcHid.FastForward;
+            if (!ToggleMode)
+                On = held || scripted;
+            else if (held && !lastHeld)
+                On = !On;
+            lastHeld = held;
+            int capture = Time.captureFramerate;
+            bool auto = AutoWanted();
+            if (auto != autoOn)
+            {
+                autoOn = auto;
+                PcConfig.Log("fast-forward by itself (Options > Controls > Automatic fast-forward): " + (auto ? "on" : "off"));
+            }
+            bool active = (On || auto) && capture <= 0 && normalFrame < Time.frameCount - 1;
+            if (active != Active)
+                PcConfig.Log("fast-forward " + (active ? "on (" + Speed + "x)" : ((On || auto) && capture <= 0 ? "held at 1x" : "off")));
+            Active = active;
+
+            float dt = Time.unscaledDeltaTime;
+            if (dt > 0f)
+                avgDt = avgDt > 0f ? avgDt + (dt - avgDt) * 0.2f : dt;
+            float scale = 1f;
+            if (Active)
+                scale = Mathf.Clamp(avgDt > 0f ? 1f / (avgDt * 30f) : Speed, 1f, Speed);
+            if (PcPhotoMode.Active)
+                written = float.NaN;    // photo mode owns the pause (timeScale 0); its exit restores a scale, rewritten next frame
+            else if (scale != written)
+            {
+                Time.timeScale = scale;
+                written = scale;
+            }
+            Scale = scale;
+            PcGameSpeedBadge.Show((On || auto) && capture <= 0, Active ? scale : 1f);
+        }
+
+        // Automatic fast-forward (PcQolOptions): on by itself in battles (1), and while a message shows (2) - never in
+        // a link battle or a networked session's message (the other side runs at its own speed); contests, Poffin cooking and
+        // movies still hold it at 1x (RequireNormalSpeed).
+        static bool autoOn;
+        static bool AutoWanted()
+        {
+            int mode = PcQolOptions.AutoFastForward;
+            if (mode <= 0)
+                return false;
+            try
+            {
+                if (global::Dpr.NetworkUtils.NetworkManager.IsConnect)
+                    return false;
+                if (PlayerWork.isBattling)
+                    return true;
+                if (mode >= 2)
+                {
+                    // a script's message (the field's talks and scenes) - not a menu's description box, which is the same window.
+                    // (isInstantiated first: Instance looks the manager up and, found nowhere, would not look again in this scene)
+                    var ev = global::Dpr.EvScript.EvDataManager.Instanse;
+                    return global::Dpr.MsgWindow.MsgWindowManager.isInstantiated && global::Dpr.MsgWindow.MsgWindowManager.IsOpen
+                        && ev != null && ev.IsRunningEvent();
+                }
+            }
+            catch (Exception)
+            {
+            }
+            return false;
+        }
+    }
+
+    // ">> 4x" in the top-right corner while fast-forward is on (uDPRE PcGameSpeedBadge).
+    public static class PcGameSpeedBadge
+    {
+        static GameObject root;
+        static Text label;
+        static int shownTenths = -1;
+
+        static void Build()
+        {
+            root = new GameObject("PcGameSpeedBadge");
+            root.hideFlags = HideFlags.HideInHierarchy;
+            UnityEngine.Object.DontDestroyOnLoad(root);
+            var canvas = root.AddComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 32767;
+            var scaler = root.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            var go = new GameObject("Text");
+            go.transform.SetParent(root.transform, false);
+            label = go.AddComponent<Text>();
+            // (Unity 2022.2+: the built-in font is LegacyRuntime.ttf; Arial.ttf throws there - as PcTouchControls)
+            Font font;
+            try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch (ArgumentException) { font = null; }
+            if (font == null)
+                try { font = Resources.GetBuiltinResource<Font>("Arial.ttf"); } catch (ArgumentException) { font = null; }
+            label.font = font;
+            label.fontSize = 40;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.UpperRight;
+            label.horizontalOverflow = HorizontalWrapMode.Overflow;
+            label.color = new Color(1f, 1f, 1f, 0.92f);
+            label.raycastTarget = false;
+            var shadow = go.AddComponent<Shadow>();
+            shadow.effectColor = new Color(0f, 0f, 0f, 0.7f);
+            shadow.effectDistance = new Vector2(2f, -2f);
+            var rt = label.rectTransform;
+            rt.pivot = rt.anchorMax = rt.anchorMin = new Vector2(1f, 1f);
+            rt.anchoredPosition = new Vector2(-28f, -20f);
+            rt.sizeDelta = new Vector2(400f, 60f);
+            root.SetActive(false);
+        }
+
+        public static void Show(bool visible, float scale)
+        {
+            if (root == null)
+            {
+                if (!visible)
+                    return;
+                Build();
+            }
+            if (root.activeSelf != visible)
+                root.SetActive(visible);
+            if (!visible)
+                return;
+            int tenths = Mathf.RoundToInt(scale * 10f);
+            if (tenths == shownTenths)
+                return;
+            shownTenths = tenths;
+            label.text = ">> " + (tenths % 10 == 0 ? (tenths / 10).ToString(CultureInfo.InvariantCulture)
+                : (tenths / 10f).ToString("0.0", CultureInfo.InvariantCulture)) + "x";
+        }
+    }
+}
+#endif

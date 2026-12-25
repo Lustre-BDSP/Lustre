@@ -1,0 +1,65 @@
+# save: after_fusion_quit.bin
+# After fusion_quit: all as before the fusion. Then fused and saved, separated, and ended without a save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 3
+assert partyform 2 0
+fusion same quit 3
+assert fusion 0 empty
+assert item 628 1
+assert item 629 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+repeat 3 A 1
+repeat 6 B 1
+waitidle 30
+save 60
+assert fusion 0 stored
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert party 3
+assert fusion 0 empty
+quit

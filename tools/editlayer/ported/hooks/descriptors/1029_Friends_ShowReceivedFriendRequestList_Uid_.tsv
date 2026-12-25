@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::ShowReceivedFriendRequestList(Uid)	-	nn.friends.patch_Friends::ShowReceivedFriendRequestList__replace_1029

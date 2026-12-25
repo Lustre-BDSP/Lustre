@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+entry_skip	Dpr.Movie.MoviePlayer::IsLoopSwitch()	-	Dpr.Movie.patch_MoviePlayer::IsLoopSwitch__h0_174

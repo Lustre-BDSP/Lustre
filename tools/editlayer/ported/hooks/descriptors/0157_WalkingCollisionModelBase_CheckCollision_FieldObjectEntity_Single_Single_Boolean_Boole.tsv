@@ -1,0 +1,2 @@
+type	Dpr.Field.Walking.WalkingCollisionModelBase	-	Dpr.Field.Walking.patch_WalkingCollisionModelBase
+wrap_call	Dpr.Field.Walking.WalkingCollisionModelBase::CheckCollision(FieldObjectEntity,Single,Single,Boolean,Boolean,Int32,Boolean)	Clamp#0/1$Mathf/3	Dpr.Field.Walking.patch_WalkingCollisionModelBase::CheckCollision__h0_157

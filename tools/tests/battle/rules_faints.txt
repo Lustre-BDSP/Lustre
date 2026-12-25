@@ -1,0 +1,63 @@
+# save: after_05_starter.bin
+# Zero to Hero on a Pokemon that is not Palafin, and Last Respects after the fainted ally came back (Revival Blessing).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 369 854 863 150
+setmoves 2 153
+setability 1 278
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+# U-turn out: only Palafin changes its form
+mega turn 369 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega front 0 387
+assert mega form 0 151 0
+mega turn 153 pick=1
+ff 1
+waittext fainted timeout=60
+wait 6
+press A
+wait 4
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega turn 150
+assert mega front 0 151
+mega calc one 0 151 1 350 854
+mega turn 863 pick=1
+ff 1
+waittext Choose a Pok timeout=60
+wait 1
+press A
+wait 1.5
+press Down
+wait 1
+press A
+wait 1
+press A
+ff 4
+mega ready
+mega calc back 0 151 1 350 854
+assert mega ratio back one 99 101
+quit

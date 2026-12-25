@@ -1,0 +1,71 @@
+# save: after_05_starter.bin
+# 800 fused with 792 by its item from the Bag, then saved; fusion_necrozma_dawn_back loads that save.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 800 70 0
+setmoves 2 473 408 334
+givepoke 792 62 0 m shiny
+setmoves 3 714 247 585
+holditem 3 234
+giveitem 944 1
+fusion keep necrozma_dawn 3
+fusion keep necrozma_dawn_host 2
+assert fusion 2 empty
+warp T01
+waitzone T01 60
+waitidle 60
+partner 1
+wait 4
+shot uda_1before
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text N-Lunarizer
+wait 1
+shot uda_2bag
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+shot uda_3which
+pointat party 2
+wait 0.6
+press A
+wait 0.7
+shot uda_4scene
+wait 0.6
+shot uda_5scene
+wait 4
+shot uda_6transformed
+assert party 2
+assert partyform 2 2
+assert partyability 2 232
+press A
+wait 1.5
+shot uda_7after
+press A
+wait 1.5
+assert partymove 2 714
+assert item 944 0
+assert item 946 1
+assert fusion 2 stored
+fusion stored necrozma_dawn 2
+repeat 6 B 1
+waitidle 30
+wait 3
+shot uda_8follower
+save 60
+quit

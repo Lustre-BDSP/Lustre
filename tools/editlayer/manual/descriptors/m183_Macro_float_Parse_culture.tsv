@@ -1,0 +1,1 @@
+redirect_call	Dpr.SequenceEditor.Macro::float_Parse(String)	System.Globalization.CultureInfo::CreateSpecificCulture	patch_Macro_m183::CreateSpecificCulture__m183

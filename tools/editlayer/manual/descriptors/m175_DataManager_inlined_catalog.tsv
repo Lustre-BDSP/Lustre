@@ -1,0 +1,3 @@
+wrap_call	GameData.DataManager::GetPokemonCatalog(MonsNo,Int32,Sex,Boolean,Boolean)	GetPokemonCatalog#0/1	GameData.patch_DataManager_m175::Catalog__m175	^monsNo;^formNo;^sex;^isRare;^isEgg
+wrap_call	GameData.DataManager::GetPokemonCatalogTrearuki(MonsNo,Int32,Sex,Boolean,Boolean)	BinarySearch#0/1	GameData.patch_DataManager_m175::WalkingCatalog__m175	^monsNo;^formNo;^sex;^isRare;^isEgg
+exit	GameData.DataManager::GetUniqueID(PokemonParam)	all	GameData.patch_DataManager_m175::PokemonId__m175

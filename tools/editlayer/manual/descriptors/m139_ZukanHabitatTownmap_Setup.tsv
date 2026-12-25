@@ -1,0 +1,2 @@
+wrap_call	Dpr.UI.ZukanHabitatTownmap::Setup(PokemonParam,TimeZoneType,UnityAction`2)	GetDistributionDatas#0/2	patch_ZukanHabitatTownmap_m139::Field__m139
+wrap_call	Dpr.UI.ZukanHabitatTownmap::Setup(PokemonParam,TimeZoneType,UnityAction`2)	GetDistributionDatas#1/2	patch_ZukanHabitatTownmap_m139::Dungeon__m139

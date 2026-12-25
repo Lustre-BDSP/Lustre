@@ -1,0 +1,58 @@
+# save: after_05_starter.bin
+# Some of the 45 kinds with parts the game sorts by hand (boxes 2 km wide) faint: the picture stays with them. Beedrill, Muk, Scyther,
+# Volbeat, Palkia; then the player's Spinda.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 149 100 0
+partyswap 1 2
+setmoves 1 129 150
+wildbattle 15 5
+enemymoves 150
+waitbattle 60
+mega ready
+shotin 4 sf_15 14 0.6
+mega turn 129 pick=1
+advance 90
+waitfield 120
+waitidle 120
+wildbattle 89 5
+enemymoves 150
+waitbattle 60
+mega ready
+shotin 4 sf_89 14 0.6
+mega turn 129 pick=1
+advance 90
+waitfield 120
+waitidle 120
+wildbattle 123 5
+enemymoves 150
+waitbattle 60
+mega ready
+shotin 4 sf_123 14 0.6
+mega turn 129 pick=1
+advance 90
+waitfield 120
+waitidle 120
+wildbattle 313 5
+enemymoves 150
+waitbattle 60
+mega ready
+shotin 4 sf_313 14 0.6
+mega turn 129 pick=1
+advance 90
+waitfield 120
+waitidle 120
+wildbattle 484 5
+enemymoves 150
+waitbattle 60
+mega ready
+shotin 4 sf_484 14 0.6
+mega turn 129 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

@@ -1,0 +1,4 @@
+type	UgMiniMapComponent	-	patch_UgMiniMapComponent
+wrap_call	UgMiniMapComponent::ToLarger(DigData)	.ctor:Vector2#1/6	patch_UgMiniMapComponent::ToLarger__h0_888
+wrap_call	UgMiniMapComponent::ToLarger(DigData)	.ctor:Vector2#3/6	patch_UgMiniMapComponent::ToLarger__h1_888
+wrap_call	UgMiniMapComponent::ToLarger(DigData)	.ctor:Vector2#5/6	patch_UgMiniMapComponent::ToLarger__h2_888

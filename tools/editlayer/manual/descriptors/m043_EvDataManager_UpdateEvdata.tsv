@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+wrap_call	Dpr.EvScript.EvDataManager::UpdateEvdata(Single,Boolean)	RunEvCmd#0/1	Dpr.EvScript.patch_EvDataManager::UpdateEvdata__m043

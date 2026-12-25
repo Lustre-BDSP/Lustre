@@ -1,0 +1,1 @@
+exit	Dpr.Battle.View.Systems.BattleViewSystem::CMD_ACT_WazaEffect_Start(BtlPokePos,BtlPokePos,WazaNo,Byte,WazaTarget,BtlvWazaEffect_TurnType,Byte,Boolean,Boolean)	all	Dpr.Battle.View.Systems.patch_BattleViewSystem_m198::Remember__m198

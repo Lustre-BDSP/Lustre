@@ -1,0 +1,2 @@
+type	Dpr.UI.UIScrollView	-	Dpr.UI.patch_UIScrollView
+check_divs	Dpr.UI.UIScrollView::RefreshScrollContentAnchorPosition()	all	Dpr.UI.patch_UIScrollView::-

@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::IsJointSessionHostNative()	-	patch_PiaPluginSession::IsJointSessionHostNative__replace_758

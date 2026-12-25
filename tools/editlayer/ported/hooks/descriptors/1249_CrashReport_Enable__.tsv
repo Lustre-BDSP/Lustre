@@ -1,0 +1,2 @@
+type	nn.oe.CrashReport	-	nn.oe.patch_CrashReport
+replace	nn.oe.CrashReport::Enable()	-	nn.oe.patch_CrashReport::Enable__replace_1249

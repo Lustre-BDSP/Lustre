@@ -1,0 +1,2 @@
+type	Pml.PmlUse	-	Pml.patch_PmlUse
+before_call	Pml.PmlUse::OnAfterLoadAll()	Initialize#0/5@0|Initialize,CheckPublicDataSize,CheckPublicDataSize,Initialize,Initialize,Load,Initialize,Initialize|Accessor/0,CoreParam/0,CoreParam/0,PersonalSystem/4,WazaDataSystem/1,ItemManager/1,UgItemManager/4,UgFatherDataManager/3	Pml.patch_PmlUse::OnAfterLoadAll__h0_824

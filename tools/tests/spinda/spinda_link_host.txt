@@ -1,0 +1,27 @@
+# save: after_05_starter.bin
+# A Spinda behind the host: the other player sees its spots (pairs with spinda_link_join; both logs name the value).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+givepoke 327 40
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+partner 1
+mpwait avatars 1 timeout=120
+wait 12
+spots 2
+shot sp_link_h
+wait 30
+mpleave
+quit

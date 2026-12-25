@@ -1,0 +1,35 @@
+# save: after_05_starter.bin
+# Commander and Eject Pack: a Dondozo with its Tatsugiri inside cannot be taken out by Eject Pack when a stat falls; the pack is kept.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 978 100 0
+givepoke 977 100 0
+givepoke 202 100
+partyswap 1 3
+partyswap 3 4
+setability 2 279
+setmoves 1 150
+setmoves 2 150
+holditem 1 1119
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 202 100
+enemymoves 150
+enemypoke 213 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+mega foe 45
+mega turn 150
+assert mega front 0 977
+assert mega item 0 977 1119
+assert mega rank 0 977 1 0
+assert mega nolines 0
+quit

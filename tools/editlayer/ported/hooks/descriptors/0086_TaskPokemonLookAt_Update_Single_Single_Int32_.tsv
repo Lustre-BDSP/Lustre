@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.TaskPokemonLookAt	-	Dpr.Battle.View.patch_TaskPokemonLookAt
+store_value	Dpr.Battle.View.TaskPokemonLookAt::Update(Single,Single,Int32)	=_frame#0/2	Dpr.Battle.View.patch_TaskPokemonLookAt::Update__h0_86

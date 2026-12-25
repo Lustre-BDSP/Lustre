@@ -1,0 +1,48 @@
+# save: after_05_starter.bin
+# The rules over many rolls (none with the option off), a visible Alpha beside an ordinary one, and its battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert inuse alpha 0
+gameoption roaming 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha next off
+alpha sample 100 none
+gameoption alpha 1
+alpha sample 300 all
+alpha sample 600
+alpha spawn 399 0 near=3 still plain
+wait 2
+alpha spawn 399 0 near=3 still
+wait 4
+alpha list
+assert alpha visible 1
+assert alpha eyes 1
+shot al_field_399
+viewcam 1.2 1.6 3 0.8
+wait 0.5
+shot al_field_399_near
+viewcam off
+alpha touch
+waitbattle 60
+mega ready
+alpha list
+assert alpha enemy yes
+assert alpha eyes 1
+wait 1
+shot al_battle_399_0
+wait 4
+shot al_battle_399_1
+wait 4
+shot al_battle_399_2
+alpha front
+wait 0.5
+shot al_front_399
+alpha front off
+quit

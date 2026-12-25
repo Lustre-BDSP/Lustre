@@ -1,0 +1,37 @@
+# save: after_05_starter.bin
+# Level caps, the Nuzlocke, the randomizer and the sea.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption roaming 1
+gameoption alpha 1
+warp R209
+waitzone R209 60
+wait 4
+gameoption nz.level_cap 1
+gameoption nz.enabled 1
+wait 3
+advance 20
+alpha sample 200 all
+gameoption nz.enabled 0
+wait 1
+advance 20
+rnd set global 9999 0 1 1234abcd
+alpha sample 300 all
+rnd set off 100 1 0 0
+warp W226
+waitzone W226 60
+wait 3
+tp 731 351
+wait 1
+mega rock
+wait 1
+alpha sample 100 all
+alpha spawn 0 0 near=3 still
+wait 4
+alpha list
+assert alpha visible 1
+shot al_sea
+quit

@@ -1,0 +1,2 @@
+type	Pml.PokePara.EggGenerator	-	Pml.PokePara.patch_EggGenerator
+wrap_call	Pml.PokePara.EggGenerator::SetupEggParam(CoreParam,EggParam,Parents,Setting)	GetMonsName#0/1$PersonalSystem/2~dom=SetParentName:CoreParam/1	Pml.PokePara.patch_EggGenerator::SetupEggParam__h0_839

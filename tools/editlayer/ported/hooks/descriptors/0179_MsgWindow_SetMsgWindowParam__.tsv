@@ -1,0 +1,2 @@
+type	Dpr.MsgWindow.MsgWindow	-	Dpr.MsgWindow.patch_MsgWindow
+wrap_call	Dpr.MsgWindow.MsgWindow::SetMsgWindowParam()	get_ShowOneFontTimeSec#0/1	Dpr.MsgWindow.patch_MsgWindow::SetMsgWindowParam__h0_179

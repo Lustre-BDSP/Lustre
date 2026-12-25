@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+replace	Dpr.Movie.MoviePlayer::StopSwitch()	-	Dpr.Movie.patch_MoviePlayer::StopSwitch__replace_169

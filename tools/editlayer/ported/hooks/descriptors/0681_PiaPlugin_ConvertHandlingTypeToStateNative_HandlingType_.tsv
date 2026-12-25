@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::ConvertHandlingTypeToStateNative(HandlingType)	-	patch_PiaPlugin::ConvertHandlingTypeToStateNative__replace_681

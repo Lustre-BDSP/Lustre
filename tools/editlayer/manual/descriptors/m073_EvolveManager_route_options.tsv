@@ -1,0 +1,3 @@
+wrap_call	Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byLevelUp(CoreParam,PokeParty,EvolveSituation,UInt32&)	IsSatisfyEvolveConditionLevelUp#0/1	Pml.PokePara.patch_EvolveManager_m073::ByLevelUp__m073
+wrap_call	Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byItem(CoreParam,EvolveSituation,UInt32,UInt32&)	IsSatisfyEvolveConditionItem#0/1	Pml.PokePara.patch_EvolveManager_m073::ByItem__m073
+wrap_call	Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byTrade(CoreParam,CoreParam,UInt32&)	IsSatisfyEvolveConditionTrade#0/1	Pml.PokePara.patch_EvolveManager_m073::ByTrade__m073

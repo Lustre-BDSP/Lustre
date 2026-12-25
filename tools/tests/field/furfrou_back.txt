@@ -1,0 +1,27 @@
+# save: after_furfrou_two.bin
+# After furfrou_two (its save): the trim is there, in the party and in the Box.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert partyform 1 9
+openwindow box
+wait 4
+press Left
+wait 1
+press A
+wait 1
+pointat text Move
+wait 0.5
+press A
+wait 1
+repeat 2 Right 0.7
+press A
+wait 2
+shot fz_0boxed
+repeat 7 B 1
+waitidle 30
+assert party 2
+save 60
+quit

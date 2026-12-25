@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::CreateSessionAsyncNative(CreateSessionSettingNative)	-	patch_PiaPluginSession::CreateSessionAsyncNative__replace_742

@@ -1,0 +1,2 @@
+# replaces ported 0137_EvDataManager_EffScaleAnime_Int32_Single_Single_Single_
+wrap_call	Dpr.EvScript.EvDataManager::EffScaleAnime(Int32,Single,Single,Single)@MoveNext	get_localScale#0/1	Dpr.EvScript.patch_EvDataManager_m242::Start__m242	&index;&spd

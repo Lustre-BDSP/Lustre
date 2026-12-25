@@ -1,0 +1,75 @@
+# save: after_05_starter.bin
+# Gen 9 rules, more: thaw and hazards through a substitute, Shield Dust, an ability gained in battle, Transform.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 89 850
+wildbattle 350 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 350 ability 63
+mega set 0 151 ability 28
+mega set 0 151 rank 6 3
+# Hydro Steam thaws
+mega set 1 350 sick 3
+mega turn 876
+assert mega sick 1 350 3 no
+mega set 1 350 cure
+mega set 1 350 hp 100%
+# Ceaseless Edge and Ice Spinner through a substitute: a layer of Spikes, the terrain gone
+mega foe 164
+mega turn 604
+mega foe 150
+assert mega sub 1 350 yes
+assert mega ground 3
+mega turn 861
+assert mega ground 0
+mega set 1 350 hp 100%
+mega foe 164
+mega turn 150
+mega foe 150
+assert mega sub 1 350 yes
+mega turn 845
+assert mega side 1 6 yes
+mega turn 882
+assert mega side 1 6 no
+# Shield Dust keeps both marks off
+mega set 1 350 ability 19
+mega set 1 350 hp 100%
+mega turn 864
+mega mark
+mega turn 150
+assert mega lost 1 350 0 0
+mega turn 903
+assert mega rank 1 350 5 0
+# Supersweet Syrup, gained by Skill Swap, lowers the foes' evasion
+mega set 1 350 ability 306
+mega turn 285
+assert mega rank 1 350 7 -1
+mega set 1 350 rank 7 0
+# Protosynthesis is not taken over by Transform: in the sun the copy hits no harder (its Attack is its best stat; the original's own ability is out of the way)
+mega set 1 350 ability 63
+mega set 0 151 ability 281
+mega set 0 151 rank 1 0
+mega set 0 151 rank 5 0
+mega foe 144
+mega turn 150
+mega foe 150
+mega set 0 151 ability 28
+mega set 1 350 rank 1 2
+mega calc dry 1 350 0 151 89
+mega turn 241
+mega calc sun 1 350 0 151 89
+assert mega ratio sun dry 99 101
+quit

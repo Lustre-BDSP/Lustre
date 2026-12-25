@@ -1,0 +1,2 @@
+type	TrainerWork	-	patch_TrainerWork
+entry_skip	TrainerWork::GetWinFlag(Int32)	-	patch_TrainerWork::GetWinFlag__h0_879

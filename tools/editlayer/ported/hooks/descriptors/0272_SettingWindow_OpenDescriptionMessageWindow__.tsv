@@ -1,0 +1,2 @@
+type	Dpr.UI.SettingWindow	-	Dpr.UI.patch_SettingWindow
+entry_skip	Dpr.UI.SettingWindow::OpenDescriptionMessageWindow()	-	Dpr.UI.patch_SettingWindow::OpenDescriptionMessageWindow__h0_272

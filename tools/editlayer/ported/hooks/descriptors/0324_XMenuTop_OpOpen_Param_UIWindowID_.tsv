@@ -1,0 +1,2 @@
+type	Dpr.UI.XMenuTop	-	Dpr.UI.patch_XMenuTop
+before_call	Dpr.UI.XMenuTop::OpOpen(Param,UIWindowID)@MoveNext	SetSelectIndex#0/1$XMenuTop/2	Dpr.UI.patch_XMenuTop::OpOpen__h0_324	&selectIndex//%SetSelectIndex#0/1$XMenuTop/2%%1

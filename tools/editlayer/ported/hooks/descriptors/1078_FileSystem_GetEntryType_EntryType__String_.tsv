@@ -1,0 +1,2 @@
+type	nn.fs.FileSystem	-	nn.fs.patch_FileSystem
+replace	nn.fs.FileSystem::GetEntryType(EntryType&,String)	-	nn.fs.patch_FileSystem::GetEntryType__replace_1078

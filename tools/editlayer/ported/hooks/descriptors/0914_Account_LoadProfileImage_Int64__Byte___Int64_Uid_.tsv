@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::LoadProfileImage(Int64&,Byte[],Int64,Uid)	-	nn.account.patch_Account::LoadProfileImage__replace_914

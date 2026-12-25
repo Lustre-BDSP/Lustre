@@ -1,0 +1,2 @@
+type	PiaPluginTransport.Reliable	-	patch_PiaPluginTransport_Reliable
+replace	PiaPluginTransport.Reliable::ReadyReceiveReliableNative(UInt16)	-	patch_PiaPluginTransport_Reliable::ReadyReceiveReliableNative__replace_793

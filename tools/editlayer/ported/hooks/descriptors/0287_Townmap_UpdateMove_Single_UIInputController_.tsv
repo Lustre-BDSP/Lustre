@@ -1,0 +1,2 @@
+type	Dpr.UI.Townmap	-	Dpr.UI.patch_Townmap
+entry_skip	Dpr.UI.Townmap::UpdateMove(Single,UIInputController)	-	Dpr.UI.patch_Townmap::UpdateMove__h0_287

@@ -1,0 +1,25 @@
+# save: after_05_starter.bin
+# A visible Alpha notices the player from afar, chases and starts the battle by itself; its sounds.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption roaming 1
+gameoption roaming.count 0
+gameoption alpha 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+resetprobes
+alpha spawn 399 0 near=7
+wait 1
+shotin 0 al_chase 8 1
+waitbattle 60
+assert alpha enemy yes
+assert probe alpha_roar 1
+assert probe alpha_noticed 1
+assert probe alpha_sound 2
+quit

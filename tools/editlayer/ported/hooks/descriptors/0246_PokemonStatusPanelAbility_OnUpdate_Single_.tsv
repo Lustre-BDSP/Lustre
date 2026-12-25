@@ -1,0 +1,2 @@
+type	Dpr.UI.PokemonStatusPanelAbility	-	Dpr.UI.patch_PokemonStatusPanelAbility
+check_divs	Dpr.UI.PokemonStatusPanelAbility::OnUpdate(Single)	all	Dpr.UI.patch_PokemonStatusPanelAbility::-

@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Subscriber	-	NexPlugin.patch_Detail_Subscriber
+replace	NexPlugin.Detail.Subscriber::Subscriber_DeleteSubscriberUserStatusInfo(IntPtr)	-	NexPlugin.patch_Detail_Subscriber::Subscriber_DeleteSubscriberUserStatusInfo__replace_565

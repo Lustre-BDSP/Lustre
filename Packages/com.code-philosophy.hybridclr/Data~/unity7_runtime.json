@@ -1,0 +1,11 @@
+{
+  "unity_version": "7000.0.0a23",
+  "revision": "a23-local",
+  "source_tree_sha256": "e71fc58eabd6f1c60adb6a5bd55016224cf1007fe99301a256f2f6b4f4a4143b",
+  "source_file_count": 1120,
+  "installation_layout": 2,
+  "hybridclr_url": "%LUSTRE_HYBRIDCLR_SRC%",
+  "hybridclr_revision": "8ca2710988cb5f0d4e0903feff8ead6cbd030321",
+  "il2cpp_plus_url": "%LUSTRE_IL2CPP_PLUS_SRC%",
+  "il2cpp_plus_revision": "0f7c5a47dfad690358c86787842d42da02803ecd"
+}

@@ -1,0 +1,83 @@
+# save: after_05_starter.bin
+# visible wild Pokemon that would chase: awake they notice the player, asleep never - every distance and side, running, on the bicycle
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+gameoption roaming 2
+gameoption roaming.count 0
+gameoption roaming.chase 0
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 432 726
+lively hour 13
+wait 1
+resetprobes
+# awake: it notices
+lively drop
+lively spawn 403 5 0 m 0 -4 chase
+wait 40
+assert probe roam_noticed 1
+lively drop
+lively hour 23
+wait 1
+lively drop
+# asleep, at 432,722
+lively spawn 403 5 0 m 0 -4 chase asleep
+lively wait w0 Sleep 15 1
+wait 1
+resetprobes
+tp 432 726
+wait 1
+tp 436 722
+wait 1
+tp 428 722
+wait 1
+tp 432 725
+wait 1
+tp 435 722
+wait 1
+tp 429 722
+wait 1
+tp 432 724
+wait 1
+tp 434 722
+wait 1
+tp 430 722
+wait 1
+tp 432 723
+wait 1.5
+tp 433 722
+wait 1.5
+tp 431 722
+wait 1.5
+assert lively w0 Sleep 1
+# past it on the run, there and back
+tp 428 723
+stick L 1 0 1.2
+wait 0.5
+stick L -1 0 1.2
+wait 0.5
+assert lively w0 Sleep 1
+ridebike
+wait 1.5
+stick L 1 0 0.8
+wait 0.5
+stick L -1 0 0.8
+wait 0.5
+assert lively w0 Sleep 1
+assert probe roam_noticed 0 0
+lively state
+# a rest is not a sleep: morning, it is up within a while and notices again
+resetprobes
+lively hour 13
+lively wait w0 None|Look|Search|Eat|Rest|Notice|Glad|Hate|Inquire 40
+tp 432 726
+wait 60
+assert probe roam_noticed 1
+quit

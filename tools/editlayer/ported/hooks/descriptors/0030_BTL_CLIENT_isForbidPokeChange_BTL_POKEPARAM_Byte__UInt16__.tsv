@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.BTL_CLIENT	-	Dpr.Battle.Logic.patch_BTL_CLIENT
+before_call_skip	Dpr.Battle.Logic.BTL_CLIENT::isForbidPokeChange(BTL_POKEPARAM,Byte&,UInt16&)	checkForbidChangeEscapeCommon#0/1$BTL_CLIENT/3~dom=GetItemEffective:BTL_POKEPARAM/1	Dpr.Battle.Logic.patch_BTL_CLIENT::isForbidPokeChange__h0_30

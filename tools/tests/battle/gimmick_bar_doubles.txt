@@ -1,0 +1,82 @@
+# save: after_05_starter.bin
+# Doubles: one transformation and one Z-Move a turn for the player's side; what the first Pokemon asked for is not there for the second.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 4
+gameoption mega 1
+gameoption mega.anim 1
+config MessageSpeed 2
+config BattleRule 1
+gameoption mega.multigimmick 1
+giveitem 696 1
+givepoke 6 80 0
+givepoke 25 80 0
+partyswap 1 2
+partyswap 2 3
+holditem 1 660
+holditem 2 779
+setmoves 1 150 53 337 89
+setmoves 2 85 98 150 231
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 242 100
+enemymoves 150
+enemypoke 242 100 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+press A
+ff 1
+wait 2
+assert mega offers Mega
+press R
+wait 0.4
+shot bard_0first
+# (Splash asks for its target as well)
+press A
+wait 2
+press A
+wait 4
+press A
+wait 3
+shot bard_1second
+assert mega offers Z
+press R
+wait 0.4
+assert mega chosen Z
+# back to the first one and forward again: its list starts new, and what it asks for no longer counts for the second
+press B
+wait 2
+press B
+wait 4
+press A
+wait 3
+assert mega offers Mega
+assert mega chosen None
+press R
+wait 0.4
+press A
+wait 2
+press A
+wait 4
+press A
+wait 3
+assert mega offers Z
+press R
+wait 0.4
+shot bard_2second
+press A
+wait 2
+shot bard_3target
+press A
+ff 4
+wait 60
+mega ready
+mega state
+assert probe mega_evolved 1 1
+assert probe type_z_used 1 1
+assert mega used 0 yes
+quit

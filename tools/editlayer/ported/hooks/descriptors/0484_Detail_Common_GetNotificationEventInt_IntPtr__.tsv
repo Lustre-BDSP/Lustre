@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::GetNotificationEventInt(IntPtr&)	-	NexPlugin.patch_Detail_Common::GetNotificationEventInt__replace_484

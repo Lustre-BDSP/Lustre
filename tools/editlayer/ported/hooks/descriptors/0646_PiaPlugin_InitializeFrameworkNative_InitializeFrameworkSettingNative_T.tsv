@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::InitializeFrameworkNative(InitializeFrameworkSettingNative,TraceFlagSettingNative)	-	patch_PiaPlugin::InitializeFrameworkNative__replace_646

@@ -1,0 +1,2 @@
+type	Pml.WazaData.WazaDataSystem	-	Pml.WazaData.patch_WazaDataSystem
+entry_skip	Pml.WazaData.WazaDataSystem::GetWeather(WazaNo)	-	Pml.WazaData.patch_WazaDataSystem::GetWeather__m002

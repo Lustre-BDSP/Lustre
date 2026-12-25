@@ -1,0 +1,2 @@
+type	Dpr.UI.UIManager	-	Dpr.UI.patch_UIManager
+entry_skip	Dpr.UI.UIManager::GetContextMenuData(ContextMenuID)	-	Dpr.UI.patch_UIManager::GetContextMenuData__h0_299

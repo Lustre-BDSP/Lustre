@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_RateObjectAsync(UInt32,IntPtr,DataStoreRatingTargetInt&,DataStoreRateObjectParamInt&,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_RateObjectAsync__replace_501

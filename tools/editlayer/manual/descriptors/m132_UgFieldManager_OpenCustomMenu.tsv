@@ -1,0 +1,2 @@
+# replaces ported 0340_UgFieldManager_OpenCustomMenu__
+wrap_call	Dpr.UnderGround.UgFieldManager::OpenCustomMenu()	.ctor:Vector2#0/1	Dpr.UnderGround.patch_UgFieldManager_m132::Position__m132

@@ -1,0 +1,2 @@
+wrap_call	Dpr.Battle.Logic.BTL_CLIENT::scproc_wazaEffProc_Start(Int32[])	CMD_ACT_WazaEffect_Start#0/1	Dpr.Battle.Logic.patch_BTL_CLIENT_m199::Start__m199
+wrap_call	Dpr.Battle.Logic.BTL_CLIENT::scproc_wazaEffProc_Start(Int32[])	GetWazaTarget#0/1	Dpr.Battle.Logic.patch_BTL_CLIENT_m199::Range__m199

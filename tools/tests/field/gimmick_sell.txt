@@ -1,0 +1,22 @@
+# save: after_05_starter.bin
+# The sell window has the game's own pockets only: no Mega Stones, Z-Crystals or Z-Power Ring for sale.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+giveitem 17 3
+openwindow sell
+wait 3
+shot gs_0
+press Left
+wait 1
+shot gs_1
+press Right
+wait 0.6
+press Right
+wait 1
+shot gs_2
+repeat 5 B 1
+quit

@@ -1,0 +1,2 @@
+type	NexPlugin.Common	-	NexPlugin.patch_Common
+replace	NexPlugin.Common::IsInitializedNex()	-	NexPlugin.patch_Common::IsInitializedNex__replace_456

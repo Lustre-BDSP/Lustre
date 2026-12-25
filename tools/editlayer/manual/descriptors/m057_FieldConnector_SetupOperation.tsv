@@ -1,0 +1,3 @@
+# replaces ported 0352_FieldConnector_SetupOperation__
+type	FieldConnector	-	patch_FieldConnector
+wrap_call	FieldConnector::SetupOperation()@MoveNext	Instantiate#0/2	patch_FieldConnector::SetupOperation__m057

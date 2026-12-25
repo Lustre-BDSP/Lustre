@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::ReadySetDataNative()	-	patch_PiaPluginSync::ReadySetDataNative__replace_769

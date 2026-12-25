@@ -1,0 +1,7 @@
+entry_skip	Dpr.Battle.Logic.Section_FromEvent_MemberChange::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_LateAbilities_m215::Change__m215
+entry_skip	Dpr.Battle.Logic.Handler.Item::handler_DassyutuButton_Reaction(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.patch_LateAbilities_m215::Eject__m215
+entry_skip	Dpr.Battle.Logic.Handler.Item::handler_DassyutuPack_Reaction(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.patch_LateAbilities_m215::Eject__m215
+entry	Dpr.Battle.Logic.AiWazaJudge::wazaScore_DecideBest()	-	Dpr.Battle.Logic.patch_LateAbilities_m215::Aim__m215
+exit	Dpr.Battle.Logic.Section_ClearPokeDependEffect::Execute(Result,Description&)	all	Dpr.Battle.Logic.patch_LateAbilities_m215::Gone__m215
+entry_skip	Dpr.Battle.Logic.BTL_CLIENT::scProc_TOKWIN_In(Int32&,Int32[])	-	Dpr.Battle.Logic.patch_LateAbilities_m215::Panel__m215
+entry_skip	Dpr.Battle.Logic.Section_AddSickCheckFail::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_LateAbilities_m215::NoSick__m215

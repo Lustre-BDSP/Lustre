@@ -1,0 +1,2 @@
+type	Dpr.UI.Townmap	-	Dpr.UI.patch_Townmap
+exit	Dpr.UI.Townmap::Setup(TownmapType,SheetGuide,UnityAction`2)	all	Dpr.UI.patch_Townmap::Setup__h0_284

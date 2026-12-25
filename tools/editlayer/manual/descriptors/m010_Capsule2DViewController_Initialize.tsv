@@ -1,0 +1,3 @@
+type	Dpr.UI.Capsule2DViewController	-	Dpr.UI.patch_Capsule2DViewController
+wrap_call	Dpr.UI.Capsule2DViewController::Initialize()	RoundToInt#0/2	Dpr.UI.patch_Capsule2DViewController::Initialize__m010_0
+wrap_call	Dpr.UI.Capsule2DViewController::Initialize()	RoundToInt#1/2	Dpr.UI.patch_Capsule2DViewController::Initialize__m010_1

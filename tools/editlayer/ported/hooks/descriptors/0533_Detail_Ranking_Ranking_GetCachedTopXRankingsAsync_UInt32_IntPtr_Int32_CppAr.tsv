@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Ranking	-	NexPlugin.patch_Detail_Ranking
+replace	NexPlugin.Detail.Ranking::Ranking_GetCachedTopXRankingsAsync(UInt32,IntPtr,Int32,CppArray&,CppArray&,Int32)	-	NexPlugin.patch_Detail_Ranking::Ranking_GetCachedTopXRankingsAsync__replace_533

@@ -1,0 +1,2 @@
+type	PlayerWork	-	patch_PlayerWork
+before_call	PlayerWork::OnPostLoadAsync(Boolean)	OnPostLoad#0/1$PlayerPrefsProvider`1/0~dom=LoadBytes:PlayerWork/2	patch_PlayerWork::OnPostLoadAsync__h0_820

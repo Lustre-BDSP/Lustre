@@ -1,0 +1,2 @@
+type	FieldManager	-	patch_FieldManager
+entry_skip	FieldManager::OpenUnionRoomWarp(Boolean)	-	patch_FieldManager::OpenUnionRoomWarp__h0_361

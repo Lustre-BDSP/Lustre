@@ -1,0 +1,2 @@
+type	Dpr.UI.GiftWindow	-	Dpr.UI.patch_GiftWindow
+before_call_skip	Dpr.UI.GiftWindow.<>c__DisplayClass35_0::<ConnectInternet>b__2(Boolean,SessionErrorType)	Hide#0/7	Dpr.UI.patch_GiftWindow::Error__m157	^result;&isEnd

@@ -1,0 +1,2 @@
+type	nn.irsensor.IrCamera	-	nn.irsensor.patch_IrCamera
+replace	nn.irsensor.IrCamera::Finalize(IrCameraHandle)	-	nn.irsensor.patch_IrCamera::Finalize__replace_1230

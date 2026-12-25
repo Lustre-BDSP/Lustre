@@ -1,0 +1,4 @@
+entry	Dpr.Battle.Logic.BTL_POKEPARAM::Setup(SetupParam&)	-	Dpr.Battle.Logic.patch_BattleForms_m217::Start__m217
+exit	Dpr.Battle.Logic.BTL_POKEPARAM::Setup(SetupParam&)	all	Dpr.Battle.Logic.patch_BattleForms_m217::Made__m217
+exit	Dpr.Battle.Logic.BTL_POKEPARAM::ReflectToPP(Boolean)	all	Dpr.Battle.Logic.patch_BattleForms_m217::Reflect__m217
+replace	Dpr.Battle.Logic.Handler.Waza::handler_InisieNoUta(EventHandlerArgs&,Byte)	-	Dpr.Battle.Logic.patch_BattleForms_m217::Song__m217

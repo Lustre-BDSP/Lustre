@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::HandleErrorAsyncNative(Result)	-	patch_PiaPlugin::HandleErrorAsyncNative__replace_680

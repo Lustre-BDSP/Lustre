@@ -1,0 +1,3 @@
+type	Dpr.NX.SaveSystem	-	Dpr.NX.patch_SaveSystem
+drop_call	Dpr.NX.SaveSystem::OnPostSave(Object)	LeaveExitRequestHandlingSection#0/1$?	Dpr.NX.patch_SaveSystem::-
+exit	Dpr.NX.SaveSystem::OnPostSave(Object)	all	Dpr.NX.patch_SaveSystem::OnPostSave__h1_191

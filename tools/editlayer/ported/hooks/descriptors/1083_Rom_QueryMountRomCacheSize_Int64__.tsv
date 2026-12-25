@@ -1,0 +1,2 @@
+type	nn.fs.Rom	-	nn.fs.patch_Rom
+replace	nn.fs.Rom::QueryMountRomCacheSize(Int64&)	-	nn.fs.patch_Rom::QueryMountRomCacheSize__replace_1083

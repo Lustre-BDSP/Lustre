@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::Destroy(IntPtr,IntPtr)	-	nn.ngc.patch_ProfanityFilter::Destroy__replace_1239

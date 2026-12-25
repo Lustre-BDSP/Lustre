@@ -1,0 +1,2 @@
+type	nn.swkbd.Swkbd	-	nn.swkbd.patch_Swkbd
+replace	nn.swkbd.Swkbd::SetUserWordList(ShowKeyboardArg&,UserWord[],Int32)	-	nn.swkbd.patch_Swkbd::SetUserWordList__replace_1275

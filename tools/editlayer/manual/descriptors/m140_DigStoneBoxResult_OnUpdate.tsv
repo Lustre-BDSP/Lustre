@@ -1,0 +1,2 @@
+store_value	Dpr.DigFossil.DigStoneBoxResult::OnUpdate()	=statueLoadWaitCount#0/1	Dpr.DigFossil.patch_DigStoneBoxResult_m140::Count__m140
+condition	Dpr.DigFossil.DigStoneBoxResult::OnUpdate()	op_Inequality#0/1	Dpr.DigFossil.patch_DigStoneBoxResult_m140::Wait__m140

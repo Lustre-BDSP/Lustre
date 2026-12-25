@@ -1,0 +1,2 @@
+type	nn.Nn	-	nn.patch_Nn
+replace	nn.Nn::Abort(String)	-	nn.patch_Nn::Abort__replace_907

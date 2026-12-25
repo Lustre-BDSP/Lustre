@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+entry_skip	Dpr.Field.FieldEncount::GetSafariScopeMonster(ZoneID)	-	Dpr.Field.patch_FieldEncount::GetSafariScopeMonster__h0_146

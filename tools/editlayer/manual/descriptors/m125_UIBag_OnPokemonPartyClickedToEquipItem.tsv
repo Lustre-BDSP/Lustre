@@ -1,0 +1,2 @@
+condition	Dpr.UI.UIBag::OnPokemonPartyClickedToEquipItem(PokemonPartyItem,Int32)	!GetItem#0/1	Dpr.UI.patch_UIBag_m125::Refuse__m125
+wrap_call	Dpr.UI.UIBag::OnPokemonPartyClickedToEquipItem(PokemonPartyItem,Int32)	OpenMsgWindow#0/1	Dpr.UI.patch_UIBag_m125::Open__m125

@@ -1,0 +1,7 @@
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::UpdatePartnerPokeIndex()	GetMonsNo#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::LoadPartnerPoke()	GetMonsNo#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::CheckPartnerPokeChange(PokemonParam,Boolean)	GetMonsNo#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::IsCanTurearuki(PokemonParam)	GetMonsNo#0/1	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::CreatePartner(Boolean,Boolean,Boolean)@MoveNext	GetMonsNo#0/4	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::CreatePartner(Boolean,Boolean,Boolean)@MoveNext	GetMonsNo#1/4	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176
+wrap_call	Dpr.Field.Walking.FieldWalkingManager::CreatePartner(Boolean,Boolean,Boolean)@MoveNext	GetMonsNo#3/4	Dpr.Field.Walking.patch_FieldWalkingManager_m176::BoundSpecies__m176

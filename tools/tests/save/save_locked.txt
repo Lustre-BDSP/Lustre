@@ -1,0 +1,24 @@
+# save: after_05_starter.bin
+# A save that has to wait: the line at the top says why, and it is written when the other window is done.
+# Needs another process that holds <user dir>/luminescent/.lustre-save.lock from the first "PASS saving no" on, as a second window does while it
+# imports or restores a save: flock -x <file> sleep 14
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 7 12 0
+saving no
+wait 2
+save 60 start
+wait 1
+saving yes
+wait 3
+saving line yes
+shot sv_locked_0
+wait 14
+saving no
+saving line no
+shot sv_locked_1
+quit

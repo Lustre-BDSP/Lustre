@@ -1,0 +1,1 @@
+redirect_call	FieldManager::ControlPoketch()	ldsfld:GameController::push	Dpr.Field.patch_FieldManager_m033::ControlPoketchPush__m033

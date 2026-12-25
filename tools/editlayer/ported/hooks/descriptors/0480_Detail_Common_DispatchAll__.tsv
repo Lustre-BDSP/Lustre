@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::DispatchAll()	-	NexPlugin.patch_Detail_Common::DispatchAll__replace_480

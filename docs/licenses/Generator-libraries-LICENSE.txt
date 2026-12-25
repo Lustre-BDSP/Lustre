@@ -1,0 +1,35 @@
+The code generator inside Lustre and the libraries it uses. All of them are under the MIT License, whose text follows the list.
+
+Cpp2IL, LibCpp2IL, StableNameDotNet, WasmDisassembler
+  Copyright (c) 2020 Sam Byass
+  Lustre's version: https://github.com/Lustre-BDSP/Cpp2IL-Lustre, based on https://github.com/SamboyCoding/Cpp2IL
+AsmResolver
+  Copyright (c) 2016-2026 Washi - https://github.com/Washi1337/AsmResolver
+AssetRipper.CIL, AssetRipper.Primitives
+  Copyright (c) 2022-2025 ds5678 - https://github.com/AssetRipper
+Disarm
+  Copyright (c) 2022-2025 Sam Byass - https://github.com/SamboyCoding/Disarm
+Iced
+  Copyright (C) 2018-2020 de4dot@gmail.com - https://github.com/icedland/iced
+Capstone.NET (AssetRipper.Gee.External.Capstone)
+  Copyright (c) Ahmed Garhy - https://github.com/9ee1/Capstone.NET, https://github.com/ds5678/Capstone.NET
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

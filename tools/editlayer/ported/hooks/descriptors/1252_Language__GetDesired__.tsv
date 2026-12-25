@@ -1,0 +1,2 @@
+type	nn.oe.Language	-	nn.oe.patch_Language
+replace	nn.oe.Language::_GetDesired()	-	nn.oe.patch_Language::_GetDesired__replace_1252

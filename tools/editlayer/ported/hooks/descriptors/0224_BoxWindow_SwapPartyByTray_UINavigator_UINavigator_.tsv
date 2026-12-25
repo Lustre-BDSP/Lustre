@@ -1,0 +1,2 @@
+type	Dpr.UI.BoxWindow	-	Dpr.UI.patch_BoxWindow
+before_call	Dpr.UI.BoxWindow::SwapPartyByTray(UINavigator,UINavigator)	UpdatePokemon#0/1$BoxPokemonWork/3~dom=DeleteTeam:BoxWork/3	Dpr.UI.patch_BoxWindow::SwapPartyByTray__h0_224	.ctor:PokemonParam#0/1

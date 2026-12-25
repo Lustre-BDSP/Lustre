@@ -1,0 +1,4 @@
+store_value	PofinGameCalc::CalcRot(Single,Single,Single)	=deltaAccel#0/2	patch_PofinGameCalc_m134::AccelR__m134
+store_value	PofinGameCalc::CalcRot(Single,Single,Single)	=deltaAccel#1/2	patch_PofinGameCalc_m134::AccelL__m134
+store_value	PofinGameCalc::CalcRot(Single,Single,Single)	=prevAngleR#0/1	patch_PofinGameCalc_m134::PrevR__m134
+store_value	PofinGameCalc::CalcRot(Single,Single,Single)	=prevAngleL#0/1	patch_PofinGameCalc_m134::PrevL__m134

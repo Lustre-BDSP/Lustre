@@ -1,0 +1,2 @@
+type	Dpr.UI.HallOfFameWindow	-	Dpr.UI.patch_HallOfFameWindow
+replace	Dpr.UI.HallOfFameWindow::UpdateItems()	-	Dpr.UI.patch_HallOfFameWindow::UpdateItems__replace_237

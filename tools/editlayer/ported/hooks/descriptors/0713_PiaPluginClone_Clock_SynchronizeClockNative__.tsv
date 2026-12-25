@@ -1,0 +1,2 @@
+type	PiaPluginClone.Clock	-	patch_PiaPluginClone_Clock
+replace	PiaPluginClone.Clock::SynchronizeClockNative()	-	patch_PiaPluginClone_Clock::SynchronizeClockNative__replace_713

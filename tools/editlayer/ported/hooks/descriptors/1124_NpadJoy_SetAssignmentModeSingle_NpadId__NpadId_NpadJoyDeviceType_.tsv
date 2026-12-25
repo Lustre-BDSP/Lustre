@@ -1,0 +1,2 @@
+type	nn.hid.NpadJoy	-	nn.hid.patch_NpadJoy
+replace	nn.hid.NpadJoy::SetAssignmentModeSingle(NpadId&,NpadId,NpadJoyDeviceType)	-	nn.hid.patch_NpadJoy::SetAssignmentModeSingle__replace_1124

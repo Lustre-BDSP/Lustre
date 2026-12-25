@@ -1,0 +1,29 @@
+# save: after_05_starter.bin
+# Misty Surge sets the terrain on entry. The grounded attacker gets its power boost.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 110 80 1
+partyswap 1 2
+setability 1 228
+setmoves 1 802
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+wait 2
+press A
+wait 36
+mega state
+assert probe misty_explosion_terrain 1 10
+assert probe misty_explosion_self 1 1
+assert mega hpcut 0 110 1 1
+assert mega hurt 1 815 yes
+quit

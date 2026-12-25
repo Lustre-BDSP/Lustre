@@ -1,0 +1,2 @@
+type	nn.hid.Vibration	-	nn.hid.patch_Vibration
+replace	nn.hid.Vibration::GetActualValue(VibrationValue&,VibrationDeviceHandle)	-	nn.hid.patch_Vibration::GetActualValue__replace_1200

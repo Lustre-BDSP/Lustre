@@ -1,0 +1,61 @@
+#!/bin/sh
+# Lustre's AppImage. Lustre writes into its own folder (the game's code is made there at the first start), and an AppImage cannot be written
+# to: so this puts the program into a folder "Lustre" beside the AppImage and starts it there. That folder is the same as the one from the
+# .tar.gz: saves, data and settings lie in it, and a newer AppImage replaces only program/.
+#   LUSTRE_FOLDER=<folder>   another place. Nothing goes anywhere else by itself: where it cannot write, it says so.
+here=$(dirname "$(readlink -f "$0")")
+from=$here/package
+version=$(cat "$here/version")
+
+say() {
+  printf 'Lustre: %s\n' "$1" >&2
+  [ -t 2 ] || [ -z "${DISPLAY:-}${WAYLAND_DISPLAY:-}" ] || for tool in kdialog zenity xmessage; do
+    command -v $tool >/dev/null 2>&1 || continue
+    case $tool in
+      kdialog) kdialog --title Lustre --error "$1" ;;
+      zenity) zenity --error --no-wrap --no-markup --title=Lustre --text="$1" ;;
+      xmessage) xmessage -center "$1" ;;
+    esac >/dev/null 2>&1
+    break
+  done
+}
+stop() { say "$1"; exit 4; }
+
+folder=${LUSTRE_FOLDER:-}
+if [ -z "$folder" ]; then
+  [ -n "${APPIMAGE:-}" ] || stop "Start the AppImage itself, or name a folder with LUSTRE_FOLDER=<folder>."
+  folder=$(dirname "$(readlink -f "$APPIMAGE")")/Lustre
+fi
+case $folder in /*) ;; *) folder=${OWD:-$PWD}/$folder ;; esac
+if [ -d "$folder" ] && [ -n "$(ls -A "$folder" 2>/dev/null)" ] && [ ! -e "$folder/.appimage" ] && [ ! -e "$folder/program/Lustre.x86_64" ] &&
+   [ ! -e "$folder/saves/Lustre.ini" ]; then
+  stop "The folder $folder holds something else. Move the AppImage to another folder, or start it with LUSTRE_FOLDER=<folder>."
+fi
+mkdir -p "$folder" 2>/dev/null && { : >> "$folder/.appimage"; } 2>/dev/null ||
+  stop "Lustre keeps its files in a folder beside the AppImage and cannot write to $folder. Move the AppImage to a folder of your own."
+
+current() { [ "$(cat "$folder/program/appimage.version" 2>/dev/null)" = "$version" ] && [ -x "$folder/Lustre" ]; }
+install() {
+  rm -rf "$folder/program.new" &&
+  cp -R -p "$from/program" "$folder/program.new" &&
+  printf '%s\n' "$version" > "$folder/program.new/appimage.version" &&
+  cp -p "$from/Read me.txt" "$folder/Read me.txt" &&
+  cp -p "$from/Lustre" "$folder/Lustre.new" && mv -f "$folder/Lustre.new" "$folder/Lustre" &&
+  rm -rf "$folder/program.old" &&
+  { [ ! -e "$folder/program" ] || mv "$folder/program" "$folder/program.old"; } &&
+  mv "$folder/program.new" "$folder/program" &&
+  rm -rf "$folder/program.old"
+}
+# .appimage is the lock too: every running game holds it (the open file goes along to the game), and replacing the program needs it alone
+exec 8>>"$folder/.appimage"
+lock() { ! command -v flock >/dev/null 2>&1 || flock "$@" 8; }
+if ! current; then
+  lock -w 5 -x || stop "Lustre is still running from $folder. Close it, then start this version."
+  if ! current && ! install; then
+    rm -rf "$folder/program.new" "$folder/Lustre.new"
+    stop "Lustre could not be put into $folder. Is there room for it (about 1 GB, and 10 GB for the prepared game)?"
+  fi
+fi
+lock -s
+unset ARGV0 APPDIR
+exec "$folder/Lustre" "$@"

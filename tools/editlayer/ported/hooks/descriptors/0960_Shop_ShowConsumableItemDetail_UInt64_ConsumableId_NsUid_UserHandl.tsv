@@ -1,0 +1,2 @@
+type	nn.ec.Shop	-	nn.ec.patch_Shop
+replace	nn.ec.Shop::ShowConsumableItemDetail(UInt64,ConsumableId,NsUid,UserHandle)	-	nn.ec.patch_Shop::ShowConsumableItemDetail__replace_960

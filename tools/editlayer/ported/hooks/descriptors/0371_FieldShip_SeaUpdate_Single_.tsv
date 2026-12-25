@@ -1,0 +1,2 @@
+type	FieldShip	-	patch_FieldShip
+wrap_call	FieldShip::SeaUpdate(Single)	get_CurrentValue#2/5	patch_FieldShip::SeaUpdate__h0_371

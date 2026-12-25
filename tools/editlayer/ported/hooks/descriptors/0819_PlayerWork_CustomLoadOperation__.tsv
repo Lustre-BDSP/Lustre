@@ -1,0 +1,3 @@
+type	PlayerWork	-	patch_PlayerWork
+entry_skip	PlayerWork::CustomLoadOperation()	-	patch_PlayerWork::CustomLoadOperation__h0_819
+before_call	PlayerWork::CustomLoadOperation()	=_loadResult#0/3	patch_PlayerWork::CustomLoadOperation__h1_819

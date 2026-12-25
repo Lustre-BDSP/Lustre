@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppPoketoreCounter	-	Dpr.UI.patch_PoketchAppPoketoreCounter
+wrap_call	Dpr.UI.PoketchAppPoketoreCounter::OnInitialize()	SetFloat#0/1$Material/2~dom=PropertyToID:Shader/1	Dpr.UI.patch_PoketchAppPoketoreCounter::OnInitialize__h0_259

@@ -1,0 +1,2 @@
+type	nn.account.Account	-	nn.account.patch_Account
+replace	nn.account.Account::GetNickname(Nickname&,Uid)	-	nn.account.patch_Account::GetNickname__replace_913

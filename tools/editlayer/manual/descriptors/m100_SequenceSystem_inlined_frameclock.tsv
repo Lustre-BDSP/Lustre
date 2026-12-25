@@ -1,0 +1,2 @@
+wrap_call	Dpr.Sequence.SequenceSystem::SkipFrame(Int32,Boolean)	get_targetFrameRate#0/2	Dpr.Sequence.patch_SequenceSystem_m100::SkipFrame__m100_a
+wrap_call	Dpr.Sequence.SequenceSystem::SkipFrame(Int32,Boolean)	get_targetFrameRate#1/2	Dpr.Sequence.patch_SequenceSystem_m100::SkipFrame__m100_b

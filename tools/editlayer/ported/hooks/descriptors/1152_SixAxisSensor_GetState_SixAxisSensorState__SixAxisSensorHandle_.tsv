@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensor	-	nn.hid.patch_SixAxisSensor
+replace	nn.hid.SixAxisSensor::GetState(SixAxisSensorState&,SixAxisSensorHandle)	-	nn.hid.patch_SixAxisSensor::GetState__replace_1152

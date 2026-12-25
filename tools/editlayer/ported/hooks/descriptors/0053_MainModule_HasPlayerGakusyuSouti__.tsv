@@ -1,0 +1,2 @@
+type	Dpr.Battle.Logic.MainModule	-	Dpr.Battle.Logic.patch_MainModule
+entry_skip	Dpr.Battle.Logic.MainModule::HasPlayerGakusyuSouti()	-	Dpr.Battle.Logic.patch_MainModule::HasPlayerGakusyuSouti__h0_53

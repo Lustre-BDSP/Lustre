@@ -1,0 +1,2 @@
+type	Dpr.UI.ContextMenuScrolledWindow	-	Dpr.UI.patch_ContextMenuScrolledWindow
+before_call	Dpr.UI.ContextMenuScrolledWindow::OnUpdate(Single)	ldfld:Dpr.UI.ContextMenuScrolledWindow::_param#0/2	Dpr.UI.patch_ContextMenuScrolledWindow::OnUpdate__h0_230

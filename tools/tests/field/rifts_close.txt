@@ -1,0 +1,37 @@
+# save: after_05_starter.bin
+# closing a tear
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+givepoke 448 100 0
+partyswap 1 2
+warp R208
+waitzone R208 120
+waitidle 120
+rift item 1
+# closing a tear with the cut-in
+rift here 721
+wait 1.5
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 3
+shot close_text
+waittext Close it timeout=12
+wait 0.6
+wait 1
+press Down
+wait 0.8
+shot close_menu
+shotin 0 close 40 0.25
+press A
+wait 14
+assert rift shown 0
+assert rift tears 6
+quit

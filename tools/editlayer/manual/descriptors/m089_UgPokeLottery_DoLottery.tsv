@@ -1,0 +1,2 @@
+type	Dpr.UnderGround.UgPokeLottery	-	Dpr.UnderGround.patch_UgPokeLottery
+exit	Dpr.UnderGround.UgPokeLottery::DoLottery(Int32)	all	Dpr.UnderGround.patch_UgPokeLottery::DoLottery__m089

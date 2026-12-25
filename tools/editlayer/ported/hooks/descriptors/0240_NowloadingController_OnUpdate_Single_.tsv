@@ -1,0 +1,2 @@
+type	Dpr.UI.NowloadingController	-	Dpr.UI.patch_NowloadingController
+store_value	Dpr.UI.NowloadingController::OnUpdate(Single)	=_animTime#0/1	Dpr.UI.patch_NowloadingController::OnUpdate__h0_240

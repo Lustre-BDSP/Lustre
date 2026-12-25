@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::StepNative()	-	patch_PiaPluginSync::StepNative__replace_763

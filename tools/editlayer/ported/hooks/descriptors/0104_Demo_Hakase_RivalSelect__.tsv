@@ -1,0 +1,2 @@
+type	Dpr.Demo.Demo_Hakase	-	Dpr.Demo.patch_Demo_Hakase
+store_value	Dpr.Demo.Demo_Hakase::RivalSelect()@MoveNext	=position#0/1	Dpr.Demo.patch_Demo_Hakase::RivalSelect__h0_104

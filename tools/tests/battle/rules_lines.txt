@@ -1,0 +1,34 @@
+# save: after_05_starter.bin
+# The imported Sword/Shield lines of Meteor Beam, Poltergeist and Thunder Cage (National Dex import output 40 or later).
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 800 809 819
+wildbattle 134 100
+enemyitem 236
+enemymoves 150
+waitbattle 30
+mega ready
+mega foe 150
+mega set 0 151 rank 6 3
+ff 1
+mega turn 800 pick=1
+waittext is overflowing with space power timeout=40
+mega ready
+mega set 1 134 hp 100%
+mega turn 809 pick=1
+waittext is about to be attacked by timeout=40
+mega ready
+mega set 1 134 hp 100%
+mega turn 819 pick=1
+waittext Mew trapped the wild timeout=40
+mega ready
+mega state
+quit

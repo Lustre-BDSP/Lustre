@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::CheckDispatchErrorNative()	-	patch_PiaPlugin::CheckDispatchErrorNative__replace_675

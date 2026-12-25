@@ -1,0 +1,15 @@
+# save: rtv_t_turtwig_outside.bin
+# A save of the unmodded game, whose old TV data holds leftovers: seen as no fusion, and saved again as it was.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+fusion keepblock leftovers
+assert fusion 0 empty
+assert fusion 1 empty
+assert fusion 2 empty
+assert fusion 3 empty
+save 60
+fusion block leftovers
+quit

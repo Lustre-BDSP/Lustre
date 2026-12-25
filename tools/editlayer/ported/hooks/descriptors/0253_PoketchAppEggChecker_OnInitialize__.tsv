@@ -1,0 +1,3 @@
+type	Dpr.UI.PoketchAppEggChecker	-	Dpr.UI.patch_PoketchAppEggChecker
+wrap_call	Dpr.UI.PoketchAppEggChecker::OnInitialize()	SetFloat#0/2@2|FindShader,PropertyToID,SetFloat,FindShader,PropertyToID,SetFloat,Initialize,Initialize|AssetManager/1,Shader/1,Material/2,AssetManager/1,Shader/1,Material/2,PoketchEggCheckerPokeIcon/1,PoketchButton/2	Dpr.UI.patch_PoketchAppEggChecker::OnInitialize__h0_253
+after_call	Dpr.UI.PoketchAppEggChecker::OnInitialize()	set_material#1/2	Dpr.UI.patch_PoketchAppEggChecker::OnInitialize__h1_253

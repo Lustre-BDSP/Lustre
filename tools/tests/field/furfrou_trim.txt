@@ -1,0 +1,187 @@
+# save: after_05_starter.bin
+# The player's mother trims Furfrou: nothing without one, nothing before the scene in the Contest Hall; a trim, the same trim, No, B, the natural form.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+config MessageSpeed 2
+setwork 94 7
+setwork 57 1
+press Right
+wait 0.6
+press A
+wait 2
+shot fu_0greeting
+repeat 3 A 1
+wait 10
+assert idle
+givepoke 676 50 0
+setwork 57 0
+press Right
+wait 0.6
+press A
+wait 2
+repeat 3 A 1
+wait 10
+shot fu_1before
+assert idle
+setwork 57 1
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+shot fu_2offer
+press A
+wait 2.5
+press A
+wait 1.5
+shot fu_3yesno
+press A
+wait 1.5
+wait 1.5
+press A
+wait 1.5
+shot fu_4menu
+pointat text Quit
+wait 0.4
+pointat text Star Trim
+wait 0.6
+press A
+wait 6
+shot fu_5done
+assert text wonderful
+press A
+wait 1
+waitidle 20
+assert partyform 2 2
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fu_x
+press A
+wait 1.5
+wait 1.5
+press A
+wait 1.5
+pointat text Quit
+wait 0.4
+pointat text Star Trim
+wait 0.6
+press A
+wait 2
+assert text already
+shot fu_6same
+press A
+wait 1
+waitidle 20
+assert partyform 2 2
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+pointat text No
+wait 0.5
+press A
+wait 1.5
+assert text any time
+shot fu_7no
+press A
+wait 1
+waitidle 20
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fu_x
+press A
+wait 1.5
+wait 1.5
+press A
+wait 1.5
+press B
+wait 1.5
+assert text any time
+press A
+wait 1
+waitidle 20
+assert partyform 2 2
+press Right
+wait 0.6
+press A
+waittext healthy timeout=10
+wait 2
+press A
+waittext quick timeout=10
+wait 2
+press A
+waittext could timeout=25
+wait 1.5
+press A
+wait 2.5
+press A
+wait 1.5
+shot fu_x
+press A
+wait 1.5
+wait 1.5
+press A
+wait 1.5
+pointat text Natural Form
+wait 0.6
+press A
+wait 6
+press A
+wait 1
+waitidle 20
+assert partyform 2 0
+warp T01
+waitzone T01 60
+wait 4
+waitidle 60
+partner 1
+wait 4
+shot fu_8natural
+save 60
+quit

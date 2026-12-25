@@ -1,0 +1,35 @@
+# save: after_05_starter.bin
+# An Alpha that Mega Evolves keeps its size, with its own eyes, and is an Alpha in its own form again after the battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption alpha 1
+giveitem 696 1
+givepoke 130 50
+partyswap 1 2
+alpha make 1
+holditem 1 676
+setmoves 1 45
+wildbattle 143 40
+waitbattle 30
+mega moves
+assert mega offered yes
+bodies
+mega arm
+press A
+wait 24
+assert mega form 0 130 1
+bodies
+alpha list
+assert alpha eyes none
+shot al_mega_0
+wait 4
+shot al_mega_1
+wait 4
+shot al_mega_2
+assert alpha party 1 yes
+quit

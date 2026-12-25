@@ -1,0 +1,2 @@
+type	PokeRenderViewer	-	patch_PokeRenderViewer
+wrap_call	PokeRenderViewer::ShowPokeView(Object,Vector2,Vector2,Transform,Vector2,Boolean)	.ctor:RenderTexture#0/1	patch_PokeRenderViewer::ShowPokeView__h0_852

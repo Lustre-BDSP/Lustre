@@ -1,0 +1,2 @@
+type	Dpr.Movie.MoviePlayer	-	Dpr.Movie.patch_MoviePlayer
+replace	Dpr.Movie.MoviePlayer::PlayStreamingSwitch(String,Boolean)	-	Dpr.Movie.patch_MoviePlayer::PlayStreamingSwitch__replace_168

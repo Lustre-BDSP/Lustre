@@ -1,0 +1,3 @@
+type	Dpr.UI.SettingWindow	-	Dpr.UI.patch_SettingWindow
+entry_skip	Dpr.UI.SettingWindow::AcceptSettings()	-	Dpr.UI.patch_SettingWindow::AcceptSettings__h0_271
+exit	Dpr.UI.SettingWindow::AcceptSettings()	all	Dpr.UI.patch_SettingWindow::AcceptSettings__h1_271

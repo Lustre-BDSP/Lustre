@@ -1,0 +1,3 @@
+type	nn.account.Account	-	nn.account.patch_Account
+drop_call	nn.account.Account::ShowUserSelector(Uid&,Boolean)	Begin#0/1$?	nn.account.patch_Account::-
+drop_call	nn.account.Account::ShowUserSelector(Uid&,Boolean)	End#0/1$?	nn.account.patch_Account::-

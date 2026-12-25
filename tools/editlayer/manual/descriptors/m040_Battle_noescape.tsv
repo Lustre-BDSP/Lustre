@@ -1,0 +1,3 @@
+entry_skip	Dpr.Battle.Logic.MainModule::CanUseEscapeItem()	-	Dpr.Battle.Logic.patch_Battle_m040::CanUseEscapeItem__m040
+before_call_skip	Dpr.Battle.Logic.Section_PushOut::Execute(Result,Description&)	pushOutEffect_Escape#0/1	Dpr.Battle.Logic.patch_Battle_m040::PushOutExecute__m040
+entry_skip	Dpr.Battle.Logic.Section_PushOut::Execute(Result,Description&)	-	Dpr.Battle.Logic.patch_Battle_m040::PushOutPair__m040

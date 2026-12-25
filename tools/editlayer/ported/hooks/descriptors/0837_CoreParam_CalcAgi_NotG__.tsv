@@ -1,0 +1,2 @@
+type	Pml.PokePara.CoreParam	-	Pml.PokePara.patch_CoreParam
+wrap_call	Pml.PokePara.CoreParam::CalcAgi_NotG()	GetLevel#0/1$CoreParam/0	Pml.PokePara.patch_CoreParam::CalcAgi_NotG__h0_837

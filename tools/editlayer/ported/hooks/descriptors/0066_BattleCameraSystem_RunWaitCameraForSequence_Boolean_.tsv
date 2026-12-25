@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.Systems.BattleCameraSystem	-	Dpr.Battle.View.Systems.patch_BattleCameraSystem
+store_value	Dpr.Battle.View.Systems.BattleCameraSystem::RunWaitCameraForSequence(Boolean)@MoveNext	=_waitCameraCnt#0/1	Dpr.Battle.View.Systems.patch_BattleCameraSystem::RunWaitCameraForSequence__h0_66

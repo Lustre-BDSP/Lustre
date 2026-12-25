@@ -1,0 +1,2 @@
+type	nn.aoc.Aoc	-	nn.aoc.patch_Aoc
+replace	nn.aoc.Aoc::ShowAddOnContentLostError(Int32[],Int32)	-	nn.aoc.patch_Aoc::ShowAddOnContentLostError__replace_944

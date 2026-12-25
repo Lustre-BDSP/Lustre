@@ -1,0 +1,48 @@
+{
+"hunks": [
+[
+7,
+2,
+[
+"Shader/TextMeshPro_Distance Field.shader\tTextMeshPro/Distance Field\tTextMeshPro_Distance_Field.shader\t92252fb7a1089890b55ede52f0610b2c7667150a\n",
+"Shader/TextMeshPro_Mobile_Distance Field.shader\tTextMeshPro/Mobile/Distance Field\tTextMeshPro_Mobile_Distance_Field.shader\t1ef28bd0c17d249f4829b9277d52f7ce87d488c9\n"
+]
+],
+[
+11,
+1,
+[
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_bitmap-custom-atlas.shader\tTextMeshPro/Bitmap Custom Atlas\tTextMeshPro_Bitmap_Custom_Atlas.shader\t890da3bf42aa4262d05576ee86fa7b40ed9d49eb\n"
+]
+],
+[
+13,
+8,
+[
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_bitmap.shader\tTextMeshPro/Bitmap\tTextMeshPro_Bitmap.shader\t303481414116868ba8bfca9610c594d9452032ae\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf overlay.shader\tTextMeshPro/Distance Field Overlay\tTextMeshPro_Distance_Field_Overlay.shader\tc53ada9b1bcdc56d9e6350382af0d10924553d5a\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf-mobile masking.shader\tTextMeshPro/Mobile/Distance Field - Masking\tTextMeshPro_Mobile_Distance_Field_-_Masking.shader\t578251d8a7d9190f8cb9a84a1483be978a1b134f\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf-mobile overlay.shader\tTextMeshPro/Mobile/Distance Field Overlay\tTextMeshPro_Mobile_Distance_Field_Overlay.shader\tc71d830fd4de2b1fc285f50dfdb04a98b341fe31\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf-mobile.shader\tTextMeshPro/Mobile/Distance Field\tTextMeshPro_Mobile_Distance_Field.shader\t1ef28bd0c17d249f4829b9277d52f7ce87d488c9\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf-surface-mobile.shader\tTextMeshPro/Mobile/Distance Field (Surface)\tTextMeshPro_Mobile_Distance_Field_Surface_.shader\t5c938411a3c9b4eb1b1826dfe4294890fc273a08\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf-surface.shader\tTextMeshPro/Distance Field (Surface)\tTextMeshPro_Distance_Field_Surface_.shader\tc4e96f246b348e5f1a25a10dfcd7672411610047\n",
+"SharedAssets/externalassets/textmesh pro/resources/shaders/tmp_sdf.shader\tTextMeshPro/Distance Field\tTextMeshPro_Distance_Field.shader\t92252fb7a1089890b55ede52f0610b2c7667150a\n"
+]
+],
+[
+22,
+2,
+[
+"SharedAssets/externalassets/textmesh pro/shaders/tmp_sdf-mobile.shader\tTextMeshPro/Mobile/Distance Field\tTextMeshPro_Mobile_Distance_Field.shader\t1ef28bd0c17d249f4829b9277d52f7ce87d488c9\n",
+"SharedAssets/externalassets/textmesh pro/shaders/tmp_sdf.shader\tTextMeshPro/Distance Field\tTextMeshPro_Distance_Field.shader\t92252fb7a1089890b55ede52f0610b2c7667150a\n"
+]
+],
+[
+67,
+1,
+[
+"SharedAssets/shaders/map/stencilmask.shader\tCustom/StencilMask\tCustom_StencilMask.shader\taa419df23b88e0f96f42809d692fac22931d2bb9\n"
+]
+]
+]
+}

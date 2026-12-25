@@ -1,0 +1,2 @@
+type	Dpr.NX.SaveSystem	-	Dpr.NX.patch_SaveSystem
+before_call	Dpr.NX.SaveSystem::StartThread()	=_threadEnable#0/1	Dpr.NX.patch_SaveSystem::StartThread__h0_189

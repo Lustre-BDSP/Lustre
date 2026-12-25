@@ -1,0 +1,4 @@
+# replaces ported 0819_PlayerWork_CustomLoadOperation__
+type	PlayerWork	-	patch_PlayerWork
+entry_skip	PlayerWork::CustomLoadOperation()	-	patch_PlayerWork::CustomLoadOperation__m056_lumi
+after_call	PlayerWork::CustomLoadOperation()	LoadBytes#0/1	patch_PlayerWork::CustomLoadOperation__m056_sidefiles

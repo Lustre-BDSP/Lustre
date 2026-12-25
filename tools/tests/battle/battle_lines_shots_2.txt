@@ -1,0 +1,48 @@
+# save: after_05_starter.bin
+# The other three battle lines of battle_lines_shots, on screen.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega foe 150
+mega seed 3
+mega set 1 202 hp 100%
+mega enter 0 151 281
+mega turn 241 pick=1
+ff 1
+waittext activated Mew timeout=60
+shotin 0.2 line_protosynthesis 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+mega enter 1 202 289
+mega turn 150 pick=1
+ff 1
+waittext turned the ground into timeout=60
+shotin 0.2 line_hadron_engine 5 0.2
+wait 1.4
+ff 4
+mega ready
+mega set 1 202 hp 100%
+# (said before the move is, while the choice of the turn still closes)
+ff 1
+shotin 0.5 line_chilly_reception 20 0.2
+mega turn 881 pick=1
+# (the party menu opens after it: the test ends there)
+wait 12
+assert mega nolines 0
+quit

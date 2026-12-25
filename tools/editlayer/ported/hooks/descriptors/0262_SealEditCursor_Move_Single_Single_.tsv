@@ -1,0 +1,2 @@
+type	Dpr.UI.SealEditCursor	-	Dpr.UI.patch_SealEditCursor
+wrap_call	Dpr.UI.SealEditCursor::Move(Single,Single)	Translate#0/1$Transform/3	Dpr.UI.patch_SealEditCursor::Move__h0_262

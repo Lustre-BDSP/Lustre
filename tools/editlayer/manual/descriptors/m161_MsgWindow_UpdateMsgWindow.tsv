@@ -1,0 +1,2 @@
+type	Dpr.MsgWindow.MsgWindow	-	Dpr.MsgWindow.patch_MsgWindow
+before_call	Dpr.MsgWindow.MsgWindow::UpdateMsgWindow(Single)	ChangeMsgState#1/2	Dpr.MsgWindow.patch_MsgWindow::UpdateMsgWindow__m161

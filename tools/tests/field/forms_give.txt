@@ -1,0 +1,146 @@
+# save: after_05_starter.bin
+# Items given from the Bag: Dialga, Ogerpon, Arceus and Giratina change with the scene their game has.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 483 70 0
+givepoke 1017 60 0
+givepoke 493 70 0
+givepoke 487 70 0
+giveitem 1777 1
+giveitem 2408 1
+giveitem 298 1
+giveitem 112 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+repeat 4 Left 0.8
+wait 1
+wait 1
+shot fg_0tools
+pointat text Adamant Crystal
+wait 1
+press A
+wait 1
+pointat text Give
+wait 0.5
+shot fg_1dialga_a
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 2.5
+press A
+wait 8
+shot fg_1dialga_b
+press A
+wait 2
+assert partyform 2 1
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Hearthflame Mask
+wait 1
+press A
+wait 1
+pointat text Give
+wait 0.5
+shot fg_2ogerpon_a
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 2.5
+press A
+wait 8
+shot fg_2ogerpon_b
+press A
+wait 2
+assert partyform 3 2
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Flame Plate
+wait 1
+press A
+wait 1
+pointat text Give
+wait 0.5
+shot fg_3arceus_a
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 3
+wait 0.6
+press A
+wait 2.5
+press A
+wait 8
+shot fg_3arceus_b
+press A
+wait 2
+assert partyform 4 9
+repeat 7 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+pointat text Griseous Orb
+wait 1
+press A
+wait 1
+pointat text Give
+wait 0.5
+shot fg_4giratina_a
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 4
+wait 0.6
+press A
+wait 2.5
+press A
+wait 8
+shot fg_4giratina_b
+press A
+wait 2
+assert partyform 5 1
+shot fg_5all
+repeat 6 B 1
+waitidle 30
+press X
+wait 2
+xmenu select Pokemon
+press A
+wait 2
+pointat party 1
+wait 1.5
+shot fg_6party
+press A
+wait 1
+shot fg_7menu
+repeat 6 B 1
+waitidle 30
+quit

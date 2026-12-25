@@ -1,0 +1,72 @@
+# save: after_05_starter.bin
+# Gen 8 move rules, second battle (rules_gen8 is the first): each effect against the battle's state (PP, stages, conditions, HP), not our own counters.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+givepoke 151 100 0
+partyswap 1 2
+setmoves 1 150 85 94 580
+wildbattle 134 100
+enemymoves 150
+waitbattle 30
+mega ready
+mega seed 1
+mega foe 150
+mega set 1 134 ability 63
+mega set 0 151 ability 28
+mega set 0 151 rank 6 3
+# Shell Side Arm: the physical side when that does more
+mega set 1 134 hp 100%
+mega set 1 134 rank 4 6
+mega calc sludge 0 151 1 134 188
+mega mark
+mega turn 801
+mega loss arm 1 134
+assert mega ratio arm sludge 180 900
+mega set 1 134 rank 4 0
+mega set 1 134 cure
+mega set 1 134 hp 100%
+# Scorching Sands: thaws its target
+mega set 1 134 sick 3
+mega turn 815
+assert mega sick 1 134 3 no
+mega set 1 134 cure
+mega set 1 134 hp 100%
+# Thunder Cage: traps and hurts at the end of the turn
+mega turn 819
+assert mega sick 1 134 8 yes
+mega set 1 134 hp 100%
+mega mark
+mega turn 150
+assert mega lost 1 134 11 14
+# Dragon Energy: power by the user's HP
+mega set 0 151 hp 100%
+mega calc full 0 151 1 134 820
+mega set 0 151 hp 50%
+mega calc half 0 151 1 134 820
+mega set 0 151 hp 100%
+assert mega ratio half full 45 55
+# Terrains
+mega calc bolt 0 151 1 134 85
+mega calc psychic 0 151 1 134 94
+assert mega priority 0 151 803 0
+mega turn 604
+mega calc rising 0 151 1 134 804
+mega calc pulse 0 151 1 134 805
+assert mega ratio rising bolt 190 212
+assert mega ratio pulse bolt 135 151
+mega turn 580
+assert mega priority 0 151 803 1
+mega set 0 151 ability 26
+assert mega priority 0 151 803 0
+mega set 0 151 ability 28
+mega turn 678
+mega calc expanding 0 151 1 134 797
+assert mega ratio expanding psychic 164 182
+quit

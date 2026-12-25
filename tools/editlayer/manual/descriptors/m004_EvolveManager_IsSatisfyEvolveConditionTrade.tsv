@@ -1,0 +1,2 @@
+type	Pml.PokePara.EvolveManager	-	Pml.PokePara.patch_EvolveManager
+entry_skip	Pml.PokePara.EvolveManager::IsSatisfyEvolveConditionTrade(CoreParam,CoreParam,SheetEvolve,Int32)	-	Pml.PokePara.patch_EvolveManager::IsSatisfyEvolveConditionTrade__m004

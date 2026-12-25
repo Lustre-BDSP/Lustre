@@ -1,0 +1,2 @@
+type	nn.hid.SixAxisSensorState	-	nn.hid.patch_SixAxisSensorState
+replace	nn.hid.SixAxisSensorState::GetQuaternion(SixAxisSensorState&,Single&,Single&,Single&,Single&)	-	nn.hid.patch_SixAxisSensorState::GetQuaternion__replace_1162

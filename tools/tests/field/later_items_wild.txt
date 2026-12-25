@@ -1,0 +1,85 @@
+# save: after_05_starter.bin
+# As later_items, in wild battles: Trick and Knock Off do the same with a later item as with one of the game's own.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+ff 4
+randomencounters off
+config MessageSpeed 2
+config BattleRule 1
+givepoke 68 100 0
+setmoves 2 33 271 374 282
+holditem 2 2482
+partyswap 1 2
+# Trick on a wild Pokemon: exchanged for good, for a later item and for one of the game's own (No. 234) alike
+wildbattle 113 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega set 1 113 item 2402
+mega turn 271
+mega ready
+assert mega item 0 68 2402
+assert mega item 1 113 2482
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2402
+holditem 1 234
+wildbattle 113 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega set 1 113 item 236
+mega turn 271
+mega ready
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 236
+# Knock Off by a wild Pokemon takes nothing, neither an item of the game's own nor a later one
+holditem 1 234
+wildbattle 113 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega foe 282
+mega turn 33
+mega ready
+assert mega item 0 68 234
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 234
+holditem 1 2482
+wildbattle 113 100
+enemymoves 150
+waitbattle 60
+mega ready
+mega foe 282
+mega turn 33
+mega ready
+assert mega item 0 68 2482
+mega foe 150
+mega set 1 113 hp 1
+mega turn 33 pick=1
+waittext fainted timeout=60
+wait 4
+advance 240
+waitfield 120
+assert partyitem 1 2482
+quit

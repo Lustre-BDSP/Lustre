@@ -1,0 +1,69 @@
+# save: after_05_starter.bin
+# Zen Mode, the Unova form here and the Galar form there: at half the HP or less at the end of a turn, back above it.
+# Leaving ends it.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 555 80 0
+partyswap 1 2
+setmoves 1 150 812
+setability 1 161
+trainerbattle GINGAM_01
+enemypoke 555 80 0 2 shiny
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega set 1 555 ability 161
+ff 1
+wait 1
+shot zen_0
+ff 4
+mega turn 150
+assert mega form 0 555 0
+mega set 0 555 hp 50%
+mega set 1 555 hp 30%
+ff 1
+mega turn 150 pick=1
+shotin 1 zen_change 14 1
+ff 4
+mega ready
+assert mega form 0 555 1
+assert mega type 0 555 9 13
+assert mega stat 0 555 sp_attack 206 280
+assert mega form 1 555 3
+assert mega type 1 555 9 14
+assert mega nolines 0
+ff 1
+wait 1
+shot zen_1
+ff 4
+mega set 0 555 hp 90%
+mega turn 150
+assert mega form 0 555 0
+assert mega type 0 555 9 9
+assert mega form 1 555 3
+mega set 0 555 hp 20%
+mega turn 150
+assert mega form 0 555 1
+# leaving: the form of the party again
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega form 0 555 0
+assert probe form_zen_1 2
+assert probe form_zen_3 1
+assert mega nolines 0
+quit

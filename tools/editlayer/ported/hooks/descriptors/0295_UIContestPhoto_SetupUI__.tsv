@@ -1,0 +1,2 @@
+type	Dpr.UI.UIContestPhoto	-	Dpr.UI.patch_UIContestPhoto
+wrap_call	Dpr.UI.UIContestPhoto::SetupUI()	GetSprite#0/1$SpriteAtlas/1~dom=GetSpriteAtlas:UIManager/1	Dpr.UI.patch_UIContestPhoto::SetupUI__h0_295

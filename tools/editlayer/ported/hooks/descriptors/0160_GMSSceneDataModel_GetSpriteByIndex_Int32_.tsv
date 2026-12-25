@@ -1,0 +1,2 @@
+type	Dpr.GMS.GMSSceneDataModel	-	Dpr.GMS.patch_GMSSceneDataModel
+wrap_call	Dpr.GMS.GMSSceneDataModel::GetSpriteByIndex(Int32)	GetSprite#0/1$SpriteAtlas/1~dom=GetSpriteName:GMSSceneDataModel/1	Dpr.GMS.patch_GMSSceneDataModel::GetSpriteByIndex__h0_160

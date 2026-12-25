@@ -1,0 +1,2 @@
+type	nn.fs.Directory	-	nn.fs.patch_Directory
+replace	nn.fs.Directory::Open(DirectoryHandle&,String,OpenDirectoryMode)	-	nn.fs.patch_Directory::Open__replace_1063

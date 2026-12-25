@@ -1,0 +1,2 @@
+type	Dpr.UI.UIScrollView	-	Dpr.UI.patch_UIScrollView
+after_call	Dpr.UI.UIScrollView::MovePage(Boolean)	SetSelectIndex#0/1$UIScrollView/1~dom=UpdateRendererItems:UIScrollView/1	Dpr.UI.patch_UIScrollView::MovePage__h0_310

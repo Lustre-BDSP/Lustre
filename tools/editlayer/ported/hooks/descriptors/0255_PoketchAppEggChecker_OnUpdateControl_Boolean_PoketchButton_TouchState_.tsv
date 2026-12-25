@@ -1,0 +1,2 @@
+type	Dpr.UI.PoketchAppEggChecker	-	Dpr.UI.patch_PoketchAppEggChecker
+exit	Dpr.UI.PoketchAppEggChecker::OnUpdateControl(Boolean,PoketchButton,TouchState)	all	Dpr.UI.patch_PoketchAppEggChecker::OnUpdateControl__h0_255

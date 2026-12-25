@@ -1,0 +1,2 @@
+type	nn.aoc.Aoc	-	nn.aoc.patch_Aoc
+replace	nn.aoc.Aoc::IsAddOnContentListChanged()	-	nn.aoc.patch_Aoc::IsAddOnContentListChanged__replace_942

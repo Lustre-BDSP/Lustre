@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# losing behind the tear: the whiteout leads out, the visit is over, a legendary's tear is still open
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+rift champion
+rift item 1
+warp R208
+waitzone R208 120
+waitidle 120
+rift here 646 0 3 open
+wait 2
+stick L 0 1 0.08
+wait 0.5
+press A
+wait 4.5
+press A
+waittext Enter timeout=12
+wait 0.6
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 4
+stick L 0 1 1.7
+waitbattle 60
+wait 5
+advance 200
+waitfield 200
+waitidle 100
+wait 3
+where
+assert rift visit 0
+assert rift open 1
+assert sys 773 0
+assert flag 1692 0
+shot after_loss
+warp R208
+waitzone R208 60
+waitidle 60
+wait 3
+assert rift shown 1
+quit

@@ -1,0 +1,2 @@
+type	nn.ec.PurchasedEvent	-	nn.ec.patch_PurchasedEvent
+replace	nn.ec.PurchasedEvent::Initialize()	-	nn.ec.patch_PurchasedEvent::Initialize__replace_946

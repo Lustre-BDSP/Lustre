@@ -1,0 +1,2 @@
+type	NexPlugin.NgsFacade	-	NexPlugin.patch_NgsFacade
+replace	NexPlugin.NgsFacade::IsConnected(IntPtr)	-	NexPlugin.patch_NgsFacade::IsConnected__replace_573

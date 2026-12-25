@@ -1,0 +1,2 @@
+type	MeshRendererDirect	-	patch_MeshRendererDirect
+entry	MeshRendererDirect::OnDisable()	-	patch_MeshRendererDirect::OnDisable__h0_450

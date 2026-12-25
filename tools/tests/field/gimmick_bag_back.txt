@@ -1,0 +1,14 @@
+# save: after_gimmick_bag_off.bin
+# The National Dex is there again: so are the items, out of the save and not given anew.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 2
+assert probe gimmick_bag 0 0
+assert item 661 1
+assert item 776 1
+assert item 921 1
+assert item 933 1
+quit

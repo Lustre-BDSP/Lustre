@@ -1,0 +1,8 @@
+{
+ "about": "The desktop Kraken helper's builds that a package may carry (setup/stages/release.py --ooz): SHA-256 per target. The players run this program, so a package takes only a build named here. After a build of your own with native/ooz/build.py, try it with a National Dex import and put its SHA-256 here.",
+ "sha256": {
+  "linux64": "b07db4b08736921925cedbf0c4ced6e1e4a5c6a6c728b5bcc4518ccf02873171",
+  "win64": "ad6e5057320f30fcfc1e0a22b90a1a4e06e23f32f481d3e61435e080e0ab0772",
+  "macos": "70678ffa763a6a31dd8874bcc840aebad1d2fbad7bbf08745274e4461c71a088"
+ }
+}

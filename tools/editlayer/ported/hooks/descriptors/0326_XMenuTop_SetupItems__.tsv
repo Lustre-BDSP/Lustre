@@ -1,0 +1,2 @@
+type	Dpr.UI.XMenuTop	-	Dpr.UI.patch_XMenuTop
+before_call	Dpr.UI.XMenuTop::SetupItems()	SetupActiveItems#0/1$XMenuTop/0~dom=Repeat:Enumerable/2	Dpr.UI.patch_XMenuTop::SetupItems__h0_326

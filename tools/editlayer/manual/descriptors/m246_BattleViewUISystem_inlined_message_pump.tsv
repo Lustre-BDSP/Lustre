@@ -1,0 +1,1 @@
+wrap_call	Dpr.Battle.View.Systems.BattleViewUISystem::SetMessageQueue(MessageTextParseDataModel,MsgShowParam)	StartCoroutine#0/1	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m246::Start__m246

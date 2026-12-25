@@ -1,0 +1,2 @@
+type	FieldConnector	-	patch_FieldConnector
+before_call	FieldConnector::SetupOperation()@MoveNext	=&currentTime#2/11	patch_FieldConnector::SetupOperation__h0_352	&bg

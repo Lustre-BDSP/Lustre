@@ -1,0 +1,29 @@
+<linker>
+  <!-- BDSP PC rebuild, IL2CPP Windows player. NOT shipped. IL2CPP always strips managed code (Low at least), and
+       this game reaches much of its code without a static reference the linker could see:
+       - StartupSettings._initializeMethods / _sceneRestoreOperationMethods / _sceneBeforeActivateOperationMethods are invoked BY NAME
+         (SerializedMethod -> Type.GetType + reflection);
+       - Dpr.bin is read with BinaryFormatter through IgnoreVersionBinder (Type.GetType, fields set by reflection);
+       - the 13,651 AssetBundles hold MonoBehaviours / ScriptableObjects of these assemblies that no scene of the player build
+         references (the player contains level0 only).
+       Keep the game and the package / plugin assemblies whole. Engine classes used only by bundles are handled by the build
+       (BuildPlayerOptions.assetBundleManifestPath, engine code stripping off) in Assets/Editor/BdspWinBuild/BdspWinBuild.cs. -->
+  <assembly fullname="Assembly-CSharp" preserve="all"/>
+  <!-- mod archives (.7z, .rar, .tar.*: PcConvert.ModSource); SharpCompress picks its readers and code pages by reflection -->
+  <assembly fullname="SharpCompress" preserve="all"/>
+  <assembly fullname="System.Text.Encoding.CodePages" preserve="all"/>
+  <!-- SharpCompress names System.Net.Mime.MediaTypeNames, which netstandard forwards to System.Net.Mail: kept, or the linker
+       drops it as unused and IL2CPP stops with "Missing References for netstandard: System.Net.Mail" -->
+  <assembly fullname="System.Net.Mail">
+    <type fullname="System.Net.Mime.MediaTypeNames" preserve="all"/>
+  </assembly>
+  <assembly fullname="Assembly-CSharp-firstpass" preserve="all"/>
+  <assembly fullname="Unity.TextMeshPro" preserve="all"/>
+  <assembly fullname="Unity.Timeline" preserve="all"/>
+  <assembly fullname="UnityEngine.UI" preserve="all"/>
+  <assembly fullname="DOTween" preserve="all"/>
+  <!-- PcTest clipblobs reads AnimationClip's private GetBlobData / GetBlobVersion by reflection (development only, 2026-11-21) -->
+  <assembly fullname="UnityEngine.AnimationModule">
+    <type fullname="UnityEngine.AnimationClip" preserve="all"/>
+  </assembly>
+</linker>

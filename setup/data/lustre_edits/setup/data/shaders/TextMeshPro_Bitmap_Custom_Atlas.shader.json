@@ -1,0 +1,21 @@
+{
+"hunks": [
+[
+0,
+0,
+[
+"// Unity 6 (TextMeshPro in com.unity.ugui 2.0): its vertex layout moved the SDF scale (and bold sign) from TEXCOORD1.y to\r\n",
+"// TEXCOORD0.w and sends the face-texture UV unpacked in TEXCOORD1.xy. This shader was recovered from the game's TMP 2.x\r\n",
+"// programs, so its vertex inputs are adapted: TEXCOORD1.y -> TEXCOORD0.w, TEXCOORD1.x -> the UV re-packed as TMP 2's\r\n",
+"// PackUV did ((int)(x*511) * 4096 + (int)(y*511)); everything after the input reads is unchanged.\r\n"
+]
+],
+[
+209,
+1,
+[
+"\t\t\t\ttemp_0 = (trunc(v.a3.x * 511.0) * 4096.0 + trunc(v.a3.y * 511.0));\r\n"
+]
+]
+]
+}

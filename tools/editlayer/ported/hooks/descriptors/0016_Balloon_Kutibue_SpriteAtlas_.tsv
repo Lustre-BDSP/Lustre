@@ -1,0 +1,2 @@
+type	Balloon	-	patch_Balloon
+wrap_call	Balloon::Kutibue(SpriteAtlas)	GetSprite#0/1$SpriteAtlas/1	patch_Balloon::Kutibue__h0_16

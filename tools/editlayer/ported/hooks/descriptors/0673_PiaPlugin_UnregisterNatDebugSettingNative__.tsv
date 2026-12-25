@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::UnregisterNatDebugSettingNative()	-	patch_PiaPlugin::UnregisterNatDebugSettingNative__replace_673

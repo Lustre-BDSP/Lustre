@@ -1,0 +1,2 @@
+type	SmartPoint.Components.DebugMenuCell.Item	-	SmartPoint.Components.patch_DebugMenuCell_Item
+check_divs	SmartPoint.Components.DebugMenuCell.Item::SetListElements(String[])	all	SmartPoint.Components.patch_DebugMenuCell_Item::-

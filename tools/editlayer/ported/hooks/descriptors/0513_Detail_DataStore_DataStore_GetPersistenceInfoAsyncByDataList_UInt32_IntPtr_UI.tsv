@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_GetPersistenceInfoAsyncByDataList(UInt32,IntPtr,UInt64,CppArray&,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_GetPersistenceInfoAsyncByDataList__replace_513

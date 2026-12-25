@@ -1,0 +1,2 @@
+type	PiaPluginTransport.StreamBroadcastReliable	-	patch_PiaPluginTransport_StreamBroadcastReliable
+replace	PiaPluginTransport.StreamBroadcastReliable::Stream_StartSendNative(UInt16,IntPtr,UInt32,Byte)	-	patch_PiaPluginTransport_StreamBroadcastReliable::Stream_StartSendNative__replace_803

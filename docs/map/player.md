@@ -1,0 +1,110 @@
+# The player around the game: first start, data files, settings
+
+`Assets/Scripts/_Ours/Player/PcPlatform`
+
+## (this folder)
+
+- `AlphaEyes.cs`: finds the eyes in a Pokemon's own eye texture and turns them red, for Alpha Pokemon (PcAlphaLook)
+- `AlphaIcon.cs`: the picture of the Alpha Mark on the summary's ribbon page
+- `AlphaRules.cs`: the numbers behind Alpha Pokemon (PcAlphas, game side)
+- `OwnThreads.cs`: A task scheduler with threads of its own, gone when it is disposed
+- `PadControl.cs`: A physical controller input, Xbox names (Backported from uDPRE
+- `PcAlphaLook.cs`: a wild Alpha Pokemon's red eyes, on any model - BDSP's own, a converted one or an imported rig (PcBattleModel)
+- `PcAlphaSound.cs`: the sounds of an Alpha Pokemon's appearance, from the player's own Legends
+- `PcArgs.cs`: the player's command-line flags. Every setting a launcher (Steam, Lutris, Heroic, Bazzite's tools, a script) may want to set has a flag, so the game can be started ...
+- `PcBattleFraming.cs`: keep move selection and replacement shots outside the battlers
+- `PcBattleModel.cs` (140 kB): use a locally prepared model with its own rig in battle and in the field
+- `PcBondSequence.cs`: Battle Bond water cut-in from the local Ultra Sun import
+- `PcBundles.cs`: opening asset bundles wherever they lie: a file of their own, or an entry of a Lustre data file, which Unity reads in place (nothing is unpacked)
+- `PcClipBlobs.cs`: Unity's own Unity 7 blobs of converted AnimationClips (2026-11-21): the clips are converted once, when the game is prepared, and reused after that
+- `PcClosing.cs`: The game always ends when it is closed
+- `PcClosingWatch.cs`: What PcClosing goes by: when it may end a process whose closing stands still, that nobody writes then, and whether the log tells of a crash
+- `PcData.cs`: where the game's data comes from. A Lustre player ships no game content: on its first start it converts the player's own RomFS into one file, data/Brilliant ...
+- `PcDebugViewText.cs`: the texts of the game's debug view table (Pml.DebugViewTable: item, Pokemon, battle-message, ability and move names), written at the first start from the user's OWN ...
+- `PcDevCommands.cs`: the developers' commands of a desktop (CoreCLR) player - never part of a normal start
+- `PcEdition.cs`: Brilliant Diamond or Shining Pearl. The two v1.3.0 RomFS are the same game data: all 18,004 shared files byte-identical, every bundle included
+- `PcElectricZ.cs`: play an elemental Z cut from the player's paired SESD scenes
+- `PcEnvironment.cs`: compatible names for player environment options
+- `PcFileMode.cs`: files only their owner can read (the multiplayer identity key and known-players list)
+- `PcFilePicker.cs`: the system's own file picker, to choose a mod's archive (PcStartMenu's Add a mod) or a save file (a game's Import save, PcSaveFiles)
+- `PcFirstRun.cs` (60 kB): a player's first start, when there is no game data yet (PcData)
+- `PcFolder.cs`: the Lustre folder from one version to the next. docs/UPDATES.md has the whole picture. saves/Lustre.ini says which form the folder has and where each game's save is: ...
+- `PcFrameClock.cs`: frame rates above the shipped 30 fps
+- `PcGalarBackdrop.cs`: Shield's battle background mask on the character camera
+- `PcGalarRadial.cs`: Shield battle camera zoom passes.
+- `PcGalarRim.cs`: draws a Shield move's rim light on the battlers
+- `PcGameAssembly.cs`: The game's code for this run: the game assembly (Assembly-CSharp), generated from the player's own dump on first start and grafted with Lustre's code that hooks into the ...
+- `PcGameRendererFeature.cs`: PcGameRendererFeature (Lustre, 2026-12-11): the renderer feature the renderer data names in place of the game side's one
+- `PcGenerate.cs`: the game's code, generated inside the player from the user's own ExeFS + metadata (docs/PLAYER_PACKAGING.md 1a)
+- `PcHdr.cs`: HDR display output - the Options row's setting (settings.ini hdr=1 / 0, default 0)
+- `PcHdrLinux.cs`: HDR10 output on Linux, where Unity's player makes no HDR swapchain (PcHdr)
+- `PcHisuiLook.cs`: One move's glow materials. Each recorded draw keeps its own: the render graph runs them later
+- `PcHisuiPost.cs`: Legends Arceus battle radial and frame history
+- `PcHisuiView.cs`: the view of a Legends Arceus move (PcConvert.HisuiFraming has the rule)
+- `PcLargeView.cs`: the battle's own shots step back for a battler that does not fit them (PcConvert.LargeFraming)
+- `PcLively.cs`: shows the everyday motions of followers and visible wild Pokemon on their field models
+- `PcLivelyMind.cs`: The number goes over the network (PcLivelyField.PeerAnim): append only
+- `PcMacApp.cs`: the Mac app that is played. The game's code has to lie among the player's own files (PcGenerate.Install), and a Mac app must stay as it was downloaded: its seal would ...
+- `PcMacLog.cs`: the Mac player's log and the reason of a failure on screen. logs/Lustre.log in the Lustre folder (~/Library/Logs where that cannot be written) gets every line of Unity's ...
+- `PcMegaCamera.cs`: apply transformation shots only for the battle camera pass
+- `PcMegaMaterials.cs` (100 kB): local transformation surface animation
+- `PcMegaParticles.cs`: batch the local particle emitters into camera-facing quads
+- `PcMegaReversion.cs`: stage Primal Reversion around a live battler
+- `PcMegaScratch.cs`: reuse particle upload buffers within a battle
+- `PcMegaSequence.cs` (100 kB): local transformation playback on the displayed battle actor
+- `PcMegaTrainer.cs`: temporary trainer rig for a local transformation cut-in
+- `PcMemory.cs`: The memory this process can still use, for sizing the first start's workers (PcPrepare.Target) and its collector (PcPrepareGc)
+- `PcMods.cs`: the installed mods and the game chosen at start
+- `PcMotionVariants.cs`: play additional takes on the installed skeleton
+- `PcMouseButton.cs`: One mouse button without Unity's stuck state (PcMouseButtons reads them)
+- `PcMove.cs`: the last step of a write, a file put over another
+- `PcMovePlayback.cs` (140 kB): play a local SV timeline on the battle clock
+- `PcMoveSound.cs`: Violet's event post is a one-shot. A successful visual timeline can end while the voice is still audible
+- `PcMovies.cs`: the game's movies. Unity's video player takes a file's path and cannot start inside a file, so a movie in a Lustre data file is copied to the working files when it is ...
+- `PcNatDexJob.cs`: prepare and install a National Dex mod from the start menu, from the first-start screen (an automatic update from the remembered dump folders) and headless (--prepare)
+- `PcNatDexSources.cs`: the National Dex import's source slots and the remembered dump folders (a Lustre extension)
+- `PcNativeCalls.cs`: The [DllImport]s of Lustre code that is compiled with the game (PcFsr4, PcTest)
+- `PcOrderUpMaterials.cs`: Violet Order Up companion body and eyes
+- `PcPace.cs`: A step whose pieces can be counted, but whose few largest ones keep working long after the last piece was begun: the game's code (a handful of very long methods) and the ...
+- `PcPadNodes.cs`: controllers that SDL missed when they were plugged in (Linux)
+- `PcPaths.cs`: where Lustre keeps the player's files
+- `PcPlatform.cs`: The emulated console: one user account, the Ryujinx default profile, so a save written here is the save Ryujinx reads (the same game state on both sides)
+- `PcPrepare.cs` (80 kB): turning the player's own game data into the data folder (PcData)
+- `PcPrepareGc.cs`: Begin and End run on the converting thread while the main thread pumps (PcMainThread): the owners report Finished only after End, so the drivers keep pumping until ...
+- `PcPreparedFile.cs`: a game file prepared elsewhere (Brilliant Diamond.lustre from another computer or another Lustre folder), chosen on the first-start screen
+- `PcPrewarm.cs`: a gimmick's files parsed ahead on worker threads
+- `PcPrimalWeather.cs`: persistent weather from the player's local field effects
+- `PcProcessLaunch.cs`: (Windows PLAYER only) start a process through kernel32 CreateProcessW
+- `PcProfilerAccess.cs`: lets a profiler of the same user inspect this process (tests only)
+- `PcProgram.cs`: process-level nn::oe services for the game natives (RestartUtility, SwitchNativeUtils)
+- `PcRenderDoc.cs`: a RenderDoc frame capture from a test script (`gpucapture `, PcInput)
+- `PcResources.cs`: the game's Resources in a player that ships none (the game-free product, docs/PLAYER_PACKAGING.md)
+- `PcRuntimeRegistry.cs`: native CoreCLR startup registration for code installed on first start
+- `PcSceneProbe.cs`: the battle arena's own environment probe for SV effect models
+- `PcSdlPad.cs`: game controllers through SDL (SDL3's gamepad API, else SDL2's game controller API)
+- `PcSettingsIni.cs`: /settings.ini: `key=value` lines, '#' comments; a write keeps every other line as it is
+- `PcShipped.cs`: the player's own StreamingAssets/Lustre files (the converter's packs, PSO caches) as a plain folder
+- `PcSourceMove.cs` (140 kB): play loose battle scripts on the existing move clock
+- `PcStarmobile.cs`: Team Star's Starmobile on Revavroom for the Torque moves (Violet's scenes 896-900)
+- `PcSvObjectBlend.cs`: Violet's per-actor linear hit colour
+- `PcSvPost.cs`: a Scarlet/Violet move's screen effects - radial blur and chromatic aberration (PcConvert.SvScreenPost has the source's readings: values and formulas come from reading ...
+- `PcSwkbdNative.cs`: (Windows PLAYER only) the software keyboard applet as a native modal dialog box
+- `PcTarget.cs`: which system this run prepares the game for
+- `PcTeraCrown.cs` (100 kB): Keep a separate particle host so the actor can own a move sequence at the same time
+- `PcTeraFaintAudio.cs`: play Violet's actor cues during a Terastal faint
+- `PcTeraFaintBall.cs`: render the trainer's Violet recall prop on its original hand joint
+- `PcTeraFaintLayers.cs`: play the linked flash and sparks during Violet's faint
+- `PcTeraFaintLight.cs`: Violet's actor lighting during a Terastal faint
+- `PcTeraFaintNative.cs`: play Violet's down01 phases on the original battle rig
+- `PcTeraFaintRecall.cs`: play Violet's OutDead return effects on the supplied ball socket
+- `PcTeraFaintTrainer.cs`: play Violet's linked trainer reactions during a Terastal faint
+- `PcTeraMask.cs`: run the supplied Violet accessory on Ogerpon's rig
+- `PcTeraMaskMaterials.cs`: Violet's Ogerpon accessory material bindings
+- `PcTextLines.cs`: a help text on the two lines of the options window's box
+- `PcUltraSurfaces.cs`: the surfaces of an Ultra Sun battle model that draw with their own program (UltraSurfaces)
+- `PcXInput.cs`: game pads through XInput itself. Not "Joystick 1" of Unity's legacy Input: that is whatever HID joystick Windows lists first, read with Xbox axis numbers
+- `PcZaPost.cs`: the Z-A post chain option (Lustre extension, "mega.zapost", off by default)
+- `RiftRules.cs`: the rules of the distortion rifts (numbers and texts
+- `RiftSpots.cs`: where a distortion rift may open: cells per outdoor zone
+- `RiftTable.cs`: everything about the distortion rifts that somebody may want to change - names, texts, who gives the key item, levels, odds, the Pokemon and their hint lines (where ...
+- `RiftWords.cs` (60 kB): the distortion rifts' texts in the game's languages (English

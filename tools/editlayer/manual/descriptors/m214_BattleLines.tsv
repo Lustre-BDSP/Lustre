@@ -1,0 +1,4 @@
+exit	Dpr.Battle.Logic.BattleStr::getTextDataModel(MessageMsgFile,Int32,MessageTextParseDataModel&)	all	Dpr.Battle.Logic.patch_BattleLines_m214::Looked__m214
+exit	Dpr.Battle.Logic.BTL_CLIENT::getWeatherStartMessage(BtlWeather,ChangeWeatherCause)	all	Dpr.Battle.Logic.patch_BattleLines_m214::Weather__m214
+entry_skip	Dpr.Battle.View.Systems.BattleViewUISystem::SetMessageQueue(MessageTextParseDataModel,MsgShowParam)	-	Dpr.Battle.View.Systems.patch_BattleViewUISystem_m214::Queue__m214
+exit	Dpr.Battle.Logic.Section_FieldEffect_End::Execute(Result,Description&)	all	Dpr.Battle.Logic.patch_BattleLines_m214::TerrainEnd__m214

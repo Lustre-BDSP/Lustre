@@ -1,0 +1,30 @@
+# save: after_05_starter.bin
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+givepoke 758 80 0
+partyswap 1 2
+setmoves 1 810
+wildbattle 68 100
+enemyitem 234
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+mega state
+wait 2
+assert mega item 1 68 234
+press A
+wait 28
+mega state
+assert probe sv_move 1 10
+assert probe sv_move_complete 1 10
+assert mega hurt 1 68 no
+assert mega item 1 68 0
+assert probe corrosive_gas_removed 1 1
+quit

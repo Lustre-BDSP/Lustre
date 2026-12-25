@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_PostMetaAsyncByDataID(UInt32,IntPtr,UInt64,DataStorePreparePostParamInt&,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_PostMetaAsyncByDataID__replace_487

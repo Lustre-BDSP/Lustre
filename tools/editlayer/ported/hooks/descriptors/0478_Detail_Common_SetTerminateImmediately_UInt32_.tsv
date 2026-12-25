@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::SetTerminateImmediately(UInt32)	-	NexPlugin.patch_Detail_Common::SetTerminateImmediately__replace_478

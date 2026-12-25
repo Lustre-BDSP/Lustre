@@ -1,0 +1,67 @@
+# save: after_05_starter.bin
+# eight visible wild Pokemon by day and by night, their cost
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption lively 1
+gameoption roaming 1
+gameoption roaming.count 0
+gameoption roaming.chase 0
+lively peace
+warp R208
+waitzone R208 120
+waitidle 120
+tp 434 722
+lively hour 13
+wait 2
+lively drop
+lively spawn 399 5 0 m -3 -3
+lively spawn 403 5 0 f -3 -3
+lively spawn 906 5 0 m 2 -5
+lively spawn 821 5 0 m -2 -5
+lively spawn 163 5 0 m 0 -4
+lively spawn 92 5 0 m 4 -5
+lively spawn 25 5 0 f -4 -5
+lively spawn 810 5 0 m 0 -6
+wait 4
+lively state
+shot wild_day0
+lively cam w2 40 2.6 1
+shotin 0.2 wild_w2 16 1
+wait 17
+lively cam w4 40 2.6 1
+shotin 0.2 wild_w4 16 1
+wait 17
+viewcam off
+lively cost start
+wait 12
+shot wild_day1
+lively state
+wait 12
+lively cost stop
+shot wild_day2
+lively state
+fps start
+wait 10
+fps stop
+lively drop
+lively hour 23
+wait 2
+lively spawn 399 5 0 m -3 -3
+lively spawn 403 5 0 f -3 -3
+lively spawn 906 5 0 m 2 -5
+lively spawn 821 5 0 m -2 -5
+lively spawn 163 5 0 m 0 -4
+lively spawn 92 5 0 m 4 -5
+lively spawn 25 5 0 f -4 -5
+lively spawn 810 5 0 m 0 -6
+wait 5
+lively state
+shot wild_night0
+wait 12
+shot wild_night1
+lively state
+quit

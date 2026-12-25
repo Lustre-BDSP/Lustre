@@ -1,0 +1,2 @@
+type	Dpr.Field.FieldEncount	-	Dpr.Field.patch_FieldEncount
+entry_skip	Dpr.Field.FieldEncount::LastProc(EncountResult&,ENC_FLD_SPA&)	-	Dpr.Field.patch_FieldEncount::LastProc__h0_145

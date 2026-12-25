@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.Common	-	NexPlugin.patch_Detail_Common
+replace	NexPlugin.Detail.Common::UpdateAsyncResultInt(IntPtr&)	-	NexPlugin.patch_Detail_Common::UpdateAsyncResultInt__replace_482

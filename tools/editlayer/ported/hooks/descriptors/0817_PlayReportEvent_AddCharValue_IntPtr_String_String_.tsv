@@ -1,0 +1,2 @@
+type	PlayReportEvent	-	patch_PlayReportEvent
+replace	PlayReportEvent::AddCharValue(IntPtr,String,String)	-	patch_PlayReportEvent::AddCharValue__replace_817

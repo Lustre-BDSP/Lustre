@@ -1,0 +1,2 @@
+type	Dpr.Battle.View.UI.BUISituationDetail	-	Dpr.Battle.View.UI.patch_BUISituationDetail
+before_call	Dpr.Battle.View.UI.BUISituationDetail::Initialize()	GetSex#0/1$CoreParam/0||SetSexIcon#0/1$BattleViewUISystem/2~dom=GetSex:CoreParam/0	Dpr.Battle.View.UI.patch_BUISituationDetail::Initialize__h0_88

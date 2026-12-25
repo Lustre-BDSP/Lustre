@@ -1,0 +1,3 @@
+type	Dpr.UnderGround.UIStatueBuffIcon	-	Dpr.UnderGround.patch_UIStatueBuffIcon
+wrap_call	Dpr.UnderGround.UIStatueBuffIcon::SetData(Int32,Int32,SpriteAtlas)	GetSprite#0/2@1|ToString,GetSprite,ToString,GetSprite|Int32/1,SpriteAtlas/1,Int32/1,SpriteAtlas/1	Dpr.UnderGround.patch_UIStatueBuffIcon::SetData__h0_337
+wrap_call	Dpr.UnderGround.UIStatueBuffIcon::SetData(Int32,Int32,SpriteAtlas)	GetSprite#1/2@3|ToString,GetSprite,ToString,GetSprite|Int32/1,SpriteAtlas/1,Int32/1,SpriteAtlas/1	Dpr.UnderGround.patch_UIStatueBuffIcon::SetData__h1_337

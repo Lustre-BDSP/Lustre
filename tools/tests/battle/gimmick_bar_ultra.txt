@@ -1,0 +1,46 @@
+# save: after_05_starter.bin
+# Ultra Burst in the bar (the fused Necrozma with Ultranecrozium Z), then its own Z-Move; without mixed gimmicks one option at a time.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 4
+gameoption mega 1
+gameoption mega.anim 1
+givepoke 800 80 1
+partyswap 1 2
+setmoves 1 150 722 713 94
+holditem 1 923
+assert item 923 1
+wildbattle 242 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+wait 1
+assert mega offers Ultra
+shot baru_0
+press R
+wait 0.4
+shot baru_1
+press A
+ff 4
+mega moves 90
+mega state
+assert mega used 0 yes
+assert mega form 0 800 3
+assert mega offers Z
+ff 1
+wait 1
+press Down
+wait 0.4
+press R
+wait 0.4
+assert mega chosen Z
+shot baru_2z
+press A
+wait 25
+assert probe ultra_z_used 1 1
+quit

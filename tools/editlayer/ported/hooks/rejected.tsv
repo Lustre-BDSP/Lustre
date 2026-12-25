@@ -1,0 +1,131 @@
+SmartPoint.AssetAssistant.AssetBundleCache::set_loadedAssets	exit	ours	accessor (phase 3)
+SmartPoint.AssetAssistant.AssetManager::get_buitinAssetsPath	call_site	ours	accessor (phase 3)
+SmartPoint.AssetAssistant.AssetManager::SetupOperation()	hard:iterator	ours	hunk 0: the changed original line is not one statement
+SmartPoint.AssetAssistant.AssetManager::LoadAssetBundle(AssetBundleDownloadManifest,AssetBundleRecord,Boolean,Boolean,String[])	call_site	ours	hunk 0: the change is not inside one call (a condition / operator change) | store: ours does not end with an assignment
+SmartPoint.AssetAssistant.Sequencer::get_editorProxy	call_site	ours	accessor (phase 3)
+Dpr.Battle.Logic.BTL_CLIENT::selact_SelectChangePokemon(Int32&)	call_site	ours	break / continue of the original's loop in our lines
+Dpr.Battle.Logic.BTL_CLIENT::canUseBall(BTLV_STRPARAM,UInt16,Byte)	call_site_cond	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.Battle.Logic.BTL_CLIENT::selItemWork_Restore(Byte)	call_site_cond	ours	uses original locals: itemID (not initialised straight from a call: SimpleMemberAccessExpression)
+Dpr.Battle.Logic.BattleProc::FinalizeCoroutine()	hard:iterator	ours	hunk 0: iterator: return in our lines
+Dpr.Battle.Logic.BattleViewBase::GetUiDisplay_WazaType(WazaNo,BTL_POKEPARAM)	call_site_cond	ours	return in a hunk that is not at the entry
+Dpr.Battle.Logic.Handler.Tokusei::handler_FlowerGift_Power(EventHandlerArgs&,Byte)	call_site_cond	ours	hunk 0: condition: ours drops an original condition that makes calls
+Dpr.Battle.Logic.MainModule::setupCommon_ClientPublicInformation(ClientPublicInformation,Byte,MiseaiData&)	call_site_cond	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.Battle.Logic.MainModule::CanUseEscapeItem()	call_site_cond	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.Battle.Logic.Net.Client::OnReceivePacket_ServerVersion(ServerVersion&,Int32)	call_site	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.Battle.Logic.Net.Client::OnReceivePacket_BattleCommandCS(PacketReader)	replace	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.Battle.Logic.Section_CheckPokeDead::Execute(Result,Description&)	call_site_cond	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.Battle.Logic.Section_DamageDetermine::updateTotalDamageRecieved(DamageCalcResult)	call_site	ours	uses original locals: record (not initialised straight from a call: ElementAccessExpression)
+Dpr.Battle.Logic.Section_PushOut::Execute(Result,Description&)	call_site	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.Battle.Logic.Section_TurnEnd::Execute(Result,Description&)	call_site	ours	hunk 0: the wrapped call's expression is removed
+Dpr.Battle.Logic.Section_UseItem::Execute(Result,Description&)	call_site	ours	break / continue of the original's loop in our lines
+Dpr.Battle.Logic.Section_UseItem_Core::useBall(BTL_POKEPARAM,UInt16,Boolean&,Boolean&,POKE_CAPTURED_CONTEXT)	call_site_cond	ours	hunk 0: an if header replaced by something else
+Dpr.Battle.View.Systems.BattleViewSystem::CMD_EFFECT_WaitBallThrow()	call_site_cond	ours	hunk 1: not whole statements of one block
+Dpr.Battle.View.Systems.BattleViewUISystem::MessageWindowCoroutine()	hard:iterator	both	hunk 0: condition: the original condition mixes && / || / ?:
+Dpr.Box.BoxPokemonWork::RecoverAll()	call_site	ours	break / continue of the original's loop in our lines
+Dpr.Demo.Demo_Gosanke::SelectPoke()	hard:iterator	ours	hunk 1: the change is not inside one call (a condition / operator change) | store: the original statement makes a call / creation / another assignment / an integer division
+Dpr.DigFossil.DigCursor::OnUpdate()	call_site_cond	udpr	hunk 0: wrapped call on a struct
+Dpr.DigFossil.DigInput::get_ToggleCameraShake	call_site	ours	accessor (phase 3)
+Dpr.DigFossil.DigStoneBoxResult::OnUpdate()	call_site_cond	udpr	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.EncountTools::OnPostBattle(BATTLE_SETUP_PARAM,PokeParty,Int32&,IEnumerator&)	replace	ours	uses original locals: isIgnore (not initialised straight from a call: IdentifierName)
+Dpr.EvScript.EvDataManager::WarpListCheck()	replace	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.EvScript.EvDataManager::BattleTrainer(TrainerID,TrainerID,TrainerID)	call_site	ours	hunk 0: insertion with no call to anchor on (next: LocalDeclarationStatement, previous: ExpressionStatement)
+Dpr.EvScript.EvDataManager::OpenMsgFile(MsgOpenParam)	hard:iterator	ours	shared locals in a struct / iterator method
+Dpr.EvScript.EvDataManager::ObjectTurn(Single,Single,Vector3&,FieldObjectEntity,Int32)	call_site_cond	both	hunk 1: the changed original line is not one statement
+Dpr.EvScript.EvDataManager::UpdateEvdata(Single,Boolean)	call_site_cond	ours	uses original locals: cmd (not initialised straight from a call: SimpleMemberAccessExpression)
+Dpr.EvScript.EvDataManager::EvCmdAddTamago()	call_site	ours	assigns original locals: monsNo
+Dpr.EvScript.EvDataManager::EvCmdBicycleReq()	call_site	ours	hunk 0: the wrapped call's expression is removed
+Dpr.EvScript.EvDataManager::EvCmdSeacretPokeRetryCheck()	call_site_cond	ours	hunk 0: the changed original line is not one statement
+Dpr.EvScript.EvDataManager::EvCmdWildBattleSet()	call_site	ours	assigns original locals: monsNo
+Dpr.EvScript.EvDataManager::EvCmdHoneyTreeBattleSet()	call_site	ours	assigns original locals: monsNo
+Dpr.EvScript.EvDataManager::EvCmdUrayamaEncountNoChk()	call_site	ours	assigns original locals: monsNo
+Dpr.EvScript.EvDataManager::EvCmd_OJIGI()	call_site_cond	ours	uses original locals: entity (not initialised straight from a call: IdentifierName)
+Dpr.Field.FieldEncount::FieldEncount_Check(FieldObjectEntity,Boolean)	replace	ours	hunk 1: return mid-method with no call in the next statement to anchor on
+Dpr.Field.Walking.AIStateBase::CommonUpdate()	call_site_cond	udpr	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.Field.Walking.FieldWalkingManager::NPCToPartner()	hard:iterator	ours	hunk 0: not whole statements of one block
+Dpr.Field.Walking.FieldWalkingManager::IsPokeParaOK(PokemonParam)	call_site	ours	hunk 0: return value changed at one of several exits
+Dpr.Field.Walking.SanpoPairActionCommon::WaitFrame(Int32)	hard:iterator	udpr	hunk 0: the changed original line is not one statement
+Dpr.Field.Walking.WalkingCollisionModelBase::ObjectCollisionUpdate(Single,Boolean)	call_site	udpr	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.FureaiHiroba.PokeSanpoModel::Update(Single,Transform,Transform)	call_site_cond	udpr	hunk 0: condition: the original condition makes calls and is not evaluated first in ours
+Dpr.Item.ItemInfo::LoadItemIcon(Int32,Action`1,Boolean,Boolean)	call_site	ours	assigns original locals: sprite
+Dpr.Message.FontAssetInfo::ClearFallbackFontAtlas()	replace	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.MsgWindow.MsgWindow::UpdateStateKeywait(Single)	call_site_cond	ours	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.MsgWindow.MsgWindowInput::IsInputDecideButtonPush()	call_site_cond	udpr	hunk 0: deletes an original statement
+Dpr.MsgWindow.MsgWindowInput::IsInputDecideButtonRelease()	call_site_cond	udpr	hunk 0: deletes an original statement
+Dpr.SequenceEditor.CommandParam::get_StartTime	call_site	udpr	accessor (phase 3)
+Dpr.SequenceEditor.CommandParam::get_EndTime	call_site	udpr	accessor (phase 3)
+Dpr.SubContents.TimeLineBinder::Bind()	hard:lambda	ours	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.UI.BackUpReport::OnUpdate(Single)	entry_skip	ours	base. in our lines
+Dpr.UI.BoxStatusPanel::SetUp(StatusType,PokemonParam)	call_site	ours	hunk 0: not whole statements of one block
+Dpr.UI.Capsule2DViewController::Initialize()	call_site	udpr	hunk 0: our declarations before the changed statement would run after the wrapped call's arguments, which make calls
+Dpr.UI.Capsule3DViewController::Initialize(RawImage)	call_site	udpr	hunk 0: the change is not inside one call (a condition / operator change) | store: ours does not end with an assignment
+Dpr.UI.CardModelViewController::CreateRenderTexture(RawImage)	call_site	udpr	hunk 0: the change is not inside one call (a condition / operator change) | store: ours does not end with an assignment
+Dpr.UI.GiftWindow::StartReceiveInternet()	hard:iterator	ours	yield / goto / await in our lines
+Dpr.UI.GiftWindow::ConnectInternet(Boolean)	hard:iterator	ours	hunk 0: inside a lambda of an iterator / struct method
+Dpr.UI.GiftWindow::ConvertGiftDatas(Byte[])	call_site	ours	uses original locals: offset (assigned after its declaration),buffer (not initialised straight from a call: ArrayCreationExpression),info (assigned after its declaration)
+Dpr.UI.GiftWindow::StartProgress(Int32)	hard:iterator	udpr	yield / goto / await in our lines
+Dpr.UI.MultiModelView::CreateRenderTexture()	call_site	both	hunk 0: the change is not inside one call (a condition / operator change) | store: ours does not end with an assignment
+Dpr.UI.PokemonPartyItem::SetState()	call_site_cond	ours	hunk 0: our expression uses the caller's local / parameter stateBits outside the wrapped call
+Dpr.UI.PokemonStatusMarkSetting::OnUpdate(Single,UIInputController)	call_site_cond	udpr	hunk 0: the changed original line is not one statement
+Dpr.UI.PokemonWindow::OnUpdate(Single)	call_site_cond	ours	hunk 0: an if header replaced by something else
+Dpr.UI.PokemonWindow::OpenContextMenu(PokemonPartyItem,Int32)	hard:lambda	ours	hunk 0: our expression uses the caller's local / parameter pokemonParam outside the wrapped call
+Dpr.UI.PoketchWindow::ChangePoketchSize(Boolean,UnityAction)	hard:lambda	udpr	hunk 0: the changed original line is not one statement
+Dpr.UI.SettingMenuItem::get_valueCount	entry_skip	both	accessor (phase 3)
+Dpr.UI.SoftwareKeyboard::WakerOpen(Object)	call_site	ours	uses original locals: param (not initialised straight from a call: IdentifierName)
+Dpr.UI.SoftwareKeyboard::OpenInternal()	hard:lambda	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Dpr.UI.Townmap::ToCellPos(Vector3)	call_site	udpr	hunk 0: our declarations before the changed statement would run after the wrapped call's arguments, which make calls
+Dpr.UI.UIBag::ShowItemContextMenu(ItemInfo)	hard:lambda	both	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.UI.UIBag::OnPokemonPartyClickedToUseItem(PokemonPartyItem,Int32)	call_site	ours	uses original locals: pokeParam (not initialised straight from a call: SimpleMemberAccessExpression)
+Dpr.UI.UIBag::UseApplicationItem(PokemonParam,ItemInfo)	hard:lambda	ours	hunk 0: the changed original line is not one statement
+Dpr.UI.UIBag::EndUseItemAction(PokemonParam,ItemInfo,Int32,Boolean)	call_site	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.UI.UIBag::OnPokemonPartyClickedToEquipItem(PokemonPartyItem,Int32)	call_site	ours	uses original locals: onCloseWindow (assigned after its declaration)
+Dpr.UI.UILevelUp::OnUpdate(Single)	call_site_cond	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.UI.UIMsgWindowController::OnUpdate(Single)	replace	ours	hunk 0: insertion with no call to anchor on (next: IfStatement, previous: IfStatement)
+Dpr.UI.UIPagingListView::Setup(Int32,Int32,Int32)	replace	udpr	hunk 1: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.UI.UIRegisterItemShortcut::OnUpdate(Single)	call_site	ours	hunk 0: insertion with no call to anchor on (next: LocalDeclarationStatement, previous: IfStatement)
+Dpr.UI.UIScrollView::MoveSelect(Int32)	call_site_cond	both	hunk 0: the changed original line is not one statement
+Dpr.UI.UIShopUg::SelectItem()	replace	udpr	hunk 0: the changed original line is not one statement
+Dpr.UI.UITweener::StartRemoveNewIcon(Action)	hard:iterator	udpr	hunk 0: inside a nested lambda / local function
+Dpr.UI.UIWazaManage::SetupPokemonInfo()	call_site	ours	hunk 0: the wrapped call does not bind (AddRange)
+Dpr.UI.UIZukanRegister::OpOpen(UIWindowID)	hard:iterator	ours	hunk 1: condition: ours does not extend the original && / || chain at its end
+Dpr.UI.UIZukanRegister::ShowSelectPokemonProcContextMenu()	hard:lambda	ours	hunk 0: inside a nested lambda / local function
+Dpr.UI.XMenuTop::OpClose(UnityAction`1,Boolean,UIWindowID)	hard:iterator	ours	break / continue of the original's loop in our lines
+Dpr.UI.XMenuTop::OpenItem(ItemType)	hard:lambda	ours	hunk 0: not whole statements of one block
+Dpr.UI.ZukanCompareWindow::UpdateLoadModelRequest(Single)	replace	udpr	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Dpr.UI.ZukanDescriptionPanel::SetModelView(PokemonParam,Boolean)	hard:iterator	udpr	hunk 0: inside a nested lambda / local function
+Dpr.UI.ZukanHabitatTownmap::Setup(PokemonParam,TimeZoneType,UnityAction`2)	call_site	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.UI.ZukanInfo::SetupUITexts(UIText,UIText,UIText,UIText,UIText,UIText)	call_site_cond	ours	hunk 0: the change is not inside one call (a condition / operator change)
+Dpr.UnderGround.UgFieldManager::Update()	hard:lambda	ours	hunk 0: insertion with no call to anchor on (next: ForStatement, previous: none)
+Dpr.UnderGround.UgPokeLottery::DoLottery(Int32)	hard:lambda	ours	uses original locals: rareTryCount (assigned after its declaration)
+EnvironmentSettings::Clone()	call_site	ours	hunk 0: the change is not inside one call (a condition / operator change)
+EvolveDemoTools::DoEvolve(Param,Action`1,PokemonParam,ItemNo,Action,Boolean)	hard:lambda	ours	uses original locals: useCancel (assigned after its declaration)
+FieldCharacterEntity::OnLateUpdate(Single)	call_site	ours	uses original locals: variation (not initialised straight from a call: ElementAccessExpression)
+FieldEventTrainEntity::OnUpdate(Single)	call_site	udpr	hunk 0: the change is not inside one call (a condition / operator change)
+FieldManager::.ctor()	hard:lambda	udpr	hunk 0: an if header replaced by something else
+FieldManager::update(Single)	hard:lambda	ours	hunk 0: the changed original line is not one statement
+FieldManager::ControlPoketch()	call_site_cond	ours	hunk 0: the changed original line is not one statement
+FieldManager::UseShotCut(Single)	call_site_cond	ours	hunk 1: the changed original line is not one statement
+FieldPlayerEntity::OnLateUpdate(Single)	hard:lambda	ours	hunk 0: inside a nested lambda / local function
+FieldPlayerEntity::UpdateInputOperation(Single)	call_site_cond	ours	hunk 0: the change is not inside one call (a condition / operator change)
+FieldPlayerEntity::UpdateIceFloor(Single)	replace	udpr	hunk 0: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+FieldPlayerEntity::CheckSwim()	call_site_cond	ours	hunk 0: condition: ours drops an original condition that makes calls
+FieldPoketch::.cctor()	hard:cctor	ours	hunk 0: not whole statements of one block
+INL1.PacketReader::ReadObjectOut(Object&)	call_site	ours	hunk 0: deletes an original statement
+INL1.PacketWriter::WriteObject(Object)	call_site	ours	hunk 0: deletes an original statement
+NexAssets.Common::Update()	call_site_cond	ours	hunk 0: deletes an original statement
+OpeningController::Start()	hard:iterator	ours	yield / goto / await in our lines
+Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byLevelUp(CoreParam,PokeParty,EvolveSituation,UInt32&)	call_site	ours	break / continue of the original's loop in our lines
+Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byItem(CoreParam,EvolveSituation,UInt32,UInt32&)	call_site	ours	break / continue of the original's loop in our lines
+Pml.PokePara.EvolveManager::GetEvolvedMonsNo_byTrade(CoreParam,CoreParam,UInt32&)	call_site	ours	break / continue of the original's loop in our lines
+Pml.PokePara.EvolveManager::IsSatisfyEvolveConditionLevelUp(CoreParam,PokeParty,EvolveSituation,SheetEvolve,Int32)	call_site	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Pml.PokePara.EvolveManager::IsSatisfyEvolveConditionTrade(CoreParam,CoreParam,SheetEvolve,Int32)	replace	ours	hunk 0: return mid-method with no call in the next statement to anchor on
+Pml.WazaData.WazaDataSystem::GetWeather(WazaNo)	replace	ours	hunk 0: not whole statements of one block
+PofinGameCalc::CalcRot(Single,Single,Single)	call_site_cond	udpr	hunk 0: an if header replaced by something else
+PofinGameCalc::CheckNeedChangeRotateDirection(Single)	call_site_cond	udpr	hunk 0: condition: the original condition mixes && / || / ?:
+ProceduralPlane::CreatePlaneMesh(String,Int32,Int32,Single,Single)	replace	udpr	uses original locals: i (assigned after its declaration)
+TairyouHasseiPokeManager::ObjectUpdate(Int32,Single)	replace	udpr	hunk 1: condition: nothing unconditional to anchor on in the then-part (or on the other side)
+Telescope::GetCurrentMons(MonsNo&,UInt16&)	call_site	ours	hunk 0: insertion with no call to anchor on (next: ExpressionStatement, previous: ExpressionStatement)
+TrainerSystem::createPokemon(PokeParamForCreate&,SheetTrainerData,SheetTrainerType,PokeParty)	call_site	ours	shared local pd declared with var
+TvWork::MakeTairyouhasseiTopic()	call_site	ours	assigns original locals: monsNo
+UgMainProc::CreatePoke(PokemonParam,Vector3)	hard:lambda	ours	hunk 1: the changed original line is not one statement
+ZukanWork::CheckLangFlags()	replace	ours	hunk 0: not whole statements of one block
+ZukanWork::GetFormFlags(UInt32,Sex,Boolean)	call_site	ours	hunk 0: new lines are not whole statements

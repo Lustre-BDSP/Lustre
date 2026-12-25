@@ -1,0 +1,2 @@
+type	Dpr.Sequence.SequenceSystem	-	Dpr.Sequence.patch_SequenceSystem
+before_call	Dpr.Sequence.SequenceSystem::.ctor()	set_MaxFrame#1/2	Dpr.Sequence.patch_SequenceSystem::ctor__h0_200

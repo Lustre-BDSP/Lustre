@@ -1,0 +1,2 @@
+type	nn.friends.Friends	-	nn.friends.patch_Friends
+replace	nn.friends.Friends::TryPopFriendInvitationNotificationInfo(Uid&,Int64&,Byte[],Int64)	-	nn.friends.patch_Friends::TryPopFriendInvitationNotificationInfo__replace_1023

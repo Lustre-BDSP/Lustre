@@ -1,0 +1,1 @@
+wrap_call	FieldPlayerEntity::CheckSwim()	GetSysFlag#0/1	patch_FieldPlayerEntity_m077::CheckSwim__m077

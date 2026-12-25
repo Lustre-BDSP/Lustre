@@ -1,0 +1,2 @@
+type	nn.err.ErrorCode	-	nn.err.patch_ErrorCode
+replace	nn.err.ErrorCode::GetInvalidErrorCode()	-	nn.err.patch_ErrorCode::GetInvalidErrorCode__replace_977

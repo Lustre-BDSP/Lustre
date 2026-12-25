@@ -1,0 +1,2 @@
+type	nn.fs.SaveData	-	nn.fs.patch_SaveData
+replace	nn.fs.SaveData::Ensure(Uid)	-	nn.fs.patch_SaveData::Ensure__replace_1085

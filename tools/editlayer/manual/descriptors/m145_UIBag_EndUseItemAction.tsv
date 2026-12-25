@@ -1,0 +1,1 @@
+wrap_call	Dpr.UI.UIBag::EndUseItemAction(PokemonParam,ItemInfo,Int32,Boolean)	SubItem#0/1	Dpr.UI.patch_UIBag_m145::Sub__m145

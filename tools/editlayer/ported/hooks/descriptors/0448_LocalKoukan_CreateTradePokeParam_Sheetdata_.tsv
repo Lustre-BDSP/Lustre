@@ -1,0 +1,2 @@
+type	LocalKoukan	-	patch_LocalKoukan
+entry_skip	LocalKoukan::CreateTradePokeParam(Sheetdata)	-	patch_LocalKoukan::CreateTradePokeParam__h0_448

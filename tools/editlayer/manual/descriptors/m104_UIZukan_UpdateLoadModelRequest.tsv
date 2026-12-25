@@ -1,0 +1,5 @@
+# replaces ported 0318_UIZukan_UpdateLoadModelRequest_Single_
+condition	Dpr.UI.UIZukan::UpdateLoadModelRequest(Single)	=loadModelCount#1/2	Dpr.UI.patch_UIZukan_m104::Cond__m104
+store_value	Dpr.UI.UIZukan::UpdateLoadModelRequest(Single)	=loadModelCount#0/2	Dpr.UI.patch_UIZukan_m104::Count__m104
+condition	Dpr.UI.UIZukan::OnUpdate(Single)	=loadModelCount#1/2	Dpr.UI.patch_UIZukan_m104::Cond__m104
+store_value	Dpr.UI.UIZukan::OnUpdate(Single)	=loadModelCount#0/2	Dpr.UI.patch_UIZukan_m104::Count__m104

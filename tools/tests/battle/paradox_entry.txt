@@ -1,0 +1,38 @@
+# save: after_05_starter.bin
+# Protosynthesis announces itself for a Pokemon that comes into sunlight, not only when the sun comes to it.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 151 100
+partyswap 1 2
+givepoke 984 80 0
+partyswap 2 3
+setmoves 1 241 812
+setmoves 2 150
+setability 2 281
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega turn 241
+mega turn 812 pick=1
+ff 1
+wait 18
+press Down
+wait 1
+repeat 4 A 1
+ff 4
+mega ready
+assert mega front 0 984
+assert probe gen9ab_paradox_on 1 1
+assert mega nolines 0
+quit

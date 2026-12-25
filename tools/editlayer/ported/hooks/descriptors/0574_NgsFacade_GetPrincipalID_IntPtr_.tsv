@@ -1,0 +1,2 @@
+type	NexPlugin.NgsFacade	-	NexPlugin.patch_NgsFacade
+replace	NexPlugin.NgsFacade::GetPrincipalID(IntPtr)	-	NexPlugin.patch_NgsFacade::GetPrincipalID__replace_574

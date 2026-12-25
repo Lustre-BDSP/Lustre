@@ -1,0 +1,37 @@
+# save: after_05_starter.bin
+# Spectrier's Grim Neigh: a knockout raises Special Attack.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 897 100 0
+partyswap 1 2
+givepoke 202 100
+partyswap 2 3
+setmoves 1 247 150
+setmoves 2 150
+trainerbattle GINGAM_01 GINGAM_02
+enemypoke 202 40
+enemymoves 150
+enemypoke 202 40 party=3
+enemymoves 150 party=3
+waitbattle 60
+mega ready
+assert mega ability 0 897 265
+mega set 1 202 hp 1
+mega set 3 202 hp 1
+mega turn 247 150 pick=1
+waittext fainted timeout=60
+waittext rose timeout=60
+wait 4
+repeat 2 A 2
+mega ready
+assert mega rank 0 897 3 1
+assert mega nolines 0
+quit

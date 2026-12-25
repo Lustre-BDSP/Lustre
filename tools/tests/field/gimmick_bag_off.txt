@@ -1,0 +1,25 @@
+# save: after_gimmick_bag.bin
+# The same save without the National Dex (data without it): the Bag as the game has it, nothing without a name in it, and a save made there.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 2
+assert probe gimmick_bag 0 0
+assert item 661 0
+assert item 776 0
+assert item 933 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot gb3_0medicine
+press Left
+wait 1
+shot gb3_1key
+repeat 7 B 1
+waitidle 30
+save
+quit

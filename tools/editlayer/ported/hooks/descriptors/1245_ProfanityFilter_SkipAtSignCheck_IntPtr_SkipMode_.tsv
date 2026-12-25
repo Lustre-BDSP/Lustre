@@ -1,0 +1,2 @@
+type	nn.ngc.ProfanityFilter	-	nn.ngc.patch_ProfanityFilter
+replace	nn.ngc.ProfanityFilter::SkipAtSignCheck(IntPtr,SkipMode)	-	nn.ngc.patch_ProfanityFilter::SkipAtSignCheck__replace_1245

@@ -1,0 +1,41 @@
+# save: after_05_starter.bin
+# Saved, then fused, then the game ends without a save (fusion_quit_back loads what is on the disk).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 646 70 0
+givepoke 643 62 0 m shiny
+giveitem 628 1
+fusion keep quit 3
+save 60
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text DNA Splicers
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 1
+wait 0.6
+press A
+wait 1.5
+pointat party 0
+wait 0.4
+pointat party 2
+wait 0.6
+press A
+wait 1.5
+wait 5
+assert party 2
+assert fusion 0 stored
+quit

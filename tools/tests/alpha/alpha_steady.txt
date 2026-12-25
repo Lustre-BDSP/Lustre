@@ -1,0 +1,75 @@
+# save: after_05_starter.bin
+# Wild Alphas stay at one size through their animations: the game's own with added ones (448, 445), imported ones (936, 879).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption mega 1
+gameoption roaming 1
+gameoption roaming.count 0
+givepoke 149 100 0
+partyswap 1 last
+setmoves 1 63 150
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha spawn 448 0 near=6 still
+wait 5
+alpha touch
+waitbattle 60
+mega ready
+bodies
+alpha steady 12
+shot als_448
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+tp 566 598
+wait 1
+alpha spawn 445 0 near=6 still
+wait 5
+alpha touch
+waitbattle 60
+mega ready
+bodies
+alpha steady 12
+shot als_445
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+tp 566 598
+wait 1
+alpha spawn 936 0 near=6 still
+wait 5
+alpha touch
+waitbattle 60
+mega ready
+bodies
+alpha steady 12
+shot als_936
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+tp 566 598
+wait 1
+alpha spawn 879 0 near=6 still
+wait 5
+alpha touch
+waitbattle 60
+mega ready
+bodies
+alpha steady 12
+shot als_879
+mega turn 63 pick=1
+advance 90
+waitfield 120
+waitidle 120
+quit

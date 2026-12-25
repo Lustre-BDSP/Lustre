@@ -1,0 +1,2 @@
+type	BattleMatchingManager	-	patch_BattleMatchingManager
+after_call	BattleMatchingManager::ChangeState(MatchingState)	EmitLog#0/1$BattleMatchingWork/2~dom=Format:String/2	patch_BattleMatchingManager::ChangeState__h0_18

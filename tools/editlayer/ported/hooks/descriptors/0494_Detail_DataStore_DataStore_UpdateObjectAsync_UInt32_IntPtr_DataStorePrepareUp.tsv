@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_UpdateObjectAsync(UInt32,IntPtr,DataStorePrepareUpdateParamInt&,IntPtr,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_UpdateObjectAsync__replace_494

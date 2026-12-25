@@ -1,0 +1,2 @@
+type	NexPlugin.DataStore	-	NexPlugin.patch_DataStore
+replace	NexPlugin.DataStore::SetHttpThreadPriority(UInt32)	-	NexPlugin.patch_DataStore::SetHttpThreadPriority__replace_465

@@ -1,0 +1,45 @@
+# save: vanilla_turtwig_outside.bin
+# The unmodded game (run with GAME= and this save): its own size table (small Pokemon enlarged, large ones shrunk), rules, battle, follower.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert inuse alpha 0
+gameoption roaming 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+alpha sample 100 none
+gameoption alpha 1
+alpha sample 300 all
+alpha spawn 399 0 near=3 still plain
+wait 2
+alpha spawn 399 0 near=3 still
+wait 4
+alpha list
+assert alpha eyes 1
+shot al_van_399
+gameoption roaming 0
+wait 1
+gameoption roaming 1
+alpha spawn 143 0 near=3 still plain
+wait 2
+alpha spawn 143 0 near=3 still
+wait 4
+alpha list
+shot al_van_143
+alpha touch
+waitbattle 60
+mega ready
+wait 1
+shot al_van_battle_0
+wait 4
+shot al_van_battle_1
+alpha front
+wait 0.5
+shot al_van_front
+alpha front off
+quit

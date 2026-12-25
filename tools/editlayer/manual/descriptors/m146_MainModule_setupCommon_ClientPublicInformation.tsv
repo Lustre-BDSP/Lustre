@@ -1,0 +1,1 @@
+wrap_call	Dpr.Battle.Logic.MainModule::setupCommon_ClientPublicInformation(ClientPublicInformation,Byte,MiseaiData&)	PublishPokemon#0/1	Dpr.Battle.Logic.patch_MainModule_m146::Publish__m146

@@ -1,0 +1,32 @@
+# save: after_05_starter.bin
+# Requires a Legends Arceus import made by output 40 or later.
+# Decidueye's own script kicks first, then shoots: two authored hits and one gauge update.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.svlook 1
+givepoke 724 80 1
+partyswap 1 2
+setmoves 1 843
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+ff 1
+wait 2
+press A
+wait 16
+mega state
+assert probe sv_move 1 1
+assert probe sv_move_complete 1 1
+assert mega hurt 1 815 yes
+assert probe move_gauge_apply 1 1
+assert probe move_gauge_shown 1 1
+assert probe move_defender_reaction 2 2
+assert probe hisui_look 1 1
+quit

@@ -1,0 +1,3 @@
+type	Dpr.Battle.View.Systems.BattleStatusEffectObserverSystem	-	Dpr.Battle.View.Systems.patch_BattleStatusEffectObserverSystem
+store_value	Dpr.Battle.View.Systems.BattleStatusEffectObserverSystem::OnUpdate(Single)	=_cnt#2/8	Dpr.Battle.View.Systems.patch_BattleStatusEffectObserverSystem::OnUpdate__h0_72
+store_value	Dpr.Battle.View.Systems.BattleStatusEffectObserverSystem::OnUpdate(Single)	=_cnt#6/8	Dpr.Battle.View.Systems.patch_BattleStatusEffectObserverSystem::OnUpdate__h1_72

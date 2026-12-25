@@ -1,0 +1,14 @@
+# save: after_fusion_quit_back.bin
+# After fusion_quit_back: still fused, the partner in the record.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 2
+assert partyform 2 1
+assert fusion 0 stored
+fusion stored quit 0
+assert item 629 1
+assert item 628 0
+quit

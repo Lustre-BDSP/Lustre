@@ -1,0 +1,2 @@
+# replaces ported 0338_UgFatherHealing_ShowPcContextMenu__
+wrap_call	Dpr.UnderGround.UgFather.UgFatherHealing::ShowPcContextMenu()	.ctor:Vector2#0/2	Dpr.UnderGround.UgFather.patch_UgFatherHealing_m131::Position__m131

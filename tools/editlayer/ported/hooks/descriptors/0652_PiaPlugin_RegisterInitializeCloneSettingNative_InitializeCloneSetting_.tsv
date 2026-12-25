@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::RegisterInitializeCloneSettingNative(InitializeCloneSetting)	-	patch_PiaPlugin::RegisterInitializeCloneSettingNative__replace_652

@@ -1,0 +1,2 @@
+type	Dpr.UI.ShopExchange	-	Dpr.UI.patch_ShopExchange
+check_divs	Dpr.UI.ShopExchange::OnUpdate(Single)	all	Dpr.UI.patch_ShopExchange::-

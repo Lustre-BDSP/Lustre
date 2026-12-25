@@ -1,0 +1,2 @@
+type	PiaPluginSession	-	patch_PiaPluginSession
+replace	PiaPluginSession::GetBrowsedSessionPropertyListSizeNative()	-	patch_PiaPluginSession::GetBrowsedSessionPropertyListSizeNative__replace_747

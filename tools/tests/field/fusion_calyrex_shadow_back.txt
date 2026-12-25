@@ -1,0 +1,65 @@
+# save: after_fusion_calyrex_shadow.bin
+# Loads the save of fusion_calyrex_shadow: the fused Pokemon in a battle, then separated; the partner has every byte it had.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert party 2
+assert partyform 2 2
+assert fusion 3 stored
+fusion stored calyrex_shadow 3
+wait 2
+partyswap 1 2
+wildbattle 129 5
+waitbattle 60
+wait 2
+shot ush_9battle
+press A
+wait 2
+press A
+wait 2
+shot ush_9move
+advance 120
+waitfield 120
+waitidle 60
+partyswap 1 2
+assert partyform 2 2
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2
+press Left
+wait 1
+pointat text Reins of Unity
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 0.7
+shot ush_10scene
+wait 4
+shot ush_11transformed
+assert party 3
+assert partyform 2 0
+fusion same calyrex_shadow 3
+assert fusion 3 empty
+assert item 1590 1
+assert item 1591 0
+press A
+wait 1.5
+shot ush_12after
+press A
+wait 1
+assert partymove 2 825 no
+repeat 6 B 1
+waitidle 30
+wait 2
+shot ush_13field
+save 60
+quit

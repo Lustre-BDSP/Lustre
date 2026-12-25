@@ -1,0 +1,176 @@
+# Lustre
+# Unity-generated
+/Library/
+/Temp/
+/Obj/
+/Build/
+/Builds/
+/Logs/
+/UserSettings/
+/MemoryCaptures/
+/Recordings/
+*.csproj
+*.sln
+*.suo
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.unityproj
+*.tmp
+.vs/
+.vscode/
+.idea/
+*.pdb.meta
+*.mdb.meta
+sysinfo.txt
+crashlytics-build.properties
+# Unity 7's analyzer props, written beside each assembly definition
+*.gen.props
+# the Package Manager's encoded per-machine policy, which Unity 7 writes on every open
+/ProjectSettings/PackageManager.policy
+
+# The game's assets are exported from the user's own dump (setup.cmd) and never committed.
+# Committed under Assets/: Scripts, Editor, Plugins (DOTween vendor), the Wwise .meta files + Wwise settings assets (see
+# below), link.xml, StreamingAssets/AK (Wwise marker) and the folder metas of these.
+/Assets/*
+!/Assets/Scripts/
+!/Assets/Scripts.meta
+!/Assets/Editor/
+!/Assets/Editor.meta
+# the Universal Render Pipeline asset + renderer (BdspUrp.Use) - ours, committed
+!/Assets/RenderPipeline/
+!/Assets/RenderPipeline.meta
+!/Assets/UniversalRenderPipelineGlobalSettings.asset
+!/Assets/UniversalRenderPipelineGlobalSettings.asset.meta
+# the packages' default assets the tracked settings above and ProjectSettings/NetCodeClientAndServerSettings.asset name (left
+# untracked, the Editor makes new ones with new GUIDs and rewrites both settings files)
+!/Assets/DefaultVolumeProfile.asset
+!/Assets/DefaultVolumeProfile.asset.meta
+!/Assets/NetcodeConfig.asset
+!/Assets/NetcodeConfig.asset.meta
+!/Assets/Plugins/
+!/Assets/Plugins.meta
+!/Assets/Wwise/
+!/Assets/Wwise.meta
+!/Assets/WwiseSettings.xml
+!/Assets/WwiseSettings.xml.meta
+!/Assets/link.xml
+!/Assets/link.xml.meta
+!/Assets/StreamingAssets/
+!/Assets/StreamingAssets.meta
+# this project's own (original) assets - see Assets/_Ours/README.md
+!/Assets/_Ours/
+!/Assets/_Ours.meta
+/Assets/StreamingAssets/*
+!/Assets/StreamingAssets/AK/
+!/Assets/StreamingAssets/AK.meta
+# StreamingAssets/Lustre: only the code generator's game profiles (PcGenerate) and the colour fits are committed; each profile's validated splice
+# list <id>/keys.txt is a method list derived from the game - never committed, the setup stage generator copies it in
+!/Assets/StreamingAssets/Lustre/
+!/Assets/StreamingAssets/Lustre.meta
+/Assets/StreamingAssets/Lustre/*
+!/Assets/StreamingAssets/Lustre/generator/
+!/Assets/StreamingAssets/Lustre/generator.meta
+# the HOME colour fits: Lustre's own fitted numbers (TrinityColorFits)
+!/Assets/StreamingAssets/Lustre/colours/
+!/Assets/StreamingAssets/Lustre/colours.meta
+/Assets/StreamingAssets/Lustre/generator/*/keys.txt
+/Assets/StreamingAssets/Lustre/generator/*/keys.txt.meta
+
+# Wwise Unity Integration 2019.2.5.1831 is NOT shipped: each player installs it through the Audiokinetic
+# Launcher and the setup copies its files in (+ AkInitializer.LateUpdate / AkGameObj.SetPosition made public, as in the
+# shipped game). Kept here: our .meta files (the GUIDs the game's assets reference), the project's Wwise settings assets and
+# the Launcher's version record.
+/Assets/Wwise.meta
+/Assets/Wwise/**
+!/Assets/Wwise/**/
+!/Assets/Wwise/**/*.meta
+!/Assets/Wwise/ScriptableObjects/*.asset
+!/Assets/Wwise/LauncherInfo.json
+/Assets/Wwise/Editor/ProjectData/AkWwiseProjectData.asset*
+
+# Automated setup: intermediate files and tools (setup/setup.py --work defaults here)
+/SetupWork/
+__pycache__/
+
+# Lustre: game source of old setups (setup now refuses a project holding it), the phone-only base stage's shaders
+# (setup/data/lustre_base.json) and the setup's private tables - never committed here
+/Assets/Scripts/Game/
+/Assets/Scripts/Game.meta
+/Assets/Scripts/nn/
+/Assets/Scripts/nn.meta
+/Assets/Scripts/AssetAssistant/
+/Assets/Scripts/AssetAssistant.meta
+/Assets/Scripts/DOTweenPro/
+/Assets/Scripts/DOTweenPro.meta
+/Assets/Scripts/_Skeleton/
+/Assets/Scripts/_Skeleton.meta
+/Assets/Scripts/DebugLog/
+/Assets/Scripts/DebugLog.meta
+/setup/data/shaders/
+/setup/data/guid_table.tsv.gz
+/setup/data/atlas_guids.tsv
+/setup/data/script_refs.tsv
+/setup/data/audit_baseline.txt
+/Assets/Editor/EditorAssetAssistant/bundle_map.tsv
+/Assets/Editor/EditorAssetAssistant/bundle_map.tsv.meta
+/docs/screenshots/
+# the Wwise integration's .meta files are written by the setup's wwise stage; this project's own (the Linux integration's) are tracked
+/Assets/Wwise.meta
+/Assets/Wwise/**
+!/Assets/Wwise/**/
+!/Assets/Wwise/Deployment/API/Generated/Linux.meta
+!/Assets/Wwise/Deployment/API/Generated/Linux/*.meta
+!/Assets/Wwise/Deployment/API/Handwritten/Linux.meta
+!/Assets/Wwise/Deployment/API/Handwritten/Linux/*.meta
+!/Assets/Wwise/Deployment/Plugins/Linux.meta
+!/Assets/Wwise/Deployment/Plugins/Linux/**/*.meta
+!/Assets/Wwise/Deployment/Plugins/Linux/*.meta
+# Lustre's own files in the Wwise folder (the AkWwise split: Wwise's runtime code as its own assembly) - not part of
+# Audiokinetic's integration, so a fresh checkout's setup (stage wwise) cannot get them from the Launcher
+!/Assets/Wwise/Deployment/AkWwise.asmdef
+!/Assets/Wwise/Deployment/AkWwise.asmdef.meta
+!/Assets/Wwise/Deployment/AssemblyInfo.cs
+!/Assets/Wwise/Deployment/AssemblyInfo.cs.meta
+
+# the converter's own .NET projects are tracked (the *.csproj rule above is for Unity-generated ones)
+!/converter/dotnet/**/*.csproj
+
+# DOTween Pro (Asset Store, Demigiant): each builder's own purchase, compiled into built players only - never in the repository
+/Assets/Plugins/Demigiant/
+/Assets/Plugins/Demigiant.meta
+# The code generator (setup stage generator): our Cpp2IL fork's assemblies, built from source at the commit
+# setup/data/generator.json pins - never committed
+/Assets/Plugins/Cpp2IL/
+/Assets/Plugins/Cpp2IL.meta
+/_dotween_aside/
+/Assets/DOTweenProSources/
+/Assets/DOTweenProSources.meta
+
+# Written by the Unity 7 editor on every open (IDE / SDK project files: NuGet source = the local editor's path)
+/NuGet.config
+/global.json
+/*.slnx
+
+# the edit layer tools' build folders (setup stage editlayer builds into SetupWork)
+/tools/editlayer/*/obj/
+/tools/editlayer/*/bin/
+
+# The in-player shader converter, installed by setup/stages/shader_convert.py from setup/runtime_shader_sources.
+/Assets/Plugins/LustreShaderConvert/
+/Assets/Plugins/LustreShaderConvert.meta
+
+# Setup output in tracked folders, so a finished setup leaves `git status` clean (a later `git pull` must not meet changed or
+# unknown files). The generated-DLL Editor's assembly definitions (setup stage editor_mode, setup/data/generated_editor_profile.json):
+/Assets/Scripts/Lustre.RestoredSources.asmdef
+/Assets/Scripts/Lustre.RestoredSources.asmdef.meta
+/Assets/Editor/Lustre.Game.Editor.asmdef
+/Assets/Editor/Lustre.Game.Editor.asmdef.meta
+# the Editor compatibility helper the dotween_pro stage installs (setup/lib/editor_compat.py)
+/Assets/Plugins/LustreEditorCompatibility/
+/Assets/Plugins/LustreEditorCompatibility.meta
+
+# Notes for coding tools: everyone's own
+/AGENTS.md
+/CLAUDE.md

@@ -1,0 +1,2 @@
+type	NexPlugin.Utility	-	NexPlugin.patch_Utility
+replace	NexPlugin.Utility::IsValidNexUniqueId(UInt64)	-	NexPlugin.patch_Utility::IsValidNexUniqueId__replace_582

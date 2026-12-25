@@ -1,0 +1,2 @@
+type	NexPlugin.Detail.DataStore	-	NexPlugin.patch_Detail_DataStore
+replace	NexPlugin.Detail.DataStore::DataStore_ResetRatingAllSlotAsync(UInt32,IntPtr,UInt64,Int32)	-	NexPlugin.patch_Detail_DataStore::DataStore_ResetRatingAllSlotAsync__replace_510

@@ -1,0 +1,2 @@
+type	INL1.IlcaNetNative	-	INL1.patch_IlcaNetNative
+replace	INL1.IlcaNetNative::ShowApplicationError(UInt32,String,String,String)	-	INL1.patch_IlcaNetNative::ShowApplicationError__replace_385

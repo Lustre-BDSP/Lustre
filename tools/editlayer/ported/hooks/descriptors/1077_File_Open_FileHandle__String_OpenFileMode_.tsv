@@ -1,0 +1,2 @@
+type	nn.fs.File	-	nn.fs.patch_File
+replace	nn.fs.File::Open(FileHandle&,String,OpenFileMode)	-	nn.fs.patch_File::Open__replace_1077

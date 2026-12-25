@@ -1,0 +1,2 @@
+type	Dpr.MsgWindow.MsgTextContainer	-	Dpr.MsgWindow.patch_MsgTextContainer
+check_divs	Dpr.MsgWindow.MsgTextContainer::MovingPosition(Single)	all	Dpr.MsgWindow.patch_MsgTextContainer::-

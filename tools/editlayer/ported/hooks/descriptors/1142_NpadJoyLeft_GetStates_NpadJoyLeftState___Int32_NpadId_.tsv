@@ -1,0 +1,2 @@
+type	nn.hid.NpadJoyLeft	-	nn.hid.patch_NpadJoyLeft
+replace	nn.hid.NpadJoyLeft::GetStates(NpadJoyLeftState[],Int32,NpadId)	-	nn.hid.patch_NpadJoyLeft::GetStates__replace_1142

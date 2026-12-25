@@ -1,0 +1,2 @@
+type	PiaPluginSync	-	patch_PiaPluginSync
+replace	PiaPluginSync::GetDelayNative()	-	patch_PiaPluginSync::GetDelayNative__replace_775

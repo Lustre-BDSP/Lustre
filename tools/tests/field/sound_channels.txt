@@ -1,0 +1,10 @@
+# save: after_05_starter.bin
+# The game's sound comes out with two channels. Needs a sound server the run can reach: a private one without a device (never the desktop's own).
+waitscene Title 120
+wait 4
+assert soundout 2
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert soundout 2
+quit

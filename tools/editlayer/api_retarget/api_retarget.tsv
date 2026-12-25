@@ -1,0 +1,57 @@
+# api_retarget: engine members Unity 7 marks [Obsolete] that the GENERATED game code calls (route
+# patch) -> the current API, through a helper with the same stack shape (ApiRetarget.cs; the shadow settings: our PcShadowSettings).
+# redirect_call <method key | *> <callee: Type::Method | Type::Method(ParamTypeNames) | ldsfld:/stsfld:Type::field> <helper>
+# retype <method key> <old type> <new type> (Patch.cs / PatchRetype.cs)
+# Not here: Shader.WarmupAllShaders (AssetManager.SetupOperation: m023 drops the call - URP never ran it; PcPsoWarmup warms up with
+# GraphicsStateCollection); Camera.useOcclusionCulling (SceneBrowser: clean-room spec change); TMP legacy members, the camera
+# command buffers / image effects / camera messages (clean-room pilot 5).
+redirect_call	*	UnityEngine.Object::GetInstanceID()	Lustre.Compat.ApiRetarget::GetInstanceID
+redirect_call	*	UnityEngine.Networking.UnityWebRequest::get_isHttpError()	Lustre.Compat.ApiRetarget::IsHttpError
+redirect_call	*	UnityEngine.Networking.UnityWebRequest::get_isNetworkError()	Lustre.Compat.ApiRetarget::IsNetworkError
+redirect_call	*	UnityEngine.Networking.UnityWebRequest::Post(String,String)	Lustre.Compat.ApiRetarget::Post
+redirect_call	*	UnityEngine.ParticleSystemRenderer::BakeMesh(Mesh,Boolean)	Lustre.Compat.ApiRetarget::BakeMesh
+redirect_call	*	UnityEngine.ParticleSystemRenderer::BakeTrailsMesh(Mesh,Boolean)	Lustre.Compat.ApiRetarget::BakeTrailsMesh
+redirect_call	*	UnityEngine.Physics2D::RaycastNonAlloc(Vector2,Vector2,RaycastHit2D[])	Lustre.Compat.ApiRetarget::RaycastNonAlloc
+redirect_call	*	UnityEngine.Animations.AnimationMixerPlayable::Create(PlayableGraph,Int32,Boolean)	Lustre.Compat.ApiRetarget::CreateMixer
+redirect_call	*	ldsfld:UnityEngine.Camera::onPreCull	Lustre.Compat.ApiRetarget::get_onPreCull
+redirect_call	*	stsfld:UnityEngine.Camera::onPreCull	Lustre.Compat.ApiRetarget::set_onPreCull
+# Camera.CameraCallback (obsolete in Unity 7): GameManager.Initialize makes its handler as Action<Camera> instead (retype: newobj,
+# isinst and its locals; PatchRetype.cs, refused unless contained); ApiRetarget's onPreCull pair holds an Action<Camera>
+retype	GameManager::Initialize()	UnityEngine.Camera/CameraCallback	System.Action<UnityEngine.Camera>
+# (2026-12-19, Unity 7000.0.0b2 move) the game code's FindObjectOfType<T>() / FindObjectsOfType<T>() calls (obsolete since Unity 6):
+# the engine's order kept: ascending entity id (ApiRetarget.cs)
+redirect_call	*	UnityEngine.Object::FindObjectOfType()	Lustre.Compat.ApiRetarget::FindObjectOfType
+redirect_call	*	UnityEngine.Object::FindObjectsOfType()	Lustre.Compat.ApiRetarget::FindObjectsOfType
+redirect_call	*	UnityEngine.QualitySettings::get_shadowDistance()	PcPlatform.PcShadowSettings::get_shadowDistance
+redirect_call	*	UnityEngine.QualitySettings::set_shadowDistance(Single)	PcPlatform.PcShadowSettings::set_shadowDistance
+redirect_call	*	UnityEngine.QualitySettings::get_shadowResolution()	PcPlatform.PcShadowSettings::get_shadowResolution
+redirect_call	*	UnityEngine.QualitySettings::set_shadowResolution(ShadowResolution)	PcPlatform.PcShadowSettings::set_shadowResolution
+# engine members the generated code calls that Unity 7 no longer HAS (2026-12-04, e2e: the plan's "member" rows): FaceInfo.pointSize
+# became a float; TMP_Text.SetText(string, bool syncTextInputBox) was removed (the bool synced the long-gone input box only)
+redirect_call	*	UnityEngine.TextCore.FaceInfo::set_pointSize(Int32)	Lustre.Compat.ApiRetarget::FaceInfo_set_pointSize
+redirect_call	*	TMPro.TMP_Text::SetText(String,Boolean)	Lustre.Compat.ApiRetarget::TMP_SetText
+# (2026-12-04 r75: editlayer/refscan over the e2e player - every field / method reference the player lacks) a23's TMP moved the face info
+# to TMP_Asset and the material to m_Material (the shipped code read both fields directly); FaceInfo.pointSize's getter is a float now;
+# DOTween overloads that gained a parameter (the project's DOTween is newer than the shipped game's)
+redirect_call	*	ldfld:TMPro.TMP_FontAsset::m_FaceInfo	Lustre.Compat.ApiRetarget::TMP_FontAsset_get_m_FaceInfo
+redirect_call	*	stfld:TMPro.TMP_FontAsset::m_FaceInfo	Lustre.Compat.ApiRetarget::TMP_FontAsset_set_m_FaceInfo
+redirect_call	*	ldfld:TMPro.TMP_Asset::material	Lustre.Compat.ApiRetarget::TMP_Asset_get_material
+redirect_call	*	UnityEngine.TextCore.FaceInfo::get_pointSize()	Lustre.Compat.ApiRetarget::FaceInfo_get_pointSize
+redirect_call	*	DG.Tweening.TweenSettingsExtensions::From(TweenerCore`3<!!0, !!1, !!2>,!!1,Boolean)	Lustre.Compat.ApiRetarget::DOTween_From
+redirect_call	*	DG.Tweening.TweenSettingsExtensions::From(TweenerCore`3<UnityEngine.Color, UnityEngine.Color, DG.Tweening.Plugins.Options.ColorOptions>,Single,Boolean)	Lustre.Compat.ApiRetarget::DOTween_FromAlpha
+redirect_call	*	DG.Tweening.ShortcutExtensions::DOShakePosition(Transform,Single,Single,Int32,Single,Boolean,Boolean)	Lustre.Compat.ApiRetarget::DOTween_DOShakePosition
+# (2026-12-05 r170, INLINED_CALLEE_AUDIT HIGH) a23's SpriteAtlas.GetSprite does not read this project's atlases (PcAtlas.cs: the
+# packed-sprite list is gone from 6.7 on), so our uDPR port routes the game's lookups through PcPlatform.PcAtlas.GetSprite. IL2CPP inlined
+# its edited callers (SceneObjectManager.GetGraphicTextByFileName in NotesLane / ResultAnnouncement / ResultDataModel /
+# UIContestSkillInfo, UIManager.GetAtlasSprite, ...) so their copies call SpriteAtlas.GetSprite directly: every game call goes to
+# PcAtlas (it falls back to SpriteAtlas.GetSprite for an atlas without an index). PcAtlas is a patch type, not a game type: its own
+# fallback call is never redirected (graft redirect_call * touches the generated types and the members merged into them only)
+# (the edited methods whose only edit is that wrap - every inlined copy of them is covered; editlayer/inlined_callee_audit)
+# COVERS-INLINED: Dpr.Contest.SceneObjectManager::GetGraphicTextByFileName(String)
+# COVERS-INLINED: Dpr.UI.UIManager::GetAtlasSprite(SpriteAtlasID,String)
+redirect_call	*	UnityEngine.U2D.SpriteAtlas::GetSprite(String)	PcPlatform.PcAtlas::GetSprite
+# (r170) a23's UI package keeps GridLayoutGroup.m_Spacing protected; UIScrollView.Awake reads it by address (the shipped code inlined
+# the `spacing` getter): FieldAccessException, every grid scroll view (the contest entry list) - refscan's access-field row
+redirect_call	*	ldflda:UnityEngine.UI.GridLayoutGroup::m_Spacing	Lustre.Compat.ApiRetarget::GridLayoutGroup_m_Spacing
+# the player is called Lustre; the game's own name stays in the files it names after its product name (AssetAssistant/Dpr.bin)
+redirect_call	*	UnityEngine.Application::get_productName()	Lustre.Compat.ApiRetarget::GameProductName

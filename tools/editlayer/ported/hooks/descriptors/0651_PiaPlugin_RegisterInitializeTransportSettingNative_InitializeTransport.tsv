@@ -1,0 +1,2 @@
+type	PiaPlugin	-	patch_PiaPlugin
+replace	PiaPlugin::RegisterInitializeTransportSettingNative(InitializeTransportSetting)	-	patch_PiaPlugin::RegisterInitializeTransportSettingNative__replace_651

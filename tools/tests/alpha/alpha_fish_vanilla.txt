@@ -1,0 +1,36 @@
+# save: vanilla_turtwig_outside.bin
+# The same in the unmodded game (run with GAME=).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption alpha 1
+givepoke 149 100 0
+partyswap 1 2
+warp R218
+waitzone R218 60
+wait 4
+alpha next
+alpha fish 3 130
+wait 0.6
+shot al_fishv_130_a
+wait 0.8
+shot al_fishv_130_b
+wait 1
+shot al_fishv_130_c
+wait 1.2
+shot al_fishv_130_d
+waitbattle 60
+assert alpha enemy yes
+mega ready
+wait 1
+shot al_fishv_130_e
+alpha list
+assert alpha eyes 1
+alpha steady 20
+alpha front
+wait 0.5
+shot al_fishv_130_front
+alpha front off
+quit

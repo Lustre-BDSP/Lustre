@@ -1,0 +1,2 @@
+type	Dpr.EvScript.EvDataManager	-	Dpr.EvScript.patch_EvDataManager
+entry	Dpr.EvScript.EvDataManager::EvCmdItemNoToMonsNo()	-	Dpr.EvScript.patch_EvDataManager::EvCmdItemNoToMonsNo__h0_132

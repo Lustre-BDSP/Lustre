@@ -1,0 +1,42 @@
+# save: after_05_starter.bin
+# A Zygarde that became Complete can Mega Evolve and keeps its Mega form at a low HP.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+config MessageSpeed 2
+config BattleRule 1
+givepoke 718 80 2
+partyswap 1 2
+giveitem 696 1
+holditem 1 120
+setmoves 1 150 812
+trainerbattle GINGAM_01
+enemypoke 202 100
+enemymoves 150
+enemysolo
+waitbattle 60
+mega ready
+mega set 0 718 hp 50%
+mega turn 150
+assert mega form 0 718 4
+mega moves 60
+assert mega offered yes
+mega arm
+wait 1
+press A
+mega ready t=120
+assert mega form 0 718 5
+mega set 0 718 hp 20%
+mega turn 150
+assert mega form 0 718 5
+ff 1
+wait 1
+shot gimmick_mega
+ff 4
+assert mega nolines 0
+quit

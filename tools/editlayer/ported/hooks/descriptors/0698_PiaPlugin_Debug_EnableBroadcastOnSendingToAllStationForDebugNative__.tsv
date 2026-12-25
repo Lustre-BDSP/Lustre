@@ -1,0 +1,2 @@
+type	PiaPlugin.Debug	-	patch_PiaPlugin_Debug
+replace	PiaPlugin.Debug::EnableBroadcastOnSendingToAllStationForDebugNative()	-	patch_PiaPlugin_Debug::EnableBroadcastOnSendingToAllStationForDebugNative__replace_698
