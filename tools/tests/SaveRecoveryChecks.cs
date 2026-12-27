@@ -25,7 +25,7 @@ namespace PcPlatform
         public static IDisposable Writing() { Hold(); return new Once(); }
         sealed class Once : IDisposable { public void Dispose() => Release(); }
     }
-    static class PcSaveVersions { public static bool NewerBeside(string save) => File.Exists(save + ".newer"); }
+    static class PcSaveVersions { public static bool OtherGames(string gameId, byte[] save) => false; public static bool NewerBeside(string save) => File.Exists(save + ".newer"); }
     static class PcExitGuard { public static int Attempts; internal static void Tried() => Attempts++; }
 }
 

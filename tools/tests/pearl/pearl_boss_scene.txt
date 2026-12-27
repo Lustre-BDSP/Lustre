@@ -1,0 +1,24 @@
+# save: t_turtwig_outside_sp.bin
+# Shining Pearl: Spear Pillar (its own map, D05R0115): Cyrus calls Palkia, up to the fight with his two commanders.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 484 70
+givepoke 483 70
+setwork 84 1
+warp D05R0115
+waitzone D05R0115 90
+wait 3
+waitidle 60
+tp 31 32
+wait 1
+shotin 4 spc 40 3
+label pos_bd05r0114_gingaboss
+advance 240
+where
+shot spc_after
+logtext
+quit

@@ -3,6 +3,8 @@
 # to: so this puts the program into a folder "Lustre" beside the AppImage and starts it there. That folder is the same as the one from the
 # .tar.gz: saves, data and settings lie in it, and a newer AppImage replaces only program/.
 #   LUSTRE_FOLDER=<folder>   another place. Nothing goes anywhere else by itself: where it cannot write, it says so.
+# RecompLauncher unpacks an AppImage into a folder of its own, which can be written to, and starts this file there (docs/RECOMPLAUNCHER.md):
+# then the program starts from where it is, and saves, data and settings go to the folder the launcher names.
 here=$(dirname "$(readlink -f "$0")")
 from=$here/package
 version=$(cat "$here/version")
@@ -22,6 +24,10 @@ say() {
 stop() { say "$1"; exit 4; }
 
 folder=${LUSTRE_FOLDER:-}
+if [ -z "$folder" ] && [ -z "${APPIMAGE:-}" ] && [ -n "${RECOMPLAUNCHER_DATA:-}" ]; then
+  unset ARGV0 APPDIR
+  exec "$from/Lustre" "$@"
+fi
 if [ -z "$folder" ]; then
   [ -n "${APPIMAGE:-}" ] || stop "Start the AppImage itself, or name a folder with LUSTRE_FOLDER=<folder>."
   folder=$(dirname "$(readlink -f "$APPIMAGE")")/Lustre

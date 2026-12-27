@@ -2,6 +2,7 @@
 // - uDPRE 0.5.15 Nuzlocke (rules option; nothing without an active run): NzField.BeforeTrainerBattle once the rematch ids are
 //   known. It runs at the start of the wrapped SetupBattleTrainer call, which gets the same two ids; nothing before that call
 //   reads what the Nuzlocke run sets;
+// - ours: the strong trainers' Mega Stones, Z-Crystals and Terastallization (Mega.TrainerGimmicks), once the teams are made;
 // - uDPRE Luminescent pack, option LumiMode or the vanilla "doubles" toggle: Lumi.BattleSetup's SetupBattleTrainer (double
 //   battles).
 namespace Dpr.EvScript {
@@ -12,6 +13,7 @@ internal static class patch_EvDataManager_m076
 		global::Nuzlocke.NzField.BeforeTrainerBattle(enemyID0, enemyID1);
 		if (global::Lumi.Toggles.Hook("doubles")) global::Lumi.BattleSetup.Dpr_EncountTools_SetupBattleTrainer(battleSetupParam, arenaID, mapAttrib, weatherType, rule, enemyID0, enemyID1, partnerID);
 		else global::Dpr.EncountTools.SetupBattleTrainer(battleSetupParam, arenaID, mapAttrib, weatherType, rule, enemyID0, enemyID1, partnerID);
+		global::Mega.TrainerGimmicks.Apply(battleSetupParam);
 	}
 }
 }

@@ -58,7 +58,7 @@ class DataFiles(unittest.TestCase):
     def test_the_converter_asks_for_files_through_the_data_files(self):
         """A plain System.IO.File does not see what lies in a data file: an import would not find what it changed itself and go on with the
         original. These work on real files only."""
-        own = {"PackFile.cs", "PackFiles.cs", "PackUpdate.cs", "DataPlaces.cs", "DataDisk.cs", "SetupLock.cs", "SevenZip.cs", "SoundPackage.cs", "InPlace.cs"}
+        own = {"PackFile.cs", "PackFiles.cs", "PackUpdate.cs", "DataPlaces.cs", "DataDisk.cs", "SetupLock.cs", "SevenZip.cs", "SoundPackage.cs", "InPlace.cs", "NupFile.cs"}
         uses = re.compile(r"(?<![\w.])(File|Directory)\.(?!SeparatorChar)\w+\(")
         folders = [ROOT / "Assets/Scripts/_Ours/Player/Converter", ROOT / "setup/runtime_shader_sources/convert"]
         for f in sorted(x for folder in folders for x in folder.glob("*.cs")):

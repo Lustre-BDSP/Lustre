@@ -14,11 +14,10 @@ have to be a programmer to help here: a good list of who should have what, and w
 
 - **Places for the items:** where to find each Mega Stone, the Red and Blue Orb, the Z-Crystals and the Z-Power Ring, at a point in the story that
   fits. For now the National Dex puts them all in the Bag.
-- **Trainers that use them:** stones, crystals and Tera types for Gym Leaders, the Elite Four, the Champion and the rival, and an opponent
-  AI that knows when to use a Z-Move or to Terastallize. A switch for each, off by default.
+- **Trainers that use them:** there is a switch for each now, off by default, and Lustre picks what fits a team by rule. A hand-made choice for
+  each important battle would be better, and an opponent AI that waits for the right moment.
 - **Balance:** levels, teams and rewards with these features in mind.
-- **Three groups of options** instead of one: Mega Evolution, Z-Moves and Terastallization, each with its own switch.
-- **Terastallization beyond the preview:** a Tera type for each Pokémon, the Tera Orb and its recharging, opponents, Double Battles and link
+- **Terastallization beyond the preview:** a Tera type for each Pokémon, the Tera Orb and its recharging, Double Battles and link
   battles.
 - The status effects some Z-Moves still lack.
 

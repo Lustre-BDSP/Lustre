@@ -169,7 +169,8 @@ namespace LustreProduct
         /// <summary>Lustre.sh, the Linux launcher: Lustre keeps everything beside the game, and Unity's own files can only be placed
         /// before the engine starts. Its log (-logFile, unless the command line names one) and its temporary cache (TMPDIR: the
         /// Vulkan pipeline cache vulkan_pso_cache.bin, which in /tmp - RAM on many distributions - was lost at every reboot) go
-        /// into logs/ and cache/ of the Lustre folder: the script's own, or what BDSP_USER_DIR / --user-dir name, in PcPaths' order (the variable
+        /// into logs/ and cache/ of the Lustre folder: the script's own, or what BDSP_USER_DIR / --user-dir / RecompLauncher's RECOMPLAUNCHER_DATA
+        /// name, in PcPaths' order (the first variable
         /// first; flags spelt as PcArgs takes them: any number of dashes, any case, `=value`). The .NET runtime's debugger pipes
         /// stay off (they were left in TMPDIR). The script execs the game, so every signal reaches the game itself. The game lies
         /// beside the script, or in program/ (a release: release.py).
@@ -193,7 +194,7 @@ namespace LustreProduct
                 ". Start the game with this script.\n" +
                 "here=$(cd \"$(dirname \"$0\")\" && pwd)\n" +
                 "user=${BDSP_USER_DIR:-}\n" +
-                "log=yes quiet=\n" +
+                "log=yes quiet= tells=\n" +
                 "want=\n" +
                 "for a in \"$@\"; do\n" +
                 "  if [ -n \"$want\" ]; then want=; [ -n \"${BDSP_USER_DIR:-}\" ] || user=$a; continue; fi\n" +
@@ -204,10 +205,11 @@ namespace LustreProduct
                 "    user-dir=*) [ -n \"${BDSP_USER_DIR:-}\" ] || user=${a#*=} ;;\n" +
                 "    logfile|logfile=*) log=no ;;\n" +
                 "    batchmode|prepare) quiet=yes ;;\n" +
+                "    help|help=*) tells=yes ;;\n" +
                 "  esac\n" +
                 "done\n" +
                 "[ -z \"$want\" ] || [ -n \"${BDSP_USER_DIR:-}\" ] || user=   # (a last --user-dir with no folder: the default, as PcPaths)\n" +
-                "[ -n \"$user\" ] || user=$here\n" +
+                "[ -n \"$user\" ] || user=${RECOMPLAUNCHER_DATA:-$here}\n" +
                 "case $user in /*) ;; *) user=$PWD/$user ;; esac\n" +
                 "ok=no\n" +
                 "if mkdir -p \"$user/cache\" \"$user/logs\" 2>/dev/null && [ -w \"$user\" ] && [ -w \"$user/cache\" ]; then\n" +
@@ -218,11 +220,15 @@ namespace LustreProduct
                 "  [ $log = yes ] && set -- -logFile - \"$@\"   # (the game says why it cannot start here; its log goes to the terminal)\n" +
                 "fi\n" +
                 "export DOTNET_EnableDiagnostics_Debugger=0\n" +
+                "# (the desktop remembers volume and mute per program, and Unity's stream has the same name in every Unity game: an id of Lustre's own)\n" +
+                "export PULSE_PROP=\"application.id=Lustre${PULSE_PROP:+ $PULSE_PROP}\"\n" +
                 "# (a run without a window, --prepare: engine prefs of its own that nobody keeps, so it may run beside a game)\n" +
                 "[ -z \"$quiet\" ] || [ $ok = no ] || export XDG_CONFIG_HOME=\"$user/cache/config\"\n" +
                 (keepPrefs ? LinuxPrefs.Replace("<company>", company).Replace("<product>", product) : "") +
                 "exe=$here/Lustre.x86_64\n" +
                 "[ -f \"$exe\" ] || exe=$here/program/Lustre.x86_64\n" +
+                "# (what a run without a window or --help tells goes to this output: Unity turns its own into the log. PcArgs.ToTerminal)\n" +
+                "[ -z \"$quiet$tells\" ] || { exec 7>&1; export LUSTRE_STDOUT=7; }\n" +
                 "exec \"$exe\" \"$@\"\n";
         }
 

@@ -25,7 +25,11 @@ namespace PcPlatform
             { "--data", "<folder>", "the folder of the data files (default: data/ in the Lustre folder; the game is prepared on the first start)" },
             { "--loose", "<folder>", "(tests) files in <folder>/Brilliant Diamond.lustre/... go over the entries of that data file for this run" },
             { "--prepare", "", "convert the game data (--dump) and import mods (--mod), then quit; no window (exit 0 done, 1 failed, 2 bad arguments, 4 the game folder cannot be written, 5 done, but the National Dex could not be brought up to date)" },
-            { "--dump", "<folder>", "your extracted Brilliant Diamond or Shining Pearl v1.3.0 ExeFS + RomFS (the folder holding exefs/ and romfs/), for --prepare" },
+            { "--dump", "<folder|.nup>", "your Brilliant Diamond or Shining Pearl v1.3.0, for --prepare: the folder holding exefs/ and romfs/, or a .nup file with both" },
+            { "--dump-diamond", "<folder|.nup>", "with --prepare: your Brilliant Diamond (skipped when it is prepared already)" },
+            { "--dump-pearl", "<folder|.nup>", "with --prepare: your Shining Pearl (skipped when it is prepared already)" },
+            { "--progress", "", "with --prepare, for launchers: also print lines like 'progress 0.4 Converting...' (docs/RECOMPLAUNCHER.md)" },
+            { "--ready-file", "<file>", "with --prepare, for launchers: written when the game is ready, and removed while it is being prepared" },
             { "--for", "<system>", "with --prepare: prepare the game for a player of another system (mac); needs --data" },
             { "--for-app", "<Lustre.app>", "(tests) with --prepare --for mac: also puts the game's code into this app (sign it afterwards)" },
             { "--exefs", "<folder>", "the ExeFS folder when it is not beside the RomFS (the game's code is generated from it)" },
@@ -67,6 +71,7 @@ namespace PcPlatform
             { "--mega-za", "<folder>", "alias for --natdex-za" },
             { "--mod-for", "<game>", "the game an imported mod without code belongs to: vanilla (default) or a game mod's id" },
             { "--game", "<id>", "start this game without the start menu: vanilla, or an installed game mod (e.g. luminescent)" },
+            { "--start-menu", "", "show the start menu, also with --game or start_menu=0" },
             { "--relaunched", "", "(set by the start menu when it starts the player again)" },
             { "--softreset", "", "(set by a soft reset: the game goes straight into its save, no opening - Options, Game page, Soft reset)" },
             { "--firstrun-dump", "<folder>", "the first start's conversion from <folder> right away, with its window (tests; Android: in args.txt)" },
@@ -268,13 +273,25 @@ namespace PcPlatform
 #if UNITY_STANDALONE_WIN
             try
             {
+                // a file or a launcher's pipe it was started with: Lustre.exe keeps it under another handle (Unity puts its log in its place)
+                if (long.TryParse(PcEnvironment.Get("STDOUT"), out long kept) && kept > 0 && WriteFile((IntPtr)kept, b, b.Length, out _, IntPtr.Zero))
+                    return "standard output";
                 AttachConsole(-1);   // ATTACH_PARENT_PROCESS
-                return WriteFile(GetStdHandle(-11), b, b.Length, out int written, IntPtr.Zero) ? "the parent console" : "no console";
+                return WriteFile(GetStdHandle(-11), b, b.Length, out _, IntPtr.Zero) ? "the parent console" : "no console";
             }
             catch (Exception e) { return "no console (" + e.Message + ")"; }
 #elif UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX
-            // the terminal the game was started from; Unity's player has redirected standard output to its log by now, so a pipe
-            // (a launcher) gets the text only through the log
+            // Unity's player has redirected standard output to its log by now. For the runs that only tell something Lustre.sh keeps the
+            // one it was started with (a terminal, a launcher's pipe) under another number; without it: the terminal the game was started from
+            if (int.TryParse(PcEnvironment.Get("STDOUT"), out int kept) && kept > 2)
+                try { if ((long)write(kept, b, (IntPtr)b.Length) == b.Length) return "standard output"; }
+                catch (Exception) { }
+#if UNITY_STANDALONE_OSX
+            // (a Mac: in batch mode Unity leaves standard output where it was, and its log goes there too)
+            if (Application.isBatchMode)
+                try { if ((long)write(1, b, (IntPtr)b.Length) == b.Length) return "standard output"; }
+                catch (Exception) { }
+#endif
             try
             {
                 using (var tty = new System.IO.FileStream("/dev/tty", System.IO.FileMode.Open, System.IO.FileAccess.Write))

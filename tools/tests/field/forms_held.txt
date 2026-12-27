@@ -68,7 +68,7 @@ wait 2
 xmenu select Bag
 press A
 wait 2
-repeat 4 Left 0.8
+repeat 6 Left 0.8
 wait 1
 wait 1
 shot fh_1tools

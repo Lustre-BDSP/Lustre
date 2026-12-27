@@ -7,7 +7,6 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
 givepoke 1018 80 0
 partyswap 1 2
 setmoves 1 851

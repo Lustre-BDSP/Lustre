@@ -405,7 +405,7 @@ namespace PcConvert
         /// remembered dump folders (PcNatDexSources, PcNatDexJob.Plan), or the user is told what is out of date. Changes made at
         /// prepare time (MoveBundleUpgrade.ConverterVersion for the shader bundles) do not count here. 1 = a layer from before
         /// the stamp (natdex.json without "output").</summary>
-        internal const int OutputVersion = 55;
+        internal const int OutputVersion = 57;
 
         /// <summary>What each output version changed, in the words the start notice uses ("... are from an older version").</summary>
         internal static readonly (int version, string what)[] OutputChanges =
@@ -482,6 +482,8 @@ namespace PcConvert
             (54, "lists of wild Pokémon that still hold the Paradox Pokémon (they now come only through the distortion rifts)"),
             (BagItems, "the Mega Stones, Z-Crystals and Z-Power Ring for the Bag, with their pictures and the names of their pockets, and the symbols of Mega Evolution, " +
                 "Z-Power, Ultra Burst and Terastallization for the move list"),
+            (EyeShapes, "the eyes of Froakie, Frogadier, Greninja, Falinks, Yamask, Tadbulb, Bellibolt, Nymble and some others, which looked black or had no shape"),
+            (57, "some sounds of moves, which were only noise"),
         };
 
         /// <summary>The output version that only changed battle models made from Sun/Moon or Ultra Sun/Moon.</summary>
@@ -495,11 +497,37 @@ namespace PcConvert
         /// Terastallization (GimmickIcons).</summary>
         internal const int BagItems = 55;
 
-        /// <summary>Whether a version's changes concern a layer: the three above only one with such models or items.</summary>
+        /// <summary>The output version that only gave eyes of Scarlet/Violet's and Legends Z-A's models their lid pictures (TrinityTexture.Lid).</summary>
+        internal const int EyeShapes = 56;
+
+        // Pokemon with such an eye that Sword/Shield lacks. Each of those games has at least one of them.
+        static readonly int[] ShapedEyes = { 656, 657, 658, 911, 919, 938, 939, 956 };
+
+        static bool HasShapedEyes(string modDir)
+        {
+            string models = modDir == null ? null : Path.Combine(modDir, "NatDex", "Models");
+            if (models == null || !Directory.Exists(models)) return false;
+            var starts = ShapedEyes.Select(species => $"pm{species:0000}_").ToArray();
+            foreach (string file in Directory.EnumerateFiles(models, "*.lmodel"))            // (inside a data file only by the ending)
+            {
+                string name = Path.GetFileName(file);
+                if (!starts.Any(s => name.StartsWith(s, StringComparison.Ordinal))) continue;
+                try
+                {
+                    using var input = File.OpenRead(file);
+                    if (!TrinityBattleModel.FromHandheld(input)) return true;
+                }
+                catch (Exception e) when (e is IOException or InvalidDataException or UnauthorizedAccessException) { }
+            }
+            return false;
+        }
+
+        /// <summary>Whether a version's changes concern a layer: the four above only one with such models or items.</summary>
         static bool Concerns(int version, string modDir) => version switch
         {
             HandheldSurfaces => HasHandheldModels(modDir),
             FemaleLooks => SexLooks.HasMales(modDir),
+            EyeShapes => HasShapedEyes(modDir),
             BagItems => modDir != null && (File.Exists(Path.Combine(modDir, "Mega", "mega_table.tsv")) || Gen9(modDir)),
             _ => true
         };
@@ -596,9 +624,12 @@ namespace PcConvert
 
         /// <summary>The changes a layer of `installed` lacks, as one phrase ("A, B and C"); null when it is current. Without the layer's
         /// folder, every change counts.</summary>
+        internal static List<string> ChangesSince(int installed, string modDir = null) =>
+            OutputChanges.Where(c => c.version > installed && (modDir == null || Concerns(c.version, modDir))).Select(c => c.what).Distinct().ToList();
+
         internal static string StaleSince(int installed, string modDir = null)
         {
-            var what = OutputChanges.Where(c => c.version > installed && (modDir == null || Concerns(c.version, modDir))).Select(c => c.what).Distinct().ToList();
+            var what = ChangesSince(installed, modDir);
             if (what.Count == 0) return null;
             return what.Count == 1 ? what[0] : string.Join(", ", what.Take(what.Count - 1)) + " and " + what[what.Count - 1];
         }

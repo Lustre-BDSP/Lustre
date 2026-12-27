@@ -1,0 +1,37 @@
+# save: t_turtwig_outside_sp.bin
+# Shining Pearl: Palkia waits at Spear Pillar and is met in battle; the game goes on after it.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+partyswap 1 last
+givepoke 398 90
+partyswap 1 last
+setwork 84 5
+setflag 308 0
+setflag 1623 0
+setflag 393 0
+warp D05R0115
+waitzone D05R0115 90
+wait 4
+waitidle 60
+tp 31 30
+wait 2
+shot spp_pillar
+label pos_bd05r0114_ia_battle
+wait 3
+shot spp_scene
+repeat 5 A 1.5
+waitbattle 60
+assert enemy 484
+wait 16
+shot spp_battle
+ff 8
+advance 240
+ff 1
+assert idle
+where
+shot spp_after
+quit

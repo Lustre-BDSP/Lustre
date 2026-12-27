@@ -529,6 +529,17 @@ namespace PcPlatform
             return Vanilla;
         }
 
+        /// <summary>The title of Brilliant Diamond / Shining Pearl when a start names it and it is not in the game data; else null.</summary>
+        internal static string NotThere(string id)
+        {
+            switch ((id ?? "").Trim().ToLowerInvariant())
+            {
+                case Pearl: case "sp": case "shiningpearl": case "shining-pearl": return PcEdition.HasPearl ? null : PcData.ShiningPearl;
+                case Vanilla: case "bd": case "brilliantdiamond": case "brilliant-diamond": return PcEdition.HasDiamond ? null : PcData.BrilliantDiamond;
+                default: return null;
+            }
+        }
+
         /// <summary>The start asks which game to play: a game mod is installed, no --game, game_prompt is not 0.</summary>
 
         public static void Choose(string id, bool remember)
@@ -549,6 +560,13 @@ namespace PcPlatform
         {
             PcSettingsIni.Set("# the game started last (the start menu offers it first; start_menu=0 starts it without the menu)",
                 "game=" + (id ?? Vanilla));
+        }
+
+        /// <summary>A game runs with this code module, whether it is the one played now or not.</summary>
+        public static bool RunsCode(string gameId, string module)
+        {
+            string id = OverhaulOf(gameId)?.Base ?? ModIdOf(gameId);
+            return Installed.Exists(m => m.Code != null && m.Id == id && string.Equals(m.Code, module, StringComparison.OrdinalIgnoreCase));
         }
 
         /// <summary>The game mod's code module is on (Lumi.LumiMode asks for "Luminescent").</summary>
@@ -710,6 +728,7 @@ namespace PcPlatform
                 rel = rel.Replace("//", "/");
             rel = rel.TrimStart('/');
             string want = CharacterRedirect?.Invoke(rel) ?? rel;            // an outfit slot with another character: that one's file
+            if (Path.IsPathRooted(want)) return scheme + want;              // (a character pack's file)
             // a native Pokémon's colours with the HOME option on: the graded copy beside the file that would serve (a layer's file
             // without one - a mod imported before the copies - keeps the layer's own)
             bool home = PcConvert.TrinityHomeGrade.MayGrade(want) && (HomeColors?.Invoke() ?? false);

@@ -7,7 +7,7 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
+gameoption zmoves 1
 gameoption mega.anim 0
 giveitem 696 1
 assert item 696 1
@@ -26,7 +26,7 @@ ff 1
 wait 6
 press A
 waittext boosted its accuracy using its timeout=60
-waittext copied by Copycat to its Z-Move timeout=30
+waittext by Copycat to its Z-Move timeout=30
 wait 40
 mega moves 60
 assert probe z_texts 1 1

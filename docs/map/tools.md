@@ -51,6 +51,7 @@
 ## icon
 
 - `make_icon.py`: Makes every icon and logo file from the SVG drawings beside this script (README.md there). python3 tools/icon/make_icon.py [--extra ] Writes the files the repository uses
+- `menu_glyphs.py`: The menus' symbols (PcMenuGlyphs.cs), drawn here as SVG paths on a 24 x 24 grid: own drawings, nothing of a game's
 
 ## shader_convert
 

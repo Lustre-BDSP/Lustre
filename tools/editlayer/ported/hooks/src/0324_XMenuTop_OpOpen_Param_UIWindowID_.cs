@@ -13,14 +13,11 @@ internal partial class patch_XMenuTop : global::Dpr.UI.XMenuTop
 {
 	public static void OpOpen__h0_324(global::Dpr.UI.XMenuTop self, ref int selectIndex)
 	{
-			// PC: back from the Multiplayer window, Multiplayer is selected again (the game's saved selection has only its items)
-			if (global::PcPlatform.PcXMenuQuit.ReturnToMultiplayer)
-			{
-				global::PcPlatform.PcXMenuQuit.ReturnToMultiplayer = false;
-				int mp = self._activeItems.FindIndex(x => global::PcPlatform.PcXMenuQuit.IsMultiplayer(x));
-				if (mp >= 0)
-					selectIndex = mp;
-			}
+			// PC: back from the Multiplayer or Music window, that item is selected again (the game's saved selection has only its items)
+			int back = global::PcPlatform.PcXMenuQuit.Returned(self._activeItems);
+			if (back >= 0)
+				selectIndex = back;
+			global::PcPlatform.PcXMenuQuit.Show(self, selectIndex, true);
 	}
 }
 }

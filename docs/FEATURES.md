@@ -7,8 +7,14 @@ use the main features; this list is the complete inventory.
 switched on. Settings live on the page they belong to and apply when you confirm "save these settings?". For one run, any setting can also be
 given on the command line (`--set <name>=<value>`).
 
-How options are marked here: **(BD/SP only)** - appears in Brilliant Diamond and Shining Pearl, but not in Luminescent Platinum, which has
-its own versions; **(Luminescent)** - for Luminescent Platinum only; **(Lustre)** - part of the name in the game: Lustre's own idea, not from another game or mod.
+The options work in Brilliant Diamond, Shining Pearl and Luminescent Platinum. Some are already part of Luminescent and don't appear a second
+time there. How they are marked here:
+
+- **(Luminescent: always on)** - built into the mod, nothing to switch on.
+- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, Infinite Repel and an endless
+  Rare Candy are items for the Bag, and the shiny odds are always 1 in 512 (1 in 410 with the Shiny Charm).
+- **(Luminescent)** - for Luminescent Platinum only.
+- **(Lustre)** - part of the name in the game: Lustre's own idea, not from another game or mod.
 
 [The app](#the-app) · [Start menu and saves](#start-menu-and-saves) · [Display](#display) · [Graphics](#graphics) · [Sound](#sound) ·
 [Controls](#controls-and-input) · [Quality of life](#quality-of-life) · [Gameplay options](#gameplay-options) · [Randomizer](#randomizer) ·
@@ -19,8 +25,10 @@ its own versions; **(Luminescent)** - for Luminescent Platinum only; **(Lustre)*
 ## The app
 
 - **One program.** The player is the only thing you run. On first start it converts your own dump (ExeFS + RomFS, decrypted,
-  update 1.3.0 applied) into a `data/` folder next to itself, then plays. `--prepare` does the same without a window, with exit
-  codes.
+  update 1.3.0 applied; as a folder or a `.nup` file) into a `data/` folder next to itself, then plays. `--prepare` does the same without a
+  window, with exit codes.
+- **RecompLauncher.** [RecompLauncher](https://recomplauncher.com) can set Lustre up, start either game and update it
+  ([how](RECOMPLAUNCHER.md)).
 - **The game's code is generated from your dump.** On first start Lustre generates the game's code from your own copy of the
   game, checks it against known hashes, and applies Lustre's changes to it. Brilliant Diamond 1.3.0 and Shining Pearl 1.3.0
   are accepted.
@@ -35,10 +43,10 @@ its own versions; **(Luminescent)** - for Luminescent Platinum only; **(Lustre)*
 
 ## Start menu and saves
 
-- **A start menu before the title screen:** one entry per game you have (Brilliant Diamond, Shining Pearl, and each game mod
-  such as Luminescent Platinum), with a save card for the highlighted game; **Mods** (with the National Dex import), **Characters** (when you
-  have a character pack), **Options** and **Quit**.
-- **Per game:** Start, Start automatically (skip the start menu next time), Randomizer, Import save, Restore backup, Export
+- **A start menu before the title screen:** pages as tabs, for controller, mouse and touch: **Games** (Brilliant Diamond, Shining Pearl, and each
+  game mod such as Luminescent Platinum, with the place, badges and party of its save), **Mods** (with the National Dex import), **Characters**
+  (when you have a character pack), **Options**, **Music** and **Updates**.
+- **Per game:** Start, Start by itself (skip the start menu next time), Randomizer, Import save, Restore backup, Export
   save (to `saves/exported/<game> <date>/`), Delete save.
 - **Start menu: Shown / Skipped** - skipped starts the game played last at once.
 - **Saves are never lost:** a replaced or deleted save is moved to `earlier saves/` with the date and reason. Saves keep the
@@ -103,7 +111,7 @@ What each platform offers (the rows hide what does not run on the machine):
 DLSS and XeSS have not been tested with this version: there was no NVIDIA or Intel graphics card to test on.
 
 FSR 4 runs on the AMD GPUs AMD's FSR 4 supports - RX 9000, RX 7000, RX 6000 and select mobile GPUs such as the Radeon 800M (the
-Lite model is for the RX 6000 and mobile GPUs); other AMD GPUs get FSR 3 and 2. On NVIDIA and Intel GPUs Lustre's FSR does not
+Lite model is for the RX 6000 and mobile GPUs); other AMD GPUs get FSR 3 and 2. No RX 9000 card was there to test it on. On NVIDIA and Intel GPUs Lustre's FSR does not
 start (its plugin makes the Vulkan device for AMD's runtime only). AMD's FidelityFX files come with Lustre in `fsr4/`, on Windows and
 Linux alike; Windows also needs the Microsoft Visual C++ 2015-2022 Redistributable (x64), which AMD's DLLs are built with.
 
@@ -158,7 +166,7 @@ two fingers on a touch screen; zoom with the wheel or a pinch; R3 / H / double t
 - **Fast-forward** - a key (Tab, or clicking the left stick) with a **>> 4x** badge; Fast-Forward Speed 2x, 3x, 4x
   (default), 6x or 8x; Fast-Forward Key: Toggle (default) or Hold. The higher your frame rate, the closer you get to the full speed. Contests, Poffin cooking and movies always run at normal speed.
 - **Automatic fast-forward** (option) - Key only, In battles, or Battles + text (not in contests or movies).
-- **X menu** - adds Multiplayer and Quit Game (quitting waits for a save in progress).
+- **X menu** - adds Multiplayer, Music and Quit Game (quitting waits for a save in progress). With more buttons than two rows hold, it scrolls.
 
 ## Quality of life
 
@@ -179,17 +187,17 @@ In the start menu under Options, and in game under Options > Extras:
 
 | Option | Default | What it does |
 |---|---|---|
-| EXP Share (BD/SP only) | On, as in the original | Off: only the Pokémon that battled get Exp. Points |
-| Reusable TMs (BD/SP only) | Off | a TM stays in your Bag when you use it |
-| Reusable Rare Candies (BD/SP only) | Off | a Rare Candy stays in your Bag when you use it |
-| Remember and rename (BD/SP only) | Off | a Pokémon in your party can remember moves and get a new name from its menu |
-| Infinite Repel (BD/SP only) | Off | weak wild Pokémon stay away all the time |
-| IVs and EVs in the Box (BD/SP only) | Off | as numbers instead of the Judge's words |
-| Hidden Power's real type (BD/SP only) | Off | Hidden Power is shown with its real type |
-| Bike music (BD/SP only) | On, as in the original | Off: the area's music plays on |
-| Bump sound on people (BD/SP only) | Off | walking into a person sounds like walking into a wall |
+| EXP Share (Luminescent: its own) | On, as in the original | Off: only the Pokémon that battled get Exp. Points |
+| Reusable TMs (Luminescent: always on) | Off | a TM stays in your Bag when you use it |
+| Reusable Rare Candies (Luminescent: its own) | Off | a Rare Candy stays in your Bag when you use it |
+| Remember and rename (Luminescent: always on) | Off | a Pokémon in your party can remember moves and get a new name from its menu |
+| Infinite Repel (Luminescent: its own) | Off | weak wild Pokémon stay away all the time |
+| IVs and EVs in the Box | Off | as numbers instead of the Judge's words |
+| Hidden Power's real type (Luminescent: always on) | Off | Hidden Power is shown with its real type |
+| Bike music | On, as in the original | Off: the area's music plays on |
+| Bump sound on people | Off | walking into a person sounds like walking into a wall |
 | Fit big Pokémon (Lustre) (Luminescent) | **On** | the battle camera moves back while a very large battler, such as Wailord or Dondozo, is cut off or fills the picture |
-| No clock penalty (BD/SP only) | Off | berries, the lottery and other daily events go on after the clock is changed |
+| No clock penalty | Off | berries, the lottery and other daily events go on after the clock is changed |
 
 ## Gameplay options
 
@@ -197,10 +205,10 @@ In the start menu under Options, and in game under Options > Extras. All off by 
 
 **Difficulty**
 
-- **Level cap** (BD/SP only) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
-- **Only Double Battles** (BD/SP only) - every Trainer battle.
-- **No running away** (BD/SP only) - from wild Pokémon; escape items and moves like Roar don't help either.
-- **No level catch penalty** (BD/SP only) - a wild Pokémon above your Pokémon's level is no harder to catch.
+- **Level cap** (Luminescent: its own) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
+- **Only Double Battles** - every Trainer battle.
+- **No running away** - from wild Pokémon; escape items and moves like Roar don't help either.
+- **No level catch penalty** (Luminescent: always on) - a wild Pokémon above your Pokémon's level is no harder to catch.
 - **No levels mode** - stats follow your badges instead of levels (level 6 up to 53 with eight badges); levels still count for moves and
   evolution.
 
@@ -220,14 +228,34 @@ In the start menu under Options, and in game under Options > Extras. All off by 
 | Hard level cap | Off, On |
 | Set battle style | Off, On |
 
+**Music** (also in Luminescent; with this game's own songs, music you imported from other games, and files of your own)
+
+- **Wild battles**, **Trainer battles**, **Gym Leader battles**, **Towns**, **Routes** and twelve more - **Original** (default), **My songs** or **Shuffle**.
+  See [MUSIC.md](MUSIC.md).
+
+**Day and night** (also in Luminescent)
+
+- **Moving sun (Lustre)** - the sun moves all day, from its rise over noon to its setting, then the moon. Shadows turn and grow long in the
+  morning and evening, the colours of light and sky change slowly, and each window and street lamp comes on at its own minute. Off: five
+  fixed times of day, as in the original. Every place keeps the colours the original gave it.
+- **A day lasts (Lustre)** - 24 hours (default: the game follows your computer's clock), or 24 minutes (as in Legends: Arceus and Legends: Z-A),
+  72 minutes (as in Scarlet and Violet), 2 hours or a length of your own.
+  - **Your own day (Lustre)** - with "Your own": from 10 minutes to 12 hours.
+  - Battles and story scenes take no more of the day than they really last.
+  - In multiplayer everybody has the host's time of day. Your own clock is back when you leave.
+  - Wild Pokémon, evolutions, music and what people do follow the game's own clock, and berries and honey trees need less time.
+  - While Lustre is closed, time goes on at its real speed.
+  - What happens once a day, the day of the week and the date stay real: you get one lottery ticket a real day.
+
 **Encounters and shinies**
 
-- **Poké Radar perfect IVs** (BD/SP only) - a chain of 20 gives one perfect IV, and one more for every 20 up to 100.
-- **Shiny look Underground** (BD/SP only) - shiny Pokémon in the Underground's hideaways look shiny before the battle.
-- **Shiny odds** (BD/SP only) - 1 in 4096 (default), 2048, 1024 or 512.
+- **Poké Radar perfect IVs** (Luminescent: always on) - a chain of 20 gives one perfect IV, and one more for every 20 up to 100.
+- **Shiny look Underground** - shiny Pokémon in the Underground's hideaways look shiny before the battle.
+- **Shiny odds** (Luminescent: its own) - 1 in 4096 (default), 2048, 1024 or 512.
 - **Statue types (Lustre)** (Luminescent) - Secret Base statues bring more Pokémon of their types to the hideaways, with Brilliant Diamond's
   rates, on top of the mod's even draw. Which Pokémon can appear, and how many, stays the mod's.
-- **Visible wild Pokémon** - With random ones, or Only these: wild Pokémon walk about in grass and water. **Visible at once**: 1-8 (4 by default).
+- **Visible wild Pokémon** - With random ones, or Only these: wild Pokémon walk about in grass and water, shiny ones in
+  their shiny colours. **Visible at once**: 1-8 (4 by default).
   **Pokémon that chase you**: 0-100 % (25 % by default).
 
 **Alpha Pokémon (Lustre)** - rarely, a wild Pokémon is much bigger and has glowing red eyes, three perfect IVs, a higher level and a move
@@ -246,7 +274,9 @@ its friendship and health, and hops down ledges after you.
 
 - Visible wild Pokémon do the same. Most sleep at night, Ghost and Dark types and other night owls by day. A sleeping one notices nobody;
   touch it and its battle starts.
-- Encounters, scripts and link play stay as they are. A National Dex adds the newer games' motions.
+- **Best with a National Dex**, which brings most of the motions from the newer games. Without one it still works, but a Pokémon only has what
+  its original model can do: a small gesture, being pleased or annoyed, eating, dozing and hopping, and not every Pokémon has all of them.
+- Encounters, scripts and link play stay as they are.
 
 **Cheats** (in game only, for the session, never saved) - No random encounters, Every ball catches, Wild Pokémon are shiny, Catch trainers'
 Pokémon, Add money (up to 999,999 in all).
@@ -268,7 +298,7 @@ Start menu → a game → Randomizer; works with the base games, Luminescent Pla
 - **Managing** - on / off per mod, load order for data mods, use a data mod with another game, delete.
 - **Luminescent Platinum 2.2F** - recognised and run natively (its code is never run), as a game of its own with its own saves.
 - **Reformed Platinum** and **Coronet Platinum** - games of their own on top of Luminescent Platinum.
-- **Dechibified Platinum** - full-size character models; furniture and doorways raised to match; its character packs fill the
+- **Dechibified Platinum** (up to 2.0.0) - full-size character models; furniture and doorways raised to match; its character packs fill the
   Characters page (choose which character takes each outfit slot, with a turning 3D preview).
 - **Data mods** - romfs-only mods; Lustre suggests which game a mod belongs to. Code mods other than Luminescent Platinum's are
   used for their data only ("code left out").
@@ -296,17 +326,18 @@ Off until you import it. Lustre makes it from your own copies of other Pokémon 
   - One Pokémon waits there: a legendary or mythical Pokémon or Ultra Beast, a Paradox Pokémon, or a fully evolved Pokémon with high potential.
     Paradox Pokémon are found only here.
   - The tear of a legendary or a Paradox Pokémon stays open, so you can meet it again; the others close after one battle, and a new one
-    opens elsewhere. Legendaries you have not caught yet come first. A Pokémon whose forms need an item, such as Kyurem, hands it over once.
+    opens elsewhere. Legendaries you have not caught yet come first. A Pokémon whose forms need an item, such as Kyurem, hands it over once
+    ([the list](NATIONAL_DEX.md#items-that-change-a-form)).
   - Rifts are each player's own, also in a multiplayer session.
 - **Remember folders (Lustre)** (Lustre extension, on by default, National Dex page): the dump folders of a finished import
   stay in this computer's settings, so a newer Lustre can update an older National Dex at start. **Forget saved folders**
   removes them. See [Remembered dump folders](NATIONAL_DEX.md#remembered-dump-folders-lustre-extension).
-- **Pokémon HOME colors** is off by default. On, Pokémon No. 1 to 493 use colours fitted to Pokémon HOME, like
-  the imported Pokémon. Restart the game after changing it.
+- **Pokémon HOME colors** is off by default. Every imported Pokémon and form always has colours fitted to Pokémon HOME, normal and
+  shiny. On, the game's own Pokémon, No. 1 to 493, get them too. Restart the game after changing it.
 
 **Terastallization**
 
-- **Terastallization preview** is off by default. Choose Primary type or one type for your Pokémon. With Mega Evolution enabled and Scarlet or Violet media
+- **Terastallization preview** is off by default. Choose Primary type or one type for your Pokémon. It is its own group and does not need Mega Evolution. With Scarlet or Violet media
   installed, try it in offline single battles: press **R** in the move list, once per battle. There is no Tera Orb: nothing has to be found,
   and nothing has to be recharged at a Pokémon Center as in Scarlet and Violet. The preview leaves saved Pokémon unchanged. Native Terapagos can Terastallize.
   Ogerpon uses the Tera type of its current mask. Update National Dex to install all four active mask forms.
@@ -314,7 +345,7 @@ Off until you import it. Lustre makes it from your own copies of other Pokémon 
   least 60 power; multi-hit moves, moves with raised priority and moves whose power varies keep their own. As in Violet,
   type-changing moves (Soak, Reflect Type, Conversion, Forest's Curse, Trick-or-Treat, and Burn Up's or
   Double Shock's type loss) fail on a Terastallized Pokémon. Limits:
-  - Only your Pokémon can Terastallize. Opponents never do.
+  - Opponents Terastallize only with **Trainers Terastallize**, below. Wild Pokémon never do.
   - **Short** (Transformation animations) plays the end of Violet's activation scene: your trainer throws the orb in
     Violet's own close shot, then on the battle camera the orb's burst, the crystal and its shattering, and the crown's
     appear effects. **Off** changes the form at once.
@@ -354,7 +385,7 @@ Places in the story for them, trainers that use them and the balance are on the 
 In Luminescent Platinum, open **Mods → National Dex** and include **Let's Go** in your [import](NATIONAL_DEX.md).
 Add **Legends Z-A** for the expanded forms, models and transformation effects. Include **Ultra Sun** or **Ultra Moon** for Z-Moves,
 Ultra Burst, Ash-Greninja, the Battle Bond water sequence and the three Primal weather effects. Import all your sources together.
-Then turn on **Mega Evolution** in the game options. It starts off.
+Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game options. Each has its own switch, and all of them start off.
 
 - **Get the Mega Ring.** Defeat Fantina in Hearthome Gym to receive the Ring and Gengarite. If you already have
   the Relic Badge, talk to her again. She gives them only with the National Dex, whether or not the option is on.
@@ -363,7 +394,7 @@ Then turn on **Mega Evolution** in the game options. It starts off.
   Each trainer gets one Mega Evolution per battle. Switching keeps the form. Fainting or finishing the battle restores
   the original form. Wild Pokémon never Mega Evolve.
 - **Opposing trainers** Mega Evolve whenever they can, but Luminescent Platinum gives none of them a Mega Stone. That leaves
-  Champion Cynthia's teams at level 100 with a Rayquaza that knows Dragon Ascent. Computer-controlled trainers never use Z-Moves.
+  Champion Cynthia's teams at level 100 with a Rayquaza that knows Dragon Ascent. With the trainer options below, strong trainers use all three.
   Other players in link battles can use both.
 - **Primal Reversion** happens on entry for Kyogre holding the Blue Orb and Groudon holding the Red Orb.
   It leaves your Mega Evolution available. Heavy rain, extremely harsh sunlight and strong winds have separate field effects.
@@ -377,7 +408,7 @@ Then turn on **Mega Evolution** in the game options. It starts off.
   from 8 pm to 4 am. On one day in seven on average, a message announces Greninja. Surf up to the sea rock and
   press **A**. This level 36 Greninja can be shiny. If you flee or knock it out, another day can bring it back.
   You can catch it once per save. Trading for one does not use up the encounter.
-- **Z-Moves** use a compatible move, a held Z-Crystal and the Z-Power Ring. The import needs Let's Go and a complete Ultra Sun or
+- **Z-Moves** have their own switch, which also stands for Necrozma's Ultra Burst. They use a compatible move, a held Z-Crystal and the Z-Power Ring. The import needs Let's Go and a complete Ultra Sun or
   Ultra Moon. Each trainer can spend Z-Power once per battle.
   Z-Growl raises Defense by one stage and Z-Splash raises Attack by three. Both keep the original move slot.
   Every damaging signature Z-Move can be used, with its Ultra Sun effect: Guardian of Alola takes three quarters of the
@@ -393,16 +424,23 @@ Then turn on **Mega Evolution** in the game options. It starts off.
 - **Fit Mega scenes (Lustre)** is off by default. The short Mega Evolution scene keeps the field camera and its
   shakes. The full reveal uses the imported camera movement. Turn the option on to frame the shell in the short scene,
   fit the new form during the full Mega reveal and adjust the field view after Mega Evolution or Primal Reversion.
-- **Newer move look (Lustre)** is **on by default**, because these moves have no look of
+- **Newer move look (Lustre)** (National Dex group) is **on by default**, because these moves have no look of
   their own in this game. Scarlet and Violet move effects and Tera crowns get Violet's bloom and tone curve, and Legends
   Arceus move effects get Arceus's glow and highlight roll-off; off gives them this game's bloom. Other frames keep this game's bloom either way.
 - **Z-A scene glow (Lustre)** is off by default. It gives Mega Evolution and Primal Reversion scenes from Legends Z-A that game's glow.
 - **Mixed gimmicks (Lustre)** is off by default. Normally a Pokémon that Mega Evolved, holds a Mega Stone, orb or Z-Crystal, or
   Terastallized uses no other of them. With the option on, one Pokémon can use more than one; each is still once per battle.
   The bar above the moves then shows a symbol for each. **R** goes to the next one, and a click or a tap on a symbol takes that one.
-- **Gen 9 Illuminate** is off by default and works without Mega Evolution. On, the Ability Illuminate also keeps accuracy from falling and ignores
+- **Gen 9 Illuminate** (National Dex group) is off by default. On, the Ability Illuminate also keeps accuracy from falling and ignores
   higher evasiveness, as in the newest games.
-- **Link battles** lock the Mega Evolution rule for the session.
+- **Trainers Mega Evolve**, **Trainers use Z-Moves** and **Trainers Terastallize**, one switch in each group, are off by default. On, Gym Leaders,
+  the Elite Four, Cynthia, your rival and Team Galactic's commanders and boss use it too, each once per battle:
+  - The highest-level Pokémon that has a Mega Stone holds it and Mega Evolves in its first turn. This starts once you have the Mega Ring.
+  - The next one with a fitting move holds the Z-Crystal for it, and keeps the Z-Move for a target that is not nearly beaten.
+  - The next one Terastallizes with its first attack, into one of its own two types. Single battles only.
+  - The stone or crystal replaces the item that Pokémon usually holds. Other trainers and wild Pokémon stay as they are, and so do the teams
+    in a multiplayer session. Levels and teams are not adapted to it.
+- **Link battles** lock the Mega Evolution and Z-Moves rules for the session.
   Each trainer needs their own Mega Ring, and for Z-Moves their own Z-Power Ring. Each game reports to the host which of them its trainer has.
   A modified client can misreport ownership, so play with people you trust. See [multiplayer security](MULTIPLAYER_SECURITY.md).
 
@@ -412,7 +450,7 @@ Then turn on **Mega Evolution** in the game options. It starts off.
   - **Host** - session name, port, password, shown on the LAN or hidden, 2-16 players, Cheats allowed or not (default), Boosts allowed (default) or not
     (better shiny odds, Poké Radar IVs), join code.
   - **Join** - code and password, or a session on the LAN.
-  - **Players** - answer invites, mute a player's chat, players you allowed or blocked.
+  - **Players** - who is in the session, muting a player's chat, players you allowed or blocked, invites, your player id.
   - **Profiles** - up to 10 host setups.
 - The Join page keeps the sessions you joined, favourites first: join again without a new code, even after the host has started a new
   session. **Remember password** (off by default) keeps the password. The page tells you when somebody else is at that address.

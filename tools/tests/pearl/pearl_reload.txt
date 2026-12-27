@@ -1,0 +1,13 @@
+# save: after_pearl_walk_save.bin
+# Shining Pearl: the opening and the title with Palkia, then that save loads back into Route 201.
+shotin 1 spr_open 30 1
+waitscene Title 120
+wait 12
+shot spr_title
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert zone R201
+assert party 1
+where
+quit

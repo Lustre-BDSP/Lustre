@@ -216,7 +216,7 @@ namespace Udpr.Multiplayer
             return Host(hs);
         }
 
-        /// <summary>Hosts a session with these settings (the Multiplayer window's); null when it runs, else why not.</summary>
+        /// <summary>Hosts a session with these settings (the Multiplayer menu's); null when it runs, else why not.</summary>
         public static string Host(MpHostSettings settings)
         {
             if (Current != null) return "busy";
@@ -255,6 +255,7 @@ namespace Udpr.Multiplayer
                 MpDeal.Attach(s.nm, true);
                 MpHeal.Attach(s.nm, true);
                 MpRandomizer.Attach(s.nm, true);
+                MpClock.Attach(s.nm, true);
                 MpChatBox.Install();
                 MpTalk.Install();
                 MpJoinNotice.Install();
@@ -709,6 +710,7 @@ namespace Udpr.Multiplayer
             MpDeal.Attach(nm, false);
             MpHeal.Attach(nm, false);
             MpRandomizer.Attach(nm, false);
+            MpClock.Attach(nm, false);
             MpChatBox.Install();
             MpTalk.Install();
             State = Phase.Connecting;
@@ -844,7 +846,7 @@ namespace Udpr.Multiplayer
                 if (m != null) Log(m.Name + " joined (" + members.Count + " here)");
                 SendMembers();
                 if (m != null) SendWelcome(m);
-                if (m != null) { MpWorld.MemberIn(client); MpChat.Joined(m.Name); MpRandomizer.MemberIn(client); }
+                if (m != null) { MpWorld.MemberIn(client); MpChat.Joined(m.Name); MpRandomizer.MemberIn(client); MpClock.MemberIn(client); }
             }
             else if (client == nm.LocalClientId)
             {
@@ -889,6 +891,7 @@ namespace Udpr.Multiplayer
             if (State == Phase.Ended) return;
             if (IsHost) HostUpdate(); else JoinUpdate();
             MpDeal.Tick();
+            MpClock.Tick();
         }
 
         /// <summary>Leaves (or stops hosting); every socket of the session is closed.</summary>
@@ -913,6 +916,7 @@ namespace Udpr.Multiplayer
             MpDeal.Reset();
             MpHeal.Reset();
             MpRandomizer.Reset();
+            MpClock.Reset();
             MpChatBox.Uninstall();
             MpLooks.Reset();
             foreach (var p in prompts) { p.Response.Approved = false; p.Response.Pending = false; p.Response.Reason = "refused"; }

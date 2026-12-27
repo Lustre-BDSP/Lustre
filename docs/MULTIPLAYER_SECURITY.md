@@ -254,6 +254,11 @@ hash is no longer part of the content list. What matters is compared when it mat
   read but the record - no text, no file name. The player's save and its randomizer.txt are never touched; its own
   randomizer comes back when the session ends. A host can choose any seed - that only picks which Pokemon appear, which the
   host's shared world decides anyway.
+- The time of day (MpClock): in a session everybody has the HOST's. The host sends one fixed 6-byte frame (type, the second of the day
+  0..86399, the minutes of play a day takes 10..1440) to each player as it joins, when it changes its option and once a minute; a player
+  reads frames from the server id only and of exactly that size, and a value out of range is refused whole. It is a time of day, no date:
+  what happens once a day, the day of the week and the save stay with the player's own real date, so a host cannot give or take a day. The
+  most a host can do is let a guest's berries grow at the pace of its own day. The player's own clock comes back when the session ends.
 
 ## Weaknesses to avoid
 
@@ -280,7 +285,7 @@ hash is no longer part of the content list. What matters is compared when it mat
   next time, after a 60 s cool-down for that address); Block -> refused and saved as blocked.
 - **Prompt spam:** one pending request per address and per id, at most 3 pending in total (more are refused at once), a
   cool-down after a deny or timeout, and the per-address attempt limits above. A prompt never steals input in a battle or a
-  menu: it waits for the field (or shows on the Multiplayer window's Host page); the 60 s count from the request.
+  menu: it waits for the field (or shows on the Multiplayer menu's Host page); the 60 s count from the request.
 - **Stored on the host:** `<Lustre folder>/saves/Multiplayer/known_players.txt` - id, the name shown at approval, the date; blocked ids
   likewise. No IP addresses. Removing an entry is immediate (a removed player who is connected stays until they leave).
 - **Files of another version** (docs/UPDATES.md): an identity that is damaged is put aside and the player is told; one of a newer Lustre, or one
@@ -340,15 +345,21 @@ so an old join code is worth nothing; what lasts is the host's identity (identit
   security boundary. What protects players is that nothing from another game is trusted (rules 3-5: traded Pokémon are
   validated on their own).
 
-## Profiles and the Multiplayer window
-- Everything is set in the X menu's Multiplayer window (the Options window's way of working: rows, pages, "save these
-  settings?"): Host / Join / Players / Profiles (PcMultiplayerOptions). Up to 10 named profiles of the host settings.
+## Profiles and the Multiplayer menu
+- Everything is set in the X menu's Multiplayer menu, a page of its own over the field (PcMultiplayerScreen): Host / Join / Players /
+  Profiles. The host settings are kept when the page is left or hosting starts; Y on the Host page is the defaults, Y again undoes it.
+  Up to 10 named profiles of the host settings.
+- The LAN list's port is open only while the Join page is shown and there is no session (rule 1; ListenLan / Hush).
+- Allow / Deny / Block goes to the joiner the page shows: a press in the first 0.6 s after another one took their place does nothing
+  (Settled), so an Allow, which is remembered for good, never reaches someone who has just appeared under the cursor. Invites likewise.
+- Allowing, blocking and forgetting a remembered player takes effect at once. Forgetting asks "Sure?" for a saved session, as does saving
+  over or deleting a profile.
 - <Lustre folder>/saves/Multiplayer/profiles.txt is owner-only. A session password is never stored: the keyboard's text becomes a random
   salt + PBKDF2-SHA256 key at once and the text is dropped; the host checks joiners against that key (the salt goes to joiners
   in the certificate reply, as before). Someone who reads the file can join that host's sessions with the key, but does not
   learn the password (which may be used elsewhere).
 - A first-time joiner never interrupts the host: the chat feed says who is waiting and a pinned row counts
-  down (MpJoinNotice); the host answers on the window's Host page (Allow / Deny / Block; Allow = remembered), which opens on
+  down (MpJoinNotice); the host answers on the menu's Host page (Allow / Deny / Block; Allow = remembered), which opens on
   that page while someone waits. Nothing takes the host's input. The wait is 60 s from the request (NGO's approval wait is
   75 s); a host who doesn't answer in time (a long battle) - the joiner is told the host did not answer and can try again.
 - Invites (battle / trade) to a player never interrupt them either: a feed line and a pinned
@@ -359,11 +370,9 @@ so an old join code is worth nothing; what lasts is the host's identity (identit
   look-alikes in message boxes.
 
 ## Phones
-- The Multiplayer window works by touch as the Options window does: a tap on a row that acts is A, a tap on a value or its
-  arrows changes it, a tap on a tab picks the page, and a sideways swipe turns the page (once a swipe; PcTouchControls +
-  PcOptionsPages.Swipeable - the Options window too). X (paste a code, clear a password) is a tappable key-guide item. Long
-  values (join codes) are cut in the row and shown whole in the description.
-- The host's question about a first-time joiner is the field's message box with yes / no: tapped like any other.
+- The Multiplayer menu works by touch: a tap is A on what it touches (a value's arrows step it), a tap on a tab opens the page, and a
+  sideways swipe turns it, one page a swipe (PcTouchControls, PcMenuScreen.SwipesFrom). The keys named at the bottom (paste a code, clear a
+  password, defaults) can be tapped too.
 - Android: broadcasts (the LAN list) reach an app only with a Wi-Fi multicast lock - held only while the LAN list is open
   (MpAndroidLan). The Android build must declare INTERNET, ACCESS_WIFI_STATE and CHANGE_WIFI_MULTICAST_STATE in its manifest;
   without the last, the lock is refused (logged) and only join codes work. Not yet built or tried on a phone.

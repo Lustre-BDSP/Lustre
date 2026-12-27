@@ -35,6 +35,12 @@ driver answers the SDK DLL's GPU checks itself.
    (`IUnityGraphicsVulkanV2::AddInterceptInitialization`). With the files present, the instance asks for Vulkan 1.3 (Unity
    asks 1.1) and the device is made with every feature the GPU has, as AMD's own probe enables them; Unity's per-extension
    feature blocks that the core 1.1-1.3 blocks cover are left out of the chain (the spec forbids both).
+   Linux: where the driver has them, the device also gets what FSR 4's matrix shaders for RX 9000 use
+   (`VK_KHR_cooperative_matrix`, `VK_EXT_shader_float8`, and `VK_EXT_cooperative_matrix_maintenance1` for its conversions), and with
+   the conversions the plugin sets `FFXVK_COOPMAT_MAINTENANCE1=1`, so that ffx-vk-linux declares the shaders' conversions as that
+   extension and not as NVIDIA's. A value already in the environment is kept. A driver that names these and then refuses the device
+   gets one without them. Not tested on an RX 9000 card. Windows: unchanged, and whether AMD's driver there wants them is not known.
+   (Vulkan headers from 1.4.359 on; built with older ones, the plugin leaves the conversions out.)
 2. When the device exists, AMD's DLLs are loaded - on Windows `amd_fidelityfx_loader_vk.dll` itself (`LoadLibraryExW`, the
    DLLs it imports searched beside it first), on Linux through ffx-vk-linux (`ffxvkLoad`) - and a small context asks which FSR
    they offer (4.x only for a GPU the SDK DLL takes). Both export the same FSR API (`ffxCreateContext` ...).

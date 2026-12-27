@@ -1,0 +1,42 @@
+# save: after_05_starter.bin
+# A strong trainer's Garchomp Terastallizes with its first damaging move, once; the other two are off.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.trainers 1
+giveitem 696 1
+givepoke 242 100 0
+partyswap 1 2
+setmoves 1 150 33
+trainerbattle LEADER1_01
+enemypoke 445 40
+enemysolo
+enemymoves 89
+mega trainer
+waitbattle 60
+mega moves 60
+mega state
+press A
+wait 1
+ff 1
+shotin 0.5 trtera 14 1
+ff 4
+mega moves 90
+mega state
+assert mega teraused 1 yes
+assert mega teraused 0 no
+assert probe tera_started 1 1
+shot trtera_after
+press A
+wait 1
+wait 1
+ff 4
+mega moves 90
+mega state
+assert probe tera_started 1 1
+quit

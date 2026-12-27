@@ -190,7 +190,7 @@ class MacPlayerTests(unittest.TestCase):
             out = Path(t) / "Lustre-macos-1"
             self.assertEqual(release.make_mac_package(options, str(self.player), "bundles", str(out), t, out.name), "release")
             self.assertEqual(added.call_args.args[0::2], ("bundles", targets.data(str(out)), True))       # (into the app, as a product's)
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ["Lustre.app", "Read me.txt"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["Lustre.app", "Read me.txt", "recomplauncher.json"])
             self.assertIn('"Brilliant Diamond.lustre"', (out / "Read me.txt").read_text())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SDL3-LICENSE.txt").is_file())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SPIRV-Cross-LICENSE.txt").is_file())

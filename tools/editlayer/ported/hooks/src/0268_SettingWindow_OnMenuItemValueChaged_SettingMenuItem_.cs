@@ -9,8 +9,6 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 {
 	public bool OnMenuItemValueChaged__h0_268(global::Dpr.UI.SettingMenuItem menuItem)
 	{
-if (PcPlatform.PcMultiplayerOptions.OnValueChanged(menuItem))
-				return true;
 			if (PcPlatform.PcDisplayOptions.OnValueChanged(menuItem))
 				return true;
 		return false;

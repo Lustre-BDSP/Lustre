@@ -97,7 +97,7 @@ With Legends Z-A supplied, Full Primal Reversion begins on the first shot of the
 
 ### Ogerpon and Terastallization
 
-For Ogerpon, import an updated copy of Scarlet or Violet that includes The Teal Mask. Enable Mega Evolution and the Terastallization preview for offline singles. A separate Mega Evolution table is unnecessary for this preview. The four masks use their own crystal models, animations, reflections and battle effects. Full and Short use the mask reveal from the game you supplied. Update National Dex if the option is missing on an older import.
+For Ogerpon, import an updated copy of Scarlet or Violet that includes The Teal Mask. Enable the Terastallization preview for offline singles. A separate Mega Evolution table is unnecessary for this preview. The four masks use their own crystal models, animations, reflections and battle effects. Full and Short use the mask reveal from the game you supplied. Update National Dex if the option is missing on an older import.
 
 For Terapagos, use a Scarlet or Violet dump with The Indigo Disk. Reimport to include its dedicated camera, effects and sounds. If the import report lists skipped Vorbis cues, check that the desktop audio helper is installed before reimporting.
 
@@ -125,6 +125,25 @@ you move a save there (not tested on a Switch).
 | Drives, Memories | Genesect, Silvally | held |
 | Wellspring, Hearthflame, Cornerstone Mask | Ogerpon | held |
 | Rusted Sword, Rusted Shield | Zacian, Zamazenta | held: the crowned form in battle, where Iron Head becomes Behemoth Blade or Behemoth Bash |
+
+**How you get them:** from the Pokémon itself. Once you are Champion, [distortion rifts](FEATURES.md#national-dex-add-on-for-luminescent-platinum)
+open across Sinnoh. Catch or beat the Pokémon behind one, and it hands over the items of its forms, once, and only those you don't have yet.
+
+| Pokémon in the rift | Gives |
+|---|---|
+| Kyurem | DNA Splicers |
+| Necrozma | N-Solarizer and N-Lunarizer |
+| Calyrex | Reins of Unity |
+| Hoopa | Prison Bottle |
+| Tornadus, Thundurus, Landorus or Enamorus | Reveal Glass, one for all four |
+| Zygarde | Zygarde Cube |
+| Genesect | all four Drives |
+| Type: Null | all 17 Memories |
+| Zacian, Zamazenta | Rusted Sword, Rusted Shield |
+| Ogerpon | its three masks |
+
+With **Distortion rifts per day** off there is no other way to get these. The Nectars, Furfrou's trims, the Adamant Crystal and the Lustrous
+Globe don't need a rift:
 
 The clerk in Floaroma Town's flower shop who trades Stickers for Berries sells the Nectars (300 each). The player's mother trims
 Furfrou at home, free of charge, after her usual rest: only with a Furfrou in the party, and only once the player has met her in the

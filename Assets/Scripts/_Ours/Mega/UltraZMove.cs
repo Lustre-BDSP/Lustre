@@ -43,9 +43,21 @@ namespace Mega
             return -1;
         }
 
+        /// <summary>The type crystal that makes this damaging move a Z-Move (0: none does), its power and its type.</summary>
+        public static int CrystalFor(WazaNo move,out int power,out int type)
+        {
+            power=ZPower(move).power;
+            var data=Pml.WazaData.WazaDataSystem.Get(move);
+            type=data.type;
+            if (power==0 || data.damageType==0) return 0;
+            for (int item=776;item<=793;item++)
+                if (Matches(item,type)) return item;
+            return 0;
+        }
+
         public static uint Power(WazaNo move,WazaNo original,uint fallback,BTL_POKEPARAM attacker=null)
         {
-            if (!MegaOptions.On || (int)move is <622 or >657) return fallback;
+            if (!MegaOptions.Z || (int)move is <622 or >657) return fallback;
             var source=original;
             var z=ZPower(original);
             // A move called by a status Z-Move: the Z-Move takes its power from the called move.
@@ -100,7 +112,7 @@ namespace Mega
         public static bool StartStatus(Section_WazaExecStart section,BTL_POKEPARAM user,WazaNo original)
         {
             calledUser=null;
-            if (!MegaOptions.On || !battles.TryGetValue(section.m_pMainModule,out var pending) ||
+            if (!MegaOptions.Z || !battles.TryGetValue(section.m_pMainModule,out var pending) ||
                 pending.PendingUser!=user || pending.PendingMove!=original || Upgrade(user,original)!=original) return false;
             var uses = battles.GetOrCreateValue(section.m_pMainModule);
             uses.Mask |= 1u << MainModule.PokeIDtoClientID(user.GetID());
@@ -194,7 +206,7 @@ namespace Mega
             // Ultra Sun refuses a transformed Pokemon only when the
             // form it copied is a Mega, Primal or Ultra Burst form
             // (its form tests are false unless transformed).
-            if (!MegaOptions.On || main==null || user==null || user.IsDead()
+            if (!MegaOptions.Z || main==null || user==null || user.IsDead()
                 || user.HENSIN_Check() && MegaTable.IsGimmickForm(user.GetHenshinMonsNo(),user.GetFormNo(),true)
                 || !MegaOptions.MultiGimmick && NatDex.TeraCommands.IsTerastallized(user)
                 || !MegaTable.IsCrystal(user.GetItem())) return false;
@@ -377,7 +389,7 @@ namespace Mega
 
         public static void Announce(Section_WazaExecStart section, BTL_POKEPARAM user, WazaNo original, WazaNo move)
         {
-            if (MegaOptions.On && user==calledUser && move==calledZ && original==calledOriginal)
+            if (MegaOptions.Z && user==calledUser && move==calledZ && original==calledOriginal)
             {
                 int text=CalledText(original);
                 if (text!=0 && MegaBattle.ZTexts()) Say(section.m_pServerCmdPutter,text,user.GetID(),(int)calledBase);
@@ -385,7 +397,7 @@ namespace Mega
                     section.m_pServerCmdPutter.EffectByPos(user,(ushort)(CalledAttack+(int)move-622));
                 return;
             }
-            if (!MegaOptions.On || move==WazaNo.NULL || Upgrade(user,original)!=move) return;
+            if (!MegaOptions.Z || move==WazaNo.NULL || Upgrade(user,original)!=move) return;
             // A status Z-Move was resolved at StartStatus (before the called-move event), as Ultra Sun does.
             if (original==move) return;
             // This point is reached after the inability-to-act checks, before

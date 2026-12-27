@@ -57,6 +57,13 @@ in a new part of the `.dexex` could settle it.
 - **Mods that are played as games** have a fixed id and title in `ModImport` (`Known`, `Overhauls`). A new version of the mod gets the same id.
 - **A file of Luminescent that the National Dex import reads newly:** add it to `LumiOriginals.Bundles`. Luminescent imports from before lack it, so
   their folder is used or asked for until the mod is imported again.
+- **The game's code changes** (every version): nothing to do. It is made again from the two files that `PcPrepare.Keep` puts into the prepared game
+  (`source/main`, `source/global-metadata.dat`), without a question.
+- **Converted game data changes** (`PcData.Format`, the shader converter's identity, `PcPrepare.HomeVersion`): this needs the player's copy of the
+  game, which many no longer have. So only when it is worth it, and the page has to say what gets better (`PcPrepare.Improves` for what the player
+  can do without).
+- **An import gets better:** raise `NatDexImport.OutputVersion` with a line in `OutputChanges`, or the game's number in `MusicSources.readers` with
+  what is better. The start menu's **Updates** page shows these words, so they are written for players.
 - **Every release:** raise `PcFolder.Release`, and tag the released commit `release-<number>`. `release.py` refuses a number that is out.
 
 `tools/tests/test_updates.py` opens a folder as the first release leaves it (`first_release.json`, made-up content). That file is never changed after

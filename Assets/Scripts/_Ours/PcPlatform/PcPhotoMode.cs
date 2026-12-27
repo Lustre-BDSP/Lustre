@@ -3,7 +3,7 @@
 // Nothing appears unless the option is On.
 //
 // With the option On, in a battle: F8 (keyboard) or holding the right stick's click for half a second (controller) pauses the battle
-// (Time.timeScale 0), hides the 2D interface (every enabled root Canvas) and hands the camera to the player:
+// (Time.timeScale 0), hides the 2D interface (every enabled Canvas) and hands the camera to the player:
 //   left stick / the stick keys (WASD)      orbit around the point the battle camera looked at
 //   right stick up / down (IJKL)            closer / farther
 //   L / R                                   the point lower / higher
@@ -165,8 +165,9 @@ namespace PcPlatform
             yaw = Mathf.Atan2(f.x, f.z) * Mathf.Rad2Deg;
             pitch = Mathf.Asin(Mathf.Clamp(-f.y, -1f, 1f)) * Mathf.Rad2Deg;
             hidden.Clear();
+            // (the nested ones too: with its parent off a nested canvas draws on as a root of its own - the message window's frame)
             foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>())
-                if (c.enabled && c.isRootCanvas)
+                if (c.enabled)
                 {
                     c.enabled = false;
                     hidden.Add(c);

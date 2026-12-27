@@ -35,9 +35,10 @@ def make(package):
         with tarfile.open(package) as t:
             t.extractall(temp, filter="data")
         (Path(temp) / name).rename(tree / "package")
-        for needed in ("Lustre", "Read me.txt", "program/Lustre.x86_64"):
+        for needed in ("Lustre", "Read me.txt", "program/Lustre.x86_64", "recomplauncher.json"):
             if not (tree / "package" / needed).is_file():
                 raise ValueError("%s has no %s" % (package.name, needed))
+        shutil.move(tree / "package" / "recomplauncher.json", tree / "recomplauncher.json")            # (RecompLauncher looks for it here)
         shutil.copyfile(PARTS / "AppRun", tree / "AppRun")
         (tree / "AppRun").chmod(0o755)
         shutil.copyfile(PARTS / "lustre.desktop", tree / "lustre.desktop")

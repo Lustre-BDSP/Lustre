@@ -197,7 +197,9 @@ namespace PcConvert
                         if (material.Has(2))
                             foreach (var vector in material.Children(2))
                             {
-                                if (vector.Text(0)!="UVScaleOffset") continue;
+                                var names=vector.Text(0) switch { "UVScaleOffset"=>("AtlasU","AtlasV"), "UVScaleOffset3"=>("UpperU","UpperV"),
+                                    "UVScaleOffset4"=>("LowerU","LowerV"), _=>default };
+                                if (names.Item1==null) continue;
                                 var uv=vector.Table(1);
                                 for (int axis=2;axis<4;axis++)
                                 {
@@ -211,7 +213,7 @@ namespace PcConvert
                                             throw new InvalidDataException("Invalid atlas key");
                                         samples.Add((time,offset));
                                     }
-                                    if (samples.Count>0) tracks[(material.Text(0),axis==2 ? "AtlasU" : "AtlasV")]=samples.ToArray();
+                                    if (samples.Count>0) tracks[(material.Text(0),axis==2 ? names.Item1 : names.Item2)]=samples.ToArray();
                                 }
                             }
                         if (!material.Has(1)) continue;
@@ -254,6 +256,17 @@ namespace PcConvert
                 float u=tracks.TryGetValue((surface,"AtlasU"),out var columns)
                     ? Hold(columns,frame) : 0;
                 return (u,Sample(surface,"AtlasV",frame,0));
+            }
+
+            /// <summary>Where a lid picture lies (TrinityTexture.Lid), absolute; false: the clip does not say.</summary>
+            internal bool TryLid(string surface,bool upper,float frame,out float u,out float v)
+            {
+                u=v=0;
+                if (!tracks.TryGetValue((surface,upper ? "UpperU" : "LowerU"),out var columns) ||
+                    !tracks.TryGetValue((surface,upper ? "UpperV" : "LowerV"),out var rows)) return false;
+                u=Hold(columns,frame);
+                v=Hold(rows,frame);
+                return true;
             }
 
             internal bool TryAtlas(string surface,float frame,out float u,out float v)
@@ -319,6 +332,9 @@ namespace PcConvert
         static void WriteColors(BinaryWriter writer, Grade grade, TrinityModel model, Func<string,TrinityTexture> resolve,bool shiny=false)
             => StoreColors(writer,model,BakeColors(grade,model,resolve,shiny));
 
+        /// <summary>Before a surface's name: its lid picture (TrinityTexture.Lid).</summary>
+        internal const string LidOf="Lid:";
+
         static Dictionary<string,TrinityTexture> BakeColors(Grade grade, TrinityModel model, Func<string,TrinityTexture> resolve,bool shiny=false)
         {
             var maps = new Dictionary<string,TrinityTexture>();
@@ -330,6 +346,7 @@ namespace PcConvert
                 // Raw albedos can be shared by several materials and variants.
                 if (color != null) maps.Add(surface.Key,
                     new TrinityTexture(color.Width,color.Height,(byte[])color.Pixels.Clone()));
+                if (grade.game is "sv" or "za" && TrinityTexture.Lid(surface.Value,resolve) is { } lid) maps.Add(LidOf+surface.Key,lid);
             }
             TrinityHomeGrade.Apply(model,maps,grade,shiny);
             // HOME uses self-lit eye surfaces on the electronic family.

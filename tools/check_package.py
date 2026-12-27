@@ -20,7 +20,7 @@ import zipfile
 
 SYSTEM = {"Linux": "linux64", "Windows": "win64", "Darwin": "macos"}[platform.system()]
 PROGRAM = {"linux64": "Lustre", "win64": "Lustre.exe", "macos": "Lustre.app/Contents/MacOS/Lustre"}[SYSTEM]
-GAME_FILES = (".lustre", ".nso", ".npdm", ".nca", ".nsp", ".xci", ".bnk", ".wem", ".pck")      # (never in a package)
+GAME_FILES = (".lustre", ".nso", ".npdm", ".nca", ".nsp", ".xci", ".bnk", ".wem", ".pck", ".nup")      # (never in a package)
 WAIT = 300
 
 
@@ -67,6 +67,14 @@ def problems(entries):
     return out
 
 
+def launcher_file(entries):
+    """recomplauncher.json where RecompLauncher looks for it: at the top, or in the one folder that is there."""
+    files = [n.rstrip("/").removeprefix("./") for n in entries]
+    tops = {n.split("/")[0] for n in files} - {"", "."}
+    top = tops.pop() + "/" if len(tops) == 1 else ""
+    return [n for n in files if n.count("/") <= 1 and n.split("/")[-1] == "recomplauncher.json"] == [top + "recomplauncher.json"]
+
+
 def unpack(archive, to):
     if SYSTEM == "macos":                                         # (as the Finder does: keeps which files are programs)
         subprocess.run(["ditto", "-x", "-k", str(archive), str(to)], check=True)
@@ -104,6 +112,7 @@ def main():
     entries = names(a.archive)
     bad = problems(entries)
     check(not bad, "%d entries, nothing that does not belong there" % len(entries) + "".join("\n     " + b for b in bad[:20]))
+    check(launcher_file(entries), "recomplauncher.json at the top")
     if a.no_start or bad:
         raise SystemExit(1 if failed else 0)
 

@@ -222,7 +222,9 @@ namespace PcPlatform
             if (Time.unscaledTime < keyPulseUntil)
                 buttons |= keyPulse;
             if (ui && wheel != 0)
-                pendingWheel += wheel;
+            {
+                if (!PcMouseHover.HandleScroll(Position, -wheel * 3)) pendingWheel += wheel;
+            }
             else if (!ui)
                 pendingWheel = 0;
             // one notch = one tap: pressed for a sample, released for a sample

@@ -37,6 +37,8 @@ namespace PcPlatform
         readonly List<string> replaced = new List<string>();
         readonly Dictionary<string, byte[]> files;          // by name: the bytes each file of this write has to hold
         readonly HashSet<string> existed = new HashSet<string>();
+        /// <summary>Told after each whole save, on the thread that wrote it (PcGameClock).</summary>
+        internal static System.Action OnWritten;
         bool written;
 
         // of the last attempt on this thread
@@ -192,6 +194,7 @@ namespace PcPlatform
             if (saved)
             {
                 Done();
+                OnWritten?.Invoke();
                 if (waiting != null) UnityEngine.Debug.Log("[PcSaveWriter] the save is written now");
                 waiting = null;
                 giveUp = lost = false;

@@ -11,6 +11,12 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
+> **This page is about the next version, which is not out yet.** The download on the Releases page is still Lustre 1 for Linux and Windows:
+> [its own page](https://github.com/Lustre-BDSP/Lustre/tree/release-1#readme) says what it does. What is coming, the Mac version among it, is in the
+> [release notes](docs/RELEASE_NOTES.md#coming-with-the-next-version).
+
+<a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
+
 > **No game files are included.** Lustre contains none of the game's assets and none of its code. You need your own legally
 > obtained copy of Pokémon Brilliant Diamond or Shining Pearl.
 
@@ -65,17 +71,18 @@ Lustre is a work in progress. What that means for you today:
 |---|---|
 | Linux (x86_64) | Supported, and where nearly all testing happens. Vulkan only. |
 | Windows 10/11 (x64) | **Lightly tested:** in a virtual machine and through Wine, not yet on a real PC with a graphics card. Reports are very welcome. Vulkan only (no Direct3D, by design). |
-| macOS 12 or later, Apple silicon | **On its way,** but it didn't make it into the first release. Phones are to follow after it. |
+| macOS 12 or later, Apple silicon | **Lightly tested,** on one Mac (M1, 8 GB). Uses Metal. Reports are very welcome. |
+| Phones | iPhone and Android versions are on their way. |
 | Brilliant Diamond 1.3.0 | Supported. |
 | Shining Pearl 1.3.0 | Supported. A first start from either game works; the other can be added later. |
-| Ready-made downloads | On this repository's **Releases** page, for Linux and Windows (Linux: a `.tar.gz`, or an `.AppImage` with the same files, which makes a folder `Lustre` beside itself). What is new and what is known to be wrong: [release notes](docs/RELEASE_NOTES.md). |
+| Ready-made downloads | On this repository's **Releases** page, for Linux, Windows and Macs (Linux: a `.tar.gz`, or an `.AppImage` with the same files, which makes a folder `Lustre` beside itself). What is new and what is known to be wrong: [release notes](docs/RELEASE_NOTES.md). |
 | Main story | Plays through on PC; please report anything that breaks. |
 | Multiplayer | New. Tested with several copies on one PC; reports from real networks are very welcome. |
-| National Dex | Optional, for Luminescent Platinum. Lustre makes it on a Linux or Windows PC from your own copies of other Pokémon games. |
+| National Dex | Optional, for Luminescent Platinum. Lustre makes it on your PC or Mac from your own copies of other Pokémon games. |
 
 ## What you need
 
-- **A PC** running Windows 10/11 (64-bit) or Linux (x86_64), with a GPU that supports Vulkan.
+- **A PC** running Windows 10/11 (64-bit) or Linux (x86_64), with a GPU that supports Vulkan, or **a Mac** with Apple silicon and macOS 12 or later.
   About **8.5 GB** of free disk space for the converted game, on a disk that is not FAT32 (such a disk holds no file over 4 GB), plus the game itself. The first start needs about **3.5 GB of
   free memory** (8 GB of RAM is comfortable; with less it uses fewer workers and takes a little longer). Controllers on Linux
   need SDL3 (or SDL2) installed. The [National Dex](#national-dex) needs 9 to 14 GB more.
@@ -84,7 +91,8 @@ Lustre is a work in progress. What that means for you today:
   - `exefs/` - the game's program files (`main`, `main.npdm`, `rtld`, `sdk`, `subsdk0`);
   - `romfs/` - the game's data.
 
-  A single package file (`.nsp`, `.xci`, `.nsz`, `.xcz`) is not accepted, and neither is a dump without the 1.3.0 update -
+  A `.nup` file with the game and its 1.3.0 update works too; it is unpacked for the first start, which needs as much free space
+  again as the game. An encrypted package (`.nsp`, `.xci`, `.nsz`, `.xcz`) is not accepted, and neither is a dump without the 1.3.0 update -
   Lustre tells you which is the problem. How to dump the game is not covered here. Lustre never decrypts anything and never
   needs keys.
 
@@ -97,7 +105,9 @@ You can have both editions: convert Brilliant Diamond first, then add Shining Pe
    makes in that folder (see [Where things are stored](#where-things-are-stored)). The first time, it opens a short setup screen.
    On Windows, SmartScreen can block `Lustre.exe` because it is not signed and you downloaded it. Choose **More info**, then
    **Run anyway**; or right-click the downloaded ZIP, open **Properties**, tick **Unblock** and unpack it again.
-2. **Pick the folder that holds `exefs/` and `romfs/`** (type it, or use **Browse...**), then press **Convert and play**.
+   On a Mac, unpack the ZIP, put **Lustre** wherever you like, for example into Applications, and open it. macOS stops it the first time because
+   it is not notarized: open **System Settings**, **Privacy & Security**, and choose **Open Anyway**.
+2. **Pick the folder that holds `exefs/` and `romfs/`**, or your `.nup` file (type it, or use **Browse...**), then press **Convert and play**.
 3. Lustre converts your copy of the game into a `data/` folder next to itself. It only reads your dump - nothing in it is
    changed. Code generation and asset conversion take about 10 minutes on first start on a 12-core Linux PC, and about 17 minutes
    in a Windows virtual machine; you can press **Stop** and it continues where it
@@ -109,26 +119,31 @@ You can have both editions: convert Brilliant Diamond first, then add Shining Pe
 > Lustre builds the game from **your** dump on **your** machine. Never share the files in `data/` or a build that
 > contains it - that is the game's copyrighted content.
 
+**With [RecompLauncher](https://recomplauncher.com):** it asks for your copy of the game, prepares it and starts it. Brilliant Diamond and Shining
+Pearl are two games there, and you can add the second one later. Lustre's start menu, with the mods and all options, is under **Play opens**.
+Everything Lustre writes is then in the folder `recompdata` inside the launcher's Lustre folder.
+
 ## The start menu and your saves
 
-Before the title screen, Lustre shows a start menu:
+Before the title screen, Lustre shows a start menu. Its pages are tabs at the top left; **L** and **R** turn them, or click one:
 
-- **One entry per game you have** - Pokémon Brilliant Diamond, Pokémon Shining Pearl, and each game mod you added (for example
-  Luminescent Platinum). The save card on the left shows the save of the highlighted game.
+- **Games** - Pokémon Brilliant Diamond, Pokémon Shining Pearl, and each game mod you added (for example Luminescent Platinum), with the
+  save of the chosen one: where you are, your badges, your party.
 - **Mods** - add, order, enable, disable and remove [mods](#mods), and import the [National Dex](#national-dex).
-- **Characters** - pick player characters from character packs (shown when you have one installed).
-- **Options** - the [gameplay options](#gameplay-options) of each game.
-- **Quit**.
+- **Characters** - choose player characters from character packs, with a turning 3D preview (shown when you have a pack installed).
+- **Options** - the [gameplay options](#gameplay-options) of each game. What you changed is red.
+- **Music** - [music from other games](docs/MUSIC.md) and of your own.
+- **Updates** - what an update could make better with your original game files. A red dot marks it when there is something.
 
-Press **A** on a game for its own page:
+**+** quits. Each game has these buttons:
 
 | Entry | What it does |
 |---|---|
 | **Start** | Plays this game. |
-| **Start automatically** | On: next time, skip the start menu and play this game straight away. |
+| **Start by itself** | On: next time, skip the start menu and play this game straight away. |
 | **Randomizer** | The [randomizer](#randomizer) settings for this game. |
 | **Import save** | Pick a `SaveData.bin` to use as this game's save. |
-| **Restore backup** | With **Save backups** on: shows the newest backup (**Older backup** goes further back); press again to make it the save. |
+| **Restore backup** | With **Save backups** on: lists the backups; choose one to make it the save. |
 | **Export save** | Copies the save to `saves/exported/<game> <date>/`. |
 | **Delete save** | Asks first, then starts this game fresh. |
 
@@ -194,7 +209,7 @@ first of them in this order: DLSS, FSR 4, FSR 3, FSR 2, XeSS, MetalFX, STP, then
 DLSS and XeSS have not been tested with this version: there was no NVIDIA or Intel graphics card to test on.
 
 FSR 4 runs on AMD GPUs that AMD's FSR 4 supports: RX 9000 and RX 7000, RX 6000, and select mobile GPUs such as the Radeon 800M -
-the Lite model exists for the RX 6000 and mobile GPUs (other AMD GPUs get FSR 3 and 2). AMD's FidelityFX files come with Lustre, in the `fsr4/`
+the Lite model exists for the RX 6000 and mobile GPUs (other AMD GPUs get FSR 3 and 2). No RX 9000 card was there to test it on. AMD's FidelityFX files come with Lustre, in the `fsr4/`
 folder next to the game, on Windows and Linux alike (Windows needs the Microsoft Visual C++ 2015-2022 Redistributable, x64).
 DLSS and XeSS take the quality mode that matches the render scale (DLSS: DLAA, Quality, Balanced, Performance, Ultra Performance;
 Ultra Quality renders inside DLSS's Quality range). In battles (the game draws them with a stack of cameras) only Lustre's own FSR and Linux DLSS get the
@@ -243,7 +258,7 @@ speed (2x to 8x) and whether the key toggles or must be held under **Options > C
 closer you get to the full speed (at 60 fps, up to 2x). Contests, Poffin cooking, movies and the keyboard always run at normal
 speed. **Automatic fast-forward** can also turn it on by itself in battles, or in battles and while text shows.
 
-**X menu** - adds **Multiplayer** and **Quit Game** (quitting waits until a save in progress has finished).
+**X menu** - adds **Multiplayer**, **Music** and **Quit Game** (quitting waits until a save in progress has finished).
 
 ## Gameplay options
 
@@ -251,15 +266,20 @@ These are additions: none of them is in the original game, except where a line s
 "on by default", and switched off, the game plays as the original does. You find them in the start menu under **Options**, and in game
 under **Options > Extras**.
 
-**(BD/SP only)** means the option appears in Brilliant Diamond and Shining Pearl but not in Luminescent Platinum, which has its own
-versions. **(Lustre)** is part of an option's name in the game: Lustre's own idea, not from another game or mod.
+All of this works in Luminescent Platinum too. Some of it is already part of the mod, and those options don't appear a second time there:
+
+- **(Luminescent: always on)** - built in, nothing to switch on.
+- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, Infinite Repel and an endless
+  Rare Candy are items for your Bag, and the shiny odds are always 1 in 512.
+
+**(Lustre)** is part of an option's name in the game: Lustre's own idea, not from another game or mod.
 
 **Difficulty**
 
-- **Level cap** (BD/SP only) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
-- **Only Double Battles** (BD/SP only) - every Trainer battle is a Double Battle.
-- **No running away** (BD/SP only) - you can't run from wild Pokémon.
-- **No level catch penalty** (BD/SP only) - a wild Pokémon above your Pokémon's level is no harder to catch.
+- **Level cap** (Luminescent: its own) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
+- **Only Double Battles** - every Trainer battle is a Double Battle.
+- **No running away** - you can't run from wild Pokémon.
+- **No level catch penalty** (Luminescent: always on) - a wild Pokémon above your Pokémon's level is no harder to catch.
 - **No levels mode** - your badges set every Pokémon's stats, from level 6 up to 53 with eight badges. Levels still bring moves and evolution.
 
 **Nuzlocke** - turn on **Nuzlocke**, then set the rules:
@@ -281,24 +301,39 @@ versions. **(Lustre)** is part of an option's name in the game: Lustre's own ide
 
 **Quality of life** (**Options > Extras**)
 
-- **EXP Share** and **Bike music** (BD/SP only) - on by default, as in the original; here you can turn them off.
-- **Reusable TMs** and **Reusable Rare Candies** (BD/SP only).
-- **Remember and rename** (BD/SP only) - from a Pokémon's menu in your party, anywhere.
-- **Infinite Repel** (BD/SP only).
-- **IVs and EVs in the Box** (BD/SP only) - as numbers. **Hidden Power's real type** (BD/SP only) - shown in the move list.
-- **Bump sound on people** (BD/SP only) · **No clock penalty** (BD/SP only) - daily events go on after you change the clock.
+- **EXP Share** (Luminescent: its own) and **Bike music** - on by default, as in the original; here you can turn them off.
+- **Reusable TMs** (Luminescent: always on) and **Reusable Rare Candies** (Luminescent: its own).
+- **Remember and rename** (Luminescent: always on) - from a Pokémon's menu in your party, anywhere.
+- **Infinite Repel** (Luminescent: its own).
+- **IVs and EVs in the Box** - as numbers. **Hidden Power's real type** (Luminescent: always on) - shown in the move list.
+- **Bump sound on people** · **No clock penalty** - daily events go on after you change the clock.
 - **Fit big Pokémon (Lustre)** (Luminescent Platinum, on by default) - the battle camera moves back when a very large Pokémon doesn't fit.
+
+**Day and night**
+
+- **Moving sun (Lustre)** - the sun and the shadows move all day, colours change slowly, and windows and lamps come on one by one.
+- **A day lasts (Lustre)** - a day in the game can pass in 24 minutes, 72 minutes, 2 hours or a length of your own instead of 24 hours. Berries
+  and evolutions follow it; daily events stay with the real day. In multiplayer everybody has the host's time of day.
+
+**Music**
+
+- **Music from other games** - import the music of the Pokémon games you have on Nintendo Switch, Nintendo 3DS and Nintendo DS, or add your own
+  files. For wild battles, Gym Leaders, towns, routes and many more you choose what plays: the original, songs you pick, or a shuffle -
+  in the start menu or, while you play, with the X menu's Music button.
+  [How it works](docs/MUSIC.md).
 
 **Encounters and shinies**
 
 - **Visible wild Pokémon** - wild Pokémon walk around in grass and water, alongside the random encounters or instead of them. Choose how
-  many you see at once (1-8) and how many chase you (0-100 %).
+  many you see at once (1-8) and how many chase you (0-100 %). Shiny ones show their shiny colours.
 - **Alpha Pokémon (Lustre)** - rarely, a wild Pokémon is much bigger and stronger, with red eyes, three perfect IVs and a special move. It
   stays big when you catch it. Its own sounds need a National Dex made with Legends: Z-A or Legends: Arceus.
-- **Livelier Pokémon (Lustre)** - the Pokémon walking with you and the visible wild ones look around, eat, rest and sleep.
+- **Livelier Pokémon (Lustre)** - the Pokémon walking with you and the visible wild ones look around, eat, rest and sleep. Best with a
+  [National Dex](#national-dex): most of these motions come from the newer games. Without one, Pokémon only have the few the original game
+  gave them.
 - **Statue types (Lustre)** (Luminescent Platinum) - Secret Base statues bring more Pokémon of their types to the Underground's hideaways.
-- **Shiny odds** (BD/SP only) - from 1 in 4096 up to 1 in 512. **Shiny look Underground** (BD/SP only) - shiny Pokémon there look shiny.
-- **Poké Radar perfect IVs** (BD/SP only) - long chains give perfect IVs.
+- **Shiny odds** (Luminescent: its own) - from 1 in 4096 up to 1 in 512. **Shiny look Underground** - shiny Pokémon there look shiny.
+- **Poké Radar perfect IVs** (Luminescent: always on) - long chains give perfect IVs.
 
 **National Dex** and **Mega Evolution** have options of their own, see [below](#national-dex).
 
@@ -350,7 +385,8 @@ copies of other Pokémon games:
 
 - up to all **1,025 species** with their regional forms, shinies, cries and icons, and the moves and abilities of the newer generations;
 - later Pokémon in the wild, in the Grand Underground and from fossils, and the ways they evolve;
-- items that change a form or fuse two Pokémon, such as the DNA Splicers, the Reveal Glass and Ogerpon's masks;
+- items that change a form or fuse two Pokémon, such as the DNA Splicers, the Reveal Glass and Ogerpon's masks
+  ([where you get them](docs/NATIONAL_DEX.md#items-that-change-a-form));
 - Pokédex pages for each form, and extra battle and field animations from the games you add;
 - a [rebalance](#the-rebalance), so that they fit in with Luminescent's own changes.
 
@@ -381,7 +417,8 @@ All 1,025 species with every form need Scarlet or Violet, Sword or Shield, Legen
 - **Distortion rifts per day** - on by default (6; or 3, 9, 12, Off). Once you are Champion, tears open in the air across Sinnoh. Behind each one
   waits a rare Pokémon in the Distortion World: a legendary, an Ultra Beast, a Paradox Pokémon or another strong one. Professor Rowan
   in Sandgem Town gives you what you need.
-- **Pokémon HOME colors** - Pokémon No. 1 to 493 in the colors of Pokémon HOME, after a restart.
+- **Pokémon HOME colors** - every imported Pokémon and form already has colors matched to Pokémon HOME, normal and shiny. This option
+  (off by default) does the same for the game's own Pokémon, No. 1 to 493, after a restart.
 
 ### The rebalance
 
@@ -408,35 +445,39 @@ welcome. The exact rules are in the [import guide](docs/NATIONAL_DEX.md#the-reba
 > the story yet: with the National Dex they are simply in your Bag. Only the Mega Ring and Gengarite are earned. What is planned is in the [roadmap](docs/ROADMAP.md), and
 > [anyone who wants to help](CONTRIBUTING.md) with it is very welcome.
 
-Turn on **Mega Evolution** in the game's options; the other options of this group then appear. Details and limits are in
+Each of the three has its own group and its own switch in the game's options, off by default; the other options of a group appear once it is on. Details and limits are in
 [Features](docs/FEATURES.md#mega-evolution-primal-reversion-and-battle-bond).
 
 - **Mega Evolution** - beat Fantina in Hearthome Gym to get the Mega Ring and Gengarite, give the stone to Gengar, and press **R** in the move list.
-  Other Pokémon need their own stone, from the Bag's Mega Stones pocket; Rayquaza needs only the move Dragon Ascent. Kyogre and Groudon have their Primal Reversion, Necrozma its Ultra Burst.
+  Other Pokémon need their own stone, from the Bag's Mega Stones pocket; Rayquaza needs only the move Dragon Ascent. Kyogre and Groudon have their Primal Reversion.
 - **Battle Bond Greninja** (on by default) - with the Mega Ring, a special Greninja waits on some nights at Route 226.
-- **Z-Moves** - give a Pokémon a Z-Crystal from the Bag's Z-Crystals pocket and press **R**. **More Z-Moves (Lustre)** adds them for newer moves. A few special effects of status
+- **Z-Moves** (with Necrozma's Ultra Burst) - give a Pokémon a Z-Crystal from the Bag's Z-Crystals pocket and press **R**. **More Z-Moves (Lustre)** adds them for newer moves. A few special effects of status
   Z-Moves are missing.
 - **The bar above the moves** shows what your Pokémon can do. With **Mixed gimmicks (Lustre)** on it can be more than one: **R** goes through them,
   or click or tap the one you want.
 - **Terastallization preview** - your own Pokémon only, in single battles, not in multiplayer. Choose the type in the options. Once per
   battle; there is no Tera Orb and nothing to recharge.
+- **Trainers Mega Evolve**, **Trainers use Z-Moves**, **Trainers Terastallize** - one switch in each group, off by default: Gym Leaders, the Elite Four,
+  Cynthia, your rival and Team Galactic's leaders use it too.
 - **Transformation animations** - Full (default), Short or Off.
 - **Mixed gimmicks (Lustre)** - one Pokémon may use more than one of them in a battle.
-- **Gen 9 Illuminate** - the Ability works as in the newest games.
-- **Newer move look (Lustre)** (on by default), **Z-A scene glow (Lustre)** and **Fit Mega scenes (Lustre)** - how these moves and scenes look.
+- **Z-A scene glow (Lustre)** and **Fit Mega scenes (Lustre)** - how the Mega Evolution scenes look.
+- In the National Dex group: **Newer move look (Lustre)** (on by default), how moves from newer games look, and **Gen 9 Illuminate**, the Ability as in
+  the newest games.
 
 Dynamax is not available.
 
 ## Multiplayer
 
-Open the **X menu → Multiplayer**. The window has four pages:
+Open the **X menu → Multiplayer**. The menu has four pages, turned with **L** and **R**:
 
 - **Host** - name your session, choose a port (default 7777) and a password, whether it shows up on the local network, how many
   players can join (2-16), and whether cheats and boosts (better shiny odds, Poké Radar IVs) are allowed. Press **Start hosting**; the
-  **join code** appears below (press A to copy it). The first time someone joins, you **Allow**, **Deny** or **Block** them.
+  **join code** appears on the right, with **Copy** beside it, and who is in the session below. The first time someone joins, you **Allow**,
+  **Deny** or **Block** them there.
 - **Join** - enter a join code (X pastes) and the password, or pick a session on your local network. Sessions you joined are kept here: join
   again without a new code, mark favourites, and let Lustre remember the password if you like (**Remember password**).
-- **Players** - answer invites, mute a player's chat, and manage players you allowed or blocked.
+- **Players** - mute a player's chat, answer invites, manage players you allowed or blocked, and see your own player id.
 - **Profiles** - save up to 10 host setups.
 
 **Together you can**
@@ -467,6 +508,7 @@ Lustre keeps everything in its own folder, and nothing anywhere else:
   `National Dex.lustre`). Deleting a file removes what is in it.
 - `mods/`: a folder for each other mod. You can also put mods you downloaded there; the Mods page offers them.
 - `saves/`: a folder for each game, with its backups; `saves/exported/` for exported saves, `saves/Multiplayer/`.
+- `music/`: music files of your own ([how to sort them](docs/MUSIC.md#your-own-files)). The music of imported games is in `data/music from games/`.
 - `gifts/` (Mystery Gift files), `screenshots/` (Photo Mode), `settings.ini`.
 - `logs/`: `Lustre.log`, and `Lustre.relaunch.log`, the second half of the first start.
 - `cache/`: working files. You can delete it at any time while Lustre is closed.
@@ -493,7 +535,7 @@ system's file picker, sound server and fonts may remember things in your profile
 **Command line** (`--help` lists everything): `--fullscreen`, `--borderless`, `--windowed`, `--width` / `--height`,
 `--game <id>` (start a game directly, skipping the start menu), `--user-dir <folder>` (another Lustre folder: saves, settings, mods and
 data), `--data <folder>` (use data files elsewhere), and for launchers `--prepare --dump <folder> [--mod <archive>]`,
-which converts without opening a window (exit code 0 = done, 1 = failed, 2 = bad arguments, 3 = stopped, 4 = the folder
+which converts without opening a window ([more for launchers](docs/RECOMPLAUNCHER.md); exit code 0 = done, 1 = failed, 2 = bad arguments, 3 = stopped, 4 = the folder
 cannot be written to, 5 = done, only the National Dex could not be brought up to date).
 
 ### Updating
@@ -506,9 +548,17 @@ An update keeps your saves, settings, mods and prepared game. Close Lustre first
 | Linux `.tar.gz` | Unpack the new archive. Delete `program/` in your Lustre folder, then copy everything **inside** the new folder into it. |
 | Linux `.AppImage` | Put the new AppImage where the old one was, beside the folder `Lustre`, and start it. It replaces `program/` by itself. You can delete the old AppImage. |
 
-Keep your dump: some versions bring the prepared game up to date once. Lustre then shows the page **Lustre - update** and asks for the folder with
-`exefs/` and `romfs/`. The [National Dex](#national-dex) is brought up to date from its remembered folders, or Lustre tells you which game to select again. If
-a prepared game file is damaged, Lustre says so at the start and makes it again from your dump.
+**Keep your original game files**, also the ones you imported the National Dex or music from. Lustre does as much as it can without them:
+
+| What a new version changes | What happens |
+|---|---|
+| How the game works (most updates) | Lustre brings your prepared game up to date by itself at the next start, in a few minutes. The two small files this needs (50 MB) are kept in your prepared game. |
+| Something in the converted game data (seldom) | The page **Lustre - update** asks for the folder with `exefs/` and `romfs/`. Games prepared with Lustre 1 also need this once, since that version did not keep the two files. |
+| The [National Dex](#national-dex) | Lustre imports it again by itself from the folders you chose before. If one is gone, the page **Updates** in the start menu says what would be better and which games it needs. |
+| [Imported music](docs/MUSIC.md) | The page **Updates** says so. |
+
+Without the files for the National Dex or music you can go on playing: everything works as before. If a prepared game file is damaged, Lustre says so at the start and makes
+it again from your original files.
 
 ## Reporting a problem
 

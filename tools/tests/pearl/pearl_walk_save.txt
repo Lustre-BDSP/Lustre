@@ -1,0 +1,23 @@
+# save: t_turtwig_outside_sp.bin
+# Shining Pearl: a walk to Route 201 and the game saved there.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert zone T01
+assert party 1
+assert monslimit 493
+wait 2
+shot spw_twinleaf
+ff 8
+gotozone R201 90
+goto 112 860 30
+waitzone R201 30
+advance 30
+assert zone R201
+ff 1
+wait 1
+shot spw_r201
+save
+quit

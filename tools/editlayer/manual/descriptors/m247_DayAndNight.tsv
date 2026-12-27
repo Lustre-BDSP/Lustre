@@ -1,0 +1,5 @@
+entry_skip	EmissionColorChanger::Update()	-	patch_DayAndNight_m247::Lamp__m247
+exit	SkyColorSettings::OnUpdate(Single)	all	patch_DayAndNight_m247::Sky__m247
+redirect_call	EnvironmentController::OnUpdate(Single)	GameManager::get_elapsedTimeOfDay	patch_DayAndNight_m247::CloudHour__m247
+redirect_call	KinomiWork::UpdateGrowTime()	ldsfld:GameManager::_nowTime	patch_DayAndNight_m247::RealTime__m247
+redirect_call	HoneyWork::UpdateTime()	ldsfld:GameManager::_nowTime	patch_DayAndNight_m247::RealTime__m247

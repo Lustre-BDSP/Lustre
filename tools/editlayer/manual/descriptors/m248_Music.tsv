@@ -1,0 +1,2 @@
+entry	Audio.AudioManager::PostEventInternal(UInt32,UInt32,Boolean)	-	patch_Music_m248::Posted__m248
+entry	Audio.AudioManager::RePostEventInternal(UInt32,UInt32)	-	patch_Music_m248::Again__m248

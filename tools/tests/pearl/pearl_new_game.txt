@@ -1,0 +1,54 @@
+# save: none
+# Shining Pearl: the logos, the title with Palkia and a new game from nothing, to the player's room.
+swkbd Luna
+swkbd Sol
+shotin 1 spn_boot 12 1
+waitscene Title 120
+wait 6
+shot spn_title
+press A
+wait 3
+shot spn_menu
+press A
+wait 6
+shot spn_opening
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+shot spn_opening2
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+repeat 8 A 0.7
+wait 1
+waitscene Field 60
+waitidle 60
+wait 2
+assert zone T01R0202
+assert monslimit 493
+shot spn_room
+quit

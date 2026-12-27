@@ -2,10 +2,10 @@
 // Multiplayer: the host's settings and saved profiles of them (docs/MULTIPLAYER_SECURITY.md, "Profiles").
 //
 // Players can save multiplayer settings as profiles and load them again, at most 10.
-// Everything is configured in the game, as the other options are: the Multiplayer window (X menu,
-// PcMultiplayerOptions) edits the current settings and saves / loads / renames / deletes up to 10 named profiles.
+// Everything is configured in the game, as the other options are: the Multiplayer menu (X menu,
+// PcMultiplayerScreen) edits the current settings and saves / loads / renames / deletes up to 10 named profiles.
 // <user dir>/multiplayer/profiles.txt, owner-only:
-//   current <settings>                       (what the Multiplayer window shows; saved with its "save these settings?" yes)
+//   current <settings>                       (what the Multiplayer menu's Host page shows; saved when the page is left, and by hosting)
 //   profile <name, base64 UTF-8> <settings>  (at most MaxProfiles)
 //   settings = name=<base64> port=<n> lan=0|1 cheats=0|1 boosts=0|1 players=<2..16> pw=-|<salt base64>:<key base64>
 // A password is never stored: only its salt and the PBKDF2-SHA256 key made from it (what the host checks joiners against), so

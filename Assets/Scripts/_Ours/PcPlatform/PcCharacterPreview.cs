@@ -81,12 +81,12 @@ namespace PcPlatform
             var camGo = new GameObject("Camera");
             camGo.transform.SetParent(root.transform, false);
             camGo.transform.localPosition = new Vector3(0f, 0.95f, 3.6f);
-            camGo.transform.localRotation = Quaternion.Euler(4f, 180f, 0f);
+            camGo.transform.localRotation = Quaternion.Euler(2f, 180f, 0f);
             cam = camGo.AddComponent<Camera>();
             cam.cullingMask = 1 << Layer;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0f, 0f, 0f, 0f);
-            cam.fieldOfView = 30f;
+            cam.fieldOfView = 34f;                                   // (up to 1.9 m: the tallest hats)
             cam.nearClipPlane = 0.1f;
             cam.farClipPlane = 20f;
             cam.targetTexture = rt;
@@ -147,11 +147,21 @@ namespace PcPlatform
             borrowed = false;
         }
 
+        static Vector2 footing;                          // the patch of ground under the model: how wide and how long, in its own directions
+        static float ahead;                              // how far its middle is in front of the model's (the toes are, not the heels)
+
+        /// <summary>Where a point of the ground under the model is in the picture (0..1, from its lower left): across and along
+        /// -1..1 over the patch it stands on, turned with it. The page draws its soft shadow there.</summary>
+        public static Vector2 OnGround(float across, float along)
+        {
+            if (model == null || cam == null) return Vector2.zero;
+            return cam.WorldToViewportPoint(model.transform.position + model.transform.rotation * new Vector3(across * footing.x / 2f, 0f, ahead + along * footing.y / 2f));
+        }
+
         static string FileOf(string who)
         {
             var pc = PcCharacters.FindPackChar(who);
-            string rel = pc != null ? pc.Rel("field") : "AssetAssistant/Characters/persons/field/" + who;
-            return PcMods.Resolve(Path.Combine(PcData.Root, rel));
+            return pc != null ? pc.Model("field") : PcMods.Resolve(Path.Combine(PcData.Root, "AssetAssistant/Characters/persons/field/" + who));
         }
 
         static IEnumerator Load()
@@ -212,7 +222,7 @@ namespace PcPlatform
                     foreach (var a in all.allAssets)
                     {
                         if (a is GameObject g && g.transform.parent == null && (prefab == null || g.GetComponentInChildren<SkinnedMeshRenderer>(true) != null)) prefab = g;
-                        if (a is AnimationClip c && (c.name == "wait_f" || (idle == null && c.name == "idling_f"))) idle = c;
+                        if (a is AnimationClip c && (c.name == "wait_f" || c.name == "bike_wait_f" || (idle == null && c.name == "idling_f"))) idle = c;
                     }
                     bool ownIdle = idle != null && !borrowed;               // (in the model's own bundle: unloaded with it by Clear)
                     if (prefab == null) { UnityEngine.Debug.LogWarning("[PcCharacterPreview] " + who + ": no model in the bundle"); showing = who; continue; }
@@ -244,7 +254,23 @@ namespace PcPlatform
                         if (!(b is Animator)) b.enabled = false;           // (the game's own components: nothing of the field runs here)
                     var anim = model.GetComponentInChildren<Animator>(true);
                     if (anim != null) anim.enabled = false;                // (the clip is sampled below)
+                    if (anim == null)
+                    {
+                        // (the outfit for the Bicycle has no Animator: the game hangs it into the protagonist as "Bicycle", and its
+                        // clips are made for that place)
+                        var holder = new GameObject("Model");
+                        holder.transform.SetParent(host.transform, false);
+                        model.name = "Bicycle";
+                        model.transform.SetParent(holder.transform, false);
+                        model.transform.localRotation = Quaternion.identity;
+                        model.transform.localScale = Vector3.one * 0.8f;               // (a bicycle is longer than the picture is wide)
+                        model.transform.localPosition = new Vector3(0f, 0f, -0.1f);     // (its middle, not the rider, is what turns)
+                        model = holder;
+                        holder.AddComponent<Animator>().enabled = false;
+                    }
                     animRoot = anim != null ? anim.gameObject : model;
+                    footing = anim == null ? new Vector2(0.6f, 1.75f) : new Vector2(0.86f, 0.74f);
+                    ahead = anim == null ? 0f : 0.07f;
                     host.time = 0f;
                     host.angle = StartAngle;
                     host.heldUntil = 0f;

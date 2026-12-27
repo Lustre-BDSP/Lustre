@@ -9,14 +9,6 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 {
 	public bool OnUpdate__h0_270(float deltaTime)
 	{
-			if (PcPlatform.PcMultiplayerOptions.Active)
-			{
-				if (PcPlatform.PcMultiplayerOptions.Update(this, _activeItems.Count > 0 ? _activeItems[_selectIndex] : null,
-					IsPushButton(UIManager.ButtonA, false), IsPushButton(UIManager.ButtonB, false),
-					IsPushButton(UIManager.ButtonX, false), IsPushButton(UIManager.ButtonY, false)))
-					return true;
-			}
-			else
 			// PC: the fast-forward / binding rows and their pages take the window's buttons first (uDPRE)
 			if (PcPlatform.PcControlsOptions.Update(this, _activeItems.Count > 0 ? _activeItems[_selectIndex] : null,
 				IsPushButton(UIManager.ButtonA, false), IsPushButton(UIManager.ButtonB, false),
@@ -37,7 +29,7 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 	public bool OnUpdate__h1_270(float deltaTime, bool __cond)
 	{
 		return __cond
-					&& !(PcPlatform.PcMultiplayerOptions.Active ? PcPlatform.PcMultiplayerOptions.Pending : PcPlatform.PcDisplayOptions.Pending);
+					&& !PcPlatform.PcDisplayOptions.Pending;
 	}
 }
 }

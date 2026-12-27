@@ -1,0 +1,19 @@
+# save: t_turtwig_outside_sp.bin
+# Shining Pearl: a wild battle: its picture, and EXP for the whole party.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+givepoke 396 5
+markexp
+wildbattle 399 3
+waitbattle 30
+wait 14
+shot spb_battle
+ff 8
+advance 240
+assert idle
+assert expgain 1 positive
+assert expgain 2 positive
+quit

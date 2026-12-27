@@ -526,7 +526,7 @@ namespace PcConvert
                     }
                 }
                 modes=new (bool,int)[b.Read(6)+1];
-                modeBits=Log(modes.Length-1);
+                modeBits=Math.Max(1,Log(modes.Length-1));                  // (one bit also for a sound with a single mode: such sounds came out as noise)
                 for (int i=0;i<modes.Length;i++)
                 {
                     modes[i]=(b.Bit()==1,b.Read(8));

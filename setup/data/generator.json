@@ -2,7 +2,7 @@
  "about": "The code generator the player runs at first start (docs/PLAYER_PACKAGING.md 1a): our Cpp2IL fork (MIT), built at this commit by the setup stage generator (setup/stages/generator.py) into Assets/Plugins/Cpp2IL. Never committed.",
  "repo": "https://github.com/Lustre-BDSP/Cpp2IL-Lustre.git",
  "branch": "main",
- "commit": "e0b44b0b19f4c0c654beb401ac25c32fa612dea7",
+ "commit": "184f0edefb20b664c9513a5728f3e2d2555b7909",
  "build": "build263+stageclock+gap-g1+sp-gaps+mem-release+genfix",
  "project": "Cpp2IL.Core/Cpp2IL.Core.csproj",
  "framework": "net10.0",

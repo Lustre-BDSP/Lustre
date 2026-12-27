@@ -7,7 +7,7 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
+gameoption zmoves 1
 gameoption mega.anim 1
 giveitem 696 1
 assert item 696 1

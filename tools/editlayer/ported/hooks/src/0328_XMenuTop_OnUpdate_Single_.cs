@@ -14,9 +14,13 @@ internal partial class patch_XMenuTop : global::Dpr.UI.XMenuTop
 	public void OnUpdate__h0_328(float deltaTime)
 	{
 			// PC: the mouse pointer selects the item it is over (PcMouseHover)
-			if (_fromSwapItem == null && _input.inputEnabled)
+			if (_input.inputEnabled)
 			{
-				int hovered = PcPlatform.PcMouseHover.Index(_activeItems);
+				int hovered = PcPlatform.PcXMenuQuit.Show(this, _selectIndex);          // (its rows, and a click on their bar)
+				if (_fromSwapItem != null)
+					hovered = -1;                                                       // (a swap: only its rows follow the selection)
+				else if (hovered < 0)
+					hovered = PcPlatform.PcMouseHover.Index(_activeItems);
 				if (hovered >= 0 && SetSelectIndex(hovered, false))
 					Audio.AudioManager.Instance.PlaySe(AK.EVENTS.UI_COMMON_SELECT, null);
 			}

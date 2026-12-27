@@ -21,7 +21,7 @@ namespace Mega
 
         static BTL_POKEPARAM Attacker(in EventHandlerArgs args, byte id, int form)
         {
-            if (!MegaOptions.On || Common.GetEventVar(args, EventVar.Label.POKEID_ATK) != id) return null;
+            if (!MegaOptions.Mega || Common.GetEventVar(args, EventVar.Label.POKEID_ATK) != id) return null;
             var p = Common.GetPokeParam(args,id);
             return p != null && p.GetMonsNo() == 658 && p.GetFormNo() == form && !p.HENSIN_Check() ? p : null;
         }
@@ -82,7 +82,8 @@ namespace Mega
 
         internal static bool Appears(int day, int trainer, int hour)
         {
-            if (day <= LastDay || LastDay < 0 || hour >= 4 && hour < 20) return false;
+            // (a last day ahead of today: the game's own clock was on then, whose days are shorter)
+            if (day == LastDay || LastDay < 0 || hour >= 4 && hour < 20) return false;
             // An independent deterministic roll prevents reloads from rerolling
             // the encounter and never touches the field or battle RNG streams.
             uint x = unchecked((uint)trainer + (uint)day * 0x9e3779b9u);
@@ -94,9 +95,9 @@ namespace Mega
         internal static int Today()
         {
             if (PlayerWork.zoneID != ZoneID.W226 || pending || LastDay < 0 ||
-                !MegaOptions.On || !PcGameOptions.On("mega.bond") || Udpr.Multiplayer.MpSession.InSession)
+                !MegaOptions.Mega || !PcGameOptions.On("mega.bond") || Udpr.Multiplayer.MpSession.InSession)
                 return 0;
-            var now = PcTest.BondTime ?? GameManager.nowTime;
+            var now = PcTest.BondTime ?? PcGameClock.Now;
             int day = (int)(now.Date.Ticks / System.TimeSpan.TicksPerDay);
             if (!Appears(day,PlayerWork.playerID,now.Hour) || MegaTable.KeyStoneItem == 0 ||
                 !MegaTable.PlayerHasKeyStone()) return 0;

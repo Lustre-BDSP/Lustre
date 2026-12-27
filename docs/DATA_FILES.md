@@ -4,7 +4,7 @@ Everything Lustre makes from a game lies in one file per game or import, in `dat
 
 | File | What is in it | Made by |
 |---|---|---|
-| `Brilliant Diamond.lustre` (or `Shining Pearl.lustre`) | the prepared game: bundles, sounds, movies, the generated code | the first start, `--prepare` |
+| `Brilliant Diamond.lustre` (or `Shining Pearl.lustre`) | the prepared game: bundles, sounds, movies, the generated code, and under `source/` the two files that code is made from (not in a file for a phone, nor in one made for a Mac on another computer) | the first start, `--prepare` |
 | the other edition's name | its movies; everything else is the same data | adding the other edition |
 | `Luminescent Platinum.lustre` | the game mod; under `originals/` the 20 files of it that the National Dex import reads unconverted (`LumiOriginals.cs`), which the game never opens | the Mods page, `--mod` |
 | `National Dex.lustre` | the National Dex import | its page, `--natdex-*` |

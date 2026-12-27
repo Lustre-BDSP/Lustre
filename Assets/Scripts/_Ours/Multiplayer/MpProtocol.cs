@@ -29,7 +29,7 @@ namespace Udpr.Multiplayer
 {
     public static class MpProtocol
     {
-        public const ushort Version = 8;          // 2: battle deals carry each player's Key Stone (MpDeal TInvite / TAnswer / RStart); 3: a reserved bit 1 in that byte (never set, ignored on read); 4: Revival Blessing asks the player (RevivalChoice): an older build would open a switch screen; 5: an Alpha follower in the profile (MpWorld.Profile.FRare bit 1); 6: games imported from different games play together - the Mega table is no longer part of the game id, link battles and trades compare their Pokemon (MpRooms TRules, MpDeal TLacks / TSums); 7: a host tells players it let in who it is (Welcome) and proves it when they come back (Proof); 8: bit 1 of the Key Stone byte is the Z-Power Ring
+        public const ushort Version = 9;          // 2: battle deals carry each player's Key Stone (MpDeal TInvite / TAnswer / RStart); 3: a reserved bit 1 in that byte (never set, ignored on read); 4: Revival Blessing asks the player (RevivalChoice): an older build would open a switch screen; 5: an Alpha follower in the profile (MpWorld.Profile.FRare bit 1); 6: games imported from different games play together - the Mega table is no longer part of the game id, link battles and trades compare their Pokemon (MpRooms TRules, MpDeal TLacks / TSums); 7: a host tells players it let in who it is (Welcome) and proves it when they come back (Proof); 8: bit 1 of the Key Stone byte is the Z-Power Ring; 9: Z-Moves have a rule of their own ("zmoves")
         public const int CertRequestSize = 1200;
         public const int MaxCertBytes = 1100;          // an RSA 2048 self-signed certificate is ~800
         public const int MaxGameId = 32;

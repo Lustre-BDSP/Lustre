@@ -21,6 +21,7 @@
 - `PcCharacters.cs`: who wears which outfit - the protagonist's outfit slots filled with other characters
 - `PcControlsOptions.cs`: Options rows and pages for fast-forward and the key / button bindings
 - `PcDataWwise.cs`: The game's side of PcData: the prepared data's sounds for Wwise
+- `PcDaylight.cs`: the moving sun.; a Lustre extension (option "daylight", off = the game's own light)
 - `PcDisplay.cs`: display mode, resolution and frame rate, as the FIRST THREE rows of the in-game Options menu, + V-Sync as the fourth row (without it the screen tears visibly, e.g. in ...
 - `PcEditorServices.cs`: Editor services supplied to player-compiled game code
 - `PcEffectOptions.cs`: the game's eight image effects as On / Off rows of the Options window (Graphics page, after the upscaling rows)
@@ -34,6 +35,7 @@
 - `PcFs.cs`: nn::fs on the host file system. Mount names map to host directories
 - `PcFsr4.cs`: AMD FSR 4 through Vulkan (Linux and Windows players) as one of URP's upscalers
 - `PcFurniture.cs`: furniture heights for full-size character models
+- `PcGameClock.cs`: the game's own clock.; a Lustre extension (option "clock", off = the real time, as shipped)
 - `PcGameOptions.cs`: game options per game - Luminescent Platinum's extras for the unmodded game and the Nuzlocke rules
 - `PcGameSpeed.cs`: fast-forward. Backported from uDPRE (PcGameSpeed / PcGameSpeedBadge of its 0.5.15 player), reproduced as read from that build
 - `PcGcStress.cs`: a garbage-collector self-test for new platforms
@@ -47,6 +49,10 @@
 - `PcIrsensor.cs`: nn::irsensor (the Joy-Con (R) IR camera)
 - `PcLetterbox.cs`: black bands around a window's full-screen backdrop on a screen that is not 16:9
 - `PcLivelyField.cs`: livelier followers and visible wild Pokemon.; a Lustre extension (option "lively", off = the game's own behaviour)
+- `PcMenuFiles.cs`: the folders of this computer in one of Lustre's own menus (PcMenuScreen): to a game's copy
+- `PcMenuGlyphs.cs`: The menus' symbols (PcMenuKit): outlines on a 240 x 240 grid, y down
+- `PcMenuKit.cs`: the pieces Lustre's own menus are drawn from (PcMenuScreen)
+- `PcMenuScreen.cs`: a full page of Lustre's own menus - tabs at the top left, a coloured list below them, a white window at the right, a box under it, the game's key bar - over a window ...
 - `PcModsBundles.cs`: The game's side of PcMods: the bundles the data mods in use add (PcMods.AddedBundles) go into the game's asset manifest (Dpr.bin), which the game needs to find a bundle ...
 - `PcMouseButtons.cs`: The physical mouse's buttons for everything that reads them (menus, click-to-walk, the touch-screen games, the camera)
 - `PcMouseCursor.cs`: the mouse cursor. (the Switch game has no pointer)
@@ -54,7 +60,14 @@
 - `PcMouseTouch.cs`: the mouse as the touch screen. The game reads the Switch touch screen through Unity's Input.touchCount / Input.GetTouch (the Pokétch and its apps, the Underground fossil ...
 - `PcMouseUi.cs`: the mouse in menus, messages and battles
 - `PcMouseWalk.cs`: click-to-walk in the field. (the Switch game has no pointer in the field)
-- `PcMultiplayerOptions.cs`: the X menu's Multiplayer window - the game's Options window in a multiplayer mode, with its own pages
+- `PcMultiplayerScreen.cs`: the Multiplayer menu, from the X menu's Multiplayer item (PcStartMenu.OpenMultiplayer)
+- `PcMultiplayerScreenJoin.cs`: the Multiplayer menu's Join page. left: a join code (typed or pasted), the password, whether to remember it, Join / Leave, and how the session stands. right: the ...
+- `PcMultiplayerScreenPlayers.cs`: the Multiplayer menu's Players and Profiles pages
+- `PcMusic.cs`: music from other games and the player's own files in place of the game's (PcMusic, Player/Music)
+- `PcMusicImport.cs`: music from other games: one import, or the look at what a game copy has before it, on a thread of its own (the start menu's Music page)
+- `PcMusicScreen.cs`: the Music menu (music from other games and the player's own files, PcMusicPlayer), from the X menu's Music item and the start menu
+- `PcMusicScreenImport.cs`: the Music menu's Import tab. left: My files, Choose a game copy, and every game Lustre can read music from, with how many songs of it are there. right, by what is open ...
+- `PcMusicSongs.cs`: music from other games: which song the game means
 - `PcNex.cs`: The PC's answers for the game-server plugin ("NEX"): those of a console that never has a network
 - `PcNgc.cs`: nn::ngc, the NG-word (profanity) filter
 - `PcNpcWalk.cs`: a walk for field characters whose model carries only a run
@@ -88,19 +101,30 @@
 - `PcSixAxis.cs`: nn::hid six-axis sensor of the PC Pro Controller
 - `PcSleepBalloon.cs`: The game's "zzz" balloon just above the head of a sleeping wild Pokemon (PcLivelyField)
 - `PcSoftReset.cs`: soft reset + fast boot (Options > Game > Soft reset, PcQolOptions)
+- `PcSongNotice.cs`: the name of the song that starts, over the running game (option "songnames", the Music page's Next song)
 - `PcSoundEnd.cs`: a wait for the end of a sound always ends
 - `PcSoundOptions.cs`: the Sound page's Sound Output row of the Options window (Linux players only)
 - `PcSpriteAtlasIndex.cs`: the sprite list of one SpriteAtlas. The atlases of this project are the shipped ones rebuilt as editor assets with the sprite packer off: each .spriteatlas lists its ...
-- `PcStartMenu.cs` (110 kB): the start menu - which game to play and the mods
-- `PcStartMenuWords.cs` (80 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcStartMenu.cs`: the start menu's window and what playing means
+- `PcStartMenuMusic.cs`: the way into the Music menu (PcMusicScreen) from the start menu's Music tab, in its window; and into the Music and Multiplayer menus (PcMultiplayerScreen) in the game, ...
+- `PcStartMenuWords.cs` (200 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcStartScreen.cs`: the start menu - tabs for the games, mods, characters, options, music and updates (a page of PcMenuScreen in the window PcStartMenu borrows)
+- `PcStartScreenCharacters.cs`: the start menu's Characters tab: who wears each of the protagonists' outfits (PcCharacters
+- `PcStartScreenDex.cs`: the start menu's National Dex page (Mods tab): the source games, the folders of this computer, the import
+- `PcStartScreenMods.cs`: the start menu's Mods tab. left: Add a mod, National Dex (PcStartScreenDex.cs), then the installed mods in layer order (game mods, then each game's data mods, the one ...
+- `PcStartScreenOptions.cs`: the start menu's Options tab: a game's options (PcGameOptions) by their groups, what each does below
+- `PcStartScreenRandomizer.cs`: the start menu's Randomizer page: the wild Pokemon randomizer of the game's save, or of its next new game (PcRandomizer; user 2026-11-28 - Pokemon Infinite Fusion's, ...
+- `PcStartScreenUpdates.cs`: the start menu's Updates tab: what this version of Lustre could improve in imported things with the original files
 - `PcSwkbd.cs`: nn::swkbd (the system software keyboard applet) on the PC
 - `PcSystem.cs`: which system the game runs on. The game side of Lustre (everything under _Ours except Player/ and Wwise/, and the edit layer's hooks) is compiled ONCE, into the edit ...
 - `PcTest.cs` (270 kB): the automated-test side of the -pcinput scripts
 - `PcTestAlpha.cs`: -pcinput commands for Alpha Pokemon (PcAlphas)
 - `PcTestAlphaEyes.cs`: -pcinput command "alpha audit": do the eyes of every model turn red on a wild Alpha? By what is drawn, not by names
 - `PcTestClosing.cs`: The -pcinput steps for closing the game (PcClosing, PcExitGuard). closing stall Linux
+- `PcTestDaylight.cs`: -pcinput commands for the time of day (PcDaylight, PcGameClock). daytime state the hour, the period, where the light comes from, its strength and the shadows' strength ...
 - `PcTestFusion.cs`: Tests of fused Pokemon (PcTest op "fusion", and "assert fusion"). fusion keep the party member's 344 save bytes, kept in a file of the test's own save folder fusion same ...
 - `PcTestLively.cs`: -pcinput commands for the livelier followers and visible wild Pokemon (PcLivelyField). : f (the follower), p (another player's) or w (the n-th visible wild Pokemon, 0 ...
+- `PcTestMusic.cs`: -pcinput commands for music from other games (PcMusicPlayer). music state what plays now, one line per moment music plays [track] that song is replaced by a track of ...
 - `PcTestRift.cs`: -pcinput commands for the distortion rifts (NatDex.Rifts). rift champion the player is Champion rift at [form] [ivs] [open] one tear, that many cells from the player, in ...
 - `PcTestSettings.cs`: -pcinput commands for the options window by mouse and touch (PcMouseUi, PcMouseHover, PcOptionsPages)
 - `PcTestSpots.cs`: -pcinput command for Spinda's spots (Dpr.PatcheelPattern)

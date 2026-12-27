@@ -238,6 +238,19 @@ namespace Udpr.Multiplayer
             Check(MpRules.Read(new MpReader(rw.ToArray()), out _, out var skipped) && skipped.Count == 0, "rules: unknown and personal keys skipped");
             rw = new MpWriter(64); MpRules.Write(rw, false, new List<MpRules.Value> { new MpRules.Value { Key = "cheat.catch", Index = 1 }, new MpRules.Value { Key = "cheat.catch", Index = 0 } });
             Check(!MpRules.Read(new MpReader(rw.ToArray()), out _, out _), "rules: a key twice");
+
+            // the host's time of day
+            if (!MpSession.InSession)
+            {
+                Check(MpClock.Pack(86399, 1440).Length == MpClock.Frame && MpClock.Receive(MpClock.Pack(86399, 1440)), "clock: a time");
+                Check(MpClock.Receive(MpClock.Pack(43200, 72)) && Math.Abs((PcPlatform.PcTime.Now.TimeOfDay.TotalSeconds - 43200)) < 60, "clock: the host's noon");
+                foreach (var (second, day) in new[] { (86400, 72), (0xFFFFFF, 72), (0, 9), (0, 0), (0, 1441), (0, 0xFFFF) })
+                    Check(!MpClock.Receive(MpClock.Pack(second, day)), "clock: out of range " + second + " / " + day);
+                Check(Math.Abs((PcPlatform.PcTime.Now.TimeOfDay.TotalSeconds - 43200)) < 60, "clock: a refused time changes nothing");
+                Check(!MpClock.Receive(new byte[5]) && !MpClock.Receive(new byte[7]) && !MpClock.Receive(new byte[6]), "clock: broken frames");
+                MpClock.Reset();
+                Check(!PcPlatform.PcGameClock.Guest, "clock: the player's own again");
+            }
             log("rules ok so far: " + (fails.Count == 0));
 
             // another player's Pokemon (MpPeerData; needs the game's data: the field is loaded when mpselftest runs)

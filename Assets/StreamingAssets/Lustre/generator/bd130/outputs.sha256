@@ -1,10 +1,11 @@
-# Brilliant Diamond 1.3.0, generator e0b44b0b19f4c0c654beb401ac25c32fa612dea7 (fork bdsp, build263+stageclock+gap-g1+sp-gaps+mem-release+genfix)
+# Brilliant Diamond 1.3.0, generator 184f0edefb20b664c9513a5728f3e2d2555b7909 (fork bdsp, build263+stageclock+gap-g1+sp-gaps+mem-release+genfix)
 # genfix (2026-12-25): Assembly-CSharp.dll and DOTween.dll changed, five methods (return lanes read after the register was written again); the other 43 DLLs as before.
 # From the product player's --build-editlayer (Mega retest, 2026-12-22): 45 DLLs, one changed from the previous hooks (Assembly-CSharp.dll: 84 more inline-lift targets).
 # inline_targets.keys sha256 d08382cdbd53a8ee390c416755cd4e0492ebfbe64b29bfc6c2886447f20218ff (2090 keys; the 13 added on 2026-12-23 change no DLL)
 # inline_exclude.tsv sha256 5f57fe0ea3b1b838d78b6739e6b13c0ea6ba59b0527bca2fd05adb80e95087ff
+# Multiplayer menu (2026-12-26): one inline-lift target less (SettingWindow::OpClose, whose hook is gone). Of all methods only SettingWindow::Close differs; the rest is one member reference less.
 # Assembly-CSharp.dll canonicalized by Lustre.Graft.GeneratedCanonical before hashing.
-d294eeb2b2500f987344826d35b840d24fbeaf818ea4a6e69b673d2b53d57ce2  Assembly-CSharp.dll
+b93d5bb9204320a59597bafda62cc4c44e267b38af9855890e3ec8618f64e755  Assembly-CSharp.dll
 85912cdb6df3af2a132c56e5a77a3ae16d56919409afeb98fd4726045e07abf2  AssetAssistant.dll
 77dbcc5cad1529657a0c13f4112a4710439f9da00dcf5da2c6a69e95ebe0f791  DOTween.dll
 01bbbea3470fb267d1af7d3c5c54ce69bccfff7cc56151771ce7968e587f1dd9  DOTweenPro.dll

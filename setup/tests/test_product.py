@@ -173,17 +173,26 @@ class ProfileHashTests(unittest.TestCase):
                     p.write_text(f)
                 return Path(t) / name
             tops = lambda p: sorted(x.name for x in p.iterdir())
-            linux = package("linux", "Lustre.sh", "Lustre.x86_64", "UnityPlayer.so", "Lustre_Data/a", "LICENSE", release.README_NAME)
+            linux = package("linux", "Lustre.sh", "Lustre.x86_64", "UnityPlayer.so", "Lustre_Data/a", "LICENSE", release.README_NAME, release.LAUNCHER_FILE)
             release.arrange(str(linux), True, "linux64")
-            self.assertEqual(tops(linux), ["Lustre", "Read me.txt", "program"])
+            self.assertEqual(tops(linux), ["Lustre", "Read me.txt", "program", "recomplauncher.json"])
             self.assertEqual(tops(linux / "program"), ["LICENSE", "Lustre.x86_64", "Lustre_Data", "UnityPlayer.so"])
             self.assertEqual(release.program_of(str(linux)), str(linux / "program"))
             for program in (True, False):
-                win = package("win%d" % program, "Lustre.exe", "UnityPlayer.dll", "Lustre_Data/a", release.README_NAME)
+                win = package("win%d" % program, "Lustre.exe", "UnityPlayer.dll", "Lustre_Data/a", release.README_NAME, release.LAUNCHER_FILE)
                 release.arrange(str(win), program, "win64")
-                self.assertEqual(tops(win), ["Lustre.exe", "Read me.txt", "program"] if program else
-                                 ["Lustre.exe", "Lustre_Data", "Read me.txt", "UnityPlayer.dll"])
+                self.assertEqual(tops(win), ["Lustre.exe", "Read me.txt", "program", "recomplauncher.json"] if program else
+                                 ["Lustre.exe", "Lustre_Data", "Read me.txt", "UnityPlayer.dll", "recomplauncher.json"])
                 self.assertTrue(Path(release.program_of(str(win)), "Lustre.exe").exists())
+
+    def test_the_launcher_file_offers_only_the_kept_editions(self):
+        whole = json.loads(release.launcher_file([]))
+        self.assertEqual([g["id"] for g in whole["games"]], ["brilliantdiamond", "shiningpearl"])
+        one = json.loads(release.launcher_file(["sp130"]))
+        self.assertEqual(([g["id"] for g in one["games"]], [i["id"] for i in one["inputs"]]), (["brilliantdiamond"], ["diamond"]))
+        self.assertIn("--dump-diamond={input:diamond}", one["prepare"]["args"])
+        self.assertNotIn("pearl", json.dumps(one["prepare"]))
+        self.assertEqual({k: v for k, v in one.items() if k not in ("games", "inputs", "prepare")}, {k: v for k, v in whole.items() if k not in ("games", "inputs", "prepare")})
 
     def test_leaving_an_edition_out_never_writes_into_the_input_player(self):
         gen = self.player / "Lustre_Data/StreamingAssets/Lustre/generator"

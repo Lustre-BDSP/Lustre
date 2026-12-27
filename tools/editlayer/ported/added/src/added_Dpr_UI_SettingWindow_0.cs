@@ -21,7 +21,7 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 				return true;        // (beside the rows - a key guide just missed: not the window's A, which asks to save)
 			SettingMenuItem item = _activeItems[row];
 			// (the keys / buttons rows: their A opens the page or binds)
-			bool takesA = PcPlatform.PcControlsOptions.TakesA(item) || PcPlatform.PcMultiplayerOptions.TakesA(item);
+			bool takesA = PcPlatform.PcControlsOptions.TakesA(item);
 			int dir = item.PcArrowUnder(point, !takesA);
 			if (dir == 0 || item.valueCount == 0)
 			{
@@ -63,29 +63,6 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 			OpenDescriptionMessageWindow();
 		}
 		public void PcRefreshDescription() { OpenDescriptionMessageWindow(); }
-		// PC (the Multiplayer window's Save over / Delete): a question with yes / no in the window's message box; answer gets the
-		// choice, then the row's description and the window's input come back
-		public void PcAsk(string question, global::System.Action<bool> answer) {
-			_input.inputEnabled = false;
-			var file = global::Nuzlocke.NzText.File(global::Nuzlocke.NzText.FieldFile);
-			OpenMessageWindow(new MsgWindowParam
-			{
-				useMsgFile = file,
-				textDataModel = global::Nuzlocke.NzText.Model(file, global::Nuzlocke.NzText.FieldStyleLabel, question),
-				inputEnabled = true,
-				inputCloseEnabled = false,
-				onFinishedShowAllMessage = () =>
-				{
-					CreateContextMenuYesNo((ContextMenuItem contextMenuItem) =>
-					{
-						answer?.Invoke(contextMenuItem.param.menuId == ContextMenuID.OPTION_YES);
-						OpenDescriptionMessageWindow();
-						_input.inputEnabled = true;
-						return true;
-					}, (ContextMenuWindow.Param)null);
-				},
-			});
-		}
 		public global::System.Collections.Generic.List<global::Dpr.UI.SettingMenuItem> PcActiveItems {
 			get { return new global::System.Collections.Generic.List<global::Dpr.UI.SettingMenuItem>(_activeItems); }
 		}

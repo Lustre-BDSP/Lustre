@@ -6,7 +6,6 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
 gameoption mega.tera 1
 gameoption mega.anim 1
 givepoke 1017 5 0

@@ -16,7 +16,7 @@ namespace Udpr.Multiplayer
     {
         const int Shown = 6;
         const float FadeAfter = 12f, FadeTime = 1.5f;
-        const float Width = 640f, RowH = 24f, Left = 16f, Bottom = 96f;
+        const float Width = 640f, RowH = 24f, Left = 16f, OverGame = 96f, OverMessage = 196f;
 
         static MpChatBox instance;
         GameObject canvasGo;
@@ -27,6 +27,16 @@ namespace Udpr.Multiplayer
         float pinnedAt;
         string pinnedText;
         bool dirty = true;
+
+        /// <summary>The lowest row's height: above the game's message box while one is open.</summary>
+        static float Bottom
+        {
+            get
+            {
+                var windows = Dpr.MsgWindow.MsgWindowManager.Instance;
+                return windows != null && windows.MsgWindow != null && windows.MsgWindow.IsOpen ? OverMessage : OverGame;
+            }
+        }
 
         static void Log(string s) { UnityEngine.Debug.Log("[MpChatBox] " + s); }
 
@@ -116,7 +126,7 @@ namespace Udpr.Multiplayer
                 rt.SetParent(canvasGo.transform, false);
                 rt.anchorMin = rt.anchorMax = Vector2.zero;
                 rt.pivot = Vector2.zero;
-                rt.anchoredPosition = new Vector2(Left, Bottom + i * (RowH + 2f));
+                rt.anchoredPosition = new Vector2(Left, OverGame + i * (RowH + 2f));
                 rt.sizeDelta = new Vector2(Width, RowH);
                 var plate = go.AddComponent<Image>();
                 plate.color = new Color(0f, 0f, 0f, 0.55f);
@@ -155,6 +165,8 @@ namespace Udpr.Multiplayer
             if (canvasGo == null) Build();
             if (!canvasGo.activeSelf) canvasGo.SetActive(true);
             int off = pinned != null ? 1 : 0;
+            float bottom = Bottom;
+            pin.row.anchoredPosition = new Vector2(Left, bottom);
             pin.row.gameObject.SetActive(pinned != null);
             if (pinned != null && pin.text.text != pinned)
             {
@@ -162,14 +174,13 @@ namespace Udpr.Multiplayer
                 pin.text.text = pinned;
                 pin.text.color = new Color(1f, 0.85f, 0.45f);
                 pin.plate.color = new Color(0f, 0f, 0f, 0.75f);
-                pin.row.anchoredPosition = new Vector2(Left, Bottom);
                 pin.row.sizeDelta = new Vector2(Mathf.Min(pin.text.GetPreferredValues(pinned).x + 16f, Width), RowH);
             }
             for (int r = 0; r < Shown; r++)
             {
                 int i = all.Count - 1 - r;                           // row 0 = the newest, at the bottom (above the pinned row)
                 var (row, plate, text) = rows[r];
-                row.anchoredPosition = new Vector2(Left, Bottom + (r + off) * (RowH + 2f));
+                row.anchoredPosition = new Vector2(Left, bottom + (r + off) * (RowH + 2f));
                 if (i < first || i < 0) { row.gameObject.SetActive(false); continue; }
                 var l = all[i];
                 float age = now - l.At;

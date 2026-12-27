@@ -4,8 +4,9 @@
 //
 // Luminescent's added features for the unmodded game - all four groups (difficulty, Nuzlocke,
 // quality of life, encounters and shinies), switched in the start menu's Options page and in the game's own settings. Luminescent
-// keeps its own switches (its save flags, set by its options menu - Lumi.Toggles reads those there); the Nuzlocke rules apply to
-// every game. Kept per game in settings.ini: options_<game>=key:value,... (only what differs from the default).
+// keeps its own switches (its save flags, set at its PCs and by its scripts - Lumi.Toggles reads those there) and has some of the extras
+// always on; what a player can't choose there (VanillaOnly false) is offered there too, and the Nuzlocke rules apply to every
+// game. Kept per game in settings.ini: options_<game>=key:value,... (only what differs from the default).
 using System;
 using System.Collections.Generic;
 using File = PcConvert.PackFiles;                 // (also files inside Lustre data files)
@@ -25,9 +26,10 @@ namespace PcPlatform
             /// <summary>Each value's label and the setting it stands for (a Nuzlocke rule's value for NzConfig.Set).</summary>
             public (string label, string value)[] Values;
             public int Default;
-            /// <summary>Only for the unmodded game (Luminescent has its own switch for it).</summary>
+            /// <summary>Only for the unmodded game: Luminescent has its own switch for it, or always has it on.</summary>
             public bool VanillaOnly = true;
-            /// <summary>Shown while this option is on (a Nuzlocke rule: while Nuzlocke is).</summary>
+            /// <summary>Shown while this option is on (a Nuzlocke rule: while Nuzlocke is); of several, "a|b", while one of them is; "a=v": while a's
+            /// value is v.</summary>
             public string ShownWith;
             /// <summary>For this run of the player only (a cheat): never written to settings.ini, not on the start menu's page.</summary>
             public bool Session;
@@ -37,6 +39,8 @@ namespace PcPlatform
             public bool NatDexOnly;
             /// <summary>Only in Luminescent mode (a Luminescent-based game mod with its data): off and hidden for the unmodded game.</summary>
             public bool LumiOnly;
+            /// <summary>Only when there is music from other games or of the player's own to choose from (PcMusicPlayer).</summary>
+            public bool MusicOnly;
         }
 
         /// <summary>An option in multiplayer. Personal: this player's own game only, never checked. Cheat / Boost: a joiner with it
@@ -51,16 +55,34 @@ namespace PcPlatform
         static readonly (string, string)[] OnOff = { ("On", "1"), ("Off", "0") };
 
         public const string Difficulty = "Difficulty", Nuzlocke = "Nuzlocke", Comfort = "Quality of life", Encounters = "Encounters and shinies",
-            Cheats = "Cheats", NatDex = "National Dex", Mega = "Mega Evolution";
+            Cheats = "Cheats", NatDex = "National Dex", Mega = "Mega Evolution", ZMoves = "Z-Moves", Tera = "Terastallization", DayNight = "Day and night", Music = "Music (Lustre)";
 
-        public static readonly Def[] Defs =
+        public const string ZMovesKey = "zmoves", TeraKey = "mega.tera", AnyGimmick = "mega|" + ZMovesKey + "|" + TeraKey;
+
+        /// <summary>A moment's name on the pages.</summary>
+        public static string MusicLabel(PcMusic.MusicMoment m) => PcStartMenuWords.W(PcMusic.MusicLibrary.MomentFolders[Array.FindIndex(PcMusic.MusicLibrary.MomentFolders, f => f.moment == m)].folder.Replace("Pokemon", "Pokémon"));
+
+        // the music of every moment, a Lustre extension: a sound of each player's own (also in a session)
+        static Def[] WithMusic(Def[] defs)
+        {
+            var l = new List<Def>(defs);
+            foreach (var (moment, name) in PcMusic.MusicLibrary.MomentFolders)
+                l.Add(new Def { Key = PcMusicPlayer.OptionPrefix + moment, Group = Music, Label = name.Replace("Pokemon", "Pokémon"), VanillaOnly = false, MusicOnly = true, Mp = MpRule.Personal,
+                                Values = new[] { ("Original", "0"), ("My songs", "1"), ("Shuffle", "2") },
+                                Help = "My songs: the ones you chose in the start menu under Music. Shuffle: any song of this kind." });
+            l.Add(new Def { Key = PcMusicPlayer.NamesOption, Group = Music, Label = "Song names", Values = OffOn, VanillaOnly = false, MusicOnly = true, Mp = MpRule.Personal,
+                            Help = "On: a song's name is shown for a moment when it starts. Not for the original music." });
+            return l.ToArray();
+        }
+
+        public static readonly Def[] Defs = WithMusic(new Def[]
         {
             // ---- difficulty (Luminescent: src/patches/level_cap.cpp, trainer_double_battle.cpp, battle_escape.cpp)
             new Def { Key = "levelcap", Group = Difficulty, Label = "Level cap", Values = OffOn,
                       Help = "On: no Exp. Points or Rare Candies past the next Gym Leader's highest level." },
-            new Def { Key = "doubles", Group = Difficulty, Label = "Only Double Battles", Values = OffOn,
+            new Def { Key = "doubles", Group = Difficulty, Label = "Only Double Battles", Values = OffOn, VanillaOnly = false,
                       Help = "On: every Trainer battle is a Double Battle. Off: as in the original game." },
-            new Def { Key = "noescape", Group = Difficulty, Label = "No running away", Values = OffOn,
+            new Def { Key = "noescape", Group = Difficulty, Label = "No running away", Values = OffOn, VanillaOnly = false,
                       Help = "On: you can't run from wild Pokémon. Escape items and moves like Roar don't help either." },
             // (Pokemon Infinite Fusion's "No levels mode"): PcNoLevels. Match: a link battle's
             // two sides must work stats out the same way.
@@ -112,26 +134,35 @@ namespace PcPlatform
                       Help = "On: a Pokémon in your party can remember moves and get a new name from its menu." },
             new Def { Key = "infrepel", Group = Comfort, Label = "Infinite Repel", Values = OffOn,
                       Help = "On: weak wild Pokémon stay away, as with a Repel, all the time." },
-            new Def { Key = "eviv", Group = Comfort, Label = "IVs and EVs in the Box", Values = OffOn,
+            new Def { Key = "eviv", Group = Comfort, Label = "IVs and EVs in the Box", Values = OffOn, VanillaOnly = false,
                       Help = "On: the Box shows each stat's IV and EV as numbers. Off: in words, as the Judge does." },
             // (Luminescent: hidden power type in move lists, Disabled Time Travel Penalty - TeamLumi Luminescent_ExLaunch, BSD-3)
             new Def { Key = "hptype", Group = Comfort, Label = "Hidden Power's real type", Values = OffOn,
                       Help = "On: Hidden Power is shown with its real type. Off: always as Normal." },
-            new Def { Key = "bikemusic", Group = Comfort, Label = "Bike music", Values = OnOff,
+            new Def { Key = "bikemusic", Group = Comfort, Label = "Bike music", Values = OnOff, VanillaOnly = false,
                       Help = "On: the bike has its own music. Off: the area's music plays on." },
-            new Def { Key = "npcbump", Group = Comfort, Label = "Bump sound on people", Values = OffOn,
+            new Def { Key = "npcbump", Group = Comfort, Label = "Bump sound on people", Values = OffOn, VanillaOnly = false,
                       Help = "On: walking into a person makes the same sound as walking into a wall." },
             // Lustre extension, ON by default (every imported Pokemon has its real size).
             // A look only, each player's own.
             new Def { Key = "battle.stepback", Group = Comfort, Label = "Fit big Pokémon (Lustre)", Values = OffOn, Default = 1,
                       VanillaOnly = false, LumiOnly = true, Mp = MpRule.Personal,
                       Help = "On: the battle camera moves back when a very large Pokémon doesn't fit. Off: it stays." },
-            new Def { Key = "notimepenalty", Group = Comfort, Label = "No clock penalty", Values = OffOn,
+            new Def { Key = "notimepenalty", Group = Comfort, Label = "No clock penalty", Values = OffOn, VanillaOnly = false,
                       Help = "On: berries, the lottery and other daily events go on after the clock is changed." },
+            // ---- the time of day: Lustre extensions, a look and a clock of each player's own (also in a session)
+            new Def { Key = PcDaylight.Option, Group = DayNight, Label = "Moving sun (Lustre)", Values = OffOn, VanillaOnly = false, Mp = MpRule.Personal,
+                      Help = "On: the sun and the shadows move all day, and light and colors change slowly." },
+            new Def { Key = PcGameClock.Option, Group = DayNight, Label = "A day lasts (Lustre)", VanillaOnly = false, Mp = MpRule.Personal,
+                      Values = new[] { ("24 hours", "0"), ("24 minutes", "24"), ("72 minutes", "72"), ("2 hours", "120"), ("Your own", PcGameClock.OwnValue) },
+                      Help = "How long you play until a day is over. 24 hours: the real time. In multiplayer: the host's." },
+            new Def { Key = PcGameClock.OwnOption, Group = DayNight, Label = "Your own day (Lustre)", VanillaOnly = false, Mp = MpRule.Personal,
+                      ShownWith = PcGameClock.Option + "=" + PcGameClock.OwnValue, Values = PcGameClock.OwnLengths(), Default = 10,
+                      Help = "How long you play until a day in the game is over, from 10 minutes to 12 hours." },
             // ---- encounters and shinies (Luminescent: radar_fix_ivs.cpp, shiny.cpp)
             new Def { Key = "radarfix", Group = Encounters, Label = "Poké Radar perfect IVs", Values = OffOn, Mp = MpRule.Boost,
                       Help = "On: a chain of 20 gives one perfect IV, and one more for every 20 up to 100." },
-            new Def { Key = "ugshiny", Group = Encounters, Label = "Shiny look Underground", Values = OffOn,
+            new Def { Key = "ugshiny", Group = Encounters, Label = "Shiny look Underground", Values = OffOn, VanillaOnly = false,
                       Help = "On: Shiny Pokémon in Underground hideaways look Shiny before the battle." },
             new Def { Key = "shiny", Group = Encounters, Label = "Shiny odds", Mp = MpRule.Boost,
                       Values = new[] { ("1 in 4096", "1"), ("1 in 2048", "2"), ("1 in 1024", "4"), ("1 in 512", "8") },
@@ -179,24 +210,55 @@ namespace PcPlatform
             // copies are made beside the game data when it is prepared (PcPrepare, ModImport); PcMods.Resolve picks them.
             new Def { Key = HomeColorsKey, Group = NatDex, Label = "Pokémon HOME colors", Values = OffOn, VanillaOnly = false,
                       LumiOnly = true, Mp = MpRule.Personal,
-                      Help = "On: Pokémon No. 1 to 493 look as in Pokémon HOME. Restart the game after a change." },
-            // ---- Mega Evolution, Primal Reversion and Battle Bond (Lumi mode; Mega/MegaOptions.cs). Match: it changes battle logic, so
-            // both sides of a link battle must agree.
+                      Help = "On: No. 1 to 493 also get HOME's colors, as imported Pokémon do. Restart to apply." },
+            new Def { Key = "mega.illuminate", Group = NatDex, Label = "Gen 9 Illuminate", Values = OffOn, VanillaOnly = false, LumiOnly = true, Mp = MpRule.Match,
+                      Help = "On: Illuminate also keeps accuracy from falling and ignores higher evasiveness." },
+            // Lustre extension, ON by default: these moves and crowns have no BDSP look to keep.
+            // A look only, each player's own.
+            new Def { Key = "mega.svlook", Group = NatDex, Label = "Newer move look (Lustre)", Values = OffOn, Default = 1,
+                      VanillaOnly = false, LumiOnly = true, Mp = MpRule.Personal,
+                      Help = "On: moves from newer games and Tera crowns glow as they do there. Off: this game's glow." },
+            // ---- the battle gimmicks, a group each (Lumi mode; Mega/MegaOptions.cs). The keys that begin with "mega." in the other groups are
+            // from the first release, where all of them were one group: a released key keeps its name.
+            // Mega Evolution, Primal Reversion and Battle Bond. Match: it changes battle logic, so both sides of a link battle must agree.
             new Def { Key = "mega", Group = Mega, Label = "Mega Evolution", Values = OffOn, VanillaOnly = false, LumiOnly = true, Mp = MpRule.Match,
                       Help = "On: Mega Stones work in battle, and Kyogre and Groudon can use their orbs." },
-            new Def { Key = "mega.illuminate", Group = Mega, Label = "Gen 9 Illuminate", Values = OffOn, VanillaOnly = false, LumiOnly = true, Mp = MpRule.Match,
-                      Help = "On: Illuminate also keeps accuracy from falling and ignores higher evasiveness." },
+            // Strong trainers use it too (Mega/TrainerGimmicks.cs); not in a multiplayer session.
+            new Def { Key = "mega.trainers", Group = Mega, Label = "Trainers Mega Evolve", Values = OffOn, VanillaOnly = false, LumiOnly = true,
+                      ShownWith = "mega", Mp = MpRule.Personal,
+                      Help = "On: Gym Leaders, the Elite Four, the rival and others use it, once you have the Mega Ring." },
             new Def { Key = "mega.bond", Group = Mega, Label = "Battle Bond Greninja", VanillaOnly = false, LumiOnly = true, ShownWith = "mega",
                       Values = new[] { ("On", "1"), ("Off", "0") },
                       Help = "On: with the Mega Ring, a special Greninja waits on Route 226's sea rocks at night." },
+            // Lustre extension (Z-A post chain): a look only, so each player keeps their own choice in a link battle.
+            new Def { Key = "mega.zapost", Group = Mega, Label = "Z-A scene glow (Lustre)", Values = OffOn, VanillaOnly = false,
+                      LumiOnly = true, ShownWith = "mega", Mp = MpRule.Personal,
+                      Help = "On: Mega Evolution scenes glow as in Legends: Z-A. Off: this game's glow." },
+            // Lustre extension: a look only, each player's own. Off is Legends: Z-A's own camera for these scenes.
+            new Def { Key = "mega.camerafit", Group = Mega, Label = "Fit Mega scenes (Lustre)", Values = OffOn,
+                      VanillaOnly = false, LumiOnly = true, ShownWith = "mega", Mp = MpRule.Personal,
+                      Help = "On: Mega Evolution scenes always show the whole Pokémon. Off: Legends: Z-A's camera." },
+            // Lustre extension of Ultra Sun's Mega/Z rule (no source game has all of them). Match: battle logic.
+            new Def { Key = "mega.multigimmick", Group = Mega, Label = "Mixed gimmicks (Lustre)", Values = OffOn, VanillaOnly = false,
+                      LumiOnly = true, ShownWith = AnyGimmick, Mp = MpRule.Match,
+                      Help = "On: one Pokémon can Mega Evolve, use a Z-Move and Terastallize in one battle." },
+            new Def { Key = "mega.anim", Group = Mega, Label = "Transformation animations", VanillaOnly = false, LumiOnly = true, ShownWith = AnyGimmick,
+                      Values = new[] { ("Full", "full"), ("Short", "short"), ("Off", "off") },
+                      Help = "How Mega Evolution and Terastallizing look in battle. Off: only the new form is shown." },
+            // Z-Moves and Ultra Burst: in the first release they came with "mega" (Carry). Match, as "mega".
+            new Def { Key = ZMovesKey, Group = ZMoves, Label = "Z-Moves", Values = OffOn, VanillaOnly = false, LumiOnly = true, Mp = MpRule.Match,
+                      Help = "On: a Pokémon that holds a Z-Crystal can use a Z-Move once a battle." },
+            new Def { Key = "zmoves.trainers", Group = ZMoves, Label = "Trainers use Z-Moves", Values = OffOn, VanillaOnly = false, LumiOnly = true,
+                      ShownWith = ZMovesKey, Mp = MpRule.Personal,
+                      Help = "On: Gym Leaders, the Elite Four, the rival and others use one Z-Move in a battle." },
             // Lustre extension: Z-Moves for moves Ultra Sun has no Z-Move for (MegaOptions.NewMoveZ).
             // Match: it changes battle logic, so both sides of a link battle use the host's value.
-            new Def { Key = "mega.znew", Group = Mega, Label = "More Z-Moves (Lustre)", Values = OffOn, VanillaOnly = false,
-                      LumiOnly = true, ShownWith = "mega", Mp = MpRule.Match,
+            new Def { Key = "mega.znew", Group = ZMoves, Label = "More Z-Moves (Lustre)", Values = OffOn, VanillaOnly = false,
+                      LumiOnly = true, ShownWith = ZMovesKey, Mp = MpRule.Match,
                       Help = "On: newer damaging moves have a Z-Move too, the one of their type." },
             // An offline preview cannot change a shared session's rules.
-            new Def { Key = "mega.tera", Group = Mega, Label = "Terastallization preview", VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
-                      ShownWith = "mega", Mp = MpRule.Personal,
+            new Def { Key = TeraKey, Group = Tera, Label = "Terastallization preview", VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
+                      Mp = MpRule.Personal,
                       // Preserve the original Off/On indices. The other entries are preview overrides in battle type order.
                       Values = new[] { ("Off", "0"), ("Primary type", "1"), ("Normal", "normal"), ("Fighting", "fighting"),
                           ("Flying", "flying"), ("Poison", "poison"), ("Ground", "ground"), ("Rock", "rock"),
@@ -204,26 +266,9 @@ namespace PcPlatform
                           ("Grass", "grass"), ("Electric", "electric"), ("Psychic", "psychic"), ("Ice", "ice"),
                           ("Dragon", "dragon"), ("Dark", "dark"), ("Fairy", "fairy"), ("Stellar", "stellar")},
                       Help = "Single battles, offline: press R in the move list once a battle. Your Pokémon turn this type." },
-            // Lustre extension (Z-A post chain): a look only, so each player keeps their own choice in a link battle.
-            new Def { Key = "mega.zapost", Group = Mega, Label = "Z-A scene glow (Lustre)", Values = OffOn, VanillaOnly = false,
-                      LumiOnly = true, ShownWith = "mega", Mp = MpRule.Personal,
-                      Help = "On: Mega Evolution scenes glow as in Legends: Z-A. Off: this game's glow." },
-            // Lustre extension, ON by default: these moves and crowns have no BDSP look to keep.
-            // A look only, each player's own.
-            new Def { Key = "mega.svlook", Group = Mega, Label = "Newer move look (Lustre)", Values = OffOn, Default = 1,
-                      VanillaOnly = false, LumiOnly = true, ShownWith = "mega", Mp = MpRule.Personal,
-                      Help = "On: moves from newer games and Tera crowns glow as they do there. Off: this game's glow." },
-            // Lustre extension: a look only, each player's own. Off is Legends: Z-A's own camera for these scenes.
-            new Def { Key = "mega.camerafit", Group = Mega, Label = "Fit Mega scenes (Lustre)", Values = OffOn,
-                      VanillaOnly = false, LumiOnly = true, ShownWith = "mega", Mp = MpRule.Personal,
-                      Help = "On: Mega Evolution scenes always show the whole Pokémon. Off: Legends: Z-A's camera." },
-            // Lustre extension of Ultra Sun's Mega/Z rule (no source game has all of them). Match: battle logic.
-            new Def { Key = "mega.multigimmick", Group = Mega, Label = "Mixed gimmicks (Lustre)", Values = OffOn, VanillaOnly = false,
-                      LumiOnly = true, ShownWith = "mega", Mp = MpRule.Match,
-                      Help = "On: one Pokémon can Mega Evolve, use a Z-Move and Terastallize in one battle." },
-            new Def { Key = "mega.anim", Group = Mega, Label = "Transformation animations", VanillaOnly = false, LumiOnly = true, ShownWith = "mega",
-                      Values = new[] { ("Full", "full"), ("Short", "short"), ("Off", "off") },
-                      Help = "How Mega Evolution and Terastallizing look in battle. Off: only the new form is shown." },
+            new Def { Key = "tera.trainers", Group = Tera, Label = "Trainers Terastallize", Values = OffOn, VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
+                      ShownWith = TeraKey, Mp = MpRule.Personal,
+                      Help = "On: Gym Leaders, the Elite Four, the rival and others do it once in a single battle." },
             // ---- cheats (MatheusAugustoGarcia/uDPR's cheats menu, MIT - Udpr.Cheats): for this
             // run only, as there
             new Def { Key = "cheat.noencounters", Group = Cheats, Label = "No random encounters", Values = OffOn, VanillaOnly = false, Session = true, Mp = MpRule.Cheat,
@@ -237,7 +282,7 @@ namespace PcPlatform
             new Def { Key = "cheat.money", Group = Cheats, Label = "Add money", VanillaOnly = false, Session = true, Mp = MpRule.Cheat,
                       Values = new[] { ("-", "0"), ("+10,000", "10000"), ("+100,000", "100000") },
                       Help = "You get this money when you save the settings. You can hold up to 999,999." },
-        };
+        });
 
         // the cheats' values: this run only (Session)
         static readonly Dictionary<string, int> session = new Dictionary<string, int>(StringComparer.Ordinal);
@@ -270,8 +315,32 @@ namespace PcPlatform
                 int i = Array.FindIndex(d.Values, x => x.value == v);
                 if (i >= 0) m[d.Key] = i;
             }
+            Carry(m);
             cache[game] = m;
             return m;
+        }
+
+        /// <summary>Options saved by the first release, where "mega" was the switch of Z-Moves and Terastallization too: they stay as they were
+        /// in effect. The Z-Move switch is always saved with the others (Set), so that a line without it is one of those.</summary>
+        internal static void Carry(Dictionary<string, int> saved)
+        {
+            if (saved.ContainsKey(ZMovesKey)) return;
+            if (saved.TryGetValue("mega", out int mega) && mega == 1) saved[ZMovesKey] = 1;
+            else saved.Remove(TeraKey);
+        }
+
+        /// <summary>One of the options in "a|b" is on, by the values `value` gives (null: not known here). True when none of them is known.</summary>
+        internal static bool AnyOn(string keys, Func<string, string> value)
+        {
+            bool known = false;
+            foreach (var one in keys.Split('|'))
+            {
+                int at = one.IndexOf('=');
+                var v = value(at < 0 ? one : one.Substring(0, at));
+                if (v != null && (at < 0 ? v != "0" : v == one.Substring(at + 1))) return true;
+                known |= v != null;
+            }
+            return !known;
         }
 
         /// <summary>The option's value index for a game.</summary>
@@ -309,14 +378,20 @@ namespace PcPlatform
             var m = Of(game);
             if (index == d.Default) m.Remove(key); else m[key] = index;
             var parts = new List<string>();
-            foreach (var def in Defs) if (m.TryGetValue(def.Key, out int i)) parts.Add(def.Key + ":" + def.Values[i].value);
+            foreach (var def in Defs)
+                if (m.TryGetValue(def.Key, out int i)) parts.Add(def.Key + ":" + def.Values[i].value);
+                else if (def.Key == ZMovesKey && (m.ContainsKey("mega") || m.ContainsKey(TeraKey))) parts.Add(def.Key + ":0");      // (Carry)
             PcSettingsIni.Set("# a game's options (the start menu's Options page; Luminescent's extras for the unmodded game, Nuzlocke)",
                 "options_" + game + "=" + string.Join(",", parts));
             UnityEngine.Debug.Log("[PcGameOptions] " + game + ": " + key + " = " + d.Values[index].value);
             if (key == PcAlphas.Key) PcAlphas.OptionChanged();
+            if (key.StartsWith(PcMusicPlayer.OptionPrefix, StringComparison.Ordinal)) PcMusicPlayer.Changed();
+            if (key == PcMusicPlayer.NamesOption) PcMusicPlayer.NamesChanged();
             if (key.StartsWith("nz.", StringComparison.Ordinal)) global::Nuzlocke.NzConfig.Reload();
             if (key.StartsWith("roaming", StringComparison.Ordinal) && game == PcMods.Game) PcRoaming.Reload();
             if (key == PcLivelyField.Option && game == PcMods.Game) PcLivelyField.Reload();
+            if (key == PcDaylight.Option && game == PcMods.Game) PcDaylight.Reload();
+            if ((key == PcGameClock.Option || key == PcGameClock.OwnOption) && game == PcMods.Game) PcGameClock.Reload();
         }
 
         /// <summary>The option is on for the game being played (a vanilla-only option is off while Luminescent's code runs); a
@@ -362,7 +437,7 @@ namespace PcPlatform
         public static List<Def> For(string game)
         {
             var l = Applicable(game);
-            l.RemoveAll(d => d.Session || (d.ShownWith != null && Value(game, d.ShownWith) == "0"));
+            l.RemoveAll(d => d.Session || (d.ShownWith != null && !AnyOn(d.ShownWith, k => Value(game, k))));
             return l;
         }
 
@@ -379,7 +454,7 @@ namespace PcPlatform
                     natdex = true;
             var l = new List<Def>();
             foreach (var d in Defs)
-                if (!(d.VanillaOnly && modded) && !(d.NatDexOnly && !natdex) && !(d.LumiOnly && !lumi)) l.Add(d);
+                if (!(d.VanillaOnly && modded) && !(d.NatDexOnly && !natdex) && !(d.LumiOnly && !lumi) && !(d.MusicOnly && PcMusicPlayer.Library.Empty)) l.Add(d);
             return l;
         }
     }

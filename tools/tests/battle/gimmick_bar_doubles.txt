@@ -8,6 +8,7 @@ waitidle 120
 randomencounters off
 ff 4
 gameoption mega 1
+gameoption zmoves 1
 gameoption mega.anim 1
 config MessageSpeed 2
 config BattleRule 1

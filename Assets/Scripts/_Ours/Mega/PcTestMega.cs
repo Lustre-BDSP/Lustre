@@ -288,6 +288,9 @@ namespace PcPlatform
                             else if (there) global::PcPlatform.PcMouseUi.ScriptMove(at.x, Screen.height - at.y);
                             return true;
                         }
+                        case "trainer":         // the opponents' Mega Stones, Z-Crystals and Terastallization chosen again, after enemypoke / enemymoves
+                            global::Mega.TrainerGimmicks.Apply(PlayerWork.battleSetupParam);
+                            return true;
                         case "force": global::Mega.MegaUi.Force(); Log("mega force: the next move carries the request"); return true;
                         case "state":
                         {

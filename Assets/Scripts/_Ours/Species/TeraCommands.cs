@@ -26,12 +26,13 @@ namespace NatDex
         static readonly ConditionalWeakTable<BTL_POKEPARAM, TeraBattle.Form> forms = new();
 
         static int PreviewChoice(int primary) =>
-            TeraBattle.PreviewChoice(primary,PcPlatform.PcGameOptions.EffectiveIndex("mega.tera"));
+            TeraBattle.PreviewChoice(primary,PcPlatform.PcGameOptions.EffectiveIndex(PcPlatform.PcGameOptions.TeraKey));
 
         /// <summary>The type this Pokemon would take.</summary>
         internal static int Choice(BTL_POKEPARAM user) => user.GetMonsNo() switch {
             Ogerpon=>TeraBattle.MaskType(user.GetFormNo()),
             Terapagos=>TeraBattle.Stellar,
+            _ when Opponent(user)=>TrainerType(user.GetSrcData()),
             _=>Selected>=0 ? Selected : PreviewChoice(user.GetOriginalPokeType1())
         };
 
@@ -44,12 +45,42 @@ namespace NatDex
                 PcMods.ModFilePath($"NatDex/Moves/Locators/{Ogerpon}_{form+4}.trskl")!=null;
         }
 
-        // The Violet import supplies Tera independently of MegaTable. The shared move-list and
-        // GStart paths still require the master option and must never accept this preview over a link.
+        // The Violet import supplies Tera independently of MegaTable, and its option of the other two. The shared move-list and
+        // GStart paths must never accept this preview over a link.
         internal static bool Enabled(MainModule main) =>
             main!=null && main.GetCommMode()==BtlCommMode.BTL_COMM_NONE &&
             main.GetRule()==BtlRule.BTL_RULE_SINGLE && !Udpr.Multiplayer.MpSession.InSession &&
-            PcGameOptions.On("mega") && (Selected>=0 || PcGameOptions.On("mega.tera"));
+            (Selected>=0 || PcGameOptions.On(PcGameOptions.TeraKey));
+
+        /// <summary>The option for opponents (Mega.TrainerGimmicks chooses who and when).</summary>
+        internal static bool Trainers => PcGameOptions.On(PcGameOptions.TeraKey) && PcGameOptions.On("tera.trainers");
+
+        static bool Opponent(BTL_POKEPARAM user) => MainModule.PokeIDtoClientID(user.GetID())==(byte)BTL_CLIENT_ID.BTL_CLIENT_ENEMY1;
+
+        /// <summary>The type a trainer's Pokemon takes: its first or second one, whichever it has the stronger move of. -1: it cannot
+        /// (no media of that type, a species with a Tera form of its own, or an item of another gimmick).</summary>
+        internal static int TrainerType(Pml.PokePara.PokemonParam user)
+        {
+            if (user==null || (int)user.GetMonsNo() is Ogerpon or Terapagos || !MegaOptions.MultiGimmick && MegaTable.IsGimmickItem(user.GetItem()))
+                return -1;
+            int best=0, type=(int)user.GetType1();
+            for (byte i=0;i<user.GetWazaCount();i++)
+            {
+                var move=user.GetWazaNo(i);
+                if (move==Pml.WazaNo.NULL || !WAZADATA.IsDamage(move)) continue;
+                int own=WAZADATA.GetType(move), power=(int)WAZADATA.GetPower(move);
+                if ((own==(int)user.GetType1() || own==(int)user.GetType2()) && power>best) { best=power; type=own; }
+            }
+            return TeraBattle.Standard(type) && PcMegaSequence.HasTeraMedia(type) ? type : -1;
+        }
+
+        /// <summary>This opponent may Terastallize: its trainer's choice, in a trainer battle on this machine.</summary>
+        internal static bool Trainer(MainModule main, BTL_POKEPARAM user) =>
+            user!=null && Enabled(main) && Trainers && main.GetCompetitor()==BtlCompetitor.BTL_COMPETITOR_TRAINER &&
+            TrainerGimmicks.Terastallizes(main,user) && Choice(user)>=0;
+
+        /// <summary>Either side's: the player's own Pokemon (Local) or a trainer's.</summary>
+        internal static bool May(MainModule main, BTL_POKEPARAM user) => Local(main,user) || Trainer(main,user);
 
         public static bool Local(MainModule main, BTL_POKEPARAM user)
         {
@@ -121,7 +152,8 @@ namespace NatDex
                 PcTest.Probe("tera_opening_done");
                 return false;
             }
-            if (model==null || !view.IsPlayerSide(position)) return false;
+            if (model==null) return false;
+            var facing=view.IsPlayerSide(position) ? BtlvPos.BTL_VPOS_FAR_1 : BtlvPos.BTL_VPOS_NEAR_1;
             var owner=view.GetBattlePokeParam(position);
             int type=ActiveType(owner);
             if (type<0) return false;
@@ -129,10 +161,10 @@ namespace NatDex
             UnityEngine.Vector3 Node(int side,int slot)
             {
                 var point=UnityEngine.Vector3.zero;
-                (side==0 ? model : view.GetPokeModel(BtlvPos.BTL_VPOS_FAR_1)).GetNodePositionSequence((Dpr.SequenceEditor.SEQ_DEF_NODE)slot,ref point);
+                (side==0 ? model : view.GetPokeModel(facing)).GetNodePositionSequence((Dpr.SequenceEditor.SEQ_DEF_NODE)slot,ref point);
                 return point;
             }
-            var target=view.GetPokeModel(BtlvPos.BTL_VPOS_FAR_1);
+            var target=view.GetPokeModel(facing);
             // Off (or Battle Effects off): messages and an instant change, no cut (TERASTAL_RESEARCH 5.4).
             var mode=MegaOptions.Presentation(self.m_mainModule);
             bool cut=opening && mode!=MegaOptions.Anim.Off && model.IsDisp && !self.IsChapterSkipMode() && target!=null && target.IsDisp;
@@ -141,7 +173,7 @@ namespace NatDex
             var trainer=view.GetTrainerModel(position);
             bool full=trainer!=null && mode==MegaOptions.Anim.Full && Selected<0;
             if (!PcMegaSequence.BeginTera(model.gameObject,target.gameObject,trainer?.gameObject,
-                view.GetTrainerModel(BtlvPos.BTL_VPOS_FAR_1)?.gameObject,type,full,Node,(command,value)=>
+                view.GetTrainerModel(facing)?.gameObject,type,full,Node,(command,value)=>
                 {
                     if (command=="all")
                     {
@@ -195,9 +227,10 @@ namespace NatDex
                 view.GetTrainerModel(position)?.gameObject);
             // An opponent can switch before the crown holder faints. Resolve
             // the far side of the single battle when the shot actually starts.
+            var facing=view.IsPlayerSide(position) ? BtlvPos.BTL_VPOS_FAR_1 : BtlvPos.BTL_VPOS_NEAR_1;
             PcMegaSequence.BindTeraFaintOthers(model.gameObject,()=>new[]{
-                view.GetPokeModel(BtlvPos.BTL_VPOS_FAR_1)?.gameObject,
-                view.GetTrainerModel(BtlvPos.BTL_VPOS_FAR_1)?.gameObject
+                view.GetPokeModel(facing)?.gameObject,
+                view.GetTrainerModel(facing)?.gameObject
             });
         }
 
@@ -233,7 +266,7 @@ namespace NatDex
             if (MegaOptions.MultiGimmick) return false;
             if (MegaBattle.Eligible(user,out _)) return true;
             // A transformed user's form number is the copied one: test it with the copied species.
-            return MegaTable.IsGimmickItem(user.GetItem()) || MegaTable.IsGimmickForm(user.GetHenshinMonsNo(),user.GetFormNo(),true);
+            return MegaOptions.Uses(user.GetItem()) || MegaTable.IsGimmickForm(user.GetHenshinMonsNo(),user.GetFormNo(),true);
         }
 
         // Once per battle per trainer, counted apart from Mega (GIMMICK_DONE) and Z.
@@ -261,10 +294,10 @@ namespace NatDex
             if (Mega.MegaBattle.Trace)
                 UnityEngine.Debug.Log("[Mega] trace tera start: poke " + user?.GetID() + " local " + Local(main, user) + " eligible "
                     + (user != null && Eligible(main, section.m_pBattleEnv.m_pokecon, user)));
-            if (!Local(main, user) || !Eligible(main, section.m_pBattleEnv.m_pokecon, user)) return;
+            if (!May(main, user) || !Eligible(main, section.m_pBattleEnv.m_pokecon, user)) return;
             // Only this battle's client copy is authorized. A permanent flag
             // received from another battle cannot activate the preview.
-            byte client=main.GetPlayerClientID();
+            byte client=MainModule.PokeIDtoClientID(user.GetID());
             var party=main.m_battleEnvForClient?.m_pokecon?.GetPartyData(client);
             BTL_POKEPARAM replica=null;
             if (party!=null)
@@ -282,7 +315,7 @@ namespace NatDex
             // The same-type bonus reads the live types at each attack (Ratio), so a Transform or a type change before or after
             // this keeps working; the party types here only validate the start.
             var kept = LiveTypes(user);
-            if (!battle.TryStart(main.GetPlayerClientID(), user.GetID(), user.GetOriginalPokeType1(), user.GetOriginalPokeType2(),
+            if (!battle.TryStart(client, user.GetID(), user.GetOriginalPokeType1(), user.GetOriginalPokeType2(),
                     type, false, terapagos))
             {
                 if (Mega.MegaBattle.Trace) UnityEngine.Debug.Log("[Mega] trace tera start: refused, type " + type);

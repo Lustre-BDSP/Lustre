@@ -26,6 +26,7 @@
 - `DataSource.cs`: What a prepared game was made for: the data file's fact "source"
 - `Etc.cs`: The in-player converter: ETC1 / ETC2 texture blocks -> RGBA32 (mods only: the game itself uses none)
 - `Etc2Enc.cs`: The in-player converter: RGBA32 -> ETC2 RGB / ETC2 RGBA8 / EAC R11 / EAC RG11 blocks (2026-11-29)
+- `ForeignShaders.cs`: Mod imports: the shader writer, behind the preparation of shaders of other devices
 - `GalarAttachment.cs`: Shield battler-follow controls.
 - `GalarGlare.cs`: import Shield's authored light presets and TexUtil passes
 - `GalarLocators.cs`: Shield's animated battle locator bindings
@@ -75,6 +76,7 @@
 - `NatDexTables.cs`: build aligned Luminescent species and form tables
 - `NatDexVariants.cs`: animation donors are independent of the selected mesh
 - `NatDexVoice.cs`: build a local Wwise cry bank for otherwise silent species and forms
+- `NupFile.cs`: A game kept as one .nup file: the open, unencrypted package format of https://github.com/a55uka/nup (SPEC.md, version 1)
 - `OrderUpMaterials.cs`: Violet's Order Up fish prop materials and eye tracks
 - `PackFile.cs`: Lustre: one file that holds a whole prepared game or import ("Brilliant Diamond.lustre")
 - `PackFiles.cs`: Lustre: files on disk and files inside a Lustre data file, under one kind of path

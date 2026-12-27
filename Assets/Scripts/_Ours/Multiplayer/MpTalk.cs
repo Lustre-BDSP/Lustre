@@ -5,7 +5,7 @@
 // do?" with Trade / Cancel (Battle once it is built) -> the invite goes to the host (MpDeal), and "Waiting for <name>..." stays
 // up until the answer (closing it withdraws the invite). An invite TO this player never stops them (as with
 // the host's join requests, MpJoinNotice): the chat feed says who invites and a pinned row counts down
-// (PinnedInvite); they answer on the Multiplayer window's Players page (Accept / Decline - Choose), which opens on that page while
+// (PinnedInvite); they answer on the Multiplayer menu's Players page (Accept / Decline - Choose), which opens on that page while
 // an invite waits. A Decline goes at once; an Accept is sent when the player is back in the field (Tick), so a battle or a
 // trade never starts under an open menu. An unanswered invite times out (MpDeal.AnswerWait) and the inviter is told, as before.
 // Short notices (declined, busy, too far, ...) follow in the message box. Names are cleaned text (MpText.Plain).
@@ -93,7 +93,7 @@ namespace Udpr.Multiplayer
         /// <summary>An invite is waiting for an answer, or was accepted and waits for the field.</summary>
         public static bool InviteWaiting => Pending != null || accepted != null;
 
-        /// <summary>The answer from the Multiplayer window's Players page (and PcTest mpreply): Decline at once; Accept when the
+        /// <summary>The answer from the Multiplayer menu's Players page (and PcTest mpreply): Decline at once; Accept when the
         /// field is idle again (Tick).</summary>
         public static bool Choose(MpDeal.Invitation inv, bool yes)
         {

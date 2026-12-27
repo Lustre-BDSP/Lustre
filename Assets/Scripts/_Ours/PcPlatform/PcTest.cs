@@ -77,7 +77,7 @@
 //                                        as <shot folder>/<name>.png
 //   shore [n=0] [radius=40]              cheat: teleport to the n-th best walkable cell of this zone with water in front of it
 //                                        (screen up) - for water screenshots
-//   options [mp]                         open the Options window (as the X menu does; mp: the Multiplayer window) - for UI tests
+//   options [mp]                         open the Options window (as the X menu does; mp: the Multiplayer menu) - for UI tests
 //   optrow <game option key>             in the open Options window: the page of that game option's row, the row selected (then
 //                                        press Left / Right as a player would); assert optrow <key> <value index> locked|open:
 //                                        the row shows that value and is (not) greyed out
@@ -122,7 +122,7 @@ namespace PcPlatform
             "selftest", "giveitem", "shortcut", "setmoves", "setability", "setroamer", "radar", "gotopatch", "resetprobes", "soundend", "closing", "saving", "demo", "cutoutfade", "poketchapp",
             "poketchbutton", "poketchlarge", "uitree", "prompts", "uiarea", "upscaling", "evstate", "cameras", "timescale", "cameraoff", "options", "gfx", "gfxset", "photo", "water", "waterlook", "waterabsorb", "waterstretch", "waterinfo", "shore", "renderers", "fps", "skinned", "bodies", "randomencounters", "openwindow", "testmenu", "pointat", "xmenu", "bank", "nowloading", "menulang", "mem", "trainerbattle", "config", "encounter", "bonetrace", "fieldtrace", "scenedump", "viewcam", "orbit", "msgdump", "radarchain", "logwild", "wildtable", "wildsim", "rift", "particles", "npcanims",
             "mpselftest", "mphost", "mpjoin", "mpwait", "mpanswer", "mpexpect", "mpsockets", "mpleave", "mpforget", "ruletweak", "givebox", "gameoption", "mpprofiles", "unionroom", "unionstate", "gotoopc", "waittext", "advanceto", "faceopc", "uitexdump", "colosseum", "evjump", "contestinfo", "underground", "ugdig", "ugwall", "ugbase", "worldstate", "chat", "chatraw", "chatexpect", "chatmute", "chatmuted", "feedtell", "partner", "battlestate", "itemevolve", "levelevolve", "tradeevolve", "ugpool", "uglottery", "setsteps", "timepenalty", "tpnpc", "ridebike", "findui", "mpinvite", "mpreply", "mptrade", "icon", "cutinfx", "fossil", "rnd", "cry", "crypos",
-            "partyhp", "holditem", "enemymoves", "enemyitem", "enemypoke", "enemysolo", "mega", "alpha", "ugstatues", "spots", "optrow", "inputtrace", "capfps", "seqshots", "ficklebeam", "lively", "fusion", "setui" };
+            "partyhp", "holditem", "enemymoves", "enemyitem", "enemypoke", "enemysolo", "mega", "alpha", "ugstatues", "ugplace", "daytime", "music", "spots", "optrow", "inputtrace", "capfps", "seqshots", "ficklebeam", "lively", "fusion", "setui" };
 
         public static bool Knows(string op) { return Ops.Contains(op); }
 
@@ -1252,7 +1252,8 @@ namespace PcPlatform
                         Check(false, "xmenu " + string.Join(" ", a, 1, a.Length - 1) + ": no X menu open, or not 'select <n|quit|type>'");
                         return true;
                     }
-                    int n = a[2] == "quit" ? list.FindIndex(PcXMenuQuit.Is) : int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int k) ? k
+                    int n = list.FindIndex(it => it.name.Equals("Pc" + a[2], StringComparison.OrdinalIgnoreCase));      // (quit, multiplayer, music)
+                    if (n < 0) n = int.TryParse(a[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int k) ? k
                         : list.FindIndex(it => it.itemType.ToString().Equals(a[2], StringComparison.OrdinalIgnoreCase));
                     var set = typeof(global::Dpr.UI.XMenuTop).GetMethod("SetSelectIndex", System.Reflection.BindingFlags.Instance
                         | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public, null, new[] { typeof(int), typeof(bool) }, null);
@@ -1321,6 +1322,10 @@ namespace PcPlatform
                     return SetuiStep(a, t);         // (PcTestSettings.cs)
                 case "lively":
                     return LivelyStep(a, t);        // (PcTestLively.cs)
+                case "music":
+                    return MusicStep(a, t);
+                case "daytime":
+                    return DaytimeStep(a, t);       // (PcTestDaylight.cs)
                 case "ficklebeam":
                     FickleBeamForce = a.Length > 1 && a[1] == "double" ? 1 : a.Length > 1 && a[1] == "single" ? 0 : -1;
                     Log("ficklebeam " + (FickleBeamForce < 0 ? "random" : FickleBeamForce == 1 ? "always double" : "never double"));
@@ -1439,12 +1444,17 @@ namespace PcPlatform
                 }
                 case "options":
                 {
-                    // (options mp: the Multiplayer window - the same window in multiplayer mode, as the X menu's Multiplayer item opens it)
-                    bool mp = a.Length > 1 && a[1] == "mp";
-                    if (mp) PcMultiplayerOptions.Opening = true;
+                    // (options mp: the Multiplayer menu, as the X menu's Multiplayer item opens it - closed again: the field)
+                    if (a.Length > 1 && a[1] == "mp")
+                    {
+                        bool there = global::Dpr.UI.UIManager.Instance._objectPool._dict.ContainsKey(UIWindowID.BACKUP_START);
+                        SmartPoint.AssetAssistant.Sequencer.Start(PcStartMenu.WithWindow(there, () => PcStartMenu.OpenMultiplayer(UIWindowID.XMENU, _ => { })));
+                        Log("options: opened (multiplayer)");
+                        return true;
+                    }
                     var window = global::Dpr.UI.UIManager.Instance.CreateUIWindow<global::Dpr.UI.SettingWindow>(UIWindowID.SETTING);
                     window.Open(UIWindowID.XMENU);
-                    Log("options: opened" + (mp ? " (multiplayer)" : ""));
+                    Log("options: opened");
                     return true;
                 }
                 case "orbit":
@@ -2006,7 +2016,7 @@ namespace PcPlatform
                 }
                 case "mphost":
                 {
-                    // mphost <port> [code=<file to write the join code to>] [lan] [password=<p>] [current: with the Multiplayer window's settings, to
+                    // mphost <port> [code=<file to write the join code to>] [lan] [password=<p>] [current: with the Multiplayer menu's settings, to
                     // which a password is saved: its salt lasts]
                     // [cheats=allow] [boosts=deny]
                     var policy = new Udpr.Multiplayer.MpRules.Policy { Cheats = Opt(a, "cheats=") == "allow", Boosts = Opt(a, "boosts=") != "deny" };
@@ -2160,7 +2170,7 @@ namespace PcPlatform
                 }
                 case "mpprofiles":
                 {
-                    // the Multiplayer window's saved settings and profiles (a password shown only as set / none)
+                    // the Multiplayer menu's saved settings and profiles (a password shown only as set / none)
                     var c = Udpr.Multiplayer.MpProfiles.Current;
                     var names = new List<string>();
                     foreach (var pr in Udpr.Multiplayer.MpProfiles.All) names.Add(pr.Name);
@@ -2700,6 +2710,20 @@ namespace PcPlatform
                     Log(string.Join(" ", a));
                     return true;
                 }
+                case "ugplace":
+                {
+                    // ugplace <species> <form> shiny|plain <dx> <dz>: a Pokemon stands in the hideaway the player is in, so far from
+                    // the player, made as the hideaway's own are (UgMainProc.CreatePoke, then the assets asked for)
+                    var pp = new global::Pml.PokePara.PokemonParam((global::Pml.MonsNo)I(a[1]), 30, (ulong)UnityEngine.Random.Range(1, int.MaxValue));
+                    if (I(a[2]) > 0) pp.ChangeFormNo((ushort)I(a[2]));
+                    if (a[3] == "shiny") pp.SetRare();
+                    var ug = global::FieldManager.Instance.GetUgMainProc();
+                    Check(ug != null && pp.IsRare() == (a[3] == "shiny"), "ugplace " + a[1] + " " + a[3] + ", option ugshiny " + PcGameOptions.On("ugshiny"));
+                    if (ug == null) return true;
+                    ug.CreatePoke(pp, EntityManager.activeFieldPlayer.transform.position + new Vector3(F(a[4]), 0f, F(a[5])));
+                    SmartPoint.AssetAssistant.Sequencer.Start(ug.CreateObject());
+                    return true;
+                }
                 case "uglottery":
                 {
                     // uglottery <randmark> <times> [natdex] [seed=<n>] [keep=<name>] [same=<name>] [statues=<points>]: the hideaway lottery run <times>
@@ -2885,7 +2909,7 @@ namespace PcPlatform
                 }
                 case "mpreply":
                 {
-                    // mpreply yes|no: answers the waiting invite as the Multiplayer window's Players-page row does (MpTalk.Choose: a yes is sent in the field)
+                    // mpreply yes|no: answers the waiting invite as the Multiplayer menu's Players-page row does (MpTalk.Choose: a yes is sent in the field)
                     Check(global::Udpr.Multiplayer.MpTalk.TestAnswer(a[1] == "yes"), "mpreply " + a[1]);
                     return true;
                 }
@@ -2909,7 +2933,7 @@ namespace PcPlatform
                 }
                 case "chatmuted":
                 {
-                    // chatmuted <slot> yes|no: whether this player muted that slot (the Multiplayer window's Players page)
+                    // chatmuted <slot> yes|no: whether this player muted that slot (the Multiplayer menu's Players page)
                     bool want = a.Length < 3 || a[2] != "no";
                     Check(global::Udpr.Multiplayer.MpChat.IsMuted((byte)I(a[1])) == want, "chatmuted " + a[1] + " " + (want ? "yes" : "no"));
                     return true;

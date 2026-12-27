@@ -12,7 +12,7 @@
 // EventWildBattle_SetWildPokemonItem, Dpr_EncountTools_SetupBattleTrainer, bc_init,
 // IncBattleCount, affection, expShare, penalty, .cctor), a port of
 // Luminescent Platinum 2.2F's Switch code by Team Luminescent (source: MIT, see above); first reproduced as read from that build.
-// Flags / works read (Luminescent's save, set by its options menu and scripts): 2196 (0x894) every trainer battle is a double,
+// Flags / works read (Luminescent's save, set at its PCs and by its scripts): 2196 (0x894) every trainer battle is a double,
 // 2197 (0x895) level cap on, 2198 (0x896) EXP Share, 2199 (0x897) affection, 2538 (0x9ea) level cap off, 2591 (0xa1f) no
 // escape; work 449 (0x1c1) = turns of the current battle.
 // In the pack player the methods whose bodies the IL2CPP build folded into shared stubs (setSubProcForSetup,

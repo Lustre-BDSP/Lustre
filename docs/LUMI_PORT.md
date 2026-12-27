@@ -48,8 +48,8 @@ the mod's source: hook points, conditions, constants, tables and order.
 - **Depth of field / FXAA off (`Rendering.cs`):** this is Lumi's *data*. Its shader bundle leaves out `Custom/DepthOfField`
   and `Custom/Fxaa`; every other shader in it is byte-identical. We reproduce it in code because the project builds its own
   shaders.
-- **Lustre's options that also run in Lumi mode:** the Nuzlocke layer, the visible-wild-Pokémon option, and
-  `StreamingAssets/Lumi/shiny_rolls.txt` (absent by default, so the source's 8 / 10 rolls apply).
+- **Lustre's options that also run in Lumi mode:** every option without a Luminescent version of its own (`VanillaOnly` false in
+  `PcGameOptions.cs`), and `StreamingAssets/Lumi/shiny_rolls.txt` (absent by default, so the source's 8 / 10 rolls apply).
 
 ## Open
 

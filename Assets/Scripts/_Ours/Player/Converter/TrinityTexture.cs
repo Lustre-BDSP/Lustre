@@ -274,6 +274,50 @@ namespace PcConvert
             return result;
         }
 
+        /// <summary>The one lid picture of an eye of Scarlet/Violet or Legends Z-A, in its layer's colour; what it leaves open is
+        /// see-through. Many eyes get their shape from it: Froakie's narrow pupils, Falinks' and Tadbulb's eyes in their dark or
+        /// skin-coloured surroundings, squinting, shut and dizzy ones. Null without one, for a picture that covers nothing, and for an
+        /// eye with an upper and a lower lid (they only close over a finished eye, and rest outside it).</summary>
+        internal static TrinityTexture Lid(TrinityModel.Surface surface,Func<string,TrinityTexture> resolve)
+        {
+            if (!surface.OneLid(out string slot,out string tint,out _)) return null;
+            var source=resolve(surface.Maps[slot].File);
+            surface.Colors.TryGetValue(tint,out var rgb);
+            var result=new TrinityTexture(source.Width,source.Height);
+            bool any=false;
+            for (int i=0;i<source.Pixels.Length;i+=4)
+            {
+                for (int k=0;k<3;k++)
+                    result.Pixels[i+k]=(byte)Math.Round(source.Pixels[i+k]*Math.Pow(Math.Clamp(rgb?[k] ?? 1,0,1),1/2.2));
+                any|=(result.Pixels[i+3]=source.Pixels[i+3])>7;
+            }
+            return any ? result : null;
+        }
+
+        /// <summary>This picture with another over it. place: from this one's coordinates (upwards, 0 to 1) to the other's.</summary>
+        internal TrinityTexture Under(TrinityTexture top,Func<float,float,(float u,float v)> place,TrinityModel.Address wrapU,TrinityModel.Address wrapV)
+        {
+            int w=Math.Max(Width,Math.Min(top.Width*2,1024)),h=Math.Max(Height,Math.Min(top.Height*2,1024));
+            var result=new TrinityTexture(w,h,(byte[])Resize(w,h).Clone());
+            static int At(float x,int size,TrinityModel.Address wrap)
+            {
+                int i=(int)MathF.Floor(x*size);
+                if (wrap==TrinityModel.Address.Clamp) return Math.Clamp(i,0,size-1);
+                int span=wrap==TrinityModel.Address.Mirror ? 2*size : size;
+                i=(i%span+span)%span;
+                return i<size ? i : span-1-i;
+            }
+            for (int y=0;y<h;y++)
+            for (int x=0;x<w;x++)
+            {
+                var (u,v)=place((x+.5f)/w,1-(y+.5f)/h);
+                int from=4*((top.Height-1-At(v,top.Height,wrapV))*top.Width+At(u,top.Width,wrapU)),to=4*(y*w+x);
+                int alpha=top.Pixels[from+3];
+                for (int k=0;k<3;k++) result.Pixels[to+k]=(byte)((top.Pixels[from+k]*alpha+result.Pixels[to+k]*(255-alpha)+127)/255);
+            }
+            return result;
+        }
+
         internal static TrinityTexture Composite(TrinityTexture color,TrinityTexture layer,bool colorFirst)
         {
             var result=new TrinityTexture(layer.Width,layer.Height);

@@ -5,7 +5,8 @@
 // folder holding exefs/ + romfs/; the RomFS also as romfs/Data, romfs, Data, or a folder one level above). The ExeFS is for the
 // code generator (docs/PLAYER_PACKAGING.md 1a): on the desktops (CoreCLR) the game's code is generated from it and the RomFS's
 // metadata, checked, grafted into the player's game assembly and installed (PcGenerate) before the data conversion - the
-// interactive first start then restarts into it. Lustre decrypts nothing: an .nsp / .xci is refused with what
+// interactive first start then restarts into it. The same two folders in one .nup file (NupFile, an open format without encryption) are
+// unpacked among the working files first. Lustre decrypts nothing: an .nsp / .xci is refused with what
 // Lustre needs instead, not how to get it (wording: PLAYER_PACKAGING.md 1b). The version check uses the setup's fingerprints
 // (globalgamemanagers, Dpr.bin of BDSP v1.3.0, one set per edition). The editions share their game data (PcEdition): when the data
 // folder is converted already, the other edition's RomFS adds only its movies.
@@ -43,6 +44,10 @@ namespace PcPlatform
 
         /// <summary>The checked RomFS is Shining Pearl (after Checking).</summary>
         public bool Pearl;
+        /// <summary>The edition the copy has to be; null: either.</summary>
+        public bool? WantPearl;
+        /// <summary>It failed because of the copy that was picked, not because of this computer: another one is needed.</summary>
+        public volatile bool WrongCopy;
 
         public volatile Phase Now = Phase.Idle;
         /// <summary>The phase a failure happened in (Checking: the input is not the right game data).</summary>
@@ -58,6 +63,22 @@ namespace PcPlatform
         PcPace pace;
         Phase percentOf;
         int percentShown = -1;
+        /// <summary>How far the whole run is, 0 to 1, from the phase and its Percent (the shares: a first start on a 12-core PC).</summary>
+        public double Share
+        {
+            get
+            {
+                (double from, double to) = Now switch
+                {
+                    Phase.Idle or Phase.Checking => (0, 0.05), Phase.Generating => (0.05, 0.35), Phase.Indexing => (0.35, 0.36), Phase.Converting => (0.36, 0.96),
+                    Phase.Copying => (0.96, 1), Phase.Done => (1, 1), _ => (0, 0),
+                };
+                double now = from + (to - from) * Math.Max(0, Percent) / 100;
+                return shareShown = Math.Max(shareShown, now);
+            }
+        }
+        double shareShown;
+
         public int Percent
         {
             get
@@ -85,8 +106,13 @@ namespace PcPlatform
 
         readonly System.Diagnostics.Stopwatch sinceStart = System.Diagnostics.Stopwatch.StartNew();
         volatile bool generated;                 // the generator is through (or was not needed): the rest of the phase takes seconds
-        /// <summary>Stop was asked for, but the generator only stops at its end.</summary>
-        public bool Stopping => cancel && inGenerator;
+        /// <summary>Stop was asked for, but the work still goes on: the generator only stops at its end, a file once it is converted
+        /// (for the biggest ones that is a minute).</summary>
+        public bool Stopping => cancel && !Finished;
+        /// <summary>... and the step now at work starts over at the next start.</summary>
+        public bool StoppingAtEnd => cancel && inGenerator;
+        /// <summary>Only the files with the game's shaders are left: few, and each takes minutes.</summary>
+        public bool LastAreShaders => Now == Phase.Converting && shadersLeft > 0 && Total > 0 && Done >= Total - shadersLeft;
         public readonly List<string> Errors = new List<string>();
         /// <summary>After Done: what the game has to do without (MissingParts.Text), to be read before it starts; null: nothing.</summary>
         public volatile string Notice;
@@ -346,6 +372,24 @@ namespace PcPlatform
             return null;
         }
 
+        /// <summary>Whether `picked` can be the game, before the run: a .nup file with a game in it, or a folder with the game's data.</summary>
+        public static bool Accepts(string picked, out string problem)
+        {
+            string file = picked?.Trim().Trim('"');
+            if (!NupFile.Is(file)) return FindData(picked, out problem) != null;
+            return Nup(file, out problem, out _) != null;
+        }
+
+        // (unread: it could not be opened or read, which says nothing about what is in it)
+        static NupFile Nup(string file, out string problem, out bool unread)
+        {
+            problem = null;
+            unread = false;
+            try { return new NupFile(file); }
+            catch (InvalidDataException x) { problem = x.Message; return null; }
+            catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { problem = SourceFiles.Sentence(x); unread = true; return null; }
+        }
+
         // DIAGNOSTIC (2026-11-28, Android a22: every bundle path fails with "Null character in path"): the strings the conversion
         // builds its paths from, character by character (non-printing as \uXXXX - Android's log stops at a NUL), and what the file
         // APIs say about the first bundle. On with LUSTRE_PREPARE_PATHPROBE=1 (args.txt).
@@ -439,6 +483,7 @@ namespace PcPlatform
 
         bool incrementalGc;
 
+        /// <summary>null: from the files kept in the prepared game (CanRenew).</summary>
         public void Start(string picked)
         {
             if (thread != null) throw new InvalidOperationException("already started");
@@ -467,6 +512,41 @@ namespace PcPlatform
 
         void Fail(string msg) { lock (Errors) Errors.Add(msg); Status = msg; FailedIn = Now; Now = Phase.Failed; }
 
+        void Wrong(string msg) { WrongCopy = true; Fail(msg); }
+
+        // ---- a game kept as one .nup file (NupFile): unpacked among the working files, which are gone again when the run ends. (One run at a time:
+        // SetupLock. What a run that was ended from outside left there goes at the next one's start.)
+        static string Unpacked => Path.Combine(PcPaths.Cache, "unpacked game");
+
+        static void Tidy()
+        {
+            try { if (Directory.Exists(Unpacked)) Directory.Delete(Unpacked, true); }
+            catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Log("not deleted: " + Unpacked + ": " + x.Message); }
+        }
+
+        bool Unpack(ref string picked)
+        {
+            step = "unpacking the game";
+            Status = "Unpacking your game...";
+            var nup = Nup(picked.Trim().Trim('"'), out string problem, out bool unread);
+            if (nup == null) { if (unread) Fail(problem); else Wrong(problem); return false; }
+            // (beside it the prepared game is made, which needs its own room)
+            string room = DataDisk.Problem(PcPaths.Cache, nup.Size + (PcData.ReadyNow() ? 0 : Needs), "Unpacking and preparing the game");
+            if (room != null) { Fail(room); return false; }
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                if (!nup.Unpack(Unpacked, () => cancel, (done, all) => { Total = all; if (done > Done) Done = done; })) { Now = Phase.Cancelled; Status = "Stopped."; return false; }
+            }
+            catch (InvalidDataException x) { Wrong(x.Message); return false; }
+            Log($"unpacked {Total} files, {nup.Size / 1e9:F1} GB, {clock.Elapsed.TotalSeconds:F0} s");
+            Done = Total = 0;
+            picked = Unpacked;
+            step = "checking the game data";
+            Status = "Checking the game data...";
+            return true;
+        }
+
         const string Opening = "opening the data file";
         volatile string step = "starting";      // what the prepare thread does (the log names it when an exception stops it)
 
@@ -485,10 +565,28 @@ namespace PcPlatform
                 step = "checking the game data";
                 Now = Phase.Checking;
                 Status = "Checking the game data...";
+                Tidy();
+                if (picked == null)
+                {
+                    step = Opening;
+                    PackUpdate.Off = true;
+                    PackFiles.Close(PcData.Root);
+                    if (!PcData.ReadyNow()) { Fail("There is no prepared game to bring up to date."); return; }
+                    outRoot = PcData.Root;
+                    if ((PcData.NewerGame ?? PcData.Newer(outRoot)) is string newerGame) { Fail(newerGame); return; }
+                    PackFiles.MountForWriting(outRoot);
+                    opened = true;
+                    Renew();
+                    return;
+                }
+                if (NupFile.Is(picked?.Trim().Trim('"')) && !Unpack(ref picked)) return;
                 DataFolder = FindData(picked, out string problem);
-                if (DataFolder == null) { Fail(problem); return; }
+                if (DataFolder == null) { Wrong(problem); return; }
                 string v = CheckVersion(DataFolder, out Pearl);
-                if (v != null) { Fail(v); return; }
+                if (v == null && WantPearl != null && WantPearl != Pearl)
+                    v = "This is Pokemon " + (Pearl ? PcData.ShiningPearl : PcData.BrilliantDiamond) + ". Choose your copy of Pokemon " +
+                        (Pearl ? PcData.BrilliantDiamond : PcData.ShiningPearl) + " here.";
+                if (v != null) { Wrong(v); return; }
                 Log("the game data: " + (Pearl ? "Shining Pearl" : "Brilliant Diamond") + " v1.3.0 at " + DataFolder);
                 step = Opening;
                 PackUpdate.Off = true;
@@ -582,6 +680,7 @@ namespace PcPlatform
                     try { File.Delete(DataPlaces.Aside(outRoot)); }
                     catch (Exception x) { Log(DataPlaces.Aside(outRoot) + " can be deleted: " + x.Message); }
                 registry?.Dispose();
+                if (held != null) Tidy();
                 held?.Dispose();
             }
         }
@@ -633,18 +732,19 @@ namespace PcPlatform
                 Log("the game's code: keeping " + installed.Name + "'s (this " + profile.Name + " dump adds its movies)");
                 return true;
             }
+            if (picked != null && !PcTarget.Other) Keep(exefs, metadata);
             // built among the working files; what the player needs of it goes into the data file
             string gen = PcGenerate.GeneratedDir, code = PcGenerate.BuildDir;
             bool grafted = GraftedFor(profiles) == profile;
             if (PcGenerate.CheckOutputs(profile, gen).Count == 0) Log("the game's code: generated already (" + gen + ")");
             else if (!grafted || !ResourcesCurrent)
             {
-                Status = "Generating the game's code from your ExeFS. This is the longest step: about 5 minutes on a fast PC, 15 or more on a slow one...";
+                Status = "Generating the game's code" + (picked == null ? "" : " from your ExeFS") + ". This is the longest step: about 5 minutes on a fast PC, 15 or more on a slow one...";
                 inGenerator = true;
                 PcGenerate.Result r;
                 try { r = PcGenerate.Run(exefs, metadata, gen, Log); }
                 finally { inGenerator = false; }
-                if (!r.Ok) { if (r.BadInput) Now = Phase.Checking; Fail(r.Problem); return false; }
+                if (!r.Ok) { if (r.BadInput) { Now = Phase.Checking; WrongCopy = true; } Fail(r.Problem); return false; }
                 Log($"the game's code: {r.Profile.Name}, {r.Profile.Outputs.Count} DLLs, {r.Seconds:F0} s -> {gen}");
             }
             generated = true;
@@ -670,6 +770,18 @@ namespace PcPlatform
         bool FindCode(string picked, out string exefs, out string metadata, out List<PcGenerate.Profile> profiles, out PcGenerate.Profile profile)
         {
             metadata = null; profiles = null; profile = null;
+            if (picked == null)
+            {
+                exefs = KeptPlace;
+                metadata = Path.Combine(KeptPlace, Path.GetFileName(KeptMetadata));
+                Directory.CreateDirectory(KeptPlace);
+                foreach (string rel in new[] { KeptMain, KeptMetadata })
+                    if (Out.TryGet(rel, out var e)) File.WriteAllBytes(Path.Combine(KeptPlace, Path.GetFileName(rel)), Out.Bytes(e));
+                profiles = PcGenerate.LoadProfiles(PcGenerate.Dir);
+                profile = PcGenerate.Match(exefs, metadata, profiles, out string wrong);
+                if (profile == null) Fail(wrong);
+                return profile != null;
+            }
             exefs = PcGenerate.FindExefs(PcArgs.Get("--exefs")) ?? PcGenerate.FindExefs(picked);
             var up = DataFolder == null ? null : Directory.GetParent(DataFolder);       // <dump>/romfs/Data -> <dump>/romfs -> <dump>
             for (int level = 0; exefs == null && up != null && level < 3; level++, up = up.Parent)
@@ -677,7 +789,7 @@ namespace PcPlatform
             if (exefs == null)
             {
                 Now = Phase.Checking;                                          // (the dump, not the generator: exit code 2)
-                Fail("The game's ExeFS is missing. Lustre needs your game as two decrypted folders, ExeFS (its code) and RomFS (its data), " +
+                Wrong("The game's ExeFS is missing. Lustre needs your game as two decrypted folders, ExeFS (its code) and RomFS (its data), " +
                      "with the v1.3.0 update applied. Pick the folder that holds both exefs and romfs.");
                 return false;
             }
@@ -688,8 +800,62 @@ namespace PcPlatform
             profile = PcGenerate.Match(exefs, metadata, profiles, out string problem);
             if (profile == null && !profiles.Exists(p => PcGenerate.IsPearl(p) == Pearl))
                 problem = PcGenerate.NotInThisBuild(Pearl);                    // (a release without that edition: not "a wrong version")
-            if (profile == null) { Now = Phase.Checking; Fail(problem); return false; }
+            if (profile == null) { Now = Phase.Checking; Wrong(problem); return false; }
             return true;
+        }
+
+        // ---- the two files of the player's copy that the game's code is made from (50 MB). They stay in the prepared game, so that a new version of
+        // Lustre can make the code again when the copy is gone. Not in a file for another device, which makes no code.
+        const string KeptMain = "source/main", KeptMetadata = "source/global-metadata.dat";
+        static string KeptPlace => Path.Combine(PcPaths.Cache, "kept code");
+
+        void Keep(string exefs, string metadata)
+        {
+            foreach (var (rel, from) in new[] { (KeptMain, Path.Combine(exefs, "main")), (KeptMetadata, metadata) })
+            {
+                byte[] data = File.ReadAllBytes(from);
+                if (Out.TryGet(rel, out var e) && e.Length == data.Length && Out.Bytes(e).AsSpan().SequenceEqual(data)) continue;
+                Put(rel, data);
+            }
+        }
+
+        /// <summary>The prepared game can be brought up to date without the player's copy: only its code is of another version, and what that is
+        /// made from was kept.</summary>
+        public bool CanRenew
+        {
+            get
+            {
+                string lacks = !PcData.Ready ? "it is not finished for this version" : PcTarget.Other || platform == 9 || platform == 13 ? "it is for another device" :
+                               PackUpdate.Of(PcData.Root) != null ? "it came from another computer" :
+                               !Out.TryGet(KeptMain, out _) || !Out.TryGet(KeptMetadata, out _) ? "it was made before the files for this were kept" :
+                               !ResourcesCurrent ? "its start-up assets are of another version (" + Out.Fact(PcResources.Stamp) + "; now " + ResourcesWant + ")" : null;
+                if (lacks != null) Log("the prepared game cannot be brought up to date by itself: " + lacks);
+                return lacks == null;
+            }
+        }
+
+        /// <summary>What this version would make better in the prepared game, but only from the player's copy; null: nothing.</summary>
+        public string Improves => Out.Fact(HomeFact) == HomeVersion ? null : "the colours of Pokemon";
+
+        void Renew()
+        {
+            if (!CanRenew) { Fail("The prepared game does not hold what this update needs."); return; }
+            Pearl = Out.Fact("title") == PcData.ShiningPearl;
+            Log("the game's code is made again from the files kept in the prepared game");
+            step = "generating the game's code";
+            try { if (!Generate(null)) return; }
+            finally
+            {
+                try { if (Directory.Exists(KeptPlace)) Directory.Delete(KeptPlace, true); }
+                catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Log("not deleted: " + KeptPlace + ": " + x.Message); }
+            }
+            StampRelease();
+            StampTime();
+            UpgradeMoveBundles();
+            if (cancel) { Now = Phase.Cancelled; Status = "Stopped."; return; }
+            Out.Commit();
+            Status = "Done.";
+            Now = Phase.Done;
         }
 
         // The cached output must still match its marker and this player's edit-layer bundle. Only the legacy splice route

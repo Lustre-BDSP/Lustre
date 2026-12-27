@@ -1,0 +1,34 @@
+# save: after_05_starter.bin
+# A strong trainer's Garchomp gets its Mega Stone and Mega Evolves in its first turn; only Mega Evolution's switches are on.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.trainers 1
+giveitem 696 1
+givepoke 242 100 0
+partyswap 1 2
+setmoves 1 150 33
+trainerbattle LEADER1_01
+enemypoke 445 40
+enemysolo
+enemymoves 89
+mega trainer
+waitbattle 60
+mega moves 60
+mega state
+assert probe trainer_gimmick_item 1 9
+press A
+wait 1
+ff 1
+shotin 0.5 trmega 8 1
+ff 4
+mega moves 90
+mega state
+assert mega used 1 yes
+assert probe mega_evolved 1 1
+quit

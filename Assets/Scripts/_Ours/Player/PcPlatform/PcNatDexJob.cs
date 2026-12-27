@@ -226,6 +226,7 @@ namespace PcPlatform
             var plan=PcNatDexSources.Assess(installed,NatDexImport.OutputVersion,
                 installed<NatDexImport.OutputVersion ? NatDexImport.StaleSince(installed,layer) : null,
                 PcSettingsIni.Get,automatic,NatDexImport.NeedsCurlTable(layer,installed),Luminescent());
+            if (plan.What!=PcNatDexSources.Action.Nothing) plan.Changes=NatDexImport.ChangesSince(installed,layer);
             if (log && plan.What!=PcNatDexSources.Action.Nothing)
             {
                 UnityEngine.Debug.Log("[National Dex] layer output version "+installed+", this player writes "+NatDexImport.OutputVersion+

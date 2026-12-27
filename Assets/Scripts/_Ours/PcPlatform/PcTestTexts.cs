@@ -31,7 +31,7 @@ namespace PcPlatform
             foreach (var row in rows)
             {
                 string name = (row.transform.Find("Body/Text_title_DYN")?.GetComponent<TMPro.TMP_Text>()?.text ?? row.name).Replace("\n", " ");
-                var model = PcMultiplayerOptions.Active ? PcMultiplayerOptions.Description(row, file) : PcDisplayOptions.Description(row, file);
+                var model = PcDisplayOptions.Description(row, file);
                 if (model != null)
                 {
                     var words = model.WordDataArray;
@@ -44,7 +44,7 @@ namespace PcPlatform
                         bad += Shrunk(name, "value", texts[0], v);
             }
             // (the options of the other game modes, and the lines of a multiplayer session)
-            if (!PcMultiplayerOptions.Active && PcDisplayOptions.LangCode() == "en")
+            if (PcDisplayOptions.LangCode() == "en")
                 foreach (var d in PcGameOptions.Defs)
                 {
                     PcTextLines.Split(d.Help, max, width, out string l1, out string l2);

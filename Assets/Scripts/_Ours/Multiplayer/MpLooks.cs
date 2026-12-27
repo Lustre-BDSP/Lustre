@@ -111,7 +111,7 @@ namespace Udpr.Multiplayer
         /// <summary>A pack character's field model (done(null) when it cannot be read).</summary>
         public static IEnumerator LoadPack(PcPlatform.PcCharacters.PackChar pack, Action<GameObject> done)
         {
-            string path = PcPlatform.PcMods.Resolve(System.IO.Path.Combine(PcPlatform.PcData.Root, pack.Rel("field")));
+            string path = pack.Model("field");
             for (int w = 0; w < 1200 && packLoading.Contains(path); w++) yield return null;
             if (!packModels.TryGetValue(path, out var have))
             {

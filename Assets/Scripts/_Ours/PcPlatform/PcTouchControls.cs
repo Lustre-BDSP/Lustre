@@ -8,7 +8,7 @@
 //      menus / battles / messages: the finger selects what it is over (the mouse hover hooks, PcMouseHover), lifting it is A
 //        (a tap decides what it touched) - on a key-guide item ("B Back", "Y Sort", "R Save") that item's button; swiping
 //        moves the cursor one step per swipe length, like the D-pad (no A then) - in a battle's own screens a swipe is B; in a
-//        window with pages (Options, Multiplayer - PcOptionsPages.Swipeable) a sideways swipe turns the page (R / L, once a
+//        window with pages (Options - PcOptionsPages.Swipeable; the start menu, Music, Multiplayer - PcMenuScreen.SwipesFrom) a sideways swipe turns the page (R / L, once a
 //        swipe; values change by tapping them or their arrows);
 //      the field: a tap walks there (PcMouseWalk), holding follows the finger; on the Pokétch it is the Pokétch's touch;
 //  - with the Field Camera option on Free: two fingers going down together turn (drag) / zoom (pinch) the camera; a quick
@@ -780,9 +780,10 @@ namespace PcPlatform
                                 if (Mathf.Abs(r.x) >= step || Mathf.Abs(r.y) >= step)
                                 {
                                     bool horizontal = Mathf.Abs(r.x) > Mathf.Abs(r.y);
-                                    if (horizontal && !f.paged && !PcOptionsPages.Swipeable)
+                                    bool pages = horizontal && (PcOptionsPages.Swipeable || PcMenuScreen.SwipesFrom(f.start));
+                                    if (horizontal && !f.paged && !pages)
                                         Log("swipe sideways: not a paged window (" + PcOptionsPages.SwipeWhy + ")");
-                                    if (horizontal && PcOptionsPages.Swipeable)
+                                    if (pages)
                                     {
                                         // a window with pages: right to left = the next page (R), left to right = the one before (L)
                                         if (!f.paged)
@@ -796,6 +797,8 @@ namespace PcPlatform
                                     }
                                     float along = horizontal ? r.x : r.y;
                                     int n = (int)(Mathf.Abs(along) / step);
+                                    // (a list under the finger goes with it)
+                                    if (!horizontal && PcMouseHover.HandleScroll(f.start, along > 0 ? n : -n)) { f.stickOrigin.y += Mathf.Sign(along) * n * step; continue; }
                                     var dir = horizontal ? (along > 0 ? NpadButton.Right : NpadButton.Left) : (along > 0 ? NpadButton.Up : NpadButton.Down);
                                     for (int i = 0; i < n && taps.Count < 8; i++)
                                         taps.Enqueue(dir);

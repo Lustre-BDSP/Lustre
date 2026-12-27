@@ -245,7 +245,7 @@ namespace NatDex
 }
 namespace Mega
 {
-    public static class MegaOptions { public static bool On=true, NewMoveZ, MultiGimmick; }
+    public static class MegaOptions { public static bool Z=true, NewMoveZ, MultiGimmick; }
     public static class MegaBattle
     {
         public static bool Trace=false;

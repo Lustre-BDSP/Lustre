@@ -18,7 +18,7 @@
 | AMD FidelityFX SDK API headers | `native/lustre_fsr4/third_party/ffx/` | MIT License, Copyright (c) Advanced Micro Devices, Inc. - github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |
 | AMD FSR SDK (FidelityFX SDK) 2.4.0 Vulkan runtime: `amd_fidelityfx_loader_vk.dll` (1.0.2.4555), `amd_fidelityfx_upscaler_vk.dll` (4.1.2.4555: FSR Upscaling 4.1.2, 3.1.6, 2.3.4) from `Kits/FidelityFX/signedbin`, unmodified - copied into `fsr4/` beside every desktop player | `native/lustre_fsr4/redist/` | MIT License, Copyright (C) 2026 Advanced Micro Devices, Inc. (`native/lustre_fsr4/redist/LICENSE`, shipped as `fsr4/LICENSE.txt`) - github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |
 | SDL 3.4.22 (`SDL3.dll` from the official `SDL3-3.4.22-win32-x64.zip`, unmodified) - reads the controllers; part of every Windows player (Linux players use the system's SDL) | `Assets/Plugins/Windows/x86_64/`, pinned in `setup/data/sdl3.json` | zlib licence, Copyright (C) 1997-2026 Sam Lantinga (`docs/licenses/SDL3-LICENSE.txt`, shipped in `licenses/`) - github.com/libsdl-org/SDL |
-| ffx-vk-linux (`libffx_vk_linux.so`, commit 8a2fdef, Release build) - loads AMD's Vulkan DLLs natively on Linux; copied into `fsr4/` beside the Linux player | `native/lustre_fsr4/redist/` | MIT License, Copyright (c) 2026 DuIslingr (`native/lustre_fsr4/redist/LICENSE`) - github.com/DuIslingr/ffx-vk-linux |
+| ffx-vk-linux (`libffx_vk_linux.so`, commit d9926ef, Release build) - loads AMD's Vulkan DLLs natively on Linux; copied into `fsr4/` beside the Linux player | `native/lustre_fsr4/redist/` | MIT License, Copyright (c) 2026 DuIslingr (`native/lustre_fsr4/redist/LICENSE`) - github.com/DuIslingr/ffx-vk-linux |
 
 | Intel's licence for its XeSS runtime (Intel Simplified Software License, Version October 2022), from github.com/intel/xess - the notice Windows releases must carry: Unity's Windows players include Intel's XeSS runtime (`libxess.dll`, `libxess_dx11.dll`) and Unity's `XeSSUnityPlugin.dll` | `docs/licenses/Intel-XeSS-LICENSE.txt` | Intel Simplified Software License: redistribution in binary form, unmodified, with the copyright notice and these terms reproduced; no reverse engineering, decompilation or disassembly |
 
@@ -162,9 +162,12 @@ GPL-3.0-or-later too.
 Desktop packages with this helper include both original source archives, the front end, the build script and both licences in
 `Resources/ooz/`. To rebuild, run `python build.py . GPL-3.0.txt ../ooz-rebuilt` from that directory with Python 3.12
 or newer and CMake; add `--windows` for `ooz.exe` (on Windows with Visual Studio's x64 C++ tools, elsewhere with
-[LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), `CXX_WIN` naming its `x86_64-w64-mingw32-clang++`). `TOOLCHAIN.txt` or
+[LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), `CXX_WIN` naming its `x86_64-w64-mingw32-clang++`), or `--macos` for the
+Mac's (Apple silicon; on a Mac with its own compiler, elsewhere with clang and lld). `TOOLCHAIN.txt` or
 `TOOLCHAIN-windows.txt` names the compiler of the program beside it.
 
 The Windows packages' `ooz.exe` is the LLVM-MinGW build. It contains parts of LLVM's compiler runtime (Apache-2.0 with LLVM exceptions)
 and of the MinGW-w64 runtime; their licences are in `Resources/ooz/llvm-mingw-notices/`.
+
+In the Mac app the helper is `Contents/Helpers/ooz`, and everything named above lies in `Contents/Resources/ooz/`; `TOOLCHAIN-macos.txt` says how it was built.
 

@@ -71,6 +71,20 @@ namespace PcPlatform
             return clickHandler(point);
         }
 
+        // ---- a window's own scrolling: asked before a wheel notch or a finger's swipe becomes Up / Down steps; rows > 0: further down the
+        // list. True = handled
+        static object scrollOwner;
+        static Func<Vector2, int, bool> scrollHandler;
+
+        public static void SetScrollHandler(object owner, Func<Vector2, int, bool> handler)
+        {
+            scrollOwner = owner;
+            scrollHandler = handler;
+        }
+
+        internal static bool HandleScroll(Vector2 point, int rows) =>
+            scrollHandler != null && !(scrollOwner is Dpr.UI.UIWindow w && !ReferenceEquals(PcMouseUi.CurrentWindow, w)) && scrollHandler(point, rows);
+
         public static bool Over(Component item) => OverPoint(item, pos);
 
         // the button of the key-guide item ("A Confirm", "B Back" ...) at a point: a click / tap there presses it. The key guide's
@@ -224,8 +238,12 @@ namespace PcPlatform
             if (!Contains(item, point))
                 return false;
             for (var t = item.transform.parent; t != null; t = t.parent)
-                if ((t.GetComponent<UnityEngine.UI.RectMask2D>() != null || t.GetComponent<UnityEngine.UI.Mask>() != null) && !Contains(t, point))
+            {
+                // (a mask with padding shows more or less than its rectangle; one that is off hides nothing)
+                var mask = t.GetComponent<UnityEngine.UI.RectMask2D>();
+                if (mask != null ? mask.enabled && !Contains(t, point, mask.padding) : t.GetComponent<UnityEngine.UI.Mask>() is UnityEngine.UI.Mask m && m != null && m.enabled && !Contains(t, point))
                     return false;
+            }
             // (a window's hover found an item at the hover point: a touch tap there is on something - PcMouseUi)
             if (Due && (point - pos).sqrMagnitude < 1f)
                 HitFrame = Time.frameCount;
@@ -236,19 +254,22 @@ namespace PcPlatform
         public static int HitFrame { get; private set; } = -10;
 
         // OverPoint with the item's rectangle grown by a factor around its pivot (small arrows)
-        public static bool OverPointGrown(Component item, Vector2 point, float factor)
+        public static bool OverPointGrown(Component item, Vector2 point, float factor) => OverPointGrown(item, point, factor, factor);
+
+        public static bool OverPointGrown(Component item, Vector2 point, float wide, float high)
         {
             if (item == null)
                 return false;
             var t = item.transform;
             var scale = t.localScale;
-            t.localScale = scale * factor;
+            t.localScale = new Vector3(scale.x * wide, scale.y * high, scale.z);
             bool over = OverPoint(item, point);
             t.localScale = scale;
             return over;
         }
 
-        static bool Contains(Component item, Vector2 point)
+        // (inset: left, bottom, right, top)
+        static bool Contains(Component item, Vector2 point, Vector4 inset = default)
         {
             if (item == null || !item.gameObject.activeInHierarchy)
                 return false;
@@ -263,7 +284,7 @@ namespace PcPlatform
                 if (root.renderMode != RenderMode.ScreenSpaceOverlay)
                     cam = root.worldCamera;
             }
-            return RectTransformUtility.RectangleContainsScreenPoint(rect, point, cam);
+            return RectTransformUtility.RectangleContainsScreenPoint(rect, point, cam, inset);
         }
     }
 }

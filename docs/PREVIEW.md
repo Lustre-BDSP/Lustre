@@ -15,7 +15,7 @@ Rayquaza Mega Evolves. Option **Mega Evolution**, National Dex.
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/05_mega_rayquaza.jpg"><img alt="Rayquaza Mega Evolves" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/05_mega_rayquaza.jpg" width="720"></a>
 
-Ultra Necrozma unleashes Light That Burns the Sky ([clip](https://github.com/Lustre-BDSP/Lustre/releases/download/previews/06_light_that_burns_the_sky.mp4)). Z-Moves belong to the option **Mega Evolution**, National Dex.
+Ultra Necrozma unleashes Light That Burns the Sky ([clip](https://github.com/Lustre-BDSP/Lustre/releases/download/previews/06_light_that_burns_the_sky.mp4)). Option **Z-Moves**, National Dex.
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/06_light_that_burns_the_sky.jpg"><img alt="Ultra Necrozma unleashes Light That Burns the Sky" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/06_light_that_burns_the_sky.jpg" width="720"></a>
 
@@ -23,7 +23,7 @@ Greninja's Battle Bond ([clip](https://github.com/Lustre-BDSP/Lustre/releases/do
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/08_ash_greninja.jpg"><img alt="Greninja's Battle Bond" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/08_ash_greninja.jpg" width="720"></a>
 
-Wild Pokémon live their own lives: Ursaring naps, Snorlax scratches its belly, Lycanroc looks around ([clip](https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.mp4)). Options **Visible wild Pokémon** and **Livelier wild Pokémon**.
+Wild Pokémon live their own lives: Ursaring naps, Snorlax scratches its belly, Lycanroc looks around ([clip](https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.mp4)). Options **Visible wild Pokémon** and **Livelier Pokémon**, with a National Dex.
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.jpg"><img alt="Wild Pokémon live their own lives: Ursaring naps, Snorlax scratches its belly, Lycanroc looks around" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.jpg" width="720"></a>
 

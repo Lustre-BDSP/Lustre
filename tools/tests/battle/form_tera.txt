@@ -7,7 +7,6 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
 config MessageSpeed 2
 config BattleRule 1
 gameoption mega.tera 1

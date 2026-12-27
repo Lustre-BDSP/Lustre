@@ -9,6 +9,46 @@ your own copy.
 Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
 legal notice is in the [README](../README.md#legal).
 
+## Coming with the next version
+
+- **A Mac version**, for Apple silicon and macOS 12 or later. It is lightly tested.
+- Support for [RecompLauncher](RECOMPLAUNCHER.md), which sets Lustre up and starts it, on Linux, Windows and Macs.
+- Your copy of the game can also be a `.nup` file.
+- Mega Evolution, Z-Moves and Terastallization are three groups in the options, each with its own switch. What you had turned on stays on.
+- Strong trainers can use them too: **Trainers Mega Evolve**, **Trainers use Z-Moves** and **Trainers Terastallize**, off by default.
+- Day and night: **Moving sun** lets the sun, the shadows and the colours change all day long, and **A day lasts** gives the game a clock of its
+  own, with a day in 24 minutes (as in Legends: Arceus and Legends: Z-A), 72 minutes (as in Scarlet and Violet), 2 hours or a length of your
+  own. Both are off by default. In multiplayer everybody has the host's time of day.
+- **Music from other games**: import the music of the Pokemon games you have on Nintendo Switch, Nintendo 3DS and Nintendo DS, or add files of
+  your own, and choose for wild battles, Gym Leaders, towns, routes and many more what plays: the original, songs you pick, or a shuffle. You
+  say what of a game to import (only the battle music, for example), and can change everything while you play: the X menu has a Music button.
+  This game's own songs are in the list by themselves, so Cynthia's battle song can play for every Gym Leader too.
+  Mods can bring music too. See [MUSIC.md](MUSIC.md).
+- **New menus**: the start menu, the Music page and the Multiplayer menu are new, with tabs and pictures, for controller, mouse and touch. The
+  Games page shows where each save is, with its badges and party, and the Multiplayer menu is in all nine languages.
+- **Song names** can show which song starts and what game it is from, and **Next song** goes to another one while you play.
+- Dechibified Platinum 2.0.0 and the character pack "Playable Characters BDSP" can be added. Lustre 1 refused them.
+- You can play as a character from a character pack again. In Lustre 1 the game stayed on a black loading screen.
+- Some imported moves had noise in place of one of their sounds. Fixed with a new National Dex import.
+- Imported Pokemon show the right parts in animations taken from another game: some showed a shut lid over an open eye or two pairs of
+  wings. About 250 Pokemon and forms were affected.
+- The eyes of Froakie, Frogadier, Greninja, Yamask, Falinks, Nymble, Tadbulb, Bellibolt and some others have their proper shape and pupils;
+  they were plain black or too big. For this Lustre imports the National Dex once more by itself, from the game files you chose before.
+- Seven more options work in Luminescent Platinum: only Double Battles, no running away, IVs and EVs in the Box, bike music, the bump sound on
+  people, no clock penalty and the shiny look Underground.
+- A save from Luminescent Platinum is recognised: Lustre no longer opens it as a Brilliant Diamond or Shining Pearl save.
+- **Stop** during the first start says what it is waiting for, and the last files say why they take longer.
+- Messages from other players no longer cover the game's own text box, and Salt Cure has its message.
+- The first start is quicker: about a third less time on the PC it was measured on.
+- Photo mode hides the whole message window, and a click on a Bag or shop tab while the game asks something no longer leaves the question behind.
+- Updates ask for your original game files less often: Lustre keeps the two small ones it needs most and brings your prepared game up to date by
+  itself. **This one time it still asks for your copy of the game**, because Lustre 1 did not keep them.
+- When an update could improve something you imported but needs its game for that, the new page **Updates** in the start menu says what gets
+  better and which games it needs. You can always go on without them. The first start now also reminds you to keep your original files.
+- Linux: FSR 4 is prepared for RX 9000 graphics cards. There was no such card to test it on, so tell us how it runs if you have one.
+- Two players need the same version of Lustre again.
+- `Lustre.exe` shows its name, version and home page in its details.
+
 ## What it adds
 
 **Picture and sound**
@@ -54,7 +94,7 @@ legal notice is in the [README](../README.md#legal).
 - Items that change a form, and fused Pokémon. Pokédex pages for each form.
 - Mega Evolution, Primal Reversion, Battle Bond, Ultra Burst and Z-Moves, with their scenes. A preview of Terastallization. Options for Z-Moves of
   newer moves, for mixing these in one battle, for how the scenes look, and for the newest games' Illuminate.
-- A choice of how trade evolutions and Palafin evolve, and Pokémon HOME's colors for Pokémon No. 1 to 493.
+- A choice of how trade evolutions and Palafin evolve, and Pokémon HOME's colors for No. 1 to 493 too (the imported Pokémon always have them).
 - Distortion rifts: once you are Champion, tears open across Sinnoh with rare Pokémon behind them.
 - A newer Lustre brings the National Dex up to date by itself when it still finds the folders of your games.
 
@@ -65,13 +105,14 @@ legal notice is in the [README](../README.md#legal).
 - Friends need the same mods, but may have made their National Dex from different games.
 
 Nearly everything that changes the game is an option and starts switched off. These options start switched on: **EXP Share** and **Bike music** (as in the
-original), **Fit big Pokémon (Lustre)** in Luminescent Platinum, **Distortion rifts per day** (6) and **Remember folders (Lustre)** with the National Dex, and,
-once you turn on Mega Evolution, **Battle Bond Greninja** and **Newer move look (Lustre)**. The complete list is in [FEATURES.md](FEATURES.md).
+original), **Fit big Pokémon (Lustre)** in Luminescent Platinum, **Distortion rifts per day** (6), **Remember folders (Lustre)** and **Newer move look (Lustre)** with
+the National Dex, and, once you turn on Mega Evolution, **Battle Bond Greninja**. The complete list is in [FEATURES.md](FEATURES.md).
 
 ## What you need
 
-- **Linux (x86_64) or Windows 10/11 (64-bit).** Windows is lightly tested, see [below](#how-far-it-is-tested).
-- **A GPU that supports Vulkan.** On Windows too: Lustre uses Vulkan only and has no Direct3D mode, by design. A PC without a
+- **Linux (x86_64), Windows 10/11 (64-bit), or macOS 12 or later on a Mac with Apple silicon.** Windows and the Mac are lightly tested, see
+  [below](#how-far-it-is-tested).
+- **On a PC, a GPU that supports Vulkan.** On Windows too: Lustre uses Vulkan only and has no Direct3D mode, by design. A PC without a
   Vulkan GPU or driver cannot run it.
 - **Your own copy of Pokémon Brilliant Diamond or Shining Pearl, updated to version 1.3.0**, as two extracted, decrypted folders side by side in
   one folder: `exefs/` (the game's program files) and `romfs/` (its data). Package files such as `.nsp` or `.xci` are not
@@ -80,14 +121,15 @@ once you turn on Mega Evolution, **Battle Bond Greninja** and **Newer move look 
   9 to 14 GB more.
 - **A folder you can write to.** Lustre keeps everything in its own folder and nothing elsewhere, so it does
   not start from a system folder such as Program Files or from a read-only install; it says so when you try. The
-  AppImage makes a folder `Lustre` beside itself and keeps everything in there.
+  AppImage makes a folder `Lustre` beside itself and keeps everything in there. On a Mac everything is in `Library/Application Support/Lustre`
+  in your home folder, or beside the app if a folder `data` lies there; a launcher or `--user-dir` can name another folder.
 - **On Linux:** ICU (`libicu`, present on almost every distribution), and SDL3 or SDL2 for controllers.
 - **Memory:** the first start is the heavy part. 8 GB of RAM is comfortable, and it manages with about 3.5 GB of free memory, more
   slowly. A PC with 4 GB in total is untested. Later starts convert nothing.
 
 ## First start
 
-1. Unpack the download into a folder of its own and start `Lustre` (Linux) or `Lustre.exe` (Windows).
+1. Unpack the download into a folder of its own and start `Lustre` (Linux) or `Lustre.exe` (Windows). On a Mac, unpack the ZIP and open **Lustre**.
 2. Pick the folder that holds `exefs/` and `romfs/`, then press **Convert and play**.
 3. Lustre checks your copy, makes the game's code and data from it, and starts the game. It only reads your copy and changes nothing in it.
 
@@ -97,11 +139,14 @@ time, and the next start goes on where it stopped. After that, Lustre opens stra
 **Windows: SmartScreen.** `Lustre.exe` is not signed, so Windows can block it when you downloaded the package. To allow it, choose
 **More info**, then **Run anyway**; or, before you unpack the ZIP, right-click it, open **Properties**, tick **Unblock** and press OK.
 
+**Mac:** Lustre is not notarized, so macOS stops it the first time. Open **System Settings**, **Privacy & Security**, and choose **Open Anyway**.
+
 **Updates** keep your saves, settings, mods and prepared game. Close Lustre first.
 
 - **Windows:** unpack the new ZIP and copy everything inside its folder into your Lustre folder, replacing the files.
 - **Linux, `.tar.gz`:** delete `program/` in your Lustre folder, then copy everything inside the new archive's folder into it.
 - **Linux, AppImage:** put the new AppImage beside the folder `Lustre`, where the old one was, and start it.
+- **Mac:** put the new **Lustre** where the old one was and choose **Replace**. Your data is in your Library folder and stays.
 
 Keep your dump: some versions ask for it once, to bring the prepared game up to date ([more](../README.md#updating)).
 
@@ -112,7 +157,7 @@ Keep your dump: some versions ask for it once, to bring the prepared game up to 
   Windows PC. Reports are very welcome.
 - **NVIDIA and Intel graphics cards**, and so DLSS and XeSS, have not been tested with this version.
 - **Multiplayer** was tested with several copies on one PC, not between two PCs or over the internet.
-- **A Mac version** for Apple silicon is on its way but didn't make it into this release. **iPhone and Android** are to follow after that.
+- **The Mac version is lightly tested,** on one Mac (M1, 8 GB). Reports are very welcome. **iPhone and Android** versions are on their way.
 
 ## Known issues
 

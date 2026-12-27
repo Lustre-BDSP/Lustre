@@ -10,12 +10,15 @@
 // Desktops: it is the folder Lustre is in (the program's own files are in program/ there, or lie beside it). Nothing goes to a per-user
 // folder: when that folder cannot be written (a system folder, a read-only mount), Problem says so and the player refuses to start - the
 // first-start screen shows it, --prepare exits with 4. --user-dir <folder> (or BDSP_USER_DIR) is another such folder (tests use it).
+// RecompLauncher (docs/RECOMPLAUNCHER.md) gives a folder of its own for this game (RECOMPLAUNCHER_DATA): used when neither of those is given.
 // Unity's own files are moved by the launchers, which run before the engine starts: Lustre.sh (Linux) and our Lustre.exe (Windows,
 // native/windows_launcher) set TMPDIR / TEMP to cache/, pass -logFile logs/Lustre.log, and keep the engine prefs (PlayerPrefs) in
 // settings.ini between runs, putting them where Unity reads them only while the game runs (docs/PLAYER_PACKAGING.md, section 2).
 // The editor and the phones keep Unity's per-user folder (Application.persistentDataPath): there is no program folder to write.
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEngine;
 
 namespace PcPlatform
@@ -23,6 +26,9 @@ namespace PcPlatform
     public static class PcPaths
     {
         static string _userDir, _gameDir;
+
+        /// <summary>RecompLauncher started this run.</summary>
+        public static bool FromLauncher => Environment.GetEnvironmentVariable("RECOMPLAUNCHER") == "1";
 
         // the folder holding the executable (the .app's folder on macOS); the project folder in the editor
         public static string GameDir
@@ -38,6 +44,40 @@ namespace PcPlatform
                 }
                 return _gameDir;
             }
+        }
+
+        /// <summary>The Drives page of the start menu's file browsers: Drives(), and network drives too. (Linux names every mount there is, its own ones like /proc among them.)</summary>
+        public static List<string> BrowseDrives()
+        {
+            if (Application.platform == RuntimePlatform.OSXPlayer) return Drives();
+            var l = new List<string>(Directory.GetLogicalDrives());
+            if (Application.platform == RuntimePlatform.LinuxPlayer)
+                l.RemoveAll(x => x != "/" && !x.StartsWith("/run/media/") && !x.StartsWith("/media/") && !x.StartsWith("/mnt/") && x != "/home");
+            return l;
+        }
+
+        /// <summary>Where a folder browser can begin: the disks of this computer that a person knows.</summary>
+        public static List<string> Drives()
+        {
+            var l = new List<string>();
+            if (Application.platform == RuntimePlatform.OSXPlayer)
+            {
+                // (every disk in the Finder's side bar lies in /Volumes, also one read through a program of its own, which .NET may take for a
+                // network drive or for nothing it knows; the start disk is a link there)
+                l.Add("/");
+                try { l.AddRange(Directory.GetDirectories("/Volumes").Where(d => !Path.GetFileName(d).StartsWith(".") && new DirectoryInfo(d).LinkTarget == null).OrderBy(d => d, StringComparer.OrdinalIgnoreCase)); }
+                catch (Exception) { }
+                return l;
+            }
+            try
+            {
+                foreach (var d in DriveInfo.GetDrives())
+                    if (d.IsReady && (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable)) l.Add(d.RootDirectory.FullName);
+            }
+            catch (Exception) { }
+            if (Application.platform == RuntimePlatform.LinuxPlayer)
+                l.RemoveAll(x => x != "/" && !x.StartsWith("/run/media") && !x.StartsWith("/media") && !x.StartsWith("/mnt"));
+            return l;
         }
 
         /// <summary>The folder of the programs that belong to Lustre (the Kraken helper): inside a Mac's app, where its signature covers them.</summary>
@@ -110,14 +150,20 @@ namespace PcPlatform
             string chosen = Environment.GetEnvironmentVariable("BDSP_USER_DIR");
             if (string.IsNullOrEmpty(chosen))
                 chosen = PcArgs.Get("--user-dir");
+            string how = "--user-dir";
+            if (string.IsNullOrEmpty(chosen) && !Application.isEditor)
+            {
+                chosen = Environment.GetEnvironmentVariable("RECOMPLAUNCHER_DATA");
+                how = "RecompLauncher's";
+            }
             if (!string.IsNullOrEmpty(chosen))
             {
                 chosen = Path.GetFullPath(chosen);
                 if (!Writable(chosen))
-                    _problem = "Lustre cannot write to " + chosen + " (--user-dir). Give a folder you can write to.";
+                    _problem = "Lustre cannot write to " + chosen + " (" + how + "). Give a folder you can write to.";
                 else
                     _problem = CacheProblem(chosen) ?? Form(chosen);
-                Note("files in " + chosen + " (--user-dir)");
+                Note("files in " + chosen + " (" + how + ")");
                 return chosen;
             }
             if (Application.isEditor || Application.isMobilePlatform)

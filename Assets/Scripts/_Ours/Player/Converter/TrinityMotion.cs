@@ -39,6 +39,19 @@ namespace PcConvert
         public readonly Dictionary<(string material,int unit),(float[] u,float[] v)> LayerTranslation=new();
         public readonly Dictionary<(string material,string key),float[]> Scalars=new();
         public readonly Dictionary<string,byte[]> Visibility=new();
+        /// <summary>It was made for another skeleton than the model's: another game's take.</summary>
+        internal bool OtherRig;
+
+        /// <summary>Which frames show a shape of the model, a bit each; null: all of them. A take of another game has no key for
+        /// a shape that game's model lacks (Greninja's second, third and shut eye, folded and open wings): the model's idle
+        /// says whether it shows. Sword/Shield leave the key out of their own takes where the shape shows.</summary>
+        internal byte[] ShapeBits(string shape,TrinityMotion idle,bool swordShield,ref int frame)
+        {
+            if (Visibility.TryGetValue(shape,out var bits)) return bits;
+            if (swordShield && !OtherRig || idle==null || !idle.Visibility.TryGetValue(shape,out bits)) return null;
+            frame=0;
+            return bits;
+        }
         public readonly Dictionary<string,Track[]> Bones = new Dictionary<string,Track[]>(StringComparer.Ordinal);
 
         internal TrinityMotion(int frames,int fps=30) { Frames=frames; Fps=fps; }
@@ -88,6 +101,7 @@ namespace PcConvert
         // live pose) then still lands every skinned bone on its bind pose.
         internal void Retarget(TrinityModel source,TrinityModel target,float targetUnit,Dictionary<string,string> mapped=null,bool worldRest=false)
         {
+            OtherRig|=!source.Bones.Select(b=>b.Name).SequenceEqual(target.Bones.Select(b=>b.Name));
             var rest=source.Bones.ToDictionary(b=>b.Name);
             var sourceWorld=worldRest ? WorldRests(source) : null;
             var targetWorld=worldRest ? WorldRests(target) : null;

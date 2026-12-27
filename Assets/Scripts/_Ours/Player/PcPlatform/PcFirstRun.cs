@@ -9,6 +9,9 @@
 // the game (unless already done) and imports the mods without a window, then quits: exit code 0 done, 1 failed, 2 bad
 // arguments (nothing to do, not the right game data, not a mod), 3 stopped, 4 the game folder cannot be written (PcPaths),
 // 5 all done but the automatic National Dex update (RememberedUpdate).
+// With --progress (RecompLauncher, docs/RECOMPLAUNCHER.md) it also prints "progress <0-1> <text>" lines, "wrong-input <id> <reason>" when another
+// copy has to be picked, and ends with 0 instead of 5. --dump-diamond / --dump-pearl name each edition's copy by itself: one whose edition is there
+// already is not looked at again.
 // --prepare --mod <zip|folder> alone imports a mod into data converted earlier.
 // A player whose own folder cannot be written does not start at all: this screen says so (Refusal) and offers only Quit.
 // National Dex update (a Lustre extension; PcNatDexJob, PcNatDexSources): at a later start, an installed National Dex layer older
@@ -53,34 +56,85 @@ namespace PcPlatform
             if (stop != null) { Say(stop); return 4; }
             stop = PcTarget.Problem();
             if (stop != null) { Say(stop); return 2; }
-            string dump = PcArgs.Get("--dump");
             var mods = PcArgs.All("--mod");
+            string ready = PcArgs.Get("--ready-file");
             // the converted Resources first: this runs in SubsystemRegistration like PcResources.Install, in no set order, and
             // without them NeedsInstall holds, so converted data with --mod and no --dump never reached ImportMods
             PcResources.Install();
             PcMods.PlugIn();                                                    // (the same: where a mod came from was not kept)
-            if (PcData.ReadyNow() && string.IsNullOrEmpty(dump) && !PcGameAssembly.NeedsInstall && !PcTarget.Other)
+            bool there = PcData.ReadyNow(), code = PcGameAssembly.NeedsInstall;
+            // (a new download of this version, or the program's files put back: the code in the data file only has to be put in place, as at a start)
+            if (there && code && !PcTarget.Other && PcResources.Installed && PcGenerate.Fits(PcGameAssembly.CodeDir) && PutCodeInPlace(out _)) code = false;
+            bool current = there && !code && !PcTarget.Other;
+            var copies = new List<(string path, string id)>();
+            bool Has(string id) => id == "pearl" ? PcEdition.HasPearl : PcEdition.HasDiamondMovies;
+            // (an edition that is there and lacks nothing but this version's code: what was kept does, and its copy may be gone by now)
+            var kept = there && !current && !PcTarget.Other ? new PcPrepare(PcData.Root) : null;
+            if (kept != null && !kept.CanRenew) kept = null;
+            bool renew = false;
+            foreach (string id in new[] { "diamond", "pearl" })
+            {
+                if (!(PcArgs.Get("--dump-" + id) is string own) || own.Length == 0 || current && Has(id)) continue;
+                if (kept != null && Has(id) && (kept.Improves == null || !PcPrepare.Accepts(own, out _))) { renew = true; continue; }
+                copies.Add((own, id));
+            }
+            if (renew) copies.Insert(0, (null, null));
+            if (PcArgs.Get("--dump") is string dump && dump.Length > 0) copies.Add((dump, null));
+            if (current && copies.Count == 0)
             {
                 if (mods.Count == 0) Say("The game data in " + PcData.Root + " is already converted.");
-                return ImportMods(mods, Say);
+                return Finish(ImportMods(mods, Say), "Already built");
             }
+            if (there && copies.Count == 0 && new PcPrepare(PcData.Root).CanRenew) copies.Add((null, null));     // (only its code is of another version)
             // (converted already and a RomFS given: PcPrepare adds its edition - Shining Pearl's or Brilliant Diamond's movies)
-            if (string.IsNullOrEmpty(dump))
+            if (copies.Count == 0)
             {
                 Say("--prepare needs --dump <folder>: your extracted " + PcGenerate.Editions + " v1.3.0 ExeFS + RomFS (the folder holding exefs/ and romfs/)" +
                     (mods.Count > 0 ? " - mods are added to the converted game." : "."));
                 return 2;
             }
             if (PcData.OldLayout != null) Say(PcData.OldLayout);
-            Say("Preparing " + dump + " as " + PcData.Root);
+            if (!current) Forget(ready);
+            for (int i = 0; i < copies.Count; i++)
+            {
+                if (i > 0 && copies[i].id != null && Has(copies[i].id)) continue;     // (both were there: the first copy brought the shared part up to date)
+                int problem = Prepare(copies[i].path, copies[i].id, i, copies.Count, Say);
+                if (problem != 0) return problem;
+            }
+            return Finish(ImportMods(mods, Say), "Ready");
+
+            // the end of the run, as a launcher reads it. (5: the game is ready; its next start tries the National Dex again)
+            int Finish(int code, string how)
+            {
+                if (code != 0 && code != 5) return code;
+                if (!string.IsNullOrEmpty(ready)) File.WriteAllText(ready, "The game is prepared. (Lustre writes this file for the launcher that asked for it.)\n");
+                Report(1, how);
+                return PcArgs.Has("--progress") ? 0 : code;
+            }
+        }
+
+        static void Forget(string ready) { if (!string.IsNullOrEmpty(ready)) File.Delete(ready); }
+
+        // a line for the launcher that started this run (--progress)
+        static void Report(double share, string text)
+        {
+            if (PcArgs.Has("--progress"))
+                PcArgs.ToTerminal("progress " + share.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) + " " + text.Replace('\n', ' ') + "\n");
+        }
+
+        // one copy of the game (its input's name in the launcher: "diamond", "pearl" or none): 0, or the exit code
+        static int Prepare(string dump, string id, int number, int count, Action<string> Say)
+        {
+            Say(dump == null ? "Bringing " + PcData.Root + " up to date" : "Preparing " + dump + " as " + PcData.Root);
             // for another device: what its big file holds is written down before this run changes the one here (PackUpdate)
             string Had() => Path.Combine(PcData.Folder, ".locks", Path.GetFileNameWithoutExtension(PcData.Root) + ".entries");
             if (PcTarget.Other)
                 foreach (string name in new[] { PcData.BrilliantDiamond, PcData.ShiningPearl })
                     PcConvert.PackUpdate.Remember(PcConvert.DataPlaces.DataFile(name), Path.Combine(PcData.Folder, ".locks", name + ".entries"));
-            var p = new PcPrepare(PcData.Root);
+            var p = new PcPrepare(PcData.Root) { WantPearl = id == null ? null : id == "pearl" };
             p.Start(dump);
-            string last = null;
+            string last = null, told = null;
+            var sinceTold = System.Diagnostics.Stopwatch.StartNew();
             int lastPct = -1;
             while (!p.Finished)
             {
@@ -91,6 +145,12 @@ namespace PcPlatform
                 {
                     Say($"{phase} {pct}%");
                     last = phase; lastPct = pct;
+                }
+                string line = (int)(p.Share * 100) + p.Status;
+                if (line != told || sinceTold.Elapsed.TotalSeconds > 20)
+                {
+                    Report((number + p.Share * 0.99) / count, p.Status);
+                    told = line; sinceTold.Restart();
                 }
             }
             p.Wait();
@@ -107,9 +167,11 @@ namespace PcPlatform
                     Say("Made: " + small);
                     Say(enough ? "A device that has " + big + " from here already needs only " + Path.GetFileName(small) + "." : "Copy both files to the device: " + big + " and " + Path.GetFileName(small) + ".");
                 }
-                return ImportMods(mods, Say);
+                return 0;
             }
             lock (p.Errors) foreach (var e in p.Errors) Say("  " + e);
+            if (p.WrongCopy && id != null && PcArgs.Has("--progress"))
+                lock (p.Errors) PcArgs.ToTerminal("wrong-input " + id + " " + p.Errors[p.Errors.Count - 1].Replace('\n', ' ') + "\n");
             if (p.Now == PcPrepare.Phase.Cancelled) return 3;
             return p.FailedIn == PcPrepare.Phase.Checking ? 2 : 1;      // not the right game data = a bad argument
         }
@@ -174,6 +236,9 @@ namespace PcPlatform
                     say("Expected national numbers from 1 through 1025.");
                     return 2;
                 }
+                // (what a few species need is not known beforehand)
+                string space = selected == null ? PcConvert.DataDisk.Problem(work, PcConvert.DataDisk.NationalDex(new[]{lumi,sv,swsh,la,legends,kanto,usum,sm,xy,oras}), "The National Dex") : null;
+                if (space != null) { say(space); return 1; }
                 if (PcConvert.NatDexImport.Build(lumi,sv,legends,output,decoder,say,selected,swsh,la,kanto,PcArgs.Get("--dump"),sm,usum,xy,oras,
                     homeBlueprints:PcArgs.Get("--natdex-home-blueprints"),vanilla:PcData.Root)==0)
                 {
@@ -295,6 +360,9 @@ namespace PcPlatform
                 return "Lustre cannot write the prepared game to " + PcData.Folder + ". Move the Lustre folder somewhere you can " +
                        "write to" + (PcArgs.Has("--data") ? ", or give --data a folder you can write to." : ".");
             if (PcData.NeedsFirstRun) return PcConvert.DataDisk.Problem(PcData.Folder, 0);
+            // (RecompLauncher has a tile for each game; without this the one that is there would start under the other's name)
+            if (!writes && ready && PcPaths.FromLauncher && !PcArgs.Has("--start-menu") && PcMods.NotThere(PcArgs.Get("--game")) is string game)
+                return "Pokemon " + game + " has not been set up yet. Choose your copy of it in RecompLauncher's Easy Setup; the game you have set up stays as it is.";
             return null;
         }
 
@@ -456,6 +524,8 @@ namespace PcPlatform
 
         /// <summary>The game side: why the loaded game's save cannot be used by this version (a newer Lustre wrote it), or null.</summary>
         public static Func<string> NewerSave;
+        /// <summary>The game side: the loaded game's save is another game's, which this game would write over, or null.</summary>
+        public static Func<string> OtherGamesSave;
 
         /// <summary>The loaded game's SaveData.bin is missing or holds no game while its Backup.bin holds one (OnlyBackup): this
         /// screen asks before the game would start a new game over it (a departure: the game starts a new game, and its first save
@@ -467,6 +537,8 @@ namespace PcPlatform
             catch (Exception e) { UnityEngine.Debug.LogException(e); }
             string newer = NewerSave?.Invoke();                    // (after OnlyBackup, which ends a write that was cut off)
             if (newer != null) return Say(null, new Question { Title = "Please update Lustre", Text = newer, Answers = new (string, Action)[] { ("Quit", Application.Quit) } });
+            string other = OtherGamesSave?.Invoke();
+            if (other != null) return Say(null, new Question { Title = "This save is another game's", Text = other, Answers = new (string, Action)[] { ("Quit", Application.Quit) } });
             if (backup == null) return HoldForNatDex(resume);
             var go = new GameObject("Lustre save backup");
             DontDestroyOnLoad(go);
@@ -662,7 +734,7 @@ namespace PcPlatform
         string browseDir;
         Vector2 browseScroll;
         Texture2D bg, panel, barBack, barFill;
-        GUIStyle title, text, small, warn, field, button;
+        GUIStyle title, text, small, warn, keep, field, button;
         const string LastDump = "last_dump";          // settings.ini
 
         void Start()
@@ -683,6 +755,7 @@ namespace PcPlatform
             if (string.IsNullOrEmpty(auto)) auto = PcArgs.Get("--firstrun-dump");
             problem = PcData.OldLayout;
             if (PcData.Away != null) problem = "Your prepared game is in " + PcData.Away + ", which is not there now. Connect its disk and start Lustre again.";
+            if (anew && damaged == null && wanted == null && problem == null && CanPrepare && string.IsNullOrEmpty(auto)) Renew();
             string file = PcEnvironment.Get("FIRSTRUN_FILE");                 // (the same for a prepared file: chosen and moved into Lustre)
             if (!string.IsNullOrEmpty(file) && (problem = PcPreparedFile.Check(file, out _)) == null) moving = PcPreparedFile.Move(file);
             if (problem != null) UnityEngine.Debug.Log("[PcFirstRun] " + problem);
@@ -694,6 +767,28 @@ namespace PcPlatform
                 prepare.Start(dumpPath);
             }
         }
+
+        // A new version over an old one: when the prepared game holds all that is needed, it is brought up to date without a question (PcPrepare.CanRenew).
+        // When the player's copy would make more of it better, the page asks, and the player can go on without.
+        bool renewing;
+        PcPrepare renewal;
+
+        void Renew(bool without = false)
+        {
+            renewal ??= new PcPrepare(PcData.Root);
+            if (!renewal.CanRenew) { renewal = null; return; }
+            if (renewal.Improves != null && !without) return;
+            UnityEngine.Debug.Log("[PcFirstRun] the prepared game is brought up to date from the files kept in it");
+            renewing = true;
+            problem = null;
+            prepare = renewal;
+            renewal = null;
+            prepare.Start(null);
+        }
+
+        /// <summary>Why the files a player picks should not be deleted afterwards.</summary>
+        const string KeepFiles = "<b>Please keep your original game files.</b> A later version of Lustre can need them again to fix or improve something in your prepared game. " +
+                                 "The same goes for the games you import the National Dex or music from.";
 
         static Texture2D Solid(Color c)
         {
@@ -714,6 +809,8 @@ namespace PcPlatform
             small.normal.textColor = new Color(0.65f, 0.7f, 0.78f);
             warn = new GUIStyle(text);
             warn.normal.textColor = new Color(1f, 0.62f, 0.45f);
+            keep = new GUIStyle(text) { fontSize = 16, richText = true };
+            keep.normal.textColor = new Color(1f, 0.85f, 0.5f);
             field = new GUIStyle(GUI.skin.textField) { fontSize = 17 };
             button = new GUIStyle(GUI.skin.button) { fontSize = 18, fixedHeight = 38 };
         }
@@ -761,6 +858,12 @@ namespace PcPlatform
             }
             UpdatePrepared();
             if (prepare == null || !prepare.Finished) return;
+            if (renewing && prepare.Now != PcPrepare.Phase.Done)             // (stopped or failed: it can go on without the player's copy)
+            {
+                renewing = false;
+                var again = new PcPrepare(PcData.Root);
+                if (again.CanRenew) renewal = again;
+            }
             if (prepare.Now == PcPrepare.Phase.Done && prepare.Notice != null)       // (read first, then the game)
             {
                 if ((PressedButtons() & ConfirmBit) != 0) prepare.Notice = null;
@@ -840,6 +943,8 @@ namespace PcPlatform
             GUILayout.Label("National Dex", title);
             BeginTexts();
             GUILayout.Label(dexNotice.Message ?? "", text);
+            GUILayout.Space(12);
+            GUILayout.Label("You can go on playing without this: everything works as before, only without these improvements.", text);
             GUILayout.Space(12);
             GUILayout.Label("The start menu is off for this start, so this shows here once for this version of Lustre. Open the start " +
                             "menu to " + (dexNotice.What == PcNatDexSources.Action.Ask ? "select the dumps on the National Dex page" :
@@ -1130,8 +1235,13 @@ namespace PcPlatform
             BeginTexts();
             GUILayout.Label(damaged != null ? "Your prepared game is damaged: " + Path.GetFileName(damaged) + " cannot be read, perhaps because copying it broke off. Lustre " +
                                               "makes it again from your own copy of the game. Your saves and settings stay as they are."
-                                 : anew ? "This version of Lustre converts some of the game data differently, so your prepared game is brought up to date once, from your own copy of " +
-                                   "the game. Your saves and settings stay as they are."
+                                 : anew && renewal != null && renewal.Improves == null ? "Your prepared game is not up to date yet. Lustre has everything it needs for that: press Go on updating. " +
+                                   "Or choose your own copy of the game here. Your saves and settings stay as they are."
+                                 : anew && renewal != null ? "This version of Lustre improves " + renewal.Improves + ". For that it needs your own copy of the game once more. You can also " +
+                                   "continue without it: the game then plays as before, only without this improvement. Your saves and settings stay as they are."
+                                 : anew ? "This version of Lustre fixes or improves things in your prepared game, and for that it needs your own copy of the game once more. " +
+                                   "Your saves and settings stay as they are.\n\nYou no longer have the files? Nothing is lost: until you have them again, you can play on with the " +
+                                   "version of Lustre you had before."
                                  : "Lustre plays your own copy of Pokemon " + editions + ". It converts your game data once, on this " +
                             "computer, and then starts the game; later starts go straight in.", text);
             if (wanted != null)                                               // (a Mac: a file from another computer does it too)
@@ -1142,7 +1252,7 @@ namespace PcPlatform
             GUILayout.Space(14);
             GUILayout.Label("Your game as two decrypted folders, ExeFS (its code) and RomFS (its data) - " + editions +
                             " with the v1.3.0 update applied. Lustre decrypts nothing and needs no keys. " +
-                            "Pick the folder that holds exefs and romfs:", text);
+                            "Pick the folder that holds exefs and romfs, or a .nup file with both:", text);
             GUILayout.Space(6);
             GUILayout.BeginHorizontal();
             dumpPath = GUILayout.TextField(dumpPath, field, GUILayout.Height(34), GUILayout.MinWidth(0), GUILayout.ExpandWidth(true));     // (a long path must not push Browse out)
@@ -1161,16 +1271,24 @@ namespace PcPlatform
             else if (prepare != null && prepare.Now == PcPrepare.Phase.Cancelled) GUILayout.Label(prepare.Status, warn);
             else if (problem != null) GUILayout.Label(problem, warn);
             EndTexts();
+            GUILayout.Label(KeepFiles, keep);
+            GUILayout.Space(4);
             GUILayout.Label("Your game becomes one file in " + PcData.Folder + " (about " + (PcPrepare.Needs + 500_000_000) / 1_000_000_000 + " GB). The files you pick are only read.", small);
             GUILayout.Space(10);
+            bool without = false;
+            if (renewal != null)
+            {
+                without = GUILayout.Button(renewal.Improves == null ? "Go on updating" : "Continue without it", button, GUILayout.Width(240));
+                GUILayout.Space(8);
+            }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Convert and play", button, GUILayout.Width(240)))
             {
-                string found = PcPrepare.FindData(dumpPath, out problem);
-                if (found != null)
+                if (PcPrepare.Accepts(dumpPath, out problem))
                 {
                     PcSettingsIni.Set("# the folder the game was prepared from last", LastDump + "=" + dumpPath);
                     problem = null;
+                    renewing = false;
                     prepare = new PcPrepare(PcData.Root);
                     prepare.Start(dumpPath);
                 }
@@ -1180,12 +1298,19 @@ namespace PcPlatform
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Quit", button, GUILayout.Width(120))) Application.Quit();
             GUILayout.EndHorizontal();
+            if (without) Renew(true);
         }
 
         void Progress()
         {
-            GUILayout.Label("Converting your game data", title);
+            GUILayout.Label(renewing ? "Updating your game" : "Converting your game data", title);
             BeginTexts();
+            if (renewing)
+            {
+                GUILayout.Label("This version of Lustre changes how the game works, so your prepared game is brought up to date once. Everything needed is there: you have nothing to do. " +
+                                "Your saves and settings stay as they are.", text);
+                GUILayout.Space(12);
+            }
             string phase;
             switch (prepare.Now)
             {
@@ -1205,58 +1330,54 @@ namespace PcPlatform
             GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), barFill);
             GUILayout.Space(6);
             GUILayout.Label((percent >= 0 ? percent + " %" : "") + (prepare.Total > 0 ? $"  -  {prepare.Done} of {prepare.Total} files" : ""), small);
-            GUILayout.Label(prepare.Stopping ? "Stopping once this step is done. To quit at once, close Lustre: this step then starts over next time." : prepare.Status ?? "", small);
+            GUILayout.Label(prepare.StoppingAtEnd ? "Stopping once this step is done. To quit at once, close Lustre: this step then starts over next time."
+                            : prepare.Stopping ? "Stopping once the files being converted are done. This can take a minute."
+                            : prepare.LastAreShaders ? "Converting the game's shaders. These last files take the longest." : prepare.Status ?? "", small);
+            if (!renewing)
+            {
+                GUILayout.Space(22);
+                GUILayout.Label(KeepFiles, keep);
+            }
             EndTexts();
             GUILayout.Label("You can stop and quit at any time: the next start continues where it stopped.", small);
             GUILayout.Space(10);
-            if (GUILayout.Button("Stop", button, GUILayout.Width(120))) prepare.Cancel();
+            GUI.enabled = !prepare.Stopping;
+            if (GUILayout.Button(prepare.Stopping ? "Stopping..." : "Stop", button, GUILayout.Width(150))) prepare.Cancel();
+            GUI.enabled = true;
         }
 
         void Browser()
         {
-            GUILayout.Label("Pick the folder that holds romfs", title);
+            GUILayout.Label("Pick the folder that holds romfs, or a .nup file", title);
             GUILayout.Space(6);
             GUILayout.Label(browseDir, small);
             GUILayout.BeginHorizontal();
             var parent = Directory.GetParent(browseDir);
             if (parent != null && GUILayout.Button("Up", button, GUILayout.Width(90))) browseDir = parent.FullName;
             if (GUILayout.Button("Home", button, GUILayout.Width(110))) browseDir = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            foreach (var d in DriveRoots())
+            foreach (var d in PcPaths.Drives().Take(6))
                 if (GUILayout.Button(d, button, GUILayout.ExpandWidth(false))) browseDir = d;
             GUILayout.EndHorizontal();
             browseScroll = GUILayout.BeginScrollView(browseScroll, GUILayout.ExpandHeight(true));
-            string[] dirs;
+            string[] dirs, packages;
             try { dirs = Directory.GetDirectories(browseDir); Array.Sort(dirs, StringComparer.OrdinalIgnoreCase); }
             catch (Exception) { dirs = new string[0]; }
+            try { packages = Directory.GetFiles(browseDir).Where(PcConvert.NupFile.Is).OrderBy(f => f, StringComparer.OrdinalIgnoreCase).ToArray(); }
+            catch (Exception) { packages = new string[0]; }
             foreach (var d in dirs)
             {
                 string n = Path.GetFileName(d);
                 if (n.StartsWith(".")) continue;
                 if (GUILayout.Button(n, text)) { browseDir = d; browseScroll = Vector2.zero; }
             }
+            foreach (var f in packages)
+                if (GUILayout.Button(Path.GetFileName(f), text)) { dumpPath = f; browsing = false; problem = null; }
             GUILayout.EndScrollView();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Use this folder", button, GUILayout.Width(220))) { dumpPath = browseDir; browsing = false; problem = null; }
             GUILayout.FlexibleSpace();
             if (GUILayout.Button("Cancel", button, GUILayout.Width(120))) browsing = false;
             GUILayout.EndHorizontal();
-        }
-
-        static List<string> DriveRoots()
-        {
-            var l = new List<string>();
-            try
-            {
-                foreach (var d in DriveInfo.GetDrives())
-                    if (d.IsReady && (d.DriveType == DriveType.Fixed || d.DriveType == DriveType.Removable) && l.Count < 6)
-                        l.Add(d.RootDirectory.FullName);
-            }
-            catch (Exception) { }
-            if (Application.platform == RuntimePlatform.LinuxPlayer)
-                l.RemoveAll(x => x != "/" && !x.StartsWith("/run/media") && !x.StartsWith("/media") && !x.StartsWith("/mnt"));
-            else if (Application.platform == RuntimePlatform.OSXPlayer)       // (not the system's own volumes under /System/Volumes)
-                l.RemoveAll(x => x != "/" && !x.StartsWith("/Volumes/"));
-            return l;
         }
     }
 }

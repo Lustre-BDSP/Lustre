@@ -14,7 +14,7 @@ Brilliant Diamond code.
 
 ## 1. One executable (the converter is built into the player: C#, Assets/Scripts/_Ours/Player/Converter)
 
-End users supply their own game as two extracted, decrypted folders - its **ExeFS** (the game's code: `main`, `main.npdm`,
+End users supply their own game as two extracted, decrypted folders (or both in one `.nup` file, an open format without encryption) - its **ExeFS** (the game's code: `main`, `main.npdm`,
 `rtld`, `sdk`, `subsdk0`) and its **RomFS** (the game's data), Brilliant Diamond or Shining Pearl with the v1.3.0 update
 applied - and optionally a mod; never keys, never the Unity editor, no Python. The player decrypts nothing: an .nsp / .xci is
 refused with the instructions of section 1b. The ExeFS supplies runtime code generation: the player generates the game's code
@@ -29,7 +29,7 @@ from the user's own `exefs/main` + `romfs/Data/Managed/Metadata/global-metadata.
   it there; a newer one replaces `program/` only. A Flatpak is not supported.
 - Detection: `--data <folder>` if given, else the converted data beside the executable. Launching never invokes Unity or the
   developer setup.
-- Headless conversion for launchers: `--prepare --dump <folder with exefs/ + romfs/> [--exefs <folder>] [--mod <archive|folder>]
+- Headless conversion for launchers ([RECOMPLAUNCHER.md](RECOMPLAUNCHER.md) has the options made for them): `--prepare --dump <folder with exefs/ + romfs/, or .nup file> [--exefs <folder>] [--mod <archive|folder>]
   [--mod-for <game>] [--data <folder>]`; exit code 0 converted, 1 conversion failed, 2 bad arguments, 3 cancelled, 4 the folder
   cannot be written, 5 all done except the automatic National Dex update (the game and the older import stay usable),
   6 all done, but `--natdex-forget` could not remove the remembered folders (`settings.ini` cannot be written).
@@ -87,7 +87,7 @@ say what the files must be, and nothing about how to get them:
 
 > Lustre needs your own game as two decrypted folders: **ExeFS** (the game's code) and **RomFS** (its data), from Brilliant
 > Diamond or Shining Pearl **with the v1.3.0 update applied**. Lustre decrypts nothing and needs no keys. Pick the folder that
-> holds both (`exefs/` and `romfs/`), or each folder on its own.
+> holds both (`exefs/` and `romfs/`), or a `.nup` file with both.
 
 The README says "How to dump the game is not covered here"; the player says no more than that. An `.nsp` / `.xci`, a base-only dump (no update)
 or a RomFS without its ExeFS is refused with the matching part of this text.
@@ -118,10 +118,11 @@ writes it when a prepared file is to stay where it lies. The editor and the phon
 places are `PcPaths`; nothing else puts them together.
 
 Unity's own files can only be placed before the engine starts, so the players start through launchers. Both find the Lustre
-folder as PcPaths does (`BDSP_USER_DIR` first, then `--user-dir`, flags spelt as PcArgs reads them):
+folder as PcPaths does (`BDSP_USER_DIR` first, then `--user-dir`, flags spelt as PcArgs reads them, then RecompLauncher's `RECOMPLAUNCHER_DATA`):
 - Linux `Lustre.sh`, called `Lustre` in a release (LustreProductBuild.LinuxLauncher): `TMPDIR` = `cache/`, `-logFile logs/Lustre.log` unless the
   command line names a log, `DOTNET_EnableDiagnostics_Debugger=0` (the .NET runtime's debugger pipes would be left in
-  `TMPDIR`), then it execs the game, so signals reach the game itself. When the folder cannot be written the log goes
+  `TMPDIR`), `PULSE_PROP` = `application.id=Lustre` (the desktop remembers a mute per program, and Unity's stream is called "FMOD Ex App" in
+  every Unity game: one muted there silenced imported music and move sounds here), then it execs the game, so signals reach the game itself. When the folder cannot be written the log goes
   to the terminal (`-logFile -`).
 - Windows `Lustre.exe` (native/windows_launcher, committed and put in place of Unity's executable by product.py): Unity's
   executable only calls `UnityMain2` in `UnityPlayer.dll`; ours does the same after setting `TEMP` / `TMP` to `cache\`
@@ -191,7 +192,7 @@ drivers' folders under `%LOCALAPPDATA%`), and what system libraries keep for any
 
 `--user-dir <folder>`, `--fullscreen`, `--borderless`, `--windowed`, `--width <px>`,
 `--height <px>`, `--set <key>=<value>` (a settings.ini setting for one run), `--data <folder>`, `--prepare`,
-`--dump <folder>`, `--exefs <folder>`, `--mod <archive|folder>` (repeatable), `--mod-for <game>`, `--game <id>`, `--help` (which
+`--dump <folder|.nup>`, `--dump-diamond`, `--dump-pearl`, `--progress`, `--ready-file <file>`, `--start-menu`, `--exefs <folder>`, `--mod <archive|folder>` (repeatable), `--mod-for <game>`, `--game <id>`, `--help` (which
 also lists the developer flags). Unity's own flags (`-logFile`, `-screen-*`) keep working.
 
 ## 5. Native Linux
@@ -269,8 +270,8 @@ folder under `Builds/release/.staging/` and published under a lock for its name 
 build's `--release` in the same minute do not mix their files; the archive is made from the checked tree before it is published.
 A `.staging/` entry left by a killed run can be deleted.
 
-A Mac package (`"build_target": "macos"`) is the app and a read-me in a `.zip`: licences and `scripts.pack` inside the app, no Kraken helper
-(none is built for a Mac yet, so it cannot import a National Dex); `--managed-like` names the Linux player its edit layer came from. The app is sealed and signed last.
+A Mac package (`"build_target": "macos"`) is the app, a read-me and `recomplauncher.json` in a `.zip`: licences, `scripts.pack` and the Kraken helper
+(`--ooz`) are inside the app; `--managed-like` names the Linux player its edit layer came from. The app is sealed and signed last.
 
 Nothing that is published names the machine it was made on. `release.py` looks for the checkout's folder, the drive (its mount folder
 and id), the home folder and the user name in every file of the package - also in file names, link targets and packed contents - and

@@ -52,6 +52,8 @@ targets.need(TARGET, targets.UNITY, "release")
 EXE = "Lustre.x86_64" if TARGET == "linux64" else "Lustre.exe"
 LAUNCH = "Lustre" if TARGET == "linux64" else "Lustre.exe"          # (Linux: the launcher script, Lustre.sh in a player)
 README_NAME, PROGRAM = "Read me.txt", "program"
+LAUNCHER_INPUTS = {"bd130": "diamond", "sp130": "pearl"}    # (which copy in it is which edition's)
+LAUNCHER_FILE = "recomplauncher.json"               # (how RecompLauncher sets Lustre up: docs/RECOMPLAUNCHER.md; it looks for it at the top)
 # not shipped: Unity's debug symbols folder, anything a run left beside the game, the content of the developer's dump
 SKIP_TOP = {"Lustre_BackUpThisFolder_ButDontShipItWithYourGame", "data", "mods", "saves", "gifts", "screenshots", "logs", "cache",
             "converter_layouts", "settings.ini", "settings.ini.new"}
@@ -66,7 +68,7 @@ README = """Lustre - a native PC reconstruction of Pokemon {titles} (v1.3.0)
 
 Lustre plays YOUR copy of {editions}: on the first
 start it asks for the ExeFS (the game's code) and RomFS (its data) you extracted from your own game, decrypted and with the
-v1.3.0 update applied, prepares them once as one file in data/, and starts. To play it does not need them any
+v1.3.0 update applied (as a folder with both, or as one .nup file), prepares them once as one file in data/, and starts. To play it does not need them any
 more; a new version of Lustre may, to bring the prepared game up to date.
 Lustre decrypts nothing and needs no keys: an .nsp / .xci is refused.
 
@@ -87,7 +89,7 @@ Mods: the start menu's Mods page adds a Switch mod as you downloaded it (.zip, .
 Platinum 2.2F, which then shows up as a game of its own with its own saves.
 
 Command line ({launch} --help lists all):
-  --prepare --dump <folder with exefs/ + romfs/> [--mod <archive>] [--data <folder>]   generate the code + convert without a window
+  --prepare --dump <folder with exefs/ + romfs/, or .nup file> [--mod <archive>] [--data <folder>]   generate the code + convert without a window
                               (launchers; exit 0/1/2/3/4/5)
   --game vanilla|<mod id>     start a game without the start menu
   --user-dir <folder>, --fullscreen, --borderless, --windowed, --width, --height, --set key=value
@@ -108,8 +110,7 @@ MAC_README = """Lustre for Macs with Apple silicon (macOS 12 or later) - a nativ
    that takes a while and needs about 10 GB of free room. Or choose a game file that Lustre made for a Mac on another computer:
    {files}.
 4. Mods and the National Dex (from your own copies of other games) are on the start screen, as on a PC. Their files are read where they
-   lie, an external disk will do; only the result goes to your Library folder. The National Dex import has not been tried on a real
-   Mac yet.
+   lie, an external disk will do; only the result goes to your Library folder.
 
 Saves, settings, the prepared game and the log are in your Library folder under Application Support, Lustre. (In the Finder: the menu
 Go, hold the Option key, Library.) The prepared game is made from your own copy of the game: keep it to yourself.
@@ -431,12 +432,31 @@ def leave_out_editions(generator, ids):
         print("release: leaves out the %s edition (no recorded game assembly): the player refuses its dump" % i, flush=True)
 
 
+def launcher_file(ids):
+    """recomplauncher.json for a package without these editions: it offers no game the player would refuse."""
+    with open(os.path.join(paths.PROJECT, LAUNCHER_FILE), encoding="utf-8") as f:
+        text = f.read()
+    gone = {LAUNCHER_INPUTS[i] for i in ids if i in LAUNCHER_INPUTS}
+    if not gone:
+        return text
+    file = json.loads(text)
+    file["inputs"] = [i for i in file["inputs"] if i["id"] not in gone]
+    file["games"] = [g for g in file["games"] if not gone & set(g["inputs"])]
+    file["prepare"]["args"] = [a for a in file["prepare"]["args"] if not any("{input:%s}" % g in a for g in gone)]
+    return json.dumps(file, ensure_ascii=False, indent=2) + "\n"
+
+
+def write_launcher_file(out, ids):
+    with open(os.path.join(out, LAUNCHER_FILE), "w", encoding="utf-8", newline="\n") as f:
+        f.write(launcher_file(ids))
+
+
 def arrange(out, program, target=None):
     """The folder as the player sees it: Lustre and the read-me, and with program=True everything else in program/. Windows: the
     executable stays at the top as well, where it only starts the one in program/ (native/windows_launcher); without a program/
     folder the DLLs lie beside it. Linux: the launcher script goes by the name Lustre."""
     linux = (target or TARGET) == "linux64"
-    top = {README_NAME, "NOT_FOR_RELEASE.txt"} | ({"Lustre.sh"} if linux else set())
+    top = {README_NAME, "NOT_FOR_RELEASE.txt", LAUNCHER_FILE} | ({"Lustre.sh"} if linux else set())
     if program:
         names = [n for n in os.listdir(out) if n not in top]
         os.makedirs(os.path.join(out, PROGRAM))
@@ -797,6 +817,7 @@ def make_mac_package(a, player, aa, out, staging, name):
     for f in ("LICENSE", "THIRD_PARTY.md"):
         copy_replacing(os.path.join(paths.PROJECT, f), os.path.join(resources, f))
     add_licences(os.path.join(resources, "licenses"))
+    write_launcher_file(out, a.without_edition)                   # (beside the app: outside its seal)
     if a.ooz:
         stage_mac_helper(app, a.ooz)
     generator = os.path.join(targets.data(out), "StreamingAssets", "Lustre", "generator")
@@ -893,6 +914,7 @@ def make_package(a, product, player, aa, out, staging, name):
             copy_replacing(src, os.path.join(out, f))
     add_licences(os.path.join(out, "licenses"))
     if product:
+        write_launcher_file(out, a.without_edition)
         product_stage.check_pads(out, licence=True)
         product_stage.check_sound(out)
     readme = os.path.join(out, README_NAME)

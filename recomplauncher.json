@@ -1,0 +1,136 @@
+{
+  "$schema": "https://recomplauncher.com/schema/recomplauncher.json",
+  "format": 1,
+  "name": "Lustre",
+  "repo": "Lustre-BDSP/Lustre",
+  "inputs": [
+    {
+      "id": "diamond",
+      "label": "Pokémon Brilliant Diamond, version 1.3.0 (.nup, or the folder with exefs and romfs)",
+      "help": "Your own copy, decrypted and with the 1.3.0 update. It is only read; Lustre plays without it once it is set up.",
+      "formats": [{ "type": "file", "extensions": ["nup"] }, { "type": "folder" }],
+      "check": { "ids": ["0100000011D90000"], "nup_build_id": "94ceae325c205c4b9d6f7235552f28fd" }
+    },
+    {
+      "id": "pearl",
+      "label": "Pokémon Shining Pearl, version 1.3.0 (.nup, or the folder with exefs and romfs)",
+      "help": "Your own copy, decrypted and with the 1.3.0 update. It is only read; Lustre plays without it once it is set up.",
+      "formats": [{ "type": "file", "extensions": ["nup"] }, { "type": "folder" }],
+      "check": { "ids": ["010018E011D92000"], "nup_build_id": "38f59cbda2eb9c44b72f94c4d25935a2" }
+    }
+  ],
+  "prepare": {
+    "program": ["Lustre-linux64.AppImage", "Lustre", "Lustre.exe", "Lustre.app"],
+    "args": [
+      "-batchmode", "-nographics", "--prepare", "--progress", "--ready-file={data}/prepared.txt",
+      "--dump-diamond={input:diamond}", "--dump-pearl={input:pearl}"
+    ],
+    "label": "Making the game from your copy",
+    "done": ["{data}/prepared.txt"]
+  },
+  "start": {
+    "program": ["Lustre-linux64.AppImage", "Lustre", "Lustre.exe", "Lustre.app"],
+    "opens": "game"
+  },
+  "games": [
+    {
+      "id": "brilliantdiamond", "name": "Pokémon Brilliant Diamond", "console": "switch",
+      "args": ["--game=brilliant-diamond"], "opens": "game", "inputs": ["diamond"]
+    },
+    {
+      "id": "shiningpearl", "name": "Pokémon Shining Pearl", "console": "switch",
+      "args": ["--game=shining-pearl"], "opens": "game", "inputs": ["pearl"]
+    }
+  ],
+  "config": [
+    { "format": "ini", "file": [{ "path": "{data}/settings.ini" }] }
+  ],
+  "settings": [
+    {
+      "id": "start", "label": "Play opens", "in": "args",
+      "help": "Lustre's start menu has the mods (Luminescent Platinum and others), the National Dex, the randomizer, the gameplay options and your saves.",
+      "choices": [
+        { "label": "The game", "args": [] },
+        { "label": "Lustre's start menu", "args": ["--start-menu"] }
+      ]
+    },
+    {
+      "id": "display", "label": "Display Mode", "group": "Picture",
+      "choices": [
+        { "label": "Borderless", "set": { "display": "borderless" } },
+        { "label": "Full screen", "set": { "display": "fullscreen" } },
+        { "label": "Window", "set": { "display": "windowed" } }
+      ],
+      "defaults": { "display": "borderless" }
+    },
+    {
+      "id": "fps", "label": "Frame Rate", "group": "Picture",
+      "help": "The most frames per second. The original runs at 30.",
+      "choices": [
+        { "label": "Unlimited", "set": { "fps": "0" } },
+        { "label": "30 FPS", "set": { "fps": "30" } },
+        { "label": "60 FPS", "set": { "fps": "60" } },
+        { "label": "120 FPS", "set": { "fps": "120" } }
+      ],
+      "defaults": { "fps": "0" }
+    },
+    {
+      "id": "vsync", "label": "V-Sync", "group": "Picture",
+      "help": "On: no tearing, and the frame rate follows the monitor.",
+      "choices": [
+        { "label": "On", "set": { "vsync": "1" } },
+        { "label": "Off", "set": { "vsync": "0" } }
+      ],
+      "defaults": { "vsync": "1" }
+    },
+    {
+      "id": "render_scale", "label": "Render Scale", "group": "Picture",
+      "help": "Native: the game as made. Lower steps run faster, but the picture gets less sharp.",
+      "choices": [
+        { "label": "Native", "set": { "render_scale": "1" } },
+        { "label": "Native AA", "set": { "render_scale": "native_aa" } },
+        { "label": "Ultra Quality (77%)", "set": { "render_scale": "0.77" } },
+        { "label": "Quality (67%)", "set": { "render_scale": "0.67" } },
+        { "label": "Balanced (59%)", "set": { "render_scale": "0.59" } },
+        { "label": "Performance (50%)", "set": { "render_scale": "0.5" } },
+        { "label": "Ultra Performance (33%)", "set": { "render_scale": "0.33" } }
+      ],
+      "defaults": { "render_scale": "1" }
+    }
+  ],
+  "saves": ["{data}/saves"],
+  "folders": {
+    "logs": [{ "path": "{data}/logs" }],
+    "mods": [{ "path": "{data}/mods" }],
+    "saves": [{ "path": "{data}/saves" }],
+    "screenshots": [{ "path": "{data}/screenshots" }]
+  },
+  "actions": [
+    { "id": "mods", "label": "Open Mods Folder", "help": "Put a mod you downloaded in here, then add it in Lustre's start menu, Mods.", "open": "mods" },
+    { "id": "saves", "label": "Open Saves Folder", "open": "saves" },
+    { "id": "screenshots", "label": "Open Screenshots Folder", "open": "screenshots" }
+  ],
+  "exit_codes": {
+    "4": "Lustre cannot write to its folder. Move your RecompLauncher library to a folder of your own, not a system folder or a read-only disk."
+  },
+  "handles_discord_presence": false,
+  "system": {
+    "windows": { "version": "10" },
+    "linux": { "glibc": "2.38" },
+    "macos": {
+      "version": "12",
+      "minimum": {
+        "os": "macOS 12 or later",
+        "cpu": "Apple silicon (M1 or later)",
+        "gpu": "The chip's own"
+      }
+    },
+    "minimum": {
+      "os": "Windows 10/11 (64-bit) or Linux (x86_64)",
+      "gpu": "A GPU that supports Vulkan",
+      "ram": "About 3.5 GB of free memory at the first start (8 GB of RAM is comfortable)",
+      "storage": "About 8.5 GB for the converted game, on a disk that is not FAT32, plus the game itself. The National Dex needs 9 to 14 GB more."
+    },
+    "notes": "Controllers on Linux need SDL3 (or SDL2) installed."
+  }
+}

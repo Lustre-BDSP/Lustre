@@ -1,6 +1,7 @@
 // PC platform layer: match the builder's HOME color fit during model conversion.
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace PcConvert
@@ -124,6 +125,12 @@ namespace PcConvert
             face.ExceptWith(body);
             if (source.game is "za" or "sv" or "la" && !PaintedEyes.Contains((source.species,source.form)))
                 face.RemoveWhere(name => Eyeball.IsMatch(name));
+            // A lid picture is skin, unless it has the colour of an eyeball (Froakie's, around its narrow pupils).
+            foreach (var (name,surface) in model.Surfaces)
+                if (maps.ContainsKey(TrinityBattleModel.LidOf+name) && surface.OneLid(out _,out string tint,out _) &&
+                    !(surface.Colors.TryGetValue(tint,out var lid) && lid.Take(3).Any(v => v<1) && model.Surfaces.Values.Any(s =>
+                        s.Colors.TryGetValue("BaseColorLayer1",out var ball) && ball.Take(3).SequenceEqual(lid.Take(3)))))
+                    face.Add(TrinityBattleModel.LidOf+name);
             ApplyMaps(maps,body,face,source,shiny);
         }
 

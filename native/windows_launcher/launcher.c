@@ -15,7 +15,7 @@
 //     The player can also end this process inside UnityMain2 without either: Unity's "Failed to initialize player" (no Vulkan
 //     GPU or driver) ends it with exit() or ExitProcess. So a second copy of this executable, started with --lustre-after-run,
 //     waits for the game process to end however it ends (killed too) and does the same clean-up from outside (StartAfterRunWatch).
-// They lie in the Lustre folder: the one BDSP_USER_DIR names, else --user-dir <folder>, else this executable's own, or the one
+// They lie in the Lustre folder: the one BDSP_USER_DIR names, else --user-dir <folder>, else RECOMPLAUNCHER_DATA, else this executable's own, or the one
 // above it when that is called program - as PcPaths decides it. A release with a program\ folder has this executable twice: the one
 // in the Lustre folder only starts the one in program\, beside which Unity's files lie, and waits for it (StartInProgram).
 // (flags spelt as PcArgs reads them: any number of dashes, any case, `=value`). When that folder cannot be made or written,
@@ -53,12 +53,36 @@ __declspec(dllexport) const char *D3D12SDKPath = ".\\D3D12\\";
 
 typedef int (*UnityMain2Fn)(HINSTANCE, LPCWSTR, LPWSTR, int);
 
+static int Tells(void);
+
+// Why the game does not start: in a window. A run that shows none (Tells) says it where its other lines go, and ends: nobody may be
+// there to close a window.
+static void Tell(const wchar_t *text)
+{
+    if (!Tells()) { MessageBoxW(NULL, text, L"Lustre", MB_ICONERROR | MB_OK); return; }
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    DWORD kind = out && out != INVALID_HANDLE_VALUE ? GetFileType(out) : FILE_TYPE_UNKNOWN, done;
+    if (kind == FILE_TYPE_DISK || kind == FILE_TYPE_PIPE)
+    {
+        char bytes[4096];
+        int n = WideCharToMultiByte(CP_UTF8, 0, text, -1, bytes, sizeof bytes, NULL, NULL);
+        if (n > 0) { bytes[n - 1] = '\n'; WriteFile(out, bytes, (DWORD)n, &done, NULL); }
+        return;
+    }
+    AttachConsole(ATTACH_PARENT_PROCESS);
+    HANDLE console = CreateFileW(L"CONOUT$", GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0, NULL);
+    if (console == INVALID_HANDLE_VALUE) return;
+    WriteConsoleW(console, text, (DWORD)wcslen(text), &done, NULL);
+    WriteConsoleW(console, L"\r\n", 2, &done, NULL);
+    CloseHandle(console);
+}
+
 static void Fail(const wchar_t *what, DWORD error)
 {
     wchar_t text[600];
     _snwprintf(text, 600, L"Lustre could not start: %ls (Windows error %lu).", what, (unsigned long)error);
     text[599] = 0;
-    MessageBoxW(NULL, text, L"Lustre", MB_ICONERROR | MB_OK);
+    Tell(text);
 }
 
 // ---- Unity's engine prefs (PlayerPrefs: the game's own values, and the window's size and mode, which Unity reads at start and
@@ -513,7 +537,7 @@ static void Refuse(const wchar_t *what, const wchar_t *detail)
     wchar_t text[1200];
     _snwprintf(text, 1200, what, detail);
     text[1199] = 0;
-    MessageBoxW(NULL, text, L"Lustre", MB_ICONERROR | MB_OK);
+    Tell(text);
 }
 
 // 0: the game must not start (the user was told why)
@@ -734,16 +758,34 @@ static int AfterRunWatch(HANDLE game)
     return 0;
 }
 
-// Whether the command line asks for one of the runs that tell the terminal something and start no game (PcArgs.ToTerminal).
+// Whether the command line asks for one of the runs that tell the terminal something and start no game (PcArgs.ToTerminal), or for one without a window.
 static int Tells(void)
 {
-    static const wchar_t *const flags[] = { L"help", L"prepare", L"natdex-forget" };
+    static const wchar_t *const flags[] = { L"help", L"prepare", L"natdex-forget", L"batchmode" };
     int count = 0, found = 0;
     LPWSTR *args = CommandLineToArgvW(GetCommandLineW(), &count);
     for (int i = 1; args && i < count; i++)
         for (size_t f = 0; f < sizeof flags / sizeof *flags; f++) found |= Flag(args[i], flags[f], NULL);
     if (args) LocalFree(args);
     return found;
+}
+
+// Unity puts its log in the place of the standard output when it starts. A run that tells something keeps the file or pipe it was
+// given under another handle, whose number the game reads (LUSTRE_STDOUT; PcArgs.ToTerminal), as Lustre.sh does on Linux.
+static void KeepOutput(void)
+{
+    HANDLE given = GetStdHandle(STD_OUTPUT_HANDLE), kept = NULL;
+    DWORD kind = given && given != INVALID_HANDLE_VALUE ? GetFileType(given) : FILE_TYPE_UNKNOWN;
+    wchar_t number[32];
+    if (!Tells() || (kind != FILE_TYPE_DISK && kind != FILE_TYPE_PIPE) ||
+        !DuplicateHandle(GetCurrentProcess(), given, GetCurrentProcess(), &kept, 0, FALSE, DUPLICATE_SAME_ACCESS))
+    {
+        SetEnvironmentVariableW(L"LUSTRE_STDOUT", NULL);
+        return;
+    }
+    _snwprintf(number, 32, L"%llu", (unsigned long long)(ULONG_PTR)kept);
+    number[31] = 0;
+    SetEnvironmentVariableW(L"LUSTRE_STDOUT", number);
 }
 
 // A release with a program\ folder: the executable in the Lustre folder starts the one in program\ with the same command line and
@@ -783,7 +825,7 @@ static int StartInProgram(const wchar_t *folder, int *code)
             si.dwFlags |= STARTF_USESTDHANDLES;
             inherit = TRUE;
         }
-        AttachConsole(ATTACH_PARENT_PROCESS);
+        else AttachConsole(ATTACH_PARENT_PROCESS);                        // (it would put the console in the place of the file or pipe)
     }
     PROCESS_INFORMATION pi;
     *code = 1;
@@ -819,14 +861,15 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, 
     if (StartInProgram(exe, &ended)) return ended;
     WaitForTheEarlierGame();
 
-    // the Lustre folder, in PcPaths' order: BDSP_USER_DIR, else --user-dir <folder> / --user-dir=<folder>, else this one's own
+    // the Lustre folder, in PcPaths' order: BDSP_USER_DIR, else --user-dir <folder> / --user-dir=<folder>, else RecompLauncher's
+    // (RECOMPLAUNCHER_DATA), else this one's own
     static wchar_t user[32768], lustre[32768];
     wcscpy(lustre, exe);
     wchar_t *last = wcsrchr(lustre, L'\\');
     if (last && _wcsicmp(last + 1, L"program") == 0) *last = 0;
     DWORD envLength = GetEnvironmentVariableW(L"BDSP_USER_DIR", user, 32768);
     int fromEnv = envLength > 0 && envLength < 32768;
-    if (!fromEnv) wcscpy(user, lustre);
+    if (!fromEnv) user[0] = 0;
     int argc = 0, hasLog = 0;
     LPWSTR *argv = CommandLineToArgvW(GetCommandLineW(), &argc);
     for (int i = 1; argv && i < argc; i++)
@@ -841,7 +884,11 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, 
         }
     }
     if (argv) LocalFree(argv);
-    if (!user[0]) wcscpy(user, lustre);           // (a last --user-dir with no folder: the default, as PcPaths)
+    if (!user[0])                                 // (also a last --user-dir with no folder: the default, as PcPaths)
+    {
+        DWORD given = GetEnvironmentVariableW(L"RECOMPLAUNCHER_DATA", user, 32768);
+        if (given == 0 || given >= 32768) wcscpy(user, lustre);
+    }
     user[32767] = 0;
     static wchar_t full[32768];
     if (GetFullPathNameW(user, 32768, full, NULL) - 1 < 32767) wcscpy(user, full);
@@ -880,6 +927,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, LPWSTR commandLine, 
 
     if (!PutPrefsInPlace()) return 1;
     StartAfterRunWatch();
+    KeepOutput();
     int code = unityMain(instance, NULL, line, show);
     LustreLauncherAfterRun();
     return code;

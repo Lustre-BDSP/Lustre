@@ -48,12 +48,14 @@ given a handle that is not one, another program's key, two starts at once, anoth
 It exports what Unity's executable exports (`NvOptimusEnablement`, `AmdPowerXpressRequestHighPerformance`,
 `D3D12SDKVersion`, `D3D12SDKPath`) and carries the same application manifest (`launcher.manifest`: DPI awareness, Windows 10
 compatibility, common controls 6). Its icon (`lustre.ico`, made by tools/icon/make_icon.py) has the number Unity's own
-executable uses, 103, where UnityPlayer.dll looks for the window's icon. It has no version resource.
+executable uses, 103, where UnityPlayer.dll looks for the window's icon. Its version details (Properties > Details: name, publisher,
+release number, web address) and its date come from the file `VERSION`: programs without them are flagged by virus scanners more
+often. For a new release set `release` to PcFolder.Release and `date` to the day, and run build.sh.
 
 `bin/Lustre.exe` is committed with its SHA-256 (`bin/SHA256SUMS`). setup/stages/product.py checks the sum and puts it in place
 of Unity's executable in every Windows product player; release.py refuses a Windows package without it. Rebuild with
 `./build.sh [company] [product]` (default `Lustre Lustre`, the names LustreProductBuild gives the product player) after any
 change here, and commit all three files it writes: `bin/Lustre.exe`, `bin/SHA256SUMS` and `bin/TOOLCHAIN` (the test picks how to
-check the build by `bin/TOOLCHAIN`). It was built with llvm-mingw (clang 23.1; `bin/TOOLCHAIN` holds the compiler's version line); the build writes no
-timestamp or build id, so the same compiler gives the same bytes. setup/tests/test_portable_launchers.py checks that: against
+check the build by `bin/TOOLCHAIN`). It was built with llvm-mingw (clang 23.1; `bin/TOOLCHAIN` holds the compiler's version line); the build takes
+its date from `VERSION`, not from the clock, and writes no build id, so the same compiler gives the same bytes. setup/tests/test_portable_launchers.py checks that: against
 the committed executable with the compiler `bin/TOOLCHAIN` names, otherwise two builds against each other.

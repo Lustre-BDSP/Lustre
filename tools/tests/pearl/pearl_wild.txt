@@ -1,0 +1,28 @@
+# save: t_turtwig_outside_sp.bin
+# Shining Pearl: the wild Pokemon of its own table, and what is met on three routes where the editions differ.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+wildtable D03R0101
+wildtable R209
+wildtable R210A
+wildtable R218
+wildtable R222
+wildtable R229
+wildtable W230
+warp R209
+waitzone R209 60
+wait 1
+wildsim 400
+warp R218
+waitzone R218 60
+wait 1
+wildsim 400
+warp R222
+waitzone R222 60
+wait 1
+wildsim 400
+quit

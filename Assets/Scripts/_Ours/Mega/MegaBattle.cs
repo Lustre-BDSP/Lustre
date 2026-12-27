@@ -73,7 +73,7 @@ namespace Mega
             if (bpp == null || bpp.IsDead() || bpp.HENSIN_Check()
                 || !MegaOptions.MultiGimmick && NatDex.TeraCommands.IsTerastallized(bpp))
                 return false;
-            return MegaTable.FindGimmick(bpp.GetMonsNo(), bpp.GetFormNo(), bpp.GetItem(), m => KnowsMove(bpp, m), out row);
+            return MegaTable.FindGimmick(bpp.GetMonsNo(), bpp.GetFormNo(), bpp.GetItem(), m => KnowsMove(bpp, m), out row) && MegaOptions.Allows(row.kind);
         }
 
         /// <summary>The trainer of this client may use the table's Key Stone (the battle server's check, on every side of a link
@@ -162,11 +162,11 @@ namespace Mega
                     // (ownership and range first: GetPokeParam indexes its table unchecked, and a link peer sends what it likes)
                     byte pokeID = p.gen_pokeID;
                     var bpp = pokeID < PokeID.NUM && MainModule.PokeIDtoClientID(pokeID) == client ? self.GetPokeParam(pokeID) : null;
-                    // (which transformation: GimmickChoice.Write; Terastallization is the player's own, in a battle on this machine)
-                    bool tera = NatDex.TeraCommands.Enabled(main) && client == main.GetPlayerClientID()
+                    // (which transformation: GimmickChoice.Write; Terastallization only in a battle on this machine)
+                    bool tera = NatDex.TeraCommands.Enabled(main)
                         && GimmickChoice.Read(p.fight_ultraBurstFlag, p.fight_forbidGWaza, p.fight_forceGWaza) == Gimmick.Tera;
                     MegaTable.Row row = default;
-                    if (bpp == null || !(tera ? NatDex.TeraCommands.Local(main, bpp) && NatDex.TeraCommands.Eligible(main, pokecon, bpp)
+                    if (bpp == null || !(tera ? NatDex.TeraCommands.May(main, bpp) && NatDex.TeraCommands.Eligible(main, pokecon, bpp)
                                               : mega && Eligible(bpp, out row) && !GimmickUsed(pokecon, client)))
                     {
                         UnityEngine.Debug.Log("[Mega] request of poke " + pokeID + " (client " + client + ") refused");
@@ -209,7 +209,7 @@ namespace Mega
                 UnityEngine.Debug.Log("[Mega] trace process: category " + action.actionCategory + " poke " + action.bpp?.GetID() + " done " + action.fDone);
             if (action == null || action.actionCategory != PokeActionCategory.GStart)
                 return false;
-            bool tera = action.actionParam_Fight.forbidGWaza && NatDex.TeraCommands.Local(self.m_pMainModule, action.bpp);
+            bool tera = action.actionParam_Fight.forbidGWaza && NatDex.TeraCommands.May(self.m_pMainModule, action.bpp);
             if (!tera && !MegaOptions.On) return false;
             // the method's own first steps: done once (Section_ProcessUnfinishedAction loops until every action is done - without
             // this the GStart action came back for ever and the battle hung, 2026-12-13), nothing for a fainted / absent Pokémon
@@ -320,7 +320,7 @@ namespace Mega
         /// start the Primal weather.</summary>
         public static void OnOrbSwitchIn(in EventFactor.EventHandlerArgs args, byte pokeID)
         {
-            if (!MegaOptions.On || args == null || Common.GetEventVar(args, EventVar.Label.POKEID) != pokeID)
+            if (!MegaOptions.Mega || args == null || Common.GetEventVar(args, EventVar.Label.POKEID) != pokeID)
                 return;
             TryPrimal(args.pSectionContainer.m_section_FromEvent_FormChange, Common.GetPokeParam(args, pokeID));
         }
@@ -329,7 +329,7 @@ namespace Mega
         /// Kyogre holding its orb: it reverts right after, and its Primal weather replaces it.</summary>
         public static bool SkipOrbWeather(in EventFactor.EventHandlerArgs args, byte pokeID)
         {
-            if (!MegaOptions.On || args == null)
+            if (!MegaOptions.Mega || args == null)
                 return false;
             var bpp = Common.GetPokeParam(args, pokeID);
             return bpp != null && !bpp.HENSIN_Check()
@@ -339,7 +339,7 @@ namespace Mega
         // Waza.Add's handler lookup: a signature Z-Move's handler from Ultra Sun's move table (Light That Burns the Sky shares
         // Photon Geyser's), every other move's from BDSP's table.
         internal static Dpr.Battle.Logic.Handler.Waza.HandlerGetFunc ZHandlers(WazaNo move) =>
-            (MegaOptions.On ? SignatureHandlers(move) : null) ?? Dpr.Battle.Logic.Handler.Waza.getHandlerGetFunc(move);
+            (MegaOptions.Z ? SignatureHandlers(move) : null) ?? Dpr.Battle.Logic.Handler.Waza.getHandlerGetFunc(move);
         internal static bool HasZHandler(WazaNo move) => SignatureHandlers(move) != null;
 
         /// <summary>The handler Ultra Sun's move table gives a signature Z-Move, null for one
@@ -476,19 +476,25 @@ namespace Mega
 
         // ---- trainer AI: BTL_CLIENT.buildActionParamFromAiResult_Fight (exit) ----
 
-        /// <summary>Trainers always Mega Evolve when they can (Let's Go's / Ultra Sun's rule); wild Pokémon never.</summary>
+        /// <summary>What a trainer asks for beside the move (TrainerGimmicks.Wanted); wild Pokémon never.</summary>
         public static void OnAiFight(BTL_CLIENT client, ref BTL_ACTION_PARAM actionParam, BTL_POKEPARAM actPoke)
         {
             if (Trace)
                 UnityEngine.Debug.Log("[Mega] trace ai: on " + MegaOptions.On + " poke " + (actPoke != null ? actPoke.GetMonsNo() + "/" + actPoke.GetFormNo() + " item " + actPoke.GetItem() : "-")
                     + " competitor " + client.m_mainModule?.GetCompetitor() + " can " + (actPoke != null && CanMega(client.m_pBattleEnv?.m_pokecon, actPoke)));
-            if (!MegaOptions.On || actPoke == null)
+            if (actPoke == null || client.m_pBattleEnv == null)
                 return;
             var main = client.m_mainModule;
             if (main == null || main.GetCompetitor() == BtlCompetitor.BTL_COMPETITOR_WILD)
                 return;
-            if (CanMega(client.m_pBattleEnv.m_pokecon, actPoke))
-                actionParam.fight_ultraBurstFlag = true;
+            var wanted = TrainerGimmicks.Wanted(client, in actionParam, actPoke);
+            if (wanted == Gimmick.None)
+                return;
+            GimmickChoice.Write(wanted, out bool burst, out bool forbid, out bool force);
+            actionParam.fight_ultraBurstFlag = burst;
+            actionParam.fight_forbidGWaza = forbid;
+            actionParam.fight_forceGWaza = force;
+            UnityEngine.Debug.Log("[Mega] trainer's poke " + actPoke.GetID() + " asks for " + wanted);
         }
 
         // ---- BattleStr.MakeStringSet (entry_skip) ----
@@ -544,7 +550,7 @@ namespace Mega
 
         public static bool Unbreakable(ushort monsno, ushort item, bool value)
         {
-            return value || (MegaOptions.On && MegaTable.IsBoundItem(monsno, item));
+            return value || (MegaOptions.Uses(item) && MegaTable.IsBoundItem(monsno, item));
         }
     }
 }

@@ -6,6 +6,7 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 gameoption mega 1
+gameoption zmoves 1
 giveitem 923 1
 giveitem 696 1
 givepoke 800 70 0

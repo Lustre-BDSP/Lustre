@@ -32,7 +32,7 @@ class AppImageTests(unittest.TestCase):
         package = self.root / (name + ".tar.gz")
         with tarfile.open(package, "w:gz") as t:
             for path, text, mode in (("Lustre", START % version, 0o755), ("Read me.txt", version, 0o644), ("program/Lustre.x86_64", version, 0o755),
-                                     ("program/only in " + version, "", 0o644)):
+                                     ("program/only in " + version, "", 0o644), ("recomplauncher.json", "{}", 0o644)):
                 entry = tarfile.TarInfo(name + "/" + path)
                 entry.size, entry.mode = len(text), mode
                 t.addfile(entry, io.BytesIO(text.encode()))
@@ -59,6 +59,25 @@ class AppImageTests(unittest.TestCase):
         self.assertEqual((folder / "saves" / "Lustre.ini").read_text(), "mine")
         self.assertEqual(sorted(p.name for p in (folder / "program").iterdir()), ["Lustre.x86_64", "appimage.version", "only in 2"])
         self.assertEqual(sorted(p.name for p in folder.iterdir()), [".appimage", "Lustre", "Read me.txt", "program", "saves"])
+
+    def test_unpacked_by_recomplauncher(self):
+        image = self.image("1")
+        subprocess.run([str(image), "--appimage-extract"], cwd=self.root, stdout=subprocess.DEVNULL, check=True, timeout=60)
+        place, data = self.root / "library" / "lustre", self.root / "library" / "lustre" / "recompdata"
+        place.parent.mkdir()
+        (self.root / "squashfs-root").rename(place)
+        data.mkdir()
+        self.assertTrue((place / "recomplauncher.json").is_file())
+        before = sorted(p.relative_to(place) for p in place.rglob("*"))
+        env = {k: v for k, v in os.environ.items() if k not in ("APPIMAGE", "DISPLAY", "WAYLAND_DISPLAY")}
+        start = lambda **more: subprocess.run([str(place / "AppRun"), "--game=x"], cwd=place, capture_output=True, text=True, timeout=60,
+                                              env=dict(env, APPDIR=str(place), OWD=str(place), ARGV0="AppRun", HOME=str(self.root / "home"), **more))
+        result = start(RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(data))
+        self.assertEqual((result.returncode, result.stdout), (7, "started 1 in %s with --game=x\n" % (place / "package")), result.stderr)
+        self.assertEqual(sorted(p.relative_to(place) for p in place.rglob("*")), before, "it starts where it is")
+        result = start()
+        self.assertEqual((result.returncode, result.stdout), (4, ""), "without the launcher as before")
+        self.assertIn("Start the AppImage itself", result.stderr)
 
     def test_somebody_elses_folder_is_left_alone(self):
         (self.place / "Lustre").mkdir()

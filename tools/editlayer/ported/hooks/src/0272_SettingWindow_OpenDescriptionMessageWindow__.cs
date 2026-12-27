@@ -10,9 +10,7 @@ internal partial class patch_SettingWindow : global::Dpr.UI.SettingWindow
 	public bool OpenDescriptionMessageWindow__h0_272()
 	{
 var optionFile = MessageManager.Instance.GetMsgFile(global::PcPlatform.PcGameText.Lit(16147));
-			var pcDescription = PcPlatform.PcMultiplayerOptions.Active
-				? PcPlatform.PcMultiplayerOptions.Description(_activeItems[_selectIndex], optionFile)
-				: PcPlatform.PcDisplayOptions.Description(_activeItems[_selectIndex], optionFile);
+			var pcDescription = PcPlatform.PcDisplayOptions.Description(_activeItems[_selectIndex], optionFile);
 			if (pcDescription != null)
 			{
 				OpenMessageWindow(new MsgWindowParam

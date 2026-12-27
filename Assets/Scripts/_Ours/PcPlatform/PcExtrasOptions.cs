@@ -139,8 +139,7 @@ namespace PcPlatform
                 bool locked = SessionLocked(d);
                 if (d.ShownWith != null)
                 {
-                    var on = PcGameOptions.Find(d.ShownWith);
-                    locked |= on != null && chosen.TryGetValue(d.ShownWith, out int i) && on.Values[i].value == "0";
+                    locked |= !PcGameOptions.AnyOn(d.ShownWith, k => PcGameOptions.Find(k) is { } on && chosen.TryGetValue(k, out int i) ? on.Values[i].value : null);
                 }
                 item.SetPcLocked(locked);
             }

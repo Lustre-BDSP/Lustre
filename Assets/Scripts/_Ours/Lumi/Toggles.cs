@@ -1,7 +1,8 @@
 #if !SWITCH
 // Luminescent Platinum's switches, and the same extras for the unmodded game.
 //
-// Under Luminescent they are its save flags, set by its options menu and scripts (BattleSetup's header lists them). In the
+// Under Luminescent they are its save flags, set at its PCs and by its scripts (BattleSetup's header lists them); double battles
+// and no escape its scripts set for single story battles only, so Lustre's options count there as well. In the
 // unmodded game they are the game's options (PcPlatform.PcGameOptions: Luminescent's additions are available there
 // too), and a hook in the game's classes that asks LumiMode.On also asks Vanilla(<option>) for the extras that need no
 // Luminescent data. The level cap there follows the unmodded game's own bosses (LevelCapVanilla).
@@ -20,8 +21,8 @@ namespace Lumi
         public static bool Hook(string key) => LumiMode.On || Vanilla(key);
 
         public static bool LevelCap => LumiMode.On ? !Flag(0x9ea) && Flag(0x895) : Vanilla("levelcap");
-        public static bool Doubles => LumiMode.On ? Flag(0x894) : Vanilla("doubles");
-        public static bool NoEscape => LumiMode.On ? Flag(0xa1f) : Vanilla("noescape");
+        public static bool Doubles => (LumiMode.On && Flag(0x894)) || PcPlatform.PcGameOptions.On("doubles");
+        public static bool NoEscape => (LumiMode.On && Flag(0xa1f)) || PcPlatform.PcGameOptions.On("noescape");
         public static bool ExpShare => LumiMode.On ? Flag(0x896) : PcPlatform.PcGameOptions.Get("expshare") != "0";
         public static bool InfiniteRepel => LumiMode.On ? Flag(0x893) : Vanilla("infrepel");
 

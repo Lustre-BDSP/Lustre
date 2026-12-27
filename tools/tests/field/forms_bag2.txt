@@ -116,7 +116,7 @@ wait 2
 xmenu select Bag
 press A
 wait 2
-repeat 3 Left 0.8
+repeat 5 Left 0.8
 shot fc_3tools
 pointat text Yellow Nectar
 wait 1

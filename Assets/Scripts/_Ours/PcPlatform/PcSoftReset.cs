@@ -116,7 +116,7 @@ namespace PcPlatform
             {
             }
             yield return new WaitForSecondsRealtime(0.25f);
-            PcProgram.Relaunch(PcProgram.ArgsFor(new[] { "--mods", "--relaunched", Flag }, new[] { "--game", "--mod", "--mod-for" },
+            PcProgram.Relaunch(PcProgram.ArgsFor(new[] { "--mods", "--start-menu", "--relaunched", Flag }, new[] { "--game", "--mod", "--mod-for" },
                 "--game", PcMods.Game, "--relaunched", Flag));
             // (only reached when the relaunch failed)
             UnityEngine.Debug.LogWarning("[PcPlatform] soft reset: the relaunch failed - playing on");

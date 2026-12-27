@@ -203,6 +203,8 @@ namespace PcPlatform
             /// needs a dump that is not saved (Assess, curlFromDump).</summary>
             public List<int> Asked = new List<int>();
             public int Installed;
+            /// <summary>What an import would make better, one by one (NatDexImport.ChangesSince).</summary>
+            public List<string> Changes = new List<string>();
             /// <summary>Ask / Notice: what to tell the user (names no path).</summary>
             public string Message;
             /// <summary>For the log: per saved slot "present, matches" / "missing" / "changed" - never a path.</summary>

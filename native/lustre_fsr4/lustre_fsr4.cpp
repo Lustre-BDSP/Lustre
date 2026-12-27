@@ -545,12 +545,14 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDeviceFsr(VkPhysicalDevice gpu, const VkDev
     // Unity's chain: the blocks the core ones cover are left out (their features are among "all the GPU has")
     std::vector<VkBaseOutStructure*> kept;
     bool hasDerivatives = false, hasCoherent = false;
+    std::vector<VkStructureType> chained;
     for (auto* s = reinterpret_cast<VkBaseOutStructure*>(const_cast<void*>(info->pNext)); s; s = s->pNext) {
         if (s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES || s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES ||
             s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES || s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2) {
             fail("Unity's device already chains core feature blocks (sType " + std::to_string(int(s->sType)) + "): FSR 4 left out");
             return g_nextCreateDevice(gpu, info, alloc, out);
         }
+        chained.push_back(s->sType);
         hasDerivatives |= s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COMPUTE_SHADER_DERIVATIVES_FEATURES_KHR;
         hasCoherent |= s->sType == VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COHERENT_MEMORY_FEATURES_AMD;
         if (!coveredByCore(s->sType))
@@ -590,8 +592,38 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDeviceFsr(VkPhysicalDevice gpu, const VkDev
         *tail = &qDerivatives;
         tail = &qDerivatives.pNext;
     }
-    if (coherent)
+    if (coherent) {
         *tail = &qCoherent;
+        tail = &qCoherent.pNext;
+    }
+#ifndef _WIN32
+    // what FSR 4's matrix shaders for RX 9000 use (Linux, as ffx-vk-linux's README asks for; Windows' driver was never asked):
+    // of each block only the features those shaders name, and a block Unity chains itself is left as Unity set it
+    auto unityChains = [&](VkStructureType t) { return std::find(chained.begin(), chained.end(), t) != chained.end(); };
+    VkPhysicalDeviceCooperativeMatrixFeaturesKHR qMatrix{};
+    qMatrix.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_FEATURES_KHR;
+    const bool askMatrix = supported(VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME) && !unityChains(qMatrix.sType);
+    if (askMatrix) {
+        *tail = &qMatrix;
+        tail = &qMatrix.pNext;
+    }
+#ifdef VK_EXT_shader_float8
+    VkPhysicalDeviceShaderFloat8FeaturesEXT qFloat8{};
+    qFloat8.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT8_FEATURES_EXT;
+    const bool askFloat8 = askMatrix && supported(VK_EXT_SHADER_FLOAT8_EXTENSION_NAME) && !unityChains(qFloat8.sType);
+    if (askFloat8) {
+        *tail = &qFloat8;
+        tail = &qFloat8.pNext;
+    }
+#endif
+#ifdef VK_EXT_cooperative_matrix_maintenance1
+    VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT qConversions{};
+    qConversions.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_COOPERATIVE_MATRIX_MAINTENANCE_1_FEATURES_EXT;
+    const bool askConversions = askMatrix && supported(VK_EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_EXTENSION_NAME) && !unityChains(qConversions.sType);
+    if (askConversions)
+        *tail = &qConversions;
+#endif
+#endif
     getFeatures2(gpu, &q2);
 
     VkPhysicalDeviceVulkan11Features f11 = q11;
@@ -606,7 +638,7 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDeviceFsr(VkPhysicalDevice gpu, const VkDev
     // VkPhysicalDeviceFeatures2 of Unity's is turned away above)
     VkPhysicalDeviceFeatures base = q2.features;
     base.robustBufferAccess = info->pEnabledFeatures ? info->pEnabledFeatures->robustBufferAccess : VK_FALSE;   // (as Unity had it)
-    // the new chain: 1.1 -> 1.2 -> 1.3 -> [derivatives] -> [coherent] -> Unity's other blocks
+    // the new chain: 1.1 -> 1.2 -> 1.3 -> [derivatives] -> [coherent] -> [matrix] -> Unity's other blocks
     std::vector<VkBaseOutStructure*> chain = {reinterpret_cast<VkBaseOutStructure*>(&f11), reinterpret_cast<VkBaseOutStructure*>(&f12),
                                               reinterpret_cast<VkBaseOutStructure*>(&f13)};
     if (derivatives && !hasDerivatives) {
@@ -619,28 +651,82 @@ VKAPI_ATTR VkResult VKAPI_CALL CreateDeviceFsr(VkPhysicalDevice gpu, const VkDev
         if (!enabled(VK_AMD_DEVICE_COHERENT_MEMORY_EXTENSION_NAME))
             ext.push_back(VK_AMD_DEVICE_COHERENT_MEMORY_EXTENSION_NAME);
     }
+    std::vector<VkBaseOutStructure*> matrixBlocks;      // (added in front of Unity's other blocks, left out again if the device fails)
+    std::vector<const char*> matrixExt;
+#ifndef _WIN32
+    bool conversions = false;
+    VkPhysicalDeviceCooperativeMatrixFeaturesKHR fMatrix{};
+    fMatrix.sType = qMatrix.sType;
+    fMatrix.cooperativeMatrix = qMatrix.cooperativeMatrix;
+    auto addMatrix = [&](void* block, const char* name) {
+        matrixBlocks.push_back(static_cast<VkBaseOutStructure*>(block));
+        if (!enabled(name))
+            matrixExt.push_back(name);
+    };
+    if (askMatrix && qMatrix.cooperativeMatrix)
+        addMatrix(&fMatrix, VK_KHR_COOPERATIVE_MATRIX_EXTENSION_NAME);
+#ifdef VK_EXT_shader_float8
+    VkPhysicalDeviceShaderFloat8FeaturesEXT fFloat8{};
+    fFloat8.sType = qFloat8.sType;
+    fFloat8.shaderFloat8 = qFloat8.shaderFloat8;
+    fFloat8.shaderFloat8CooperativeMatrix = qFloat8.shaderFloat8CooperativeMatrix;
+    if (askFloat8 && qMatrix.cooperativeMatrix && qFloat8.shaderFloat8)
+        addMatrix(&fFloat8, VK_EXT_SHADER_FLOAT8_EXTENSION_NAME);
+#endif
+#ifdef VK_EXT_cooperative_matrix_maintenance1
+    VkPhysicalDeviceCooperativeMatrixMaintenance1FeaturesEXT fConversions{};
+    fConversions.sType = qConversions.sType;
+    fConversions.cooperativeMatrixConversions = VK_TRUE;
+    conversions = askConversions && qMatrix.cooperativeMatrix && qConversions.cooperativeMatrixConversions;
+    if (conversions)
+        addMatrix(&fConversions, VK_EXT_COOPERATIVE_MATRIX_MAINTENANCE_1_EXTENSION_NAME);
+#endif
+#endif
     std::vector<VkBaseOutStructure*> savedNext;
     for (auto* s : kept)
         savedNext.push_back(s->pNext);
-    for (auto* s : kept)
-        chain.push_back(s);
-    for (size_t i = 0; i + 1 < chain.size(); i++)
-        chain[i]->pNext = chain[i + 1];
-    chain.back()->pNext = nullptr;
-
-    VkDeviceCreateInfo ci = *info;
-    ci.pNext = chain.front();
-    ci.enabledExtensionCount = uint32_t(ext.size());
-    ci.ppEnabledExtensionNames = ext.data();
-    ci.pEnabledFeatures = &base;
-    VkResult r = g_nextCreateDevice(gpu, &ci, alloc, out);
+    auto make = [&](bool matrix) {
+        std::vector<VkBaseOutStructure*> all = chain;
+        std::vector<const char*> names = ext;
+        if (matrix) {
+            all.insert(all.end(), matrixBlocks.begin(), matrixBlocks.end());
+            names.insert(names.end(), matrixExt.begin(), matrixExt.end());
+        }
+        all.insert(all.end(), kept.begin(), kept.end());
+        for (size_t i = 0; i + 1 < all.size(); i++)
+            all[i]->pNext = all[i + 1];
+        all.back()->pNext = nullptr;
+        VkDeviceCreateInfo ci = *info;
+        ci.pNext = all.front();
+        ci.enabledExtensionCount = uint32_t(names.size());
+        ci.ppEnabledExtensionNames = names.data();
+        ci.pEnabledFeatures = &base;
+        return g_nextCreateDevice(gpu, &ci, alloc, out);
+    };
+    bool matrix = !matrixBlocks.empty();
+    VkResult r = make(matrix);
+    if (r != VK_SUCCESS && matrix) {                    // (a driver that names them and refuses them: FSR 4 as before they were asked for)
+        log("the Vulkan device could not be made with the matrix features (" + std::to_string(int(r)) + "): without them");
+        matrix = false;
+        r = make(false);
+    }
     for (size_t i = 0; i < kept.size(); i++)            // Unity's blocks as they were
         kept[i]->pNext = savedNext[i];
     if (r == VK_SUCCESS) {
         g_wanted = true;
+#ifndef _WIN32
+        // ffx-vk-linux may now declare the matrix shaders' conversions as the EXT extension (before its first context; a value
+        // of the user's own stays)
+        if (matrix && conversions)
+            setenv("FFXVK_COOPMAT_MAINTENANCE1", "1", 0);
+#endif
+        std::string matrixNames;
+        if (matrix)
+            for (const char* e : matrixExt)
+                matrixNames += std::string(" + ") + e;
         log(std::string("device: ") + p.deviceName + " (Vulkan " + version(p.apiVersion) + ") made with all its features for FSR 4" +
             (info->pEnabledFeatures ? "" : " (Unity named no base features)") +
-            (derivatives ? " + " VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME : "") + (coherent ? " + " VK_AMD_DEVICE_COHERENT_MEMORY_EXTENSION_NAME : ""));
+            (derivatives ? " + " VK_KHR_COMPUTE_SHADER_DERIVATIVES_EXTENSION_NAME : "") + (coherent ? " + " VK_AMD_DEVICE_COHERENT_MEMORY_EXTENSION_NAME : "") + matrixNames);
         return r;
     }
     fail("the Vulkan device could not be made with FSR 4's features (" + std::to_string(int(r)) + "): FSR 4 left out");

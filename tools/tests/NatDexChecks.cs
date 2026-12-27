@@ -1235,6 +1235,8 @@ internal static class NatDexChecks
         CheckPrimitive();
         CheckProjection();
         CheckVisibility();
+        CheckShapesOfOtherGames();
+        CheckLids();
         CheckEyes();
         CheckSurfaces();
         Console.Write("aligned");
@@ -1415,6 +1417,72 @@ internal static class NatDexChecks
             maps["Eye"].Pixels[3]!=0 || maps["Eye"].Pixels[7]!=255 ||
             !maps["Iris"].Pixels.SequenceEqual(new byte[]{255,127,127,255}))
             throw new Exception("Eye mask or iris correspondence lost");
+    }
+
+    // A take of another game says nothing about a second eye its model does not have: the idle does (Greninja's went black).
+    static void CheckShapesOfOtherGames()
+    {
+        static TrinityModel Rig(params string[] names)
+        {
+            var rig=new TrinityModel();
+            foreach (string name in names) rig.Bones.Add(new TrinityModel.Bone { Name=name,Parent=-1,
+                Translation=new double[3],Rotation=new double[]{0,0,0,1} });
+            return rig;
+        }
+        var idle=new TrinityMotion(9);
+        idle.Visibility["open"]=new byte[]{255,1};
+        idle.Visibility["shut"]=new byte[]{0,0};
+        var model=Rig("Head","Eye");
+        TrinityMotion Take(TrinityModel source)
+        {
+            var take=new TrinityMotion(40);
+            take.Visibility["open"]=new byte[]{0,0,0,0,1};
+            take.Retarget(source,model,1);
+            return take;
+        }
+        void Expect(TrinityMotion take,bool swordShield,string shape,byte[] bits,int at)
+        {
+            int frame=32;
+            if (take.ShapeBits(shape,idle,swordShield,ref frame)!=bits || frame!=at)
+                throw new Exception("Shape "+shape+" of a take, Sword/Shield "+swordShield);
+        }
+        var own=Take(Rig("Head","Eye"));
+        var other=Take(Rig("Head"));
+        Expect(other,false,"shut",idle.Visibility["shut"],0);
+        Expect(other,true,"shut",idle.Visibility["shut"],0);
+        Expect(own,false,"shut",idle.Visibility["shut"],0);
+        Expect(own,true,"shut",null,32);
+        Expect(other,true,"open",other.Visibility["open"],32);
+        Expect(other,false,"tail",null,32);
+    }
+
+    static void CheckLids()
+    {
+        void Expect(bool good,string what) { if (!good) throw new Exception("Eyelid picture: "+what); }
+        var sheet=new TrinityTexture(2,1,new byte[]{255,255,255,255, 9,9,9,0});
+        TrinityModel.Surface Eye(params string[] maps)
+        {
+            var eye=new TrinityModel.Surface();
+            foreach (string map in maps) eye.Maps[map]=("lid",TrinityModel.Address.Clamp,TrinityModel.Address.Clamp);
+            eye.Colors["BaseColorLayer8"]=new double[]{1,.25,0,1};
+            return eye;
+        }
+        Expect(TrinityTexture.Lid(Eye(),_=>sheet)==null,"an eye without one");
+        Expect(TrinityTexture.Lid(Eye("UpperEyelidColorMap","LowerEyelidColorMap"),_=>sheet)==null,"an eye with two");
+        Expect(TrinityTexture.Lid(Eye("LowerEyelidColorMap"),_=>new TrinityTexture(1,1,new byte[4]))==null,"one that covers nothing");
+        var lid=TrinityTexture.Lid(Eye("LowerEyelidColorMap"),_=>sheet);
+        Expect(lid.Pixels.Take(4).SequenceEqual(new byte[]{255,136,0,255}) && lid.Pixels[7]==0,"its layer's colour and what it leaves open");
+        // Over a blue eye: the covered half, then moved by half its width, mirrored and held at the edge.
+        var blue=new TrinityTexture(4,1,Enumerable.Repeat(new byte[]{0,0,200,255},4).SelectMany(x=>x).ToArray());
+        string Row(float shift,TrinityModel.Address wrap)
+        {
+            var all=blue.Under(lid,(u,v)=>(u+shift,v),wrap,wrap);
+            return string.Concat(Enumerable.Range(0,all.Width).Select(x=>all.Pixels[4*x]==255 ? 'L' : all.Pixels[4*x+2]==200 ? '.' : '?'));
+        }
+        Expect(Row(0,TrinityModel.Address.Repeat)=="LL..","over the eye");
+        Expect(Row(.5f,TrinityModel.Address.Repeat)=="..LL","repeated");
+        Expect(Row(.5f,TrinityModel.Address.Clamp)=="....","held at its edge");
+        Expect(Row(1,TrinityModel.Address.Mirror)=="..LL","mirrored");
     }
 
     static void CheckVisibility()

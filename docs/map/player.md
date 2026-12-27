@@ -27,7 +27,7 @@
 - `PcEnvironment.cs`: compatible names for player environment options
 - `PcFileMode.cs`: files only their owner can read (the multiplayer identity key and known-players list)
 - `PcFilePicker.cs`: the system's own file picker, to choose a mod's archive (PcStartMenu's Add a mod) or a save file (a game's Import save, PcSaveFiles)
-- `PcFirstRun.cs` (60 kB): a player's first start, when there is no game data yet (PcData)
+- `PcFirstRun.cs` (70 kB): a player's first start, when there is no game data yet (PcData)
 - `PcFolder.cs`: the Lustre folder from one version to the next. docs/UPDATES.md has the whole picture. saves/Lustre.ini says which form the folder has and where each game's save is: ...
 - `PcFrameClock.cs`: frame rates above the shipped 30 fps
 - `PcGalarBackdrop.cs`: Shield's battle background mask on the character camera
@@ -69,7 +69,7 @@
 - `PcPadNodes.cs`: controllers that SDL missed when they were plugged in (Linux)
 - `PcPaths.cs`: where Lustre keeps the player's files
 - `PcPlatform.cs`: The emulated console: one user account, the Ryujinx default profile, so a save written here is the save Ryujinx reads (the same game state on both sides)
-- `PcPrepare.cs` (80 kB): turning the player's own game data into the data folder (PcData)
+- `PcPrepare.cs` (90 kB): turning the player's own game data into the data folder (PcData)
 - `PcPrepareGc.cs`: Begin and End run on the converting thread while the main thread pumps (PcMainThread): the owners report Finished only after End, so the drivers keep pumping until ...
 - `PcPreparedFile.cs`: a game file prepared elsewhere (Brilliant Diamond.lustre from another computer or another Lustre folder), chosen on the first-start screen
 - `PcPrewarm.cs`: a gimmick's files parsed ahead on worker threads

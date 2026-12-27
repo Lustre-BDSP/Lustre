@@ -54,6 +54,14 @@ namespace PcConvert
             public readonly Dictionary<string, (string File, Address U, Address V)> Maps = new();
             public readonly Dictionary<string, float> Scalars = new();
             public readonly Dictionary<string, double[]> Colors = new();
+
+            /// <summary>Whether the eye has one lid picture, an upper or a lower one, and the names of its picture, colour and place.</summary>
+            internal bool OneLid(out string slot,out string tint,out string place)
+            {
+                bool upper=Maps.ContainsKey("UpperEyelidColorMap");
+                (slot,tint,place)=upper ? ("UpperEyelidColorMap","BaseColorLayer7","UVScaleOffset3") : ("LowerEyelidColorMap","BaseColorLayer8","UVScaleOffset4");
+                return upper!=Maps.ContainsKey("LowerEyelidColorMap");
+            }
         }
         public readonly Dictionary<string, Surface> Surfaces = new();
         readonly Dictionary<string,double[]> transforms = new Dictionary<string,double[]>();

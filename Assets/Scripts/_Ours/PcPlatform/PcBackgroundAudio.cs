@@ -50,6 +50,9 @@ namespace PcPlatform
         /// still then.</summary>
         public static bool StopsWhenUnfocused => _mode == 0;
 
+        /// <summary>The sound goes on while the window is not in front (background_audio=2).</summary>
+        public static bool PlaysWhenUnfocused => _mode == 2;
+
         /// <summary>Wwise's main output was replaced (PcWwiseOutput's recovery): mute=1 again on the new one.</summary>
         public static void OutputReplaced(ulong replacement)
         {

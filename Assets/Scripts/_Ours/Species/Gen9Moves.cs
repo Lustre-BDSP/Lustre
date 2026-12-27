@@ -1350,11 +1350,14 @@ namespace NatDex
             // ShiftHP queues the real HP change. The scene's frame 81
             // GaugeDamage replaces only the generic SimpleHP presentation.
             var scene=ResidualScene(args,pokeID,SALT_CURE);
-            // Berries react to the lower HP after the scene that shows it.
-            d.isEffectDisable=d.isItemReactionDisable=scene!=null;
-            if (Common.ShiftHP(args,d) && scene!=null)
+            d.isEffectDisable=scene!=null;
+            // Berries react to the lower HP after the scene and the line that show it.
+            d.isItemReactionDisable=true;
+            if (Common.ShiftHP(args,d))
             {
-                Common.PlayWazaEffect(args,scene);
+                if (scene!=null) Common.PlayWazaEffect(args,scene);
+                // BDSP's own line for a move that goes on hurting ("... is hurt by Bind!"): it is there in every language.
+                BattleText.Say(args,pokeID,BTL_STRID_SET.Bind,SALT_CURE);
                 Common.CheckItemReaction(args,new Section_CheckItemReaction.Description {
                     pokeID=pokeID,reactionType=(byte)ItemReactionBit.BTL_ITEMREACTION_HP });
             }

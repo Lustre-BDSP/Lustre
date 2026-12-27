@@ -20,8 +20,12 @@ internal partial class patch_UIBag : global::Dpr.UI.UIBag
 	{
             // PC: the mouse pointer selects the item it is over; a click on a category tab opens it (BagItemPanel)
             bagItemPanel.PcHover();
+            // (only while this runs: during a question, the amount or the choice of a Pokemon a click on a tab does nothing, no A either)
+            int shown = Time.frameCount;
             PcPlatform.PcMouseHover.SetClickHandler(this, point =>
             {
+                if (Time.frameCount - shown > 1)
+                    return bagItemPanel.CategorySelector.PcActiveButtonAt(point) >= 0;
                 bool handled = bagItemPanel.PcClickCategory(point);
                 if (handled)
                     UpdateKeyGuide();

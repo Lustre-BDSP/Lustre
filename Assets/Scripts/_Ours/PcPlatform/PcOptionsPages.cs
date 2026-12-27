@@ -15,11 +15,9 @@ namespace PcPlatform
     public static class PcOptionsPages
     {
         enum PageId { Game = 0, Sound = 1, Display = 2, Graphics = 3, Controls = 4, Extras = 5 }
-        // (the Multiplayer window - the same window in multiplayer mode, PcMultiplayerOptions - has its own pages)
-        static int PageCount => PcMultiplayerOptions.Active ? PcMultiplayerOptions.PageCount : 6;
-        static int mpRemembered;
+        const int PageCount = 6;
 
-        static int PageIndexOf(SettingMenuItem item) => PcMultiplayerOptions.Active ? PcMultiplayerOptions.PageOf(item) : (int)PageOf(item.configId);
+        static int PageIndexOf(SettingMenuItem item) => (int)PageOf(item.configId);
 
         /// <summary>A window with pages is the one in front (touch: a sideways swipe turns its page - PcTouchControls).</summary>
         public static bool Swipeable
@@ -30,35 +28,6 @@ namespace PcPlatform
                 var ui = UIManager.Instance;
                 return ui != null && ui.GetCurrentUIWindow<UIWindow>() == headerWindow;
             }
-        }
-
-        /// <summary>A page's rows change while the window is open (the Multiplayer window's LAN sessions and profiles): rows
-        /// that leave are hidden, and the page is shown again if it is the one in front (the selection kept where it can be).
-        /// The rows' order on screen is their order under the list (siblings): the page's rows are put last there in the list's
-        /// order (a row made later - a second live player - or a hidden one used again still shows where the list has it).</summary>
-        public static void ReplacePageRows(SettingWindow window, int pageIndex, List<SettingMenuItem> rows)
-        {
-            int p = ids.IndexOf((PageId)pageIndex);
-            if (p < 0 || window == null)
-                return;
-            foreach (var old in pages[p])
-                if (!rows.Contains(old))
-                {
-                    all.Remove(old);
-                    old.Select(false);
-                    old.gameObject.SetActive(false);
-                }
-            foreach (var r in rows)
-                if (!all.Contains(r))
-                    all.Add(r);
-            pages[p] = new List<SettingMenuItem>(rows);
-            foreach (var r in rows)
-                r.transform.SetAsLastSibling();
-            if (p == current)
-                window.PcShowRows(pages[p], Mathf.Clamp(window.PcSelectIndex, 0, Mathf.Max(0, rows.Count - 1)), window.PcScrollIndex);
-            else
-                foreach (var r in rows)
-                    r.gameObject.SetActive(false);
         }
 
         /// <summary>(logs) Why Swipeable is false.</summary>
@@ -174,10 +143,7 @@ namespace PcPlatform
                 pages.Add(rows);
                 ids.Add((PageId)p);
             }
-            // (the Multiplayer window opens on its Host page while a first-time joiner waits for the host's answer - MpJoinNotice -
-            // and on its Players page while another player's invite waits for this player's answer - MpTalk)
-            int mpPage = Udpr.Multiplayer.MpJoinNotice.Waiting ? 0 : Udpr.Multiplayer.MpTalk.Pending != null ? 2 : mpRemembered;
-            current = Mathf.Max(0, ids.IndexOf(PcMultiplayerOptions.Active ? (PageId)mpPage : remembered));
+            current = Mathf.Max(0, ids.IndexOf(remembered));
             if (pages.Count == 0)
                 return;
             foreach (var item in all)
@@ -256,7 +222,7 @@ namespace PcPlatform
         static void Switch(SettingWindow window, int page)
         {
             current = page;
-            if (PcMultiplayerOptions.Active) mpRemembered = (int)ids[page]; else remembered = ids[page];
+            remembered = ids[page];
             UnityEngine.Debug.Log("[PcOptionsPages] page " + (int)ids[page] + " (" + Names()[(int)ids[page]] + ")");
             global::Audio.AudioManager.Instance.PlaySe(AK.EVENTS.UI_COMMON_SELECT, null);
             ShowTabs();
@@ -473,8 +439,6 @@ namespace PcPlatform
 
         static string[] Names()
         {
-            if (PcMultiplayerOptions.Active)
-                return PcMultiplayerOptions.PageNames;
             switch (PcDisplayOptions.LangCode())
             {
                 case "jp_kanji": return new[] { "ゲーム", "サウンド", "画面", "グラフィック", "操作", "エクストラ" };

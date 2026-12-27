@@ -6,7 +6,7 @@ repeat 3 A 3
 waitscene Field 120
 waitidle 120
 randomencounters off
-gameoption mega 1
+gameoption zmoves 1
 giveitem 696 1
 assert item 696 1
 givepoke 110 80 0
@@ -25,13 +25,17 @@ assert mega offered yes
 mega arm
 wait 1
 press A
-wait 33
+waittext Weezing fainted timeout=90
+wait 14
+shot zmem_ask
 press A
-wait 5
+wait 6
+shot zmem_party
 press Down
 wait 1
-repeat 4 A 1
+repeat 3 A 1.5
 wait 20
+shot zmem_after
 mega state
 assert probe status_z_used 1 1
 assert mega hurt 0 387 no

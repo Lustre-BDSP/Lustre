@@ -88,6 +88,7 @@ class LinuxLauncherTests(unittest.TestCase):
         self.assertIn('export TMPDIR="$user/cache"', text)
         self.assertIn('-logFile "$user/logs/Lustre.log"', text)
         self.assertIn("DOTNET_EnableDiagnostics_Debugger=0", text)
+        self.assertIn("application.id=Lustre", text)
         self.assertIn('ini="$1/settings.ini"', text)
         self.assertIn('state="$cfg/lustre_prefs.state"', text)
         self.assertIn('p1="$cfg/Lustre/Lustre"', text)
@@ -179,6 +180,25 @@ class LinuxLauncherTests(unittest.TestCase):
             run("--user-dir", str(Path(t) / "ignored"), BDSP_USER_DIR=str(Path(t) / "fromenv"))
             self.assertTrue((Path(t) / "fromenv/args").exists())
             self.assertFalse((Path(t) / "ignored").exists())
+            # RecompLauncher's folder: in place of the default one only
+            launcher = dict(RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA=str(Path(t) / "recompdata"))
+            run("--user-dir", str(Path(t) / "chosen"), **launcher)
+            self.assertTrue((Path(t) / "chosen/args").exists())
+            self.assertFalse((Path(t) / "recompdata").exists())
+            (game / "args").unlink()
+            run(**launcher)
+            self.assertEqual((Path(t) / "recompdata/tmpdir").read_text().strip(), str(Path(t) / "recompdata/cache"))
+            self.assertFalse((game / "args").exists())
+
+    @unittest.skipUnless(LINUX and shutil.which("sh"), "the Linux player's script")
+    def test_what_a_run_without_a_window_tells_reaches_who_started_it(self):
+        with tempfile.TemporaryDirectory() as t:
+            game, home, run = self.standin(t)
+            (game / "Lustre.x86_64").write_text('#!/bin/sh\nexec >/dev/null\n[ -z "${LUSTRE_STDOUT:-}" ] || echo "progress 1 told" >&"$LUSTRE_STDOUT"\n')
+            start = lambda *args: subprocess.run(["sh", str(game / "Lustre.sh"), *args], env=dict(os.environ, HOME=str(home)), capture_output=True, text=True, timeout=30)
+            self.assertEqual(start("-batchmode", "--prepare", "--progress").stdout, "progress 1 told\n")
+            self.assertEqual(start("--help").stdout, "progress 1 told\n")
+            self.assertEqual(start().stdout, "")
 
     @unittest.skipUnless(LINUX and shutil.which("sh"), "the Linux player's script")
     def test_the_engine_prefs_are_kept_in_the_user_folder(self):
@@ -402,6 +422,20 @@ class WindowsLauncherTests(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 product.check_launcher(str(p))
 
+    def test_the_executable_says_what_it_is(self):
+        """Lustre.exe carries VERSION's release number and date, and the number is the player's own (PcFolder.Release)."""
+        version = dict(x.split("=", 1) for x in (LAUNCHER / "VERSION").read_text().split())
+        number = re.search(r"public const int Release = (\d+);",
+                           (ROOT / "Assets/Scripts/_Ours/Player/PcPlatform/PcFolder.cs").read_text(encoding="utf-8")).group(1)
+        self.assertEqual(version["release"], number, "set native/windows_launcher/VERSION and run build.sh")
+        exe = (LAUNCHER / "bin/Lustre.exe").read_bytes()
+        pe = int.from_bytes(exe[0x3C:0x40], "little")
+        self.assertEqual(time.strftime("%Y-%m-%d", time.gmtime(int.from_bytes(exe[pe + 8:pe + 12], "little"))), version["date"])
+        fixed = exe.index(bytes.fromhex("bd04effe"))                        # (VS_FIXEDFILEINFO's signature)
+        self.assertEqual(int.from_bytes(exe[fixed + 10:fixed + 12], "little"), int(number), "run native/windows_launcher/build.sh")
+        for text in ("CompanyName", "FileDescription", "ProductName", "https://github.com/Lustre-BDSP/Lustre"):
+            self.assertIn(text.encode("utf-16-le"), exe)
+
     @unittest.skipUnless(os.access(MINGW, os.X_OK) or shutil.which(MINGW), "no MinGW-w64 compiler for native/windows_launcher/build.sh")
     def test_build_sh_is_reproducible(self):
         """With the compiler bin/TOOLCHAIN names: the committed bytes. With another one (CC_WIN): two builds, the same bytes."""
@@ -459,6 +493,13 @@ __declspec(dllexport) int UnityMain2(HINSTANCE instance, LPCWSTR unused, LPWSTR 
         RegCloseKey(k);
     }
     Out(seen);
+    if (!wcscmp(mode, L"tell"))                       /* as Unity: a log in the place of the output; then PcArgs.ToTerminal */
+    {
+        wchar_t kept[32];
+        DWORD done;
+        SetStdHandle(STD_OUTPUT_HANDLE, NULL);
+        if (GetEnvironmentVariableW(L"LUSTRE_STDOUT", kept, 32)) WriteFile((HANDLE)(ULONG_PTR)_wcstoui64(kept, NULL, 10), "progress 0.5\n", 13, &done, NULL);
+    }
     if (!wcscmp(mode, L"relaunch"))
     {
         SetEnvironmentVariableW(L"STUB_MODE", L"");
@@ -704,6 +745,39 @@ class WineLauncherTests(unittest.TestCase):
         self.assertTrue((game / "cache").is_dir() and (game / "logs").is_dir())
         self.assertFalse((game / "other/settings.ini").exists())
         no_keys()
+
+    def test_started_by_another_program(self):
+        """RecompLauncher's folder is used, and a run without a window says why it does not start and ends: nobody is there to press OK."""
+        work = Path(tempfile.mkdtemp(prefix="wine_launcher_test.", dir=os.environ["LUSTRE_WINE_TESTS"]))
+        env = dict(os.environ, WINEPREFIX=str(work / "prefix"), WINEDEBUG="-all", WINEDLLOVERRIDES="mscoree,mshtml=")
+        env.pop("BDSP_USER_DIR", None)
+        self.addCleanup(shutil.rmtree, work, True)
+        self.addCleanup(subprocess.run, ["wineserver", "-k"], env=env, stderr=subprocess.DEVNULL)
+        game, data = work / "game", work / "recompdata"
+        (game / "program").mkdir(parents=True)
+        for folder in (game, game / "program"):
+            shutil.copy2(LAUNCHER / "bin" / "Lustre.exe", folder / "Lustre.exe")
+        (work / "stub.c").write_text(STUB_DLL)
+        player = game / "program" / "UnityPlayer.dll"
+        subprocess.run([MINGW, "-O1", "-shared", "-o", str(player), str(work / "stub.c")], check=True)
+        subprocess.run(["wineboot", "-i"], env=env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+        def run(*args, **more):
+            ended = subprocess.run(["wine", str(game / "Lustre.exe"), *args], env=dict(env, **more), cwd=game, capture_output=True, timeout=120)
+            subprocess.run(["wineserver", "-w"], env=env, timeout=120)
+            return ended.returncode, ended.stdout.decode("utf-8")
+
+        self.assertEqual(run("-batchmode", RECOMPLAUNCHER="1", RECOMPLAUNCHER_DATA="Z:" + str(data).replace("/", "\\"))[0], 7)
+        self.assertTrue((data / "logs").is_dir() and (data / "settings.ini").is_file())
+        self.assertFalse((game / "logs").exists())
+        for args, told in ((("--prepare",), "progress 0.5\n"), ((), "")):    # (a game's output is Unity's)
+            self.assertEqual(run(*args, STUB_MODE="tell", LUSTRE_STDOUT="4"), (7, told))
+        player.write_bytes(b"not a program library")
+        for args in (("-batchmode", "-nographics", "--prepare"), ("--help",)):
+            code, told = run(*args)
+            self.assertEqual(code, 1)
+            self.assertIn("Lustre could not start: UnityPlayer.dll did not load", told)
+
 
 if __name__ == "__main__":
     unittest.main()

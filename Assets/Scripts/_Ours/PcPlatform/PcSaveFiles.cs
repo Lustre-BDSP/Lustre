@@ -312,6 +312,8 @@ namespace PcPlatform
                 uint version = BitConverter.ToUInt32(main, 0);
                 if (version >= 0x10000 && (version & 0xFFFF0000u) != 0xFFFF0000u)
                     return Path.GetFileName(file) + " is not a save of this game (unknown save version " + version.ToString("X8", Inv) + ").";
+                if (PcSaveVersions.OtherGames(gameId, main))
+                    return Path.GetFileName(file) + " was made with Luminescent Platinum. Import it for that game.";
                 if (PcSaveVersions.NewerBeside(file))
                     return Path.GetFileName(file) + " was written by a newer version of Lustre. Update Lustre to import it.";
                 string besideBackup = Path.Combine(Path.GetDirectoryName(file), Backup);

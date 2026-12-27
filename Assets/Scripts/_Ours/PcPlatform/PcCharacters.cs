@@ -42,7 +42,7 @@ namespace PcPlatform
         }
 
         static Dictionary<string, string> choice;                    // slot field graphic -> character field graphic
-        static Dictionary<string, string> files;                     // rel path (lower) -> rel path to read instead
+        static Dictionary<string, string> files;                     // rel path (lower) -> what to read instead: another rel path, or the whole path of a pack's file
         static Dictionary<string, (string from, string to)> renames; // bundle name (lower) -> root object rename
         static string builtFor;
         static readonly Dictionary<string, (string own, string put)> own = new Dictionary<string, (string, string)>(StringComparer.OrdinalIgnoreCase);
@@ -56,7 +56,8 @@ namespace PcPlatform
         public sealed class PackChar
         {
             public string Id, Char, Name, Dir;          // "<pack id>/<c>", the folder name, name.txt, its folder in the data
-            public string Rel(string kind) => "mods/" + Path.GetFileName(Path.GetDirectoryName(Path.GetDirectoryName(Dir))) + "/AssetAssistant/" + Char + "/" + kind + "/" + Char;
+            /// <summary>Its model's bundle, "field" or "battle": a whole path, as the mods are not in the game's data (PcMods.Resolve takes it as it is).</summary>
+            public string Model(string kind) => Path.Combine(Dir, kind, Char);
             /// <summary>The cut-in picture for a skin colour (icons/<c>_<kind>_<colour>.png, else icons/<c>_<kind>.png), null without.</summary>
             public string Icon(string kind, int colour)
             {
@@ -174,8 +175,9 @@ namespace PcPlatform
             catch (Exception) { return null; }
         }
 
-        /// <summary>"Lucas Everyday" (the style name's half already says who), else "Contest Style (Lucas)".</summary>
-        public static string Called(Outfit o) => NamedWithWho(o) ? Name(o) : Name(o) + " (" + Who(o.Field) + ")";
+        /// <summary>"Lucas Everyday" (the style name's half already says who), else "Contest Style (Lucas)". The one for the Bicycle
+        /// (fc0001_11, fc0002_11) has the everyday one's name in the game's data.</summary>
+        public static string Called(Outfit o) => o.Field.EndsWith("_11", StringComparison.Ordinal) ? PcStartMenuWords.W("Bicycle") + " (" + Who(o.Field) + ")" : NamedWithWho(o) ? Name(o) : Name(o) + " (" + Who(o.Field) + ")";
 
         public static string Who(string field) =>
             field.StartsWith("fc0001", StringComparison.OrdinalIgnoreCase) ? PcStartMenuWords.W("Lucas")
@@ -298,9 +300,9 @@ namespace PcPlatform
                 var pc = FindPackChar(kv.Value);
                 if (pc != null && byField.TryGetValue(kv.Key, out var into))
                 {
-                    // a pack's character: its converted bundles (under the data folder's mods/), its pictures over the slot's cut-ins
-                    files["AssetAssistant/Characters/persons/field/" + into.Field] = pc.Rel("field");
-                    files["AssetAssistant/Characters/persons/battle/" + into.Battle] = pc.Rel("battle");
+                    // a pack's character: its converted bundles, its pictures over the slot's cut-ins
+                    files["AssetAssistant/Characters/persons/field/" + into.Field] = pc.Model("field");
+                    files["AssetAssistant/Characters/persons/battle/" + into.Battle] = pc.Model("battle");
                     renames["persons/field/" + into.Field] = (pc.Char, into.Field);
                     renames["persons/battle/" + into.Battle] = (pc.Char, into.Battle);
                     for (int colour = 0; colour < 4; colour++)
@@ -450,7 +452,7 @@ namespace PcPlatform
             {
                 if ((o.Index >= 100) != female || taken.Contains(o.Index)) continue;
                 if (!string.Equals(In(o.Field), o.Field, StringComparison.OrdinalIgnoreCase)) continue;      // (a slot already given to someone)
-                borrowFiles["AssetAssistant/Characters/persons/battle/" + o.Battle] = pc.Rel("battle");
+                borrowFiles["AssetAssistant/Characters/persons/battle/" + o.Battle] = pc.Model("battle");
                 borrowRenames["persons/battle/" + o.Battle] = (pc.Char, o.Battle);
                 borrowedBy[pc.Id] = o.Index;
                 UnityEngine.Debug.Log("[PcCharacters] borrowed dress " + o.Index + " (" + o.Battle + ") for " + pc.Id + " in a link battle");

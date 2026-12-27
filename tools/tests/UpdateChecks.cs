@@ -20,9 +20,9 @@ namespace PcPlatform
     static class PcPaths { public static string Multiplayer; }
     static class PcFrameRate { public static string SettingsPath; }
     static class PcArgs { public static List<string> All(string flag) => new(); }
-    static class PcFirstRun { public static Func<string> NewerSave; }
+    static class PcFirstRun { public static Func<string> NewerSave, OtherGamesSave; }
     static class PcSaveFiles { public const string Main = "SaveData.bin", Backup = "Backup.bin"; public static string Folder(string id) => id; }
-    static partial class PcMods { public const string Game = "vanilla", GameLabel = "Brilliant Diamond"; public static bool NationalDex = true; public static bool HasModFile(string file) => NationalDex; }
+    static partial class PcMods { public const string Game = "vanilla", GameLabel = "Brilliant Diamond"; public static bool NationalDex = true; public static bool HasModFile(string file) => NationalDex; public static bool RunsCode(string id, string module) => id == "luminescent"; public static bool CodeOn(string module) => true; }
     static class PcClosing { sealed class None : IDisposable { public void Dispose() { } } public static IDisposable Writing() => new None(); }
 }
 namespace Udpr.Multiplayer
@@ -332,6 +332,10 @@ static class UpdateChecks
         Expect(!PcSaveVersions.NewerBeside(save), "beside the save: the file itself counts first");
         File.WriteAllText(save + ".nuzlocke.old", "NZLK\t2");
         Expect(PcSaveVersions.NewerBeside(save), "beside the save: the run too");
+        byte[] luminescent = { 0x34, 1, 0xFF, 0xFF, 7 }, plain = { 0x34, 0, 0, 0, 7 };
+        Expect(PcSaveVersions.OtherGames("vanilla", luminescent) && PcSaveVersions.OtherGames("pearl", luminescent), "a Luminescent save: not for the game itself");
+        Expect(!PcSaveVersions.OtherGames("luminescent", luminescent) && !PcSaveVersions.OtherGames("luminescent", plain) && !PcSaveVersions.OtherGames("vanilla", plain), "every other save: as before");
+        Expect(!PcSaveVersions.OtherGames("vanilla", null) && !PcSaveVersions.OtherGames("vanilla", new byte[2]), "no save: nothing to refuse");
     }
 
     // ------------------------------------------------------------------ the folder's form

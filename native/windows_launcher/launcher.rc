@@ -1,4 +1,36 @@
 #include <winuser.h>
+#include <winver.h>
 CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "launcher.manifest"
 // 103: the number Unity's own player keeps its icon under; UnityPlayer.dll takes the game window's icon from there
 103 ICON "lustre.ico"
+
+// What Windows shows under Properties > Details. LUSTRE_RELEASE: from the file VERSION, by build.sh
+1 VERSIONINFO
+FILEVERSION LUSTRE_RELEASE,0,0,0
+PRODUCTVERSION LUSTRE_RELEASE,0,0,0
+FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "040904B0"                                // (US English, Unicode)
+    BEGIN
+      VALUE "CompanyName", "Lustre"
+      VALUE "FileDescription", "Lustre"             // (the name the Task Manager shows)
+      VALUE "FileVersion", LUSTRE_RELEASE_TEXT
+      VALUE "InternalName", "Lustre"
+      VALUE "LegalCopyright", "MIT License, see LICENSE"
+      VALUE "OriginalFilename", "Lustre.exe"
+      VALUE "ProductName", "Lustre"
+      VALUE "ProductVersion", LUSTRE_RELEASE_TEXT
+      VALUE "Comments", "https://github.com/Lustre-BDSP/Lustre"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x0409, 1200
+  END
+END

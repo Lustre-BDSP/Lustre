@@ -34,6 +34,7 @@ namespace PcPlatform
                     if (I(a[4]) != 0) p.ChangeFormNo((ushort)I(a[4]));
                     if (a[5] == "m" || a[5] == "f") p.ChangeSex(a[5] == "f" ? global::Pml.Sex.FEMALE : global::Pml.Sex.MALE);
                     if (Array.IndexOf(a, "alpha") > 0) PcAlphas.Make(p);
+                    if (Array.IndexOf(a, "shiny") > 0) p.SetRare();
                     var at = Player.transform.position + new Vector3(-F(a[6]), 0f, F(a[7]));
                     Check(PcRoaming.TestSpawn(p, at, Player.IsSwim() || Array.IndexOf(a, "water") > 0, Array.IndexOf(a, "chase") > 0, Array.IndexOf(a, "battle") > 0, Array.IndexOf(a, "asleep") > 0), "lively spawn " + a[2] + "/" + a[4]);
                     return true;

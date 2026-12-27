@@ -27,8 +27,9 @@ namespace PcPlatform
         /// <summary>The form of the folder this version makes. A change to where things lie or how a file of the player is written, which an older
         /// Lustre would take wrongly: one more, and a step in Steps.</summary>
         public const int Layout = 1;
-        /// <summary>One more with every release (setup/stages/release.py refuses a number that is out already).</summary>
-        public const int Release = 1;
+        /// <summary>One more with every release (setup/stages/release.py refuses a number that is out already).
+        /// native/windows_launcher/VERSION has it too: Lustre.exe is built with it.</summary>
+        public const int Release = 2;
 
         /// <summary>A way from one form to the next.</summary>
         public sealed class Step

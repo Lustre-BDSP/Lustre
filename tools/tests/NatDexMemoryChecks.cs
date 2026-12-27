@@ -167,6 +167,18 @@ public static class NatDexMemoryChecks
                 Expect(PcConvert.NatDexImport.CountedVersion(layer, females - 1) == females - 1 &&
                        PcConvert.NatDexImport.StaleSince(females - 1, layer).Contains("Pyroar"), "a layer with Pyroar is imported again");
                 Directory.Delete(models, true);
+                // Nor the change to eyes whose shape is a lid picture, without a model from Scarlet/Violet or Legends Z-A.
+                const int eyes = PcConvert.NatDexImport.EyeShapes;
+                Directory.CreateDirectory(models);
+                newest = PcConvert.NatDexImport.OutputChanges.All(c => c.version <= eyes);
+                Model("pm0656_00_00.lmodel", 3);
+                Model("pm0870_00_00.lmodel", 5);
+                Expect(PcConvert.NatDexImport.CountedVersion(layer, eyes - 1) == (newest ? PcConvert.NatDexImport.OutputVersion : eyes - 1),
+                       "a layer without such eyes is current");
+                Model("pm0658_00_00.lmodel", 5);
+                Expect(PcConvert.NatDexImport.CountedVersion(layer, eyes - 1) == eyes - 1 &&
+                       PcConvert.NatDexImport.StaleSince(eyes - 1, layer).Contains("Greninja"), "a layer with Greninja is imported again");
+                Directory.Delete(models, true);
             }
             Expect(PcConvert.NatDexImport.OutputVersion >= 2 && PcConvert.NatDexImport.StaleSince(PcConvert.NatDexImport.OutputVersion) == null,
                    "a current layer is not stale");

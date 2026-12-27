@@ -31,12 +31,13 @@
 - `GimmickBar.cs`: The bar above the move list that shows what the Pokemon may do besides its move (MegaUi): the sign of R, the name of what is chosen, and a symbol for each option
 - `GimmickChoice.cs`: The move list's choice between Mega Evolution, Ultra Burst, Z-Moves and Terastallization, without the game's types, so that it can be tested by itself ...
 - `MegaBattle.cs`: Mega Evolution (Luminescent mode): the battle side
-- `MegaOptions.cs`: Mega Evolution (Luminescent mode): the option (PcGameOptions "mega")
+- `MegaOptions.cs`: Mega Evolution and Z-Moves (Luminescent mode): their options (PcGameOptions "mega", "zmoves")
 - `MegaTable.cs`: Mega Evolution (Luminescent mode): the table of battle-only form changes a held item or a move triggers
 - `MegaUi.cs`: Mega Evolution, Ultra Burst, Z-Moves and Terastallization in the battle's move list (Luminescent mode): what the Pokemon may do, which of it is chosen, and the request ...
 - `PcTestLines.cs`: -pcinput commands for the battle's text lines
 - `PcTestMega.cs`: -pcinput commands for the Mega Evolution tests
 - `PcTestRules.cs`: -pcinput commands for the battle-rule tests: whole turns chosen by script and the battle's state set and read between them, so one battle can check many rules
+- `TrainerGimmicks.cs`: Trainers use the battle gimmicks (PcGameOptions "mega.trainers", "zmoves.trainers", "tera.trainers"; all off by default)
 - `UltraZMove.cs`: signature Z-Moves and trainer-local use limits
 
 ## Multiplayer
@@ -47,6 +48,7 @@
 - `MpCertService.cs`: Multiplayer: the host's certificate service on the session port + 1, UDP (docs/MULTIPLAYER_SECURITY.md, "Session design")
 - `MpChat.cs`: Multiplayer stage 3: chat and the session feed - the network half (MpChatBox draws it)
 - `MpChatBox.cs`: Multiplayer stage 3: the chat box and feed (MpChat is the network half)
+- `MpClock.cs`: Multiplayer: the time of day in a session
 - `MpContent.cs`: Multiplayer: the game content players must share (docs/MULTIPLAYER_SECURITY.md, "Session rules")
 - `MpDeal.cs`: Multiplayer stage 4: invites and deals between two players in the overworld - the network half (MpTalk asks and answers in the field, MpTrade drives the trade). ...
 - `MpHeal.cs`: Multiplayer stage 4: another player healing at a Pokemon Center is shown - display only
@@ -91,6 +93,54 @@
 ## Player
 
 - `AssemblyInfo.cs`: Lustre.Player: the player's own assembly - the first-run screen, the converter, the mods layer, the data folder, the command line (and next: the code generator and the ...
+
+## Player/Music
+
+- `MusicDeck.cs`: A track on an AudioSource of its own, with fades
+- `MusicLevels.cs`: Music from other games: how loud the player's own files (and a mod's) are, so that a remix mastered loud plays as loud as everything else
+- `MusicLibrary.cs`: Music from other games: everything the player has to choose from, and what was chosen
+- `MusicSources.cs`: Music from other games: the readers there are
+- `MusicTrack.cs`: One track of a game, a line of tracks.tsv
+
+## Player/Music/N3ds
+
+- `AacBooks.cs`: The number tables of AAC (ISO/IEC 14496-3): the twelve Huffman books and the widths of the frequency bands
+- `AacDecoder.cs`: A decoder for AAC-LC (ISO/IEC 14496-3), one packet at a time
+- `AacTrack.cs`: Plays AAC: .aac files (ADTS), .m4a / .mp4 files (see Mp4Sound) and the tracks of X and Y as Lustre keeps them
+- `CtrStream.cs`: Plays the streams (.bcstm) and waves (.bcwav) of 3DS games: 4-bit DSP and IMA ADPCM and plain samples, with their loop
+- `Mp4Sound.cs`: Finds the AAC sound in an .m4a / .mp4 file (ISO/IEC 14496-12), whole or in pieces (fragmented, as video sites hand it out)
+- `N3dsJukebox.cs`: The titles of the tunes of Pokémon Super Mystery Dungeon, read from the player's copy
+- `N3dsMusic.cs`: Music of the Nintendo 3DS games: X and Y, Omega Ruby and Alpha Sapphire, Sun and Moon, Ultra Sun and Ultra Moon, and Pokémon Super Mystery Dungeon
+- `N3dsNames.cs`: Music of the Nintendo 3DS games: what the pieces are called and when they play
+- `N3dsPlaces.cs`: Finds out in the player's copy where a 3DS game plays which music: the table of its places says the music of each, its texts what the places and the kinds of trainers ...
+- `N3dsRom.cs`: Reads the files of a 3DS game in place: out of a decrypted copy (.3ds / .cci, .cxi / .ncch) or an unpacked folder
+- `N3dsSoundList.cs`: The list of sounds of a 3DS game (.bcsar): which stream file each number plays, and in X and Y where it loops
+
+## Player/Music/Nds
+
+- `DseSynth.cs`: Music of Pokémon Mystery Dungeon: Explorers of Sky: the player
+- `NdsArchive.cs`: A sound archive.
+- `NdsDse.cs`: One entry of an instrument: which wave sounds for these keys, how high, how loud, and its envelope (numbers of the table of times)
+- `NdsMusic.cs`: Music of the Nintendo DS games: HeartGold / SoulSilver, Platinum (with Diamond and Pearl's own versions), Diamond / Pearl, Black / White, Black 2 / White 2 and the three ...
+- `NdsNames.cs`: Music of the Nintendo DS games: what the pieces are called and when they play
+- `NdsStore.cs`: Music of the Nintendo DS games: the file Lustre keeps (one per game, ".ldsm")
+- `NdsSynth.cs`: Music of the Nintendo DS games: the player
+
+## Player/Music
+
+- `OwnMusic.cs`: The songs of the game itself (Brilliant Diamond, Shining Pearl), to be chosen for other places and battles too, or to have a playlist with them
+
+## Player/Music/Switch
+
+- `CeltSound.cs`: Music of the Switch games: Opus as Let's Go and Legends
+- `LmtFile.cs`: Music of the Switch games: the file a track is kept in (.lmt)
+- `LmtReader.cs`: Music of the Switch games: plays a score (LmtFile)
+- `SwitchMusic.cs`: Music of the Switch games: Sword / Shield, Let's Go, Legends
+- `SwitchNames.cs`: Music of the Switch games: what a piece is called and when it is heard
+- `SwitchSound.cs`: Music of the Switch games: the sounds as the games have them, decoded piece by piece
+- `VorbisSound.cs`: Music of the Switch games: Wwise Vorbis, packet by packet
+- `WwiseMusicBank.cs`: Music of the Switch games: what a Wwise sound bank says about its music
+- `WwiseMusicTree.cs`: Music of the Switch games: from a bank's nodes to pieces of music
 
 ## Randomizer
 

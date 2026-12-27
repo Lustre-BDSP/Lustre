@@ -599,10 +599,12 @@ namespace PcConvert
             // (a Playable Characters pack - Dechibified Platinum's Character Replacement App's input: <pack>/<character>/field/
             // <character>, battle/<character>, icons/*.png, name.txt - is converted like a mod's bundles and kept as a character
             // pack: PcCharacters puts its characters into the protagonists' outfit slots. Any pack can be imported,
-            // and the Characters page is grouped by pack)
-            string packTop = PackTop(src.Files);
+            // and the Characters page is grouped by pack. Dechibified Platinum itself is no pack: it has such a folder too, the
+            // app's input, beside its files for the game, and those are the mod)
+            string sa = Prefix(src.Files, "StreamingAssets/", true);       // ".../romfs/Data/StreamingAssets/"
+            string packTop = sa == null ? PackTop(src.Files) : null;
             bool pack = packTop != null;
-            string sa = pack ? packTop : Prefix(src.Files, "StreamingAssets/", true);       // ".../romfs/Data/StreamingAssets/"
+            if (pack) sa = packTop;
             if (sa == null) sa = Prefix(src.Files, "AssetAssistant/", false);
             if (sa == null) { Fail("No mod files found: a Switch mod holds romfs/Data/StreamingAssets (in the .zip, or in the folder)."); return null; }
             string data = !pack && sa.EndsWith("Data/StreamingAssets/") ? sa.Substring(0, sa.Length - "StreamingAssets/".Length) : null;
@@ -773,7 +775,7 @@ namespace PcConvert
             var below = new List<string>();                                 // bottom first
             below.Add(Path.Combine(DataRoot, "AssetAssistant"));
             for (int i = BaseLayers.Length - 1; i >= 0; i--) below.Add(Path.Combine(BaseLayers[i], "AssetAssistant"));
-            var ctx = new ConvertContext { Platform = Platform, GpuHasAstc = GpuHasAstc, GpuHasBc = GpuHasBc, Shaders = Shaders, ShaderRewriter = ShaderRewriter, Scripts = Scripts };
+            var ctx = new ConvertContext { Platform = Platform, GpuHasAstc = GpuHasAstc, GpuHasBc = GpuHasBc, Shaders = Shaders, ShaderRewriter = fallback == null ? ShaderRewriter : new ForeignShaders(ShaderRewriter), Scripts = Scripts };
             foreach (var c in new[] { "Dpr/shaders", "Effects/fxparticle" })
             {
                 foreach (var dir in below)

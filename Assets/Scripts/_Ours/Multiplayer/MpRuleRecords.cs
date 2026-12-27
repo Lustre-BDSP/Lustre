@@ -43,13 +43,13 @@ namespace Udpr.Multiplayer
             return r;
         }
 
-        /// <summary>The rules of every battle: the move of a Pokemon without any left, and with Mega Evolution on, that there is a table for it
-        /// its Key Stone and its Z-Power Ring.</summary>
+        /// <summary>The rules of every battle: the move of a Pokemon without any left, which of Mega Evolution and Z-Moves are on, and with
+        /// one of them that there is a table for it, its Key Stone and its Z-Power Ring.</summary>
         public static uint General()
         {
             var s = Move(new MpSum(), Struggle);
-            bool mega = PcPlatform.PcGameOptions.On("mega");
-            return s.Add(mega ? 1 : 0).Add(mega && Mega.MegaTable.Present ? 1 : 0).Add(mega ? Mega.MegaTable.KeyStoneItem : 0).Add(mega ? Mega.MegaTable.ZRingItem : 0).Value;
+            bool mega = PcPlatform.PcGameOptions.On("mega"), z = PcPlatform.PcGameOptions.On(PcPlatform.PcGameOptions.ZMovesKey);
+            return s.Add(mega ? 1 : 0).Add(z ? 1 : 0).Add((mega || z) && Mega.MegaTable.Present ? 1 : 0).Add(mega ? Mega.MegaTable.KeyStoneItem : 0).Add(z ? Mega.MegaTable.ZRingItem : 0).Value;
         }
 
         /// <summary>The forms this one can take during a battle by itself (Mega Evolution and the rest of the Mega table: Change). A form it cannot
@@ -114,11 +114,11 @@ namespace Udpr.Multiplayer
         // The rows of the Mega table this Pokemon can reach with what it holds and knows, and what they lead to.
         static MpSum Change(MpSum s, PokemonParam p, int species, int form, int item)
         {
-            if (!PcPlatform.PcGameOptions.On("mega")) return s.Add(0);
+            if (!Mega.MegaOptions.On) return s.Add(0);
             bool Knows(int move) { for (byte i = 0; i < 4; i++) if ((int)p.GetWazaNo(i) == move) return true; return false; }
-            if (Mega.MegaTable.FindGimmick(species, form, item, Knows, out var row)) s = Species(s.Add((int)row.kind).Add(row.toForm), species, row.toForm);
-            if (Mega.MegaTable.FindPrimal(species, form, item, out row)) s = Species(s.Add((int)row.kind).Add(row.toForm), species, row.toForm);
-            if (!Mega.MegaTable.IsCrystal(item)) return s.Add(1);
+            if (Mega.MegaTable.FindGimmick(species, form, item, Knows, out var row) && Mega.MegaOptions.Allows(row.kind)) s = Species(s.Add((int)row.kind).Add(row.toForm), species, row.toForm);
+            if (Mega.MegaOptions.Mega && Mega.MegaTable.FindPrimal(species, form, item, out row)) s = Species(s.Add((int)row.kind).Add(row.toForm), species, row.toForm);
+            if (!Mega.MegaOptions.Z || !Mega.MegaTable.IsCrystal(item)) return s.Add(1);
             foreach (var x in Mega.MegaTable.Rows)
                 if (x.kind == Mega.MegaTable.Kind.Signature && x.species == species && x.item == item) s = Move(s.Add(x.fromForm).Add(x.move), x.result);
             var table = Pml.WazaData.WazaDataSystem.s_wazaTable?.Waza;

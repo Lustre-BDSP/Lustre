@@ -1,5 +1,6 @@
 // WwiseVorbis: a tone of our own (left 441 Hz from 0.05 s on, right 882 Hz, 0.25 s), written by libvorbis and packed as Wwise packs it; and damaged
 // copies of it, which must end as "unreadable", quickly and without much memory.
+// It has a single Vorbis mode; as in the games (721 of 721 such sounds), each audio packet still starts with one bit for it.
 using System;
 using System.IO;
 using PcConvert;
@@ -9,14 +10,14 @@ static class WwiseSoundChecks
     const string Tone =
         "UklGRrgDAABXQVZFZm10IEIAAAD//wIAIlYAAIcNAAAAAAAAMAAAAAAAAACJFQAAAAAAAAAAAAAAAAAAAAAAAKcAAAAAAAAAAAAAAAAAAAAAAAAACgpkYXRhYgMAAKUAJBFIMAECCSiw" +
         "AAMNOPAABBFIMAECCSiwAAMNOPAABEjx1JNPPwEVlFBDEYWGUUcFBiJkJhAogAIDGQBwgJAgBQAUFhhKF7oghAjSRZDFAxdO3HjihhM6tAYiZCZAKIYICdkAMEFRIR0ALC4wShe6IIQI" +
-        "0kWQxQMXTtx44oYTOrSAAAAA4AMAHwAACQYQEBHNXIbGBkeHxwdIiMgICSCAAAAAAAAAIgBWXQfH/qGHm7JXB54dAAAAAAD4o5X2rbTbrXwyoHzmMwEAFgBmZdvH/mTDTXlfCDAAAAAA" +
-        "AADI+58AmwCxwsT5AgALZmXbx/5kw015Xwg2B/2/3D0e+br3u7mnDznm0R/9///KoxxTp8oxdYLl6jNHTnTo0gHA6+2mH8xyMO8G201vN0MHsxysrj2+3fSjP4aOHS8Hq2uPbzf96I+h" +
-        "Y8fL8atrj19d24/+GDp2vBysrj1+ddOP/hg6drwcP689vl3b2x9Dx46Xg9Xd8aubfnQzdOz40MG8FjgAuTl3FDWA/mCFWdrBvj/pdc+h94oYMwAHYAAA4AAAWAkAwB3HoNX/d3qnVQAA" +
-        "fQdEp5mNrYTCIwEuALu5ZG9MAJInwCztYN+f9Lrn0HtFjBkQwAAAAAAAAFbqewDUGOic/ypUBwCQPwAtALu5ZK90AMkHYZZ2sO9Pet1z6L0ixgwIYAAAAAAAAP1+ABBu2DXhZmsAAP4E" +
-        "AC4Au7lkb0wAkifALO1g35/0uufQe0WMGRDAAAAAAAAAVhwGAFRvdck1MjoCAPAHAC0Au7lkr1QAySfALO1g35/0uufQe0WMGRDAAAAAAAAA7A8ADn/XkmbRKgCA/AkALQC7uWRvTACS" +
-        "J8As7WDfn/S659B7RYwZEMAAAAAAAABW6nsA1KjefckCAIC+AQAtALu5ZK9UAMknwCztYN+f9Lrn0HtFjBkQwAAAAAAAAOwHAG6YRQ+ttgYAcH4HACkAu7lkzyqA5AswSzvY9ye97jn0" +
-        "PhFDNvj/ll8AMAAAAAAAIDyGAABc3gBfAK00czULgP5GhVLY4f+jf7qMZbCh2PEH2xqWJ788WQAYgD8AIL7r+FwGoqIA+U4jl+0BvXp/AUSu365/dPle+bwcLRqz6Jjrjrld/+i872W0" +
-        "HJVWrVXjdr9Nn4pCpMcE";
+        "0kWQxQMXTtx44oYTOrSAAAAA4AMAHwAACQYQEBHNXIbGBkeHxwdIiMgICSCAAAAAAAAAIgCsug6O/UMPN2WvDjw7AAAAAADwRyvtW2m3W/lkQPnMZwIAFgDMyraP/cmGm/K+EGAAAAAA" +
+        "AACQ9z8BmwBihYnzBQAWzMq2j/3JhpvyvhBsDvp/uXs88nXvd3NPH3LMoz/6//+VRzmmTpVj6gTL1WeOnOjQpQOA19tNP5jlYN4NtpveboYOZjlYXXt8u+lHfwwdO14OVtce32760R9D" +
+        "x46X41fXHr+6th/9MXTseDlYXXv86qYf/TF07Hg5fl57fLu2tz+Gjh0vB6u741c3/ehm6NjxoYN5LTgAcnPuKGoA/cEKs7SDfX/S655D7xUxZgAOwAAAwAEAsBIAgDuOQav/7/ROqwAA" +
+        "+g6ITjMbWwmFRwIuAHZzyd6YACRPgFnawb4/6XXPofeKGDMggAEAAAAAAKzU9wCoMdA5/1WoDgAgfwAtAHZzyV7pAJIPwiztYN+f9Lrn0HtFjBkQwAAAAAAAAPr9ACDcsGvCzdYAAPwJ" +
+        "AC4AdnPJ3pgAJE+AWdrBvj/pdc+h94oYMyCAAQAAAAAArDgMAKje6pJrZHQEAOAPAC0AdnPJXqkAkk+AWdrBvj/pdc+h94oYMyCAAQAAAAAA2B8AHP6uJc2iVQAA+RMALQB2c8nemAAk" +
+        "T4BZ2sG+P+l1z6H3ihgzIIABAAAAAACs1PcAqFG9+5IFAAB9AwAtAHZzyV6pAJJPgFnawb4/6XXPofeKGDMggAEAAAAAANgPANwwix5abQ0A4PwOACkAdnPJnlUAyRdglnaw70963XPo" +
+        "fSKGbPD/Lb8AYAAAAAAAQHgMAQC4vAFfAFpp5moWAP2NCqWww/9H/3QZy2BDseMPtjUsT355sgAwAH8AQHzX8bkMREUB8p1GLtsDevX+Aohcv13/6PK98nk5WjRm0THXHXO7/tF538to" +
+        "OSqtWqvG7X6bPhWFSI8J";
 
     internal static void Run()
     {

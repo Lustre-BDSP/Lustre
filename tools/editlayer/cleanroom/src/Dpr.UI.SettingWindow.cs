@@ -8,13 +8,6 @@ namespace Dpr.UI
     {
         private void InitializeSettings()
         {
-            // Ours: the multiplayer mode of this window resets only the multiplayer settings.
-            if (global::PcPlatform.PcMultiplayerOptions.Active)
-            {
-                global::PcPlatform.PcMultiplayerOptions.ResetToDefault();
-                return;
-            }
-
             global::ConfigWork.Reset(ref _tempConfig);
             PlayerWork.config = _tempConfig;
 

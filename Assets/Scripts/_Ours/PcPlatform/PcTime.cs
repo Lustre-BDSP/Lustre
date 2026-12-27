@@ -28,7 +28,11 @@ namespace PcPlatform
         // time; unset (the default), the system clock as shipped.
         static int clockState;          // 0 = not read, 1 = system clock, 2 = frozen
         static DateTime frozen;
-        public static DateTime Now
+        /// <summary>What the game takes for now: with its own clock (PcGameClock) the real date with the game's time of day.</summary>
+        public static DateTime Now { get { return PcGameClock.ForGame; } }
+
+        /// <summary>The real time, or the test's.</summary>
+        public static DateTime Real
         {
             get
             {

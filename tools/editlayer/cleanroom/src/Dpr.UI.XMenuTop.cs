@@ -13,13 +13,16 @@ namespace Dpr.UI
             // Ours: the grid's column count (4 shipped, 5 with our Quit / Multiplayer items).
             int c = global::PcPlatform.PcXMenuQuit.Columns;
             int count = _activeItems.Count;
+            // Ours: with a third row (PcXMenuQuit) a swap stays among the game's items, which all lie in the first two.
+            if (count > 2 * c && _fromSwapItem != null)
+                count = _activeItems.FindIndex(x => global::PcPlatform.PcXMenuQuit.IsPc(x));
 
             // Horizontal (first matching).
             int sel = _selectIndex;
             int rowStart = sel / c * c;
             int column = sel % c;
-            int limit = sel < c ? System.Math.Min(count, c) : count; // the first row holds at most C items
-            int span = limit - rowStart; // shipped quirk: a middle row's span runs to the end of the list
+            int limit = System.Math.Min(count, rowStart + c); // a row holds at most C items (shipped: two rows at most)
+            int span = limit - rowStart;
 
             bool move = true;
             int target = sel;
@@ -45,19 +48,23 @@ namespace Dpr.UI
             {
                 if (sel + c < count)
                     target = sel + c;
+                else if (count > 2 * c)
+                    target = sel / c < (count - 1) / c ? count - 1 : sel % c; // ours: a shorter third row, then the top again
                 else if (sel - c >= 0)
                     target = sel - c;
                 // else stay (SetSelectIndex still runs and reports no change)
             }
             else if (_input.IsRepeatButton(UIManager.StickLDown, false))
             {
-                move = sel + c < count;
-                target = sel + c;
+                move = sel + c < count || count > 2 * c && sel / c < (count - 1) / c;
+                target = System.Math.Min(sel + c, count - 1);
             }
             else if (_input.IsPushButton(UIManager.StickLUp, false))
             {
                 if (sel - c >= 0)
                     target = sel - c;
+                else if (count > 2 * c)
+                    target = count - 1; // ours: up from the top, to the third row
                 else if (sel + c < count)
                     target = sel + c;
                 // else stay

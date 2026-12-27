@@ -8,7 +8,10 @@ internal partial class patch_UISellItem : global::Dpr.UI.UISellItem
 	{
 			// PC: the mouse pointer selects the item it is over; a click on a category tab opens it (BagItemPanel)
 			bagItemPanel.PcHover();
-			PcPlatform.PcMouseHover.SetClickHandler(this, bagItemPanel.PcClickCategory);
+			// (only while this runs, as in the Bag: during the amount or a question a click on a tab does nothing, no A either)
+			int shown = global::UnityEngine.Time.frameCount;
+			PcPlatform.PcMouseHover.SetClickHandler(this, point => global::UnityEngine.Time.frameCount - shown > 1
+				? bagItemPanel.CategorySelector.PcActiveButtonAt(point) >= 0 : bagItemPanel.PcClickCategory(point));
 	}
 }
 }

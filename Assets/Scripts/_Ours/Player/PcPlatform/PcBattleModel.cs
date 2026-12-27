@@ -1446,6 +1446,7 @@ namespace PcPlatform
                 mat.SetFloat("_SwitchPriority",surface.Scalars.GetValueOrDefault("SwitchPriority",1));
                 mat.SetColor("_L1ConstantColorSd0",mat.GetColor("_ConstantColorSd0"));
             }
+            else if (data.Colors.TryGetValue(TrinityBattleModel.LidOf+name,out var lid)) Lid(name,surface,mat,slot,color,lid,Map);
             if (surface.ColorTransform!=null && (signatureChannels || surface.IrisSources!=null ||
                 AllMotions.Any(m=>m.ColorTranslation.ContainsKey(name)) ||
                 loops!=null && loops.Any(m=>m!=null && m.ColorTranslation.ContainsKey(name))))
@@ -1776,6 +1777,59 @@ namespace PcPlatform
         readonly List<(string name,Material material,string slot,string[] irises)> animatedMaps=new();
 
         readonly List<(Material material,string slot)> eyeSheets=new();
+
+        // An eye's lid picture (TrinityTexture.Lid) lies over it, in the battle shader's second layer. Its place in the clips is absolute;
+        // scale and shift turn the eye's own coordinates, which hold the eye picture's place already, into the lid's.
+        readonly List<(string name,bool upper,Material material,Vector2 scale,Func<float,float,Vector2> shift,Vector2 rest)> lids=new();
+
+        void Lid(string name,TrinityModel.Surface surface,Material mat,string slot,TrinityTexture color,TrinityTexture lid,Func<TrinityTexture,bool,Texture2D> map)
+        {
+            surface.OneLid(out string key,out _,out string place);
+            surface.Colors.TryGetValue("UVScaleOffset",out var own);
+            surface.Colors.TryGetValue(place,out var at);
+            float Of(double[] v,int i)=>(float)(v?[i] ?? (i<2 ? 1 : 0));
+            if (Of(own,0)==0 || Of(own,1)==0) return;
+            var size=new Vector2(Of(at,0),Of(at,1));
+            var scale=new Vector2(size.x/Of(own,0),size.y/Of(own,1));
+            Vector2 Shift(float u,float v)=>new((Of(own,2)-.5f+u)*size.x+.5f,(Of(own,3)-.5f-v)*size.y+.5f);
+            var rest=Shift(Of(at,2),Of(at,3));
+            var address=surface.Maps[key];
+            if (mat.HasProperty("_L1Col0Tex"))
+            {
+                var image=map(lid,false);
+                image.wrapModeU=Address(address.U);
+                image.wrapModeV=Address(address.V);
+                mat.EnableKeyword("USE_LAYER1");
+                mat.SetTexture("_L1Col0Tex",image);
+                mat.SetTextureScale("_L1Col0Tex",scale);
+                mat.SetTextureOffset("_L1Col0Tex",rest);
+                mat.SetFloat("_Layer1Enable",1);
+                mat.SetFloat("_Layer1UvIndex",0);
+                mat.SetFloat("_Layer1OverLerpValue",1);
+                mat.SetFloat("_SwitchPriority",0);
+                mat.SetFloat("_Layer1BaseU",0);
+                mat.SetFloat("_Layer1BaseV",0);
+                mat.SetColor("_L1ConstantColorSd0",mat.GetColor("_ConstantColorSd0"));
+                lids.Add((name,place=="UVScaleOffset3",mat,scale,Shift,rest));
+                return;
+            }
+            // The field's simpler shader has no second layer: there the eye keeps the lid's place at rest.
+            var flat=map(color.Under(lid,(u,v)=>(u*scale.x+rest.x,v*scale.y+rest.y),address.U,address.V),false);
+            var had=mat.GetTexture(slot);
+            flat.wrapModeU=had.wrapModeU;
+            flat.wrapModeV=had.wrapModeV;
+            mat.SetTexture(slot,flat);
+        }
+
+        void SampleLids(TrinityBattleModel.MaterialClip clip,float frame,float eyeFrame)
+        {
+            if (lids.Count==0) return;
+            TrinityBattleModel.MaterialClip blink=null;
+            if (eyeFrame>=0) data.Lighting.TryGetValue(Role.Eyes,out blink);
+            foreach (var (name,upper,material,_,shift,rest) in lids)
+                material.SetTextureOffset("_L1Col0Tex",blink!=null && blink.TryLid(name,upper,eyeFrame,out float u,out float v) ||
+                    clip!=null && clip.TryLid(name,upper,frame,out u,out v) ? shift(u,v) : rest);
+        }
         readonly List<(string name,Material material)> effectMaps=new();
         readonly List<(string name,string key,Material material,float rest)> animatedValues=new();
 
@@ -1829,10 +1883,10 @@ namespace PcPlatform
             {
                 int index=item.Key;
                 int at=frame;
-                // Every Minior file holds its shell and its core, every Morpeko file both faces. A take of another game has no key
-                // for them (the shell showed on a core for seconds, the calm face through the angry one): the idle says which.
-                if (!motion.Visibility.TryGetValue(item.Value.shape,out var bits) && species is 774 or 877 && data!=null
-                    && data.Motions.TryGetValue(Role.Wait,out var idle) && idle.Visibility.TryGetValue(item.Value.shape,out bits)) at=0;
+                // (every Minior file holds its shell and its core, every Morpeko file both faces: there the idle always says which)
+                TrinityMotion idle=null;
+                data?.Motions.TryGetValue(Role.Wait,out idle);
+                var bits=motion.ShapeBits(item.Value.shape,idle,data!=null && data.IsPackedModel && species is not (774 or 877),ref at);
                 bool hide=item.Value.shape==maskOff || bits!=null && (bits[at>>3] & (1<<(at&7)))==0;
                 if (!(hide ? suppressed.Add(index) : suppressed.Remove(index))) continue;
                 var faces=hide ? Array.Empty<int>() : item.Value.faces;
@@ -1896,7 +1950,7 @@ namespace PcPlatform
         static Color UltraShell(Color c) => new(Mathf.Clamp01(c.r),Mathf.Clamp01(c.g),Mathf.Clamp01(c.b),Mathf.Clamp01(c.a));
         public void RevealLight(float intensity) => reveal = intensity;
 
-        void AnimateSurfaces(Role role, float frame,TrinityMotion activeTake)
+        void AnimateSurfaces(Role role, float frame,TrinityMotion activeTake,float eyeFrame=-1)
         {
             foreach (var (material,light,loop) in panels)
             {
@@ -1923,6 +1977,7 @@ namespace PcPlatform
             panelTime+=Time.deltaTime;
             ((UsingMoveClips || faintRole.HasValue) && data.MoveMotions.ContainsKey(role) ? data.MoveLighting : data.Lighting).TryGetValue(role, out var clip);
             if (activeTake.VariantLighting is { } lightTrack) clip=lightTrack;
+            SampleLids(clip,frame,eyeFrame);
             foreach (var (name,material) in effectMaps)
             {
                 var (u,v)=clip?.EffectAtlas(name,frame) ?? (0f,0f);
@@ -2737,7 +2792,7 @@ namespace PcPlatform
                 waterV=Mathf.Repeat(waterV+Time.deltaTime*.25f,1);
                 water.SetFloat("_ColorBaseV",waterV);
             }
-            AnimateSurfaces(role, frame,motion);
+            AnimateSurfaces(role, frame,motion,blinking ? eyeFrame : -1);
             // Drop the donor's indexed blink overrides but preserve the
             // move's own tint on this replacement skin throughout the cue.
             for (int i = 0; i < skin.sharedMesh.subMeshCount; i++)
