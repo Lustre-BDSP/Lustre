@@ -810,6 +810,32 @@ def editlayer_from(player, linux):
 DEFAULT_PROFILE = "bd130"     # EditLayer.Bundle.DefaultProfile: the edition the edit layer bundle is built from
 
 
+# The upscaler libraries a player may hold: those PcUpscaling offers there. Unity's render pipeline starts every upscaler whose module is in
+# the project, whatever the graphics card and the settings. Unity's AMD module (com.unity.modules.amd: AMDUnityPlugin.dll and FSR for
+# Direct3D 12) was in Lustre 1 without being used - Lustre's FSR is lustre_fsr4 - and closed the game at the first garbage collection on
+# Windows: its plugin does not start on Lustre's Vulkan 1.3 instance, and the finalizer of the device that was not made calls a function it
+# never found. (Managed/UnityEngine.<name>Module.dll says nothing: Unity puts its modules' managed halves into every player, used or not.)
+UPSCALER_WORDS = ("amdunityplugin", "fidelityfx", "ffx_", "fsr", "nvunityplugin", "nvngx", "dlss", "xess", "metalfx")
+UPSCALERS = {
+    "win64": {"nvunityplugin.dll", "nvngx_dlss.dll", "xessunityplugin.dll", "libxess.dll", "libxess_dx11.dll", "lustre_fsr4.dll",
+              "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll"},
+    "linux64": {"liblustre_fsr4.so", "libffx_vk_linux.so", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll",
+                "liblustre_dlss.so"},
+    "macos": set(),
+}
+LIBRARIES = (".dll", ".so", ".dylib", ".bundle")
+
+
+def unused_upscalers(player):
+    """The upscaler libraries in a player that Lustre does not use there (see UPSCALERS), as paths in the player."""
+    allowed = UPSCALERS.get(player_target(player))
+    if allowed is None:
+        return []                                                # (a system without a list)
+    return sorted(os.path.relpath(os.path.join(root, f), player) for root, _, files in os.walk(player) for f in files
+                  if f.lower().endswith(LIBRARIES) and any(w in f.lower() for w in UPSCALER_WORDS) and f.lower() not in allowed
+                  and not f.startswith("UnityEngine."))
+
+
 def check_player(player):
     """No compiled game code, no game start-up, no game Resources: refuse the player otherwise."""
     data = targets.data(player)
@@ -838,6 +864,10 @@ def check_player(player):
         print("PROBLEM product player: " + p, flush=True)
     if problems:
         sys.exit("product: the player is not game-free")
+    unused = unused_upscalers(player)
+    if unused:
+        sys.exit("product: the player has upscaler libraries Lustre does not use (take their module out of Packages/manifest.json): "
+                 + ", ".join(unused))
     print("product: %s is game-free (%d script assemblies, %d start-up callbacks)" %
           (player, len(index.get("names", [])), len(registry.get("root", []))), flush=True)
 

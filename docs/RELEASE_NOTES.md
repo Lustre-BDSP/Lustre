@@ -1,3 +1,8 @@
+# Lustre 1.0.1 (Windows)
+
+Fixes Lustre 1 closing itself on Windows, usually seconds to minutes after its first page opened. Unpack it over your Lustre folder: saves, settings
+and prepared games stay, and nothing is prepared again. Linux does not have this fault and needs no update.
+
 # Lustre 1: the first release
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the

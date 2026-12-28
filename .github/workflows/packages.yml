@@ -23,15 +23,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: Linux, os: ubuntu-24.04, file: "Lustre-linux64-*" }
-          - { system: Windows, os: windows-2025, file: "Lustre-win64-*.zip" }
+          - { system: Linux, os: ubuntu-24.04, file: "Lustre-linux64-" }
+          - { system: Windows, os: windows-2025, file: "Lustre-win64-" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
       PYTHONUTF8: "1"
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
-      FILE: ${{ matrix.file }}
+      SYSTEM: ${{ matrix.system }}
+      START: ${{ matrix.file }}
     defaults:
       run:
         shell: bash
@@ -43,8 +44,22 @@ jobs:
         with:
           python-version: "3.13"
       - name: Fetch the package
-        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir package --pattern "$FILE" --pattern SHA256SUMS
+        id: fetch
+        run: |
+          # (a release can be for one system only, such as 1.0.1 for Windows; one without any package is a mistake)
+          files=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if ! grep -qE '^Lustre-(linux64|win64)-' <<< "$files"; then
+            echo "::error::no package in release $TAG"
+            exit 1
+          fi
+          if ! grep -q "^$START" <<< "$files"; then
+            echo "::notice::no package for $SYSTEM in this release ($TAG)"
+            exit 0
+          fi
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir package --pattern "$START*" --pattern SHA256SUMS
+          echo "found=yes" >> "$GITHUB_OUTPUT"
       - name: Check and start it
+        if: steps.fetch.outputs.found == 'yes'
         run: |
           for package in package/Lustre-*; do
             python tools/check_package.py "$package" --sums package/SHA256SUMS

@@ -59,6 +59,28 @@ class CheckPlayerTests(unittest.TestCase):
         ok, out = self.check()
         self.assertTrue(ok, out)
 
+    def test_an_upscaler_lustre_does_not_use_fails(self):
+        (self.player / "fsr4").mkdir()
+        (self.player / "fsr4/amd_fidelityfx_loader_vk.dll").write_bytes(b"x")
+        ok, out = self.check()
+        self.assertTrue(ok, out)
+        # (Unity's AMD module, Direct3D 12: Lustre 1 had it and closed itself on Windows)
+        (self.player / "Lustre.exe").write_bytes(b"x")
+        for unused in ("AMDUnityPlugin.dll", "amd_fidelityfx_loader_dx12.dll", "amd_fidelityfx_upscaler_dx12.dll"):
+            path = self.player / unused
+            path.write_bytes(b"x")
+            self.assertEqual(product.unused_upscalers(str(self.player)), [unused])
+            self.assertFalse(self.check()[0])
+            path.unlink()
+        self.assertTrue(self.check()[0])
+        (self.player / "nvngx_dlss.dll").write_bytes(b"x")
+        self.assertEqual(product.unused_upscalers(str(self.player)), [])
+
+    def test_unitys_amd_module_is_not_in_the_project(self):
+        packages = STAGES.parents[1] / "Packages"
+        for name in ("manifest.json", "packages-lock.json"):
+            self.assertNotIn("com.unity.modules.amd", json.loads((packages / name).read_text())["dependencies"])
+
     def test_game_assembly_in_managed_fails(self):
         (self.data / "Managed/Assembly-CSharp.dll").write_bytes(b"x")
         ok, out = self.check()

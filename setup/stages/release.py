@@ -585,9 +585,10 @@ def release_tags():
     return {int(name[8:]): commit for name, commit in tags if name[8:].isdigit()}
 
 
-def release_problem(number, commit, tags):
-    """Why a package with this release number must not be made, or None: a number stands for one release only."""
-    taken = [n for n, c in tags.items() if n >= number and c != commit]
+def release_problem(number, commit, tags, fixes=None):
+    """Why a package with this release number must not be made, or None: a number stands for one release only. A fix of a release (1.0.1 of
+    Lustre 1) keeps its number, as its folder and data are the same: fixes names it."""
+    taken = [n for n, c in tags.items() if n >= number and c != commit and not n == number == fixes]
     if taken:
         return ("release %d is out already (tag release-%d): raise PcFolder.Release to %d. An older Lustre knows a newer folder and newer data "
                 "files by it." % (max(taken), max(taken), max(taken) + 1))
@@ -616,6 +617,8 @@ def main():
     ap.add_argument("--managed-like", metavar="PLAYER",
                     help="the other platform's product player or package: Managed/ must hold the same files, besides each "
                          "platform's own Unity modules (so no facade is missing). Required for a Windows product package")
+    ap.add_argument("--fixes", type=int, metavar="N", help="this is a fix of release N, with the same folder and data files (1.0.1 of "
+                    "Lustre 1): it keeps the release number")
     ap.add_argument("--program-folder", action=argparse.BooleanOptionalAction, default=TARGET == "linux64",
                     help="the program's own files in program/, only Lustre and the read-me beside it (default on Linux; on Windows "
                          "off until it has passed a test on Windows)")
@@ -630,10 +633,11 @@ def main():
     number = release_number()
     if product:
         head = subprocess.run(["git", "-C", paths.PROJECT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        problem = release_problem(number, head, release_tags())
+        problem = release_problem(number, head, release_tags(), a.fixes)
         if problem:
             sys.exit("release: " + problem)
-        print("release: number %d; when this package goes out, tag its commit release-%d" % (number, number), flush=True)
+        print("release: number %d; when this package goes out, tag its commit release-%s" %
+              (number, "%d.0.<fix>" % number if a.fixes else number), flush=True)
         player = os.path.abspath(a.player) if a.player else newest_player("product_" + TARGET + "_", "product")
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import product as product_stage  # noqa: E402

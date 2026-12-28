@@ -58,6 +58,7 @@ in a new part of the `.dexex` could settle it.
 - **A file of Luminescent that the National Dex import reads newly:** add it to `LumiOriginals.Bundles`. Luminescent imports from before lack it, so
   their folder is used or asked for until the mod is imported again.
 - **Every release:** raise `PcFolder.Release`, and tag the released commit `release-<number>`. `release.py` refuses a number that is out.
+  A fix that changes nothing in the folder or the data (1.0.1 of Lustre 1) keeps the number: `release.py --fixes 1`, tag `release-1.0.1`.
 
 `tools/tests/test_updates.py` opens a folder as the first release leaves it (`first_release.json`, made-up content). That file is never changed after
 the release: it is what people have. It also checks every line of the table that does not need the game itself.
