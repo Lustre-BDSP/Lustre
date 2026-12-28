@@ -46,7 +46,9 @@ given a handle that is not one, another program's key, two starts at once, anoth
 `LUSTRE_WINE_TESTS` names a work folder.
 
 It exports what Unity's executable exports (`NvOptimusEnablement`, `AmdPowerXpressRequestHighPerformance`,
-`D3D12SDKVersion`, `D3D12SDKPath`) and carries the same application manifest (`launcher.manifest`: DPI awareness, Windows 10
+`D3D12SDKVersion`, `D3D12SDKPath`), with the same values: setup/stages/product.py compares them with the executable Unity built
+for the player and with the player's `D3D12/D3D12Core.dll`, and stops the build when they differ (they change with the Unity
+version: 619 in 7000.0.0a23, 620 in 7000.0.0b2). It carries the same application manifest (`launcher.manifest`: DPI awareness, Windows 10
 compatibility, common controls 6). Its icon (`lustre.ico`, made by tools/icon/make_icon.py) has the number Unity's own
 executable uses, 103, where UnityPlayer.dll looks for the window's icon. It has no version resource.
 

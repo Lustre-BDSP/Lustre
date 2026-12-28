@@ -45,10 +45,11 @@
 #endif
 
 // as Unity's executable: hints that the discrete GPU should run the game on Optimus / Enduro laptops, and the Direct3D 12 Agility
-// SDK the player ships in D3D12\ (the values Unity's executable of this editor version exports)
+// SDK the player ships in D3D12\. These are the values Unity's executable of this editor version exports: they change with Unity,
+// and setup/stages/product.py stops the build when they are not those of the executable Unity just built
 __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
 __declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
-__declspec(dllexport) const UINT D3D12SDKVersion = 619;
+__declspec(dllexport) const UINT D3D12SDKVersion = 620;
 __declspec(dllexport) const char *D3D12SDKPath = ".\\D3D12\\";
 
 typedef int (*UnityMain2Fn)(HINSTANCE, LPCWSTR, LPWSTR, int);

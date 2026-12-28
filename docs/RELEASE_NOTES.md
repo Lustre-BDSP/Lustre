@@ -1,3 +1,9 @@
+# Lustre 1.0.2 (Windows)
+
+Fixes a window that stays black or white after Lustre starts on Windows with an AMD graphics card (seen on a Radeon RX 9070 XT; with this version
+its first page appears there). Unpack it over your Lustre folder, whether it is Lustre 1 or 1.0.1: saves, settings and prepared games stay, and
+nothing is prepared again. It has the fix of 1.0.1 as well. Linux does not have this fault and needs no update.
+
 # Lustre 1.0.1 (Windows)
 
 Fixes Lustre 1 closing itself on Windows, usually seconds to minutes after its first page opened. Unpack it over your Lustre folder: saves, settings

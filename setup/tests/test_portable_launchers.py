@@ -386,7 +386,88 @@ class LinuxLauncherTests(unittest.TestCase):
         self.assertIn("LinuxLauncher(PlayerSettings.companyName, PlayerSettings.productName, false)", src)
 
 
+def unity_player(name):
+    """A file of the configured Unity editor's Windows support; None when there is no such editor here."""
+    editor = product.paths.CFG.get("unity") or ""
+    if product.paths.UNITY_VERSION not in editor:
+        return None
+    path = Path(editor).parent / "Data" / "PlaybackEngines" / "WindowsStandaloneSupport" / name
+    return path if path.is_file() else None
+
+
 class WindowsLauncherTests(unittest.TestCase):
+    OURS = LAUNCHER / "bin" / "Lustre.exe"
+
+    def stand_in(self, path, version=None, change=None):
+        """A program or library that exports what our Lustre.exe does; version: with this Direct3D 12 number instead; change:
+        (bytes, other bytes of the same length), found once."""
+        data = self.OURS.read_bytes()
+        if version is not None:
+            there = product.pe_exports.exports(self.OURS)["D3D12SDKVersion"]
+            # (the number lies in the read-only data, 4 bytes on a multiple of 4: the one place whose change the reader sees)
+            for at in range(0, len(data) - 3, 4):
+                if data[at:at + 4] == there.to_bytes(4, "little"):
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_bytes(data[:at] + version.to_bytes(4, "little") + data[at + 4:])
+                    if product.pe_exports.exports(path)["D3D12SDKVersion"] == version:
+                        return
+            self.fail("the Direct3D 12 number was not found")
+        if change:
+            self.assertEqual((data.count(change[0]), len(change[0])), (1, len(change[1])))
+            data = data.replace(*change)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+
+    def install(self, unitys, core):
+        """install_windows_launcher on a player with this executable of Unity's and this D3D12Core.dll (stand_in's arguments);
+        what it says when it stops, else None (ours is then in place)."""
+        with tempfile.TemporaryDirectory() as t:
+            player = Path(t)
+            self.stand_in(player / "Lustre.exe", **unitys)
+            if core is not None:
+                self.stand_in(player / "D3D12" / "D3D12Core.dll", **core)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    product.install_windows_launcher(str(player))
+            except SystemExit as e:
+                return str(e)
+            self.assertEqual((player / "Lustre.exe").read_bytes(), self.OURS.read_bytes())
+            return None
+
+    def test_it_takes_the_place_of_an_executable_with_the_same_exports(self):
+        self.assertIsNone(self.install({}, {}))
+
+    def test_the_build_stops_when_unitys_executable_exports_something_else(self):
+        number = product.pe_exports.exports(self.OURS)["D3D12SDKVersion"]
+        said = self.install({"version": number + 1}, {"version": number + 1})
+        self.assertIn("D3D12SDKVersion is %d there, %d here" % (number + 1, number), said or "")
+        said = self.install({"change": (b".\\D3D12\\\0", b".\\D3D13\\\0")}, {})
+        self.assertIn("D3D12SDKPath", said or "")
+        said = self.install({"change": (b"NvOptimusEnablement\0", b"NvOptimusEnablemenu\0")}, {})
+        self.assertIn("NvOptimusEnablemenu is 1 there, missing here", said or "")
+
+    def test_the_build_stops_when_the_players_direct3d_is_another(self):
+        number = product.pe_exports.exports(self.OURS)["D3D12SDKVersion"]
+        said = self.install({}, {"version": number - 1})
+        self.assertIn("names Direct3D 12 version %d" % number, said or "")
+        self.assertIn("D3D12Core.dll cannot be read", self.install({}, None) or "")
+
+    def test_a_finished_player_with_another_direct3d_is_refused(self):
+        number = product.pe_exports.exports(self.OURS)["D3D12SDKVersion"]
+        with tempfile.TemporaryDirectory() as t:
+            p = Path(t) / "product_win64_x"
+            self.stand_in(p / "Lustre.exe")
+            self.stand_in(p / "D3D12" / "D3D12Core.dll", version=number + 1)
+            with self.assertRaisesRegex(SystemExit, "names Direct3D 12 version"):
+                product.check_launcher(str(p))
+
+    @unittest.skipUnless(unity_player("Variations/win64_player_nondevelopment_coreclr/WindowsPlayer.exe"),
+                         "the project's Unity editor with its Windows support is not set up here")
+    def test_it_exports_what_this_unitys_own_executable_does(self):
+        product.check_launcher_exports(self.OURS, unity_player("Variations/win64_player_nondevelopment_coreclr/WindowsPlayer.exe"))
+        core = product.pe_exports.exports(unity_player("External/AgilitySDK/x64/D3D12Core.dll"))
+        self.assertEqual(product.pe_exports.exports(self.OURS)["D3D12SDKVersion"], core["D3D12SDKVersion"])
+
     def test_the_committed_executable_matches_its_checksum(self):
         exe = LAUNCHER / "bin" / "Lustre.exe"
         self.assertEqual(hashlib.sha256(exe.read_bytes()).hexdigest(), product.launcher_sha256())
@@ -397,6 +478,7 @@ class WindowsLauncherTests(unittest.TestCase):
             p = Path(t) / "product_win64_x"
             p.mkdir()
             shutil.copy2(LAUNCHER / "bin" / "Lustre.exe", p / "Lustre.exe")
+            self.stand_in(p / "D3D12" / "D3D12Core.dll")
             product.check_launcher(str(p))
             (p / "Lustre.exe").write_bytes(b"MZ unity's own")
             with self.assertRaises(SystemExit):

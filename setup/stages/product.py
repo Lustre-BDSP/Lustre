@@ -37,6 +37,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import paths  # noqa: E402
+import pe_exports  # noqa: E402
 import sdl3  # noqa: E402
 import targets  # noqa: E402
 
@@ -656,16 +657,48 @@ def launcher_sha256():
     sys.exit("product: native/windows_launcher/bin/SHA256SUMS names no Lustre.exe")
 
 
+def launcher_exports(path):
+    try:
+        return pe_exports.exports(path)
+    except (OSError, ValueError) as e:
+        sys.exit("product: %s cannot be read: %s" % (path, e))
+
+
+def check_launcher_exports(exe, unitys):
+    """Our Lustre.exe exports all that the one Unity built for this player does, with the same values. They change with the Unity
+    version, and nothing says so when one is wrong: Lustre 1 named the Direct3D 12 of an older Unity (619 for 620), and on an AMD
+    card under Windows no Vulkan swapchain could be made: a black or white window, without an error."""
+    ours, theirs = launcher_exports(exe), launcher_exports(unitys)
+    if not theirs:
+        sys.exit("product: %s exports nothing - not the executable Unity builds" % unitys)
+    wrong = ["%s is %r there, %s here" % (name, value, repr(ours[name]) if name in ours else "missing")
+             for name, value in sorted(theirs.items()) if name not in ours or ours[name] != value]
+    if wrong:
+        sys.exit("product: native/windows_launcher does not export what this Unity's own executable does: %s - correct launcher.c "
+                 "and rebuild it with build.sh" % "; ".join(wrong))
+
+
+def check_direct3d(player):
+    """The Direct3D 12 a Windows player brings (D3D12/D3D12Core.dll) is the one its Lustre.exe names."""
+    core = os.path.join(player, "D3D12", "D3D12Core.dll")
+    named = launcher_exports(os.path.join(player, "Lustre.exe")).get("D3D12SDKVersion")
+    brought = launcher_exports(core).get("D3D12SDKVersion")
+    if named is None or named != brought:
+        sys.exit("product: Lustre.exe names Direct3D 12 version %s, but %s is %s" % (named, core, brought))
+
+
 def install_windows_launcher(player):
     """Windows players: Lustre's own Lustre.exe (native/windows_launcher: Unity's executable plus the user folder for Unity's log,
-    temporary cache and crash reports, and no engine prefs left in the registry) in place of the one Unity built."""
+    temporary cache and crash reports, and no engine prefs left in the registry) in place of the one Unity built, which it is
+    compared with first."""
     src = os.path.join(WINDOWS_LAUNCHER, "Lustre.exe")
     if sha256_file(src) != launcher_sha256():
         sys.exit("product: native/windows_launcher/bin/Lustre.exe does not match its SHA256SUMS (rebuild it with build.sh)")
     dst = os.path.join(player, "Lustre.exe")
-    if os.path.exists(dst):
-        os.unlink(dst)
+    check_launcher_exports(src, dst)
+    os.unlink(dst)
     shutil.copy2(src, dst)
+    check_direct3d(player)
     print("product: our Lustre.exe installed (native/windows_launcher)", flush=True)
 
 
@@ -698,6 +731,7 @@ def check_launcher(player):
         if sha256_file(exe) != launcher_sha256():
             sys.exit("product: %s is not our Lustre.exe (native/windows_launcher) - Unity's own would keep its log, cache and "
                      "prefs in the user's profile" % exe)
+        check_direct3d(player)
         return
     sh = os.path.join(player, "Lustre.sh")
     text = ""
