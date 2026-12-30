@@ -96,7 +96,8 @@ namespace PcPlatform
 
         /// <summary>A finished game file this player reads: its format, and the shader writer it was converted with (none: the pack).</summary>
         static bool Current(string file) =>
-            PcConvert.DataPlaces.Fact(file, "format") == Format.ToString() && PcConvert.DataPlaces.Fact(file, "shaders") == PcConvert.ShaderRewriters.Identity;
+            PcConvert.DataPlaces.Fact(file, "format") == Format.ToString() && PcConvert.ShaderRewriters.Current(PcConvert.DataPlaces.Fact(file, "shaders")) &&
+            PcBrokenGame.ToRepair(file) == null;
 
         /// <summary>The fact with the release number (PcFolder.Release) of the newest Lustre that worked on a game file.</summary>
         public const string ReleaseFact = "release";
@@ -123,14 +124,15 @@ namespace PcPlatform
             "Your prepared game was made by a newer version of Lustre: " + file + ". Please update Lustre. The file was not changed. To stay with this " +
             "older version, move the file to another place; Lustre then prepares the game again.";
 
-        /// <summary>A game file that is damaged, or that was and is not made again yet (DataPlaces.Aside); else null. Only without a game that is ready.</summary>
+        /// <summary>A game file that is damaged, or that was and is not made again yet (DataPlaces.Aside), or that the game
+        /// could not go on with (PcBrokenGame); else null. Only without a game that is ready.</summary>
         public static string DamagedGame
         {
             get
             {
                 if (Ready || NewerGame != null) return null;
                 foreach (string file in new[] { GameFile(false), GameFile(true) })
-                    try { if (PcConvert.PackFile.Damage(file) != null || File.Exists(PcConvert.DataPlaces.Aside(file))) return file; }
+                    try { if (PcConvert.PackFile.Damage(file) != null || File.Exists(PcConvert.DataPlaces.Aside(file)) || PcBrokenGame.ToRepair(file) != null) return file; }
                     catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }          // (not damage: the preparation says what it is)
                 return null;
             }

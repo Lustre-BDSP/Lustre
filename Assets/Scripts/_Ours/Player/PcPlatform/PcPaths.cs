@@ -80,10 +80,6 @@ namespace PcPlatform
             return l;
         }
 
-        /// <summary>The folder of the programs that belong to Lustre (the Kraken helper): inside a Mac's app, where its signature covers them.</summary>
-        public static string Helpers => Application.platform == RuntimePlatform.OSXPlayer
-            ? Path.Combine(Application.dataPath, "Helpers") : Path.Combine(GameDir, "Resources", "ooz");
-
         /// <summary>The folder the player sees as Lustre's: the one the program is in, or the one above when its files are in program/.</summary>
         public static string LustreDir => Path.GetFileName(GameDir) == "program" ? Path.GetDirectoryName(GameDir) : GameDir;
 
@@ -193,6 +189,7 @@ namespace PcPlatform
         {
             if (PcArgs.Has("--help")) return null;
             PcFolder.Log = Note;
+            if (!Application.isEditor && !Application.isMobilePlatform && Application.platform != RuntimePlatform.OSXPlayer) PcFolder.DropOldParts(GameDir);
             return PcFolder.Open(user);
         }
 

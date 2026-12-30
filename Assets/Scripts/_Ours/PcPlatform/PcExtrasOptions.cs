@@ -219,7 +219,7 @@ namespace PcPlatform
             UpdateLocks();
         }
 
-        // the description under the list: what the option does (in English), else its group
+        // the description under the list: what the option does
         public static MessageTextParseDataModel Description(SettingMenuItem item, MessageMsgFile optionFile)
         {
             if (!Owns(item) || optionFile == null)
@@ -236,7 +236,7 @@ namespace PcPlatform
                 return PcDisplayOptions.TextModel(item, optionFile, PcStartMenuWords.W("Locked while hosting or joined."),
                     PcStartMenuWords.W("The session keeps the value it started with."));
             return PcDisplayOptions.HelpModel(item, optionFile,
-                PcDisplayOptions.LangCode() == "en" && d.Help != null ? d.Help : PcStartMenuWords.W(d.Group));
+                PcStartMenuWords.W(d.Help ?? d.Group));
         }
     }
 }

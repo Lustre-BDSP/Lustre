@@ -28,7 +28,10 @@ internal partial class patch_FieldManager : global::FieldManager
         NatDex.Rifts.Watch();       // (National Dex: the distortion rifts, and a visit behind one)
         if (!IsMenuOpen && !FlagWork.GetSysFlag(EvWork.SYSFLAG_INDEX.SYS_INPUT_OFF) && PlayerWork.isPlayerInputActive
             && !EvDataManager.Instanse.IsRunningEvent() && !Dpr.UI.UIManager.IsFieldOpenMenu() && !FieldConnector.IsSetupOperationRunning
-            && PlayerWork.transitionZoneID == ZoneID.UNKNOWN && _updateType != UpdateType.DemoWait && !IsDemoReqestStop())
+            && PlayerWork.transitionZoneID == ZoneID.UNKNOWN && _updateType != UpdateType.DemoWait && !IsDemoReqestStop()
+            // (after a battle or a door the game still gives the input back when its fade is over: a box opened before that lost its hold,
+            // and the player walked about behind it)
+            && !EvDataManager.Instanse._isFadeEventReturnInput)
         {
             Nuzlocke.NzField.Tick();
             Mega.GimmickBag.Tick();     // (National Dex: its stones and crystals, once per loaded save)

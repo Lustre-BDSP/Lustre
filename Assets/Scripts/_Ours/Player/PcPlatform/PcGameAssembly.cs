@@ -15,6 +15,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.IO.MemoryMappedFiles;
 using System.Linq;
 using System.Reflection;
 using UnityEngine;
@@ -141,6 +142,23 @@ namespace PcPlatform
         }
 
 #if ENABLE_IL2CPP && !UNITY_EDITOR
+        static readonly List<IDisposable> mapped = new List<IDisposable>();   // (for as long as the program runs)
+
+        /// <summary>A file, or an entry of a data file, mapped read-only where it lies. The interpreter reads code and metadata in place: as clean file pages they do not count against
+        /// a phone's memory limit (23 MB for the game assembly, which a copy would take twice).</summary>
+        static (IntPtr, int) Map(string file)
+        {
+            if (!File.Locate(file, out string real, out long offset, out long length)) throw new FileNotFoundException("There is no " + file, file);
+            int size = checked((int)length);
+            var stream = new FileStream(real, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);      // (others may have the data file open)
+            mapped.Add(stream);
+            var map = MemoryMappedFile.CreateFromFile(stream, null, 0, MemoryMappedFileAccess.Read, HandleInheritability.None, true);
+            mapped.Add(map);
+            var view = map.CreateViewAccessor(offset, size, MemoryMappedFileAccess.Read);
+            mapped.Add(view);
+            return (IntPtr.Add(view.SafeMemoryMappedViewHandle.DangerousGetHandle(), (int)view.PointerOffset), size);
+        }
+
         /// <summary>Loads the game assembly through the interpreter; false when there is none yet (the first start makes it, then
         /// calls this again and catches up on the start-up phases already past).</summary>
         public static bool Load()
@@ -159,13 +177,18 @@ namespace PcPlatform
             if (Directory.Exists(aotDir))
                 foreach (var f in Directory.GetFiles(aotDir, "*.dll.bytes").OrderBy(x => x, StringComparer.Ordinal))
                 {
-                    var err = HybridCLR.RuntimeApi.LoadMetadataForAOTAssembly(File.ReadAllBytes(f), HybridCLR.HomologousImageMode.SuperSet);
+                    var (at, size) = Map(f);
+                    var err = HybridCLR.RuntimeApi.LoadMappedMetadataForAOTAssembly(at, size, HybridCLR.HomologousImageMode.SuperSet);
                     if (err != HybridCLR.LoadImageErrorCode.OK)
                         UnityEngine.Debug.LogError("[PcGameAssembly] AOT metadata " + Path.GetFileName(f) + ": " + err);
                     else
                         aot++;
                 }
-            try { Game = Assembly.Load(File.ReadAllBytes(file)); }
+            try
+            {
+                var (at, size) = Map(file);
+                Game = HybridCLR.RuntimeApi.LoadMappedAssembly(at, size);
+            }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is BadImageFormatException)
             {
                 // Game stays null: the first start's recovery makes the game assembly again

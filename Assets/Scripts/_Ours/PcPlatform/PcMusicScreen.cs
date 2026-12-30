@@ -24,6 +24,7 @@ namespace PcPlatform
             this.playing = playing;
             this.leave = leave;
             LoadSongs();
+            if (PcTarget.Phone) PcPickedCopy.Tidy();
         }
 
         const int When = 0, Songs = 1, Import = 2, Settings = 3;
@@ -32,7 +33,7 @@ namespace PcPlatform
         protected override string Title => W("Music").ToUpperInvariant() + "   <size=80%>" + W(Tab == When ? "When it plays" : Tab == Songs ? "All songs" : Tab == Import ? "Import" : "Options") + "</size>";
 
         /// <summary>Opens at a tab (the start menu's Music tab: 0 When it plays, 1 All songs, 2 Import, 3 Options).</summary>
-        public void OpenAt(int tab) => OpenTab(tab);
+        public void OpenAt(int tab) => OpenTab(WasEnded ? Import : tab);
 
         /// <summary>Opens at a game's import (the Updates page).</summary>
         public void OpenImport(string game)
@@ -49,11 +50,12 @@ namespace PcPlatform
 
         // ------------------------------------------------------------------ what is shown
 
-        readonly Lines Left = new Lines { Prefix = "l ", Rows = 17, Area = LeftPanel, Bar = new Rect(LeftPanel.xMax - 13f, LeftPanel.y + 14f, 5f, LeftPanel.height - 28f) };
+        readonly Lines Left = new Lines { Prefix = "l ", Rows = LeftRows, Area = LeftPanel, Bar = new Rect(LeftPanel.xMax - 13f, LeftPanel.y + 14f, 5f, LeftPanel.height - 28f) };
         readonly Lines songLines = new Lines { Prefix = "s ", Columns = 2, Rows = 6, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
         readonly List<MusicLibrary.Entry> songs = new List<MusicLibrary.Entry>();   // the window's list
         int moment;                                         // When: which (MomentFolders)
         int gameAt;                                         // Songs: which game (Games; 0 all)
+        string gameOf;                                      // ... its id (null all): the games can become others
         int kind = AllKinds;                                // ... and kind
         MusicLibrary.Entry using_;                          // ... the song a use is chosen for
         float shownFor;                                     // since the last drawing (the time that passes)
@@ -88,7 +90,10 @@ namespace PcPlatform
             else if (Tab == Songs)
             {
                 var games = Games();
-                gameAt = Mathf.Clamp(gameAt, 0, games.Count - 1);
+                int was = gameAt;
+                gameAt = Mathf.Max(0, games.FindIndex(g => g?.Id == gameOf));
+                gameOf = games[gameAt]?.Id;
+                if (was != gameAt && On(Left.Prefix + was)) Go(Left.Prefix + gameAt);
                 foreach (var e in Lib.All) if ((games[gameAt] == null || e.Of == games[gameAt]) && (kind == AllKinds || KindOf(e) == kind)) songs.Add(e);
             }
         }
@@ -98,8 +103,11 @@ namespace PcPlatform
             Quiet();
             using_ = null;
             Left.First = 0;
+            CloseTake();
             LoadSongs();
-            if (Tab == Import) OpenRow(importRow);
+            if (Tab != Import) return;
+            OpenRow(importRow);
+            if (WasEnded) TellEnded();
         }
 
         static void Quiet() { if (PcMusicPlayer.Listening != null) PcMusicPlayer.Listen(null); }
@@ -109,17 +117,18 @@ namespace PcPlatform
         protected override void Back()
         {
             if (Tab == Songs && using_ != null) { string key = using_.Key; using_ = null; Go("s " + songs.FindIndex(e => e.Key == key)); return; }
-            if (Tab == Import && ImportBack()) return;
+            if (Tab == Import && (TakeBack() || ImportBack())) return;
             Quiet();
             leave();
         }
 
         protected override void X() { if (playing && PcMusicPlayer.CanNext && PcMusicPlayer.Listening == null) { PcMusicPlayer.Next(); } }
 
-        protected override bool CanTurn => !Working;
+        protected override bool CanTurn => !Working && !TakeBusy && pick == null;
 
         protected override bool Frame(float dt)
         {
+            if (Tab == Import && Taking) return TakeFrame();
             if (ImportFrame()) return true;
             if (PcMusicPlayer.Heard.entry != null)
             {
@@ -130,7 +139,6 @@ namespace PcPlatform
             if (all != Lib.All.Count && using_ == null)
             {
                 // (the game's own songs came, before the others)
-                if (gameAt > 0 && gameAt < Lib.Games.Count) gameAt++;
                 LoadSongs();
                 Draw();
             }
@@ -165,7 +173,9 @@ namespace PcPlatform
 
         // ------------------------------------------------------------------ the left list
 
-        const float RowHeight = 33f;
+        // (on a phone higher ones, for a finger)
+        static readonly float RowHeight = PcTarget.Phone ? 46.5f : 33f;
+        static readonly int LeftRows = PcTarget.Phone ? 12 : 17;
 
         // a row of the coloured panel; true: draw it (its place in r)
         void LeftRow(int i, bool open, out Rect r)
@@ -205,13 +215,13 @@ namespace PcPlatform
                 int k = i;
                 bool open = i == moment;
                 LeftRow(i, open, out var r);
-                d.Tile(momentGlyphs[i], r.x + 7f, r.y + 4f, 25f, Look.Tile);
+                d.Tile(momentGlyphs[i], r.x + 7f, r.center.y - 12.5f, 25f, Look.Tile);
                 LeftWords(r, PcGameOptions.MusicLabel(Moments[i].moment), open, 92f);
                 string mode = Mode(Moments[i].moment);
-                var pill = new Rect(r.xMax - 84f, r.y + 6f, 78f, 21f);
+                var pill = new Rect(r.xMax - 84f, r.center.y - 10.5f, 78f, 21f);
                 d.Pill(pill, ModeName(mode), ModeColour(mode));
                 Add(new Spot { Key = Left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (moment != k) { moment = k; Quiet(); LoadSongs(); } }, A = () => TurnMode(Moments[k].moment, 1) });
-                Add(new Spot { Key = "mode " + i, At = pill, Group = 0, Pointer = true, A = () => { if (moment != k) { moment = k; LoadSongs(); } TurnMode(Moments[k].moment, 1); } });
+                Add(new Spot { Key = "mode " + i, At = PcTarget.Phone ? new Rect(pill.x - 6f, r.y, pill.width + 12f, r.height) : pill, Group = 0, Pointer = true, A = () => { if (moment != k) { moment = k; LoadSongs(); } TurnMode(Moments[k].moment, 1); } });
             }
             Listed(Left);
         }
@@ -225,12 +235,12 @@ namespace PcPlatform
                 int k = i;
                 bool open = i == gameAt;
                 LeftRow(i, open, out var r);
-                d.Cover(PcMenuCovers.Of(games[i]?.Id), r.x + 7f, r.y + 4f, 25f);
+                d.Cover(PcMenuCovers.Of(games[i]?.Id), r.x + 7f, r.center.y - 12.5f, 25f);
                 LeftWords(r, GameName(games[i]), open, 64f);
                 int many = 0;
                 foreach (var e in Lib.All) if (games[i] == null || e.Of == games[i]) many++;
                 d.Say(new Rect(r.xMax - 62f, r.y, 54f, r.height), many.ToString(), 16f, open ? Soft : Look.Ink, TMPro.TextAlignmentOptions.MidlineRight);
-                Add(new Spot { Key = Left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (gameAt != k) { gameAt = k; kind = AllKinds; using_ = null; Quiet(); LoadSongs(); } } });
+                Add(new Spot { Key = Left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (gameAt != k) { gameAt = k; gameOf = games[k]?.Id; kind = AllKinds; using_ = null; Quiet(); LoadSongs(); } } });
             }
             Listed(Left);
         }
@@ -314,15 +324,16 @@ namespace PcPlatform
         {
             d.Sheet(Window);
             Heading("note", W("Use \"{0}\" for", using_.Track.Title), "", 0f);
+            float high = Mathf.Min(WindowRow, 378f / ((Moments.Length + 1) / 2));
             for (int i = 0; i < Moments.Length; i++)
             {
                 var m = Moments[i].moment;
                 string key = using_.Key;
-                var r = new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * 42f, 364f, 39f);
+                var r = new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * high, 364f, high - 3f);
                 d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
-                d.Tile(momentGlyphs[i], r.x + 8f, r.y + 6f, 27f, Pink.Tile);
+                d.Tile(momentGlyphs[i], r.x + 8f, r.center.y - 13.5f, 27f, Pink.Tile);
                 d.Say(new Rect(r.x + 46f, r.y, r.width - 92f, r.height), PcGameOptions.MusicLabel(m), 19f, Ink);
-                d.Tick(r.xMax - 34f, r.y + 7f, 25f, PcMusicPlayer.Choices.Has(m.ToString(), key));
+                d.Tick(r.xMax - 34f, r.center.y - 12.5f, 25f, PcMusicPlayer.Choices.Has(m.ToString(), key));
                 Add(new Spot { Key = "use " + i, At = r, Group = 1, A = () => Use(m, key) });
             }
         }
@@ -372,11 +383,11 @@ namespace PcPlatform
                 d.Say(new Rect(x, Box.y + 42f, wide, 32f), W("The game's own music"), 25f, Ink);
                 d.Say(new Rect(x, Box.y + 75f, wide, 40f), playing ? PcMusicPlayer.PlaceName : "", 16f, Soft, TMPro.TextAlignmentOptions.TopLeft, true);
             }
-            var first = new Rect(Box.xMax - 200f, Box.y + 45f, 178f, 36f);
+            var first = PcTarget.Phone ? new Rect(Box.xMax - 200f, Box.y + 40f, 178f, 43f) : new Rect(Box.xMax - 200f, Box.y + 45f, 178f, 36f);
             if (preview) Button(first, W("Stop"), "stop", MenuLayer.Tone.Red, Quiet, "pause");
             else if (playing) Button(first, W("Next song"), "next", MenuLayer.Tone.Blue, PcMusicPlayer.CanNext ? () => PcMusicPlayer.Next() : (Action)null, "next");
             bool on = NamesOn;
-            Button(new Rect(first.x, Box.y + 91f, 178f, 34f), W("Song names") + ": " + W(on ? "On" : "Off"), "names", MenuLayer.Tone.Light, () => SetNames(!on));
+            Button(new Rect(first.x, Box.y + (PcTarget.Phone ? 90f : 91f), 178f, PcTarget.Phone ? 43f : 34f), W("Song names") + ": " + W(on ? "On" : "Off"), "names", MenuLayer.Tone.Light, () => SetNames(!on));
         }
 
         static bool NamesOn => PcGameOptions.Value(PcMods.Game, PcMusicPlayer.NamesOption) == "1";

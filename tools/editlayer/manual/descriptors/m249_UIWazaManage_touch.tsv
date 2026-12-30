@@ -1,0 +1,2 @@
+type	Dpr.UI.UIWazaManage	-	Dpr.UI.patch_UIWazaManage
+before_call	Dpr.UI.UIWazaManage::OnUpdate(Single)	UpdateSelect#0/1	Dpr.UI.patch_UIWazaManage::OnUpdate__m249

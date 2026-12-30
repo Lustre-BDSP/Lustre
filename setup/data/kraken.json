@@ -1,0 +1,45 @@
+{
+ "about": "Lustre's own Kraken decoder (native/kraken, MIT), as committed for each system; made by native/kraken/build.py. setup/lib/kraken.py checks players, packages and apps against `files`.",
+ "source": {
+  "lustre_kraken.cpp": "f657723858ca58d81a4f2bcec9296f699a951afd7421a551eef511832ab1a742",
+  "lustre_kraken.h": "8e1bb920d2e87109ed7fbe6c74d7112676de2003a92c383d6171b1fb46fbe51a"
+ },
+ "files": {
+  "linux64": {
+   "path": "Assets/Plugins/Linux/x86_64/liblustre_kraken.so",
+   "size": 65176,
+   "sha256": "328e0dc8bb7e3c2d692479afca76d5914d77ba7c6255fbddaf7fc32b507036f1",
+   "compiler": "clang version 23.1.7"
+  },
+  "win64": {
+   "path": "Assets/Plugins/Windows/x86_64/lustre_kraken.dll",
+   "size": 68608,
+   "sha256": "2a17c57e694b78b7a14f0d3c3fc34934def6fd3ce86a05879bc29bfa8836940c",
+   "compiler": "clang version 23.1.0"
+  },
+  "macos": {
+   "path": "Assets/Plugins/macOS/liblustre_kraken.dylib",
+   "size": 181712,
+   "sha256": "e773e7d971da1ef1004f487857cccde6b3e2b715f3d66c137f814006e2f508bd",
+   "compiler": "clang version 23.1.7"
+  },
+  "android": {
+   "path": "Assets/Plugins/Android/arm64-v8a/liblustre_kraken.so",
+   "size": 51352,
+   "sha256": "15282d04b6f2d5b5c7ad7f47efd51affaee92d2d932747fe27081c7ed4ace18f",
+   "compiler": "Android (12470979, +pgo, +bolt, +lto, +mlgo, based on r522817c) clang version 18.0.3 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)"
+  },
+  "android-x86_64": {
+   "path": "Assets/Plugins/Android/x86_64/liblustre_kraken.so",
+   "size": 62616,
+   "sha256": "ef01b83ef6d2f24350ba591d944e8e19a84708803f46393dc24f302ccd544f82",
+   "compiler": "Android (12470979, +pgo, +bolt, +lto, +mlgo, based on r522817c) clang version 18.0.3 (https://android.googlesource.com/toolchain/llvm-project d8003a456d14a3deb8054cdaa529ffbf02d9b262)"
+  },
+  "ios": {
+   "path": "Assets/Plugins/iOS/liblustre_kraken.a",
+   "size": 51784,
+   "sha256": "0f0dcd6add05d4ef9958f15896d1e39469a639a08f49bc4331ff70ac3a92aeab",
+   "compiler": "clang version 23.1.7"
+  }
+ }
+}

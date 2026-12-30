@@ -101,8 +101,9 @@ namespace PcPlatform
             var sb = new System.Text.StringBuilder();
             sb.Append('"').Append(System.Environment.GetCommandLineArgs()[0]).Append('"');
             foreach (var a in args) AppendQuoted(sb.Append(' '), a);
+            PcPhoneLog.StartsAnew();
             int pid = PcProcessLaunch.Launch(sb.ToString(), System.IO.Directory.GetCurrentDirectory(), out int error);
-            if (pid == 0) { UnityEngine.Debug.LogWarning("[PcPlatform] relaunch failed (Win32 error " + error + ")"); return; }
+            if (pid == 0) { PcPhoneLog.StartsAnew(false); UnityEngine.Debug.LogWarning("[PcPlatform] relaunch failed (Win32 error " + error + ")"); return; }
             Application.Quit();
 #elif UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX
             string exe = program ?? (Application.platform == RuntimePlatform.LinuxPlayer ? "/proc/self/exe"
@@ -110,6 +111,7 @@ namespace PcPlatform
 #if UNITY_STANDALONE_OSX
             PcMacLog.EndLog();
 #endif
+            PcPhoneLog.StartsAnew();
             foreach (int fd in OpenDescriptors())
                 CloseOnExec(fd);
             var argv = new System.IntPtr[args.Count + 2];                  // (zeroed: the last stays the terminator)
@@ -125,7 +127,13 @@ namespace PcPlatform
             {
                 foreach (var p in argv) if (p != System.IntPtr.Zero) System.Runtime.InteropServices.Marshal.FreeHGlobal(p);
             }
+            PcPhoneLog.StartsAnew(false);
             UnityEngine.Debug.LogWarning("[PcPlatform] relaunch failed (errno " + errno + ")");
+#elif UNITY_ANDROID
+            PcAndroid.StartAnew(args);
+            System.Threading.Thread.Sleep(8000);                           // (the other process ends this one long before that)
+            PcPhoneLog.StartsAnew(false);
+            UnityEngine.Debug.LogWarning("[PcPlatform] relaunch failed: Android did not open the app again");
 #else
             UnityEngine.Debug.LogWarning("[PcPlatform] relaunch: not on this platform");
 #endif

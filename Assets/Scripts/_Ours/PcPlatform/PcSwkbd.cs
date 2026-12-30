@@ -33,6 +33,8 @@ namespace PcPlatform
 
         // ---- the play script's answers ------------------------------------------------------------------------------
         public static void Enqueue(string text) { answers.Enqueue(text); }
+        /// <summary>The next request shows the in-game keyboard although a script runs (`swkbdshow`).</summary>
+        public static bool ShowNext;
 
         // ---- config / arg (the console keeps these in the applet's native structs) ----------------------------------
         public static void InitializeKeyboardConfig(ref KeyboardConfig cfg)
@@ -150,8 +152,9 @@ namespace PcPlatform
         // Asks for the text with the in-game keyboard; done(ok, text) is called when the user is finished.
         public static void ShowKeyboardAsync(ShowKeyboardArg arg, Action<bool, string> done)
         {
-            if (answers.Count < 1 && !PcInput.Active)
+            if (answers.Count < 1 && (!PcInput.Active || ShowNext))
             {
+                ShowNext = false;
                 if (asyncDone != null)
                 {
                     // a request still open: it ends as cancelled (its caller gets an answer) before this one replaces it

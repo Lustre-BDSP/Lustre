@@ -7,6 +7,8 @@
 //     using File = PcConvert.PackFiles;            // (also files inside Lustre data files)
 // and needs no other change.
 //
+// A game's copy that is no folder (a .nup file: MountedCopy) is read the same way under its own path while it is mounted.
+//
 // Loose (--loose <folder>, for tests): <folder>/<data file's name, with .lustre>/<path> goes over the entry of that path.
 using System;
 using System.Collections.Generic;
@@ -132,10 +134,12 @@ namespace PcConvert
 
         // ------------------------------------------------------------------ reading
 
-        public static bool Exists(string path) => Split(path, out var f, out var rel) ? Find(f, rel, out _, out _, out _) : File.Exists(path);
+        public static bool Exists(string path) => MountedCopy.Find(path, out var copy, out var name) ? copy.Has(name)
+            : Split(path, out var f, out var rel) ? Find(f, rel, out _, out _, out _) : File.Exists(path);
 
         public static byte[] ReadAllBytes(string path)
         {
+            if (MountedCopy.Find(path, out var copy, out var name)) return copy.Bytes(name);
             if (!Split(path, out var f, out var rel)) return File.ReadAllBytes(path);
             if (!Find(f, rel, out var pack, out var e, out var loose)) throw Missing(path);
             return loose != null ? File.ReadAllBytes(loose) : pack.Bytes(e);
@@ -143,6 +147,7 @@ namespace PcConvert
 
         public static Stream OpenRead(string path)
         {
+            if (MountedCopy.Find(path, out var copy, out var name)) return copy.Open(name);
             if (!Split(path, out var f, out var rel)) return File.OpenRead(path);
             if (!Find(f, rel, out var pack, out var e, out var loose)) throw Missing(path);
             return loose != null ? File.OpenRead(loose) : pack.Open(e);
@@ -164,7 +169,7 @@ namespace PcConvert
             for (string l; (l = r.ReadLine()) != null;) yield return l;
         }
 
-        public static long Length(string path) => Locate(path, out _, out _, out long n) ? n : throw Missing(path);
+        public static long Length(string path) => MountedCopy.Find(path, out var copy, out var name) ? copy.Length(name) : Locate(path, out _, out _, out long n) ? n : throw Missing(path);
 
         public static DateTime GetLastWriteTimeUtc(string path)
         {
@@ -308,6 +313,7 @@ namespace PcConvert
 
         public static bool Exists(string path)
         {
+            if (MountedCopy.Find(path, out var copy, out var name)) return copy.HasFolder(name);
             if (!PackFiles.Split(path, out var f, out var rel)) return Directory.Exists(path);
             if (PackFiles.Loose != null && Directory.Exists(Path.Combine(PackFiles.Loose, Path.GetFileName(f), rel))) return true;
             var pack = PackFiles.Mount(f);
@@ -317,9 +323,10 @@ namespace PcConvert
         /// <summary>The files of a folder as full paths. pattern: "*" or "*.ending" (all that is used here).</summary>
         public static string[] GetFiles(string path, string pattern = "*", SearchOption option = SearchOption.TopDirectoryOnly)
         {
+            if (MountedCopy.Find(path, out var copy, out var inside))
+                return copy.List(inside, option == SearchOption.AllDirectories).Where(n => Fits(n, pattern)).Select(n => path.TrimEnd('/', '\\') + "/" + n).ToArray();
             if (!PackFiles.Split(path, out var f, out var rel)) return Directory.GetFiles(path, pattern, option);
             bool below = option == SearchOption.AllDirectories;
-            if (pattern != "*" && (!pattern.StartsWith("*.", StringComparison.Ordinal) || pattern.IndexOfAny(new[] { '*', '?' }, 1) >= 0)) throw new NotSupportedException("pattern " + pattern);
             var found = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
             var pack = PackFiles.Mount(f);
             bool any = false;
@@ -348,7 +355,14 @@ namespace PcConvert
                     found.Add(x.Substring(over.Length + 1).Replace('\\', '/'));
             }
             if (!any) throw new DirectoryNotFoundException("There is no " + path);
-            return found.Where(p => pattern == "*" || p.EndsWith(pattern.Substring(1), StringComparison.OrdinalIgnoreCase)).Select(p => f + "/" + p).ToArray();
+            return found.Where(p => Fits(p, pattern)).Select(p => f + "/" + p).ToArray();
+        }
+
+        static bool Fits(string name, string pattern)
+        {
+            if (pattern == "*") return true;
+            if (!pattern.StartsWith("*.", StringComparison.Ordinal) || pattern.IndexOfAny(new[] { '*', '?' }, 1) >= 0) throw new NotSupportedException("pattern " + pattern);
+            return name.EndsWith(pattern.Substring(1), StringComparison.OrdinalIgnoreCase);
         }
 
         public static IEnumerable<string> EnumerateFiles(string path, string pattern = "*", SearchOption option = SearchOption.TopDirectoryOnly) => GetFiles(path, pattern, option);
@@ -356,6 +370,8 @@ namespace PcConvert
         /// <summary>The folders in a folder as full paths (pattern: ordinary folders only).</summary>
         public static string[] GetDirectories(string path, string pattern = "*")
         {
+            if (MountedCopy.Find(path, out var copy, out var inside))
+                return pattern == "*" ? copy.List(inside, false, true).Select(n => path.TrimEnd('/', '\\') + "/" + n).ToArray() : throw new NotSupportedException("pattern " + pattern);
             if (!PackFiles.Split(path, out var f, out var rel)) return Directory.GetDirectories(path, pattern);
             if (pattern != "*") throw new NotSupportedException("pattern " + pattern);
             var pack = PackFiles.Mount(f);

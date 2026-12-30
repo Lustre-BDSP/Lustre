@@ -47,8 +47,11 @@ namespace Udpr.Multiplayer
         {
             if (attached && !hosting && global::PcRandomizer.InSession)
             {
+                var hosts = global::PcRandomizer.Current;
                 global::PcRandomizer.SetSession(null);
-                MpChat.Notice(PcPlatform.PcStartMenuWords.W("Randomizer: your own again (") + PcPlatform.PcStartMenuWords.W(global::PcRandomizer.Current.Describe()) + ").");
+                // (said too when both read the same and only the seed or a finer rule differs: other Pokemon appear again)
+                if (!global::PcRandomizer.Current.PlaysAs(hosts))
+                    MpChat.Notice(PcPlatform.PcStartMenuWords.W("Randomizer: your own again ({0}).", global::PcRandomizer.Current.InWords()));
             }
             attached = false; hosting = false; nm = null;
             applied = false;
@@ -86,7 +89,7 @@ namespace Udpr.Multiplayer
             applied = true;
             global::PcRandomizer.SetSession(s);
             Log("the host's randomizer: " + s.Describe());
-            MpChat.Notice(PcPlatform.PcStartMenuWords.W("Randomizer: the host's while you are here (") + PcPlatform.PcStartMenuWords.W(s.Describe()) + ").");
+            MpChat.Notice(PcPlatform.PcStartMenuWords.W("Randomizer: the host's while you are here ({0}).", s.InWords()));
         }
     }
 }

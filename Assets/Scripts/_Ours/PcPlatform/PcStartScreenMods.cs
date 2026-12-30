@@ -30,7 +30,7 @@ namespace PcPlatform
         string importName, importProblem;
         bool askedBase, importedAfterLoad;
 
-        bool Busy => job == Job.Importing;
+        bool Busy => job == Job.Importing || dexPick != null || PhoneBusy || TakeBusy;
 
         // mods are layered over converted game data only (a player's own bundles are built by our editor: other path IDs)
         static bool ModsPossible => PcData.Ready && !PcData.BuiltIn;
@@ -64,10 +64,59 @@ namespace PcPlatform
 
         void OpenMods()
         {
-            if (job != Job.Importing) job = Job.None;
+            if (job != Job.Importing) CloseResult();
             dexView = DexView.Sources;
+            dexHere = false;
+            ForgetWays();
             ReadMods();
+            if (PcTarget.Phone) { PcPickedCopy.Tidy(); TellEnded(); }
         }
+
+        static bool toldEnded;
+        string endedCopy;                                   // Android's working copy of a mod whose import was ended, or the archive there is too little memory for
+        string littleMemory;
+
+        // the phone ended the app in the middle of an import: said once
+        void TellEnded()
+        {
+            if (!toldEnded && job == Job.None && PcStageLog.Stopped?.What == PcNatDexJob.StageName && HasLumi)
+            {
+                toldEnded = true;
+                modRow = Math.Max(0, modRows.FindIndex(r => r.kind == RowDex));
+                dexHere = true;
+                OpenDex();
+                return;
+            }
+            const string Mod = "mod: ";
+            if (toldEnded || job != Job.None || PcStageLog.Stopped?.What?.StartsWith(Mod, StringComparison.Ordinal) != true) return;
+            toldEnded = true;
+            import = null;
+            importName = PcStageLog.Stopped.What.Substring(Mod.Length);
+            importProblem = W("The import was ended before it was done. Nothing of it was kept, and your other mods are as they were.") + "\n\n" + W(PcPhoneWays.EndedWhy(PcStageLog.Stopped));
+            endedCopy = PcPickedCopy.Here();
+            ShowResult();
+        }
+
+        // ---- a phone: files from a computer (PcMenuTake)
+
+        protected override void Took(PcPreparedFile file)
+        {
+            if (file.IsMusic) return;
+            CameElsewhere = true;
+            LookElsewhere();
+        }
+
+        /// <summary>What another screen took is read here too.</summary>
+        internal void LookElsewhere()
+        {
+            if (!CameElsewhere) return;
+            CameElsewhere = false;
+            importedAfterLoad = true;
+            PcMods.Rescan();
+            ModsChanged();
+        }
+
+        protected override void TakeLeft() => Go(left.Prefix + LeftAt);
 
         // (the games and tabs follow the mods that are on)
         void ModsChanged()
@@ -92,7 +141,7 @@ namespace PcPlatform
                 {
                     d.Tile(kind == RowAdd ? "down" : "dna", r.x + 8f, r.y + 8f, 30f, Look.Tile);
                     d.Say(new Rect(r.x + 48f, r.y, r.width - 56f, r.height), kind == RowAdd ? W("Add a mod") : "National Dex", 19.5f, ink);
-                    Add(new Spot { Key = left.Prefix + i, At = r, Group = 0, Home = open, Enter = Enter(k), A = kind == RowAdd ? StartPick : (Action)(() => Go("x 0")), Says = kind == RowAdd ? "Add a mod" : "Select" });
+                    Add(new Spot { Key = left.Prefix + i, At = r, Group = 0, Home = open, Enter = Enter(k), A = PcTarget.Phone && !(kind == RowDex && dexHere) ? () => Go("take") : kind == RowAdd ? StartPick : (Action)(() => Go("x 0")), Says = kind == RowAdd && !PcTarget.Phone ? "Add a mod" : "Select" });
                     continue;
                 }
                 bool on = PcMods.IsOn(m);
@@ -106,6 +155,7 @@ namespace PcPlatform
             }
             Listed(left);
             d.Sheet(Window);
+            if (Taking) { TakePage(); return; }
             if (job != Job.None) { JobPage(); return; }
             if (!ModsPossible)
             {
@@ -121,11 +171,19 @@ namespace PcPlatform
         }
 
         // (nothing opens while something is imported)
-        Action Enter(int row) => () => { if (Busy || modRow == row && job == Job.None) return; job = Job.None; modRow = row; note = null; dexView = DexView.Sources; if (modRows[row].kind == RowDex) OpenDex(); };
+        Action Enter(int row) => () => { if (Busy || modRow == row && job == Job.None) return; CloseResult(); modRow = row; note = null; dexView = DexView.Sources; dexHere = false; ForgetWays(); CloseTake(); if (modRows[row].kind == RowDex) OpenDex(); };
 
         void AddPage()
         {
             Heading("down", W("Add a mod"), modRows.Count > 2 ? W("{0} installed", PcMods.Installed.Count) : "", 0f);
+            if (PcTarget.Phone)
+            {
+                Paragraph((PcPhoneWays.CanConvert ? W("There are two ways, and both give the same.") + "\n\n" + W("Convert here: this phone converts the mod's archive, as you downloaded it.") + "\n\n" : "") +
+                    W("Take files from a computer: Lustre there makes a file of each mod, the National Dex and music, and you copy them to this phone."));
+                Strip(W("Add a mod"), 24f);
+                Ways("", PcPhoneWays.CanConvert ? StartPick : (Action)null, PcPhoneWays.CanConvert);      // (the memory it needs is known when the archive is: StartImport)
+                return;
+            }
             Paragraph(PcMods.Installed.Count == 0 ? W("No mods yet. Add a mod opens a file picker: choose a Switch mod's archive as you downloaded it (.zip, .7z, .rar, ...).")
                 : W("Choose the mod's archive in the file picker (.zip, .7z, .rar, .tar.gz, ...): a Switch mod for Brilliant Diamond v1.3.0, as you downloaded it."));
             Strip(W("Add a mod"), 24f);
@@ -219,11 +277,12 @@ namespace PcPlatform
 
         bool ModsBack()
         {
+            if (TakeBack()) return true;
             switch (job)
             {
                 case Job.Picking: EndPick(); return true;
                 case Job.Importing: StopImport(); return true;
-                case Job.Result: job = Job.None; Go(left.Prefix + modRow); return true;
+                case Job.Result: CloseResult(); Go(left.Prefix + modRow); return true;
             }
             return modRows.Count > modRow && modRows[modRow].kind == RowDex && DexBack();
         }
@@ -261,6 +320,7 @@ namespace PcPlatform
                     importName = W("No mod chosen");
                     importProblem = req.Problem + " " + W("Put the mod's archive in {0} and choose Add a mod again.", DropFolder);
                     import = null;
+                    PcPickedCopy.Forget();
                     ShowResult();
                     return;
                 }
@@ -294,7 +354,7 @@ namespace PcPlatform
             catch (Exception) { return null; }
         }
 
-        void StartImport(string path)
+        void StartImport(string path, bool anyway = false)
         {
             // the name the download had (an archive's extensions and Nexus Mods' numbers off) until the import knows the mod
             string n = Path.GetFileName(path);
@@ -303,6 +363,16 @@ namespace PcPlatform
             importName = string.IsNullOrEmpty(v) ? t : t + " " + v;
             importProblem = dexProblem = null;
             askedBase = false;
+            endedCopy = null;
+            littleMemory = PcTarget.Phone && !anyway ? PcPhoneWays.TooLittleMemory(PcPhoneWays.ModMemory(path)) : null;
+            if (littleMemory != null)
+            {
+                import = null;
+                importProblem = W(littleMemory);
+                endedCopy = path;
+                ShowResult();
+                return;
+            }
             import = PcPrepare.ModImporter(PcMods.Vanilla, out importProblem);
             if (import == null) { ShowResult(); return; }
             import.AskBase = PcMods.Games.Count > 0;
@@ -326,6 +396,13 @@ namespace PcPlatform
             Go("ok");
         }
 
+        // however the result is left: the copy it offered to import again is done with
+        void CloseResult()
+        {
+            if (endedCopy != null) { endedCopy = null; PcPickedCopy.Forget(); }
+            job = Job.None;
+        }
+
         float drawnAt;
 
         // Every frame, whatever the menu shows by now: a click or a button that reached it beside the open picker must not lose the file that was chosen.
@@ -342,6 +419,8 @@ namespace PcPlatform
         // every frame. True: nothing else happens in it
         bool ModsFrame()
         {
+            if (Taking) return TakeFrame();
+            if (dexPick != null) return DexPicking();
             if (job != Job.Importing) return false;
             PcMainThread.Pump();                            // (the import's clip upgrade loads bundles on the main thread)
             if (import != null && import.WaitingForBase)
@@ -364,15 +443,23 @@ namespace PcPlatform
             if (dexJob != null ? dexJob.Finished : import != null && import.Finished)
             {
                 importThread?.Join();
+                if (PcTarget.Phone) PcPickedCopy.Forget();
                 // The loaded file lists can change even if the replacement keeps its mod ID.
                 if (PcMods.Loaded != null && import?.Now == PcConvert.ModImport.Phase.Done) importedAfterLoad = true;
                 if (dexJob != null)
                 {
                     // (installed, and only its sources could not be noted down: added, and why the rest failed)
-                    importProblem = dexJob.Installed ? dexJob.Summary : dexJob.Problem ?? dexJob.Summary;
+                    importProblem = dexJob.Installed ? DexSaid(dexJob.Summary) : Told(dexJob.Problem ?? dexJob.Summary);
                     dexProblem = dexJob.Installed ? dexJob.Problem : null;
+                    if (dexJob.Kept) importProblem += "\n\n" + W("What is finished is kept. Open National Dex again to go on, or to throw it away.");
                     if (dexJob.Problem != null && !dexJob.Installed) import = null;
-                    if (dexJob.Installed) PcNatDexJob.StartPlan = null;     // (the layer is current now: no start notice)
+                    if (dexJob.Installed)
+                    {
+                        PcNatDexJob.StartPlan = null;       // (the layer is current now: no start notice)
+                        if (PcTarget.Phone) { PcPickedCopy.ForgetGames(); Array.Clear(dexPaths, 0, dexPaths.Length); }
+                    }
+                    // (the page behind the result: what was kept, to go on with it; or a phone's two ways once more)
+                    if (dexJob.Installed) dexHere = false; else OpenDex();
                     dexJob = null;
                 }
                 PcMods.Rescan();
@@ -394,6 +481,7 @@ namespace PcPlatform
                 Heading("down", W("Add a mod"), "", 0f);
                 Paragraph(W("Choose the mod's archive in the file picker (.zip, .7z, .rar, .tar.gz, ...): a Switch mod for Brilliant Diamond v1.3.0, as you downloaded it."));
                 Strip(W("Add a mod"), 24f);
+                if (picking != null && picking.Copied > 0) BoxWords(W("Copying the file into Lustre: {0} MB", picking.Copied >> 20));
                 BoxButtons((W("Back"), "pick", MenuLayer.Tone.Light, EndPick));
             }
             else if (job == Job.Result) ResultPage();
@@ -418,11 +506,7 @@ namespace PcPlatform
 
         void WorkPage()
         {
-            if (dexJob != null && !dexJob.Installing)
-            {
-                Heading("dna", "National Dex", "", 0f);
-                Paragraph(dexJob.Progress);
-            }
+            if (dexJob != null && DexWork()) { }
             else
             {
                 float f = import != null && import.Total > 0 ? (float)import.Done / import.Total : 0f;
@@ -442,7 +526,7 @@ namespace PcPlatform
                 d.Say(new Rect(Window.center.x - 300f, 384f, 600f, 28f), phase + (import != null && import.Total > 0 ? "  -  " + W("{0} of {1}", import.Done, import.Total) : ""), 17.5f, Soft, TMPro.TextAlignmentOptions.Center);
             }
             Strip(W("Importing"), 24f);
-            BoxWords(W("This can take a while. The menu waits until it is done."));
+            BoxWords(W(PcTarget.Phone ? PcPhoneWays.KeepOpen : "This can take a while. The menu waits until it is done."));
             BoxButtons((W("Stop"), "stop", MenuLayer.Tone.Red, StopImport));
         }
 
@@ -453,7 +537,8 @@ namespace PcPlatform
             if (import != null)
                 lock (import.Errors)
                 {
-                    if (import.Errors.Count > 0) why = import.Errors[0];
+                    if (import.Errors.Count > 0) why = Told(import.Errors[0]);
+                    else if (import.Now == PcConvert.ModImport.Phase.Cancelled) why = W("Import cancelled.");
                     else if (import.Warnings.Count > 0)
                     {
                         // (the importer's usual warnings in the game's language; anything else as it is)
@@ -470,9 +555,11 @@ namespace PcPlatform
             Heading("info", ok ? W("Mod added") : W("Not added"), "", 0f);
             Paragraph((import?.Title ?? importName) + "\n" + what + (why != null ? "\n\n" + why : ""));
             Strip(ok ? W("Mod added") : W("Not added"), 24f);
-            BoxButtons((W("OK"), "ok", MenuLayer.Tone.Blue, () =>
+            void Again() { string copy = endedCopy; endedCopy = null; StartImport(copy, littleMemory != null); }
+            var again = (W(littleMemory != null ? PcPhoneWays.Anyway : "Import again"), "again", MenuLayer.Tone.Blue, (Action)Again);
+            var close = (W("OK"), "ok", endedCopy != null ? MenuLayer.Tone.Light : MenuLayer.Tone.Blue, (Action)(() =>
             {
-                job = Job.None;
+                CloseResult();
                 if (ok)
                 {
                     int at = modRows.FindIndex(x => x.mod != null && (x.mod.Title == import.Title || x.mod.Label == import.Title));
@@ -480,6 +567,8 @@ namespace PcPlatform
                 }
                 Go(left.Prefix + modRow);
             }));
+            if (endedCopy != null) BoxButtons(again, close);
+            else BoxButtons(close);
         }
     }
 }

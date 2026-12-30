@@ -1,6 +1,7 @@
 // A game kept as one .nup file: the open, unencrypted package format of https://github.com/a55uka/nup (SPEC.md, version 1). It can hold the game,
-// its update and its DLC. Unpack writes the two folders Lustre works from: exefs/ and romfs/, the game's with its newest update over it. Nothing is
-// decrypted here: the format has no encrypted content. Everything read is checked before it is used, and every file against its own hash.
+// its update and its DLC. Mounted, it reads like a folder with the two Lustre works from: exefs/ and romfs/, the game's with its newest update over it
+// (MountedCopy; nothing is unpacked to the disk). Nothing is decrypted here: the format has no encrypted content. Everything read is checked before it is
+// used, and every file against its own hash.
 using System;
 using System.Buffers.Binary;
 using System.Collections.Generic;
@@ -8,8 +9,6 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace PcConvert
 {
@@ -23,22 +22,23 @@ namespace PcConvert
         const uint None = 0xFFFFFFFF;
         const long MostPaths = 100_000_000;     // characters, and 100 for each path: about half a million files (the game has 18,000)
 
-        readonly string path;
+        readonly Func<Stream> open;             // (the package from its start, a stream of its own each time)
         readonly SortedDictionary<string, Extent> files = new SortedDictionary<string, Extent>(StringComparer.Ordinal);
 
-        /// <summary>What the unpacked folders take.</summary>
+        /// <summary>What is in the two folders, in bytes.</summary>
         public long Size => files.Values.Sum(f => f.Size);
 
         /// <summary>The files' names, below the two folders ("exefs/main").</summary>
         public IEnumerable<string> Names => files.Keys;
 
-        public static bool Is(string path) => string.Equals(Path.GetExtension(path), Extension, StringComparison.OrdinalIgnoreCase) && File.Exists(path);
+        public static bool Is(string path) => string.Equals(Path.GetExtension(path), Extension, StringComparison.OrdinalIgnoreCase) &&
+            (MountedCopy.Find(path, out var copy, out var name) ? copy.Has(name) : File.Exists(path));
 
-        /// <summary>Reads the table of contents. Throws InvalidDataException with a sentence for the player when it is no whole .nup file.</summary>
-        public NupFile(string path)
+        /// <summary>Reads the table of contents. Throws BadCopyException with a sentence for the player when it is no whole .nup file.</summary>
+        public NupFile(Func<Stream> open)
         {
-            this.path = path;
-            using var f = File.OpenRead(path);
+            this.open = open;
+            using var f = open();
             var head = new byte[Header];
             if (!Fill(f, head) || head[0] != 'N' || head[1] != 'U' || head[2] != 'P') throw Bad("it is no .nup file");
             if (head[3] != 1 || U32(head, 0x4C) != 0) throw Bad("it is of a newer kind than Lustre knows");
@@ -53,7 +53,7 @@ namespace PcConvert
             if (files.Count == 0) throw Bad("it holds no game, perhaps only an update or DLC");
         }
 
-        static InvalidDataException Bad(string why) => new InvalidDataException("This .nup file cannot be used: " + why + ".");
+        static BadCopyException Bad(string why) => new BadCopyException("This .nup file cannot be used: " + why + ".");
 
         static bool Fill(Stream s, byte[] b)
         {
@@ -116,7 +116,8 @@ namespace PcConvert
                         var e = new Extent { Size = Long(toc, file + 8), At = Long(toc, file + 0x10), Stored = Long(toc, file + 0x18),
                                              Hash = toc.AsSpan(file + 0x20, 32).ToArray(), Codec = toc[file + 0x40] };
                         if (e.Codec > 1) throw Bad("it is packed in a way Lustre does not know");
-                        if (e.Codec == 0 && e.Stored != e.Size || e.Stored > 0 && (e.At < blob || e.At > end - e.Stored)) throw Bad("its table of contents is damaged");
+                        // (what is read gets room for all of Size: no more than its packed bytes can hold, which is 128 KB for every 4)
+                        if (e.Codec == 0 && e.Stored != e.Size || e.Codec == 1 && e.Size > 0 && (e.Size - 1) / 32768 >= e.Stored || e.Stored > 0 && (e.At < blob || e.At > end - e.Stored)) throw Bad("its table of contents is damaged");
                         files[Under(at, file)] = e;
                     }
                 }
@@ -145,50 +146,60 @@ namespace PcConvert
             return name;
         }
 
-        /// <summary>Writes exefs/ and romfs/ into `folder`. False: `cancelled` said so. Throws InvalidDataException when a file in it is damaged.</summary>
-        public bool Unpack(string folder, Func<bool> cancelled = null, Action<int, int> progress = null)
+        /// <summary>Its files under this path: PackFiles and PackFolders read them there until it is disposed.</summary>
+        public MountedCopy Mount(string root)
         {
-            foreach (string dir in files.Keys.Select(n => Path.GetDirectoryName(n)).Distinct()) Directory.CreateDirectory(Path.Combine(folder, dir));
-            int done = 0;
-            bool stop = false;
-            try
-            {
-                // (the large ones first; a few at a time: the disk is the limit)
-                Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(files.OrderByDescending(f => f.Value.Size).ToList(), true),
-                    new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount - 1, 1, 6) }, (f, state) =>
-                {
-                    if (stop || cancelled != null && cancelled()) { stop = true; state.Stop(); return; }
-                    if (!Write(f.Value, Path.Combine(folder, f.Key), cancelled)) { stop = true; state.Stop(); return; }
-                    progress?.Invoke(Interlocked.Increment(ref done), files.Count);
-                });
-            }
-            catch (AggregateException e) { System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerExceptions[0]).Throw(); }
-            return !stop;
+            var copy = new Copy(this, root);
+            copy.Mount();
+            return copy;
         }
 
-        bool Write(Extent e, string to, Func<bool> cancelled)
+        sealed class Copy : MountedCopy
         {
-            using var from = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read, 1 << 16);
-            from.Position = e.Stored > 0 ? e.At : 0;
-            using var packed = new Part(from, e.Stored);
-            using Stream data = e.Codec == 1 && e.Stored > 0 ? new SharpCompress.Compressors.ZStandard.DecompressionStream(packed) : packed;
-            using var o = new FileStream(to, FileMode.Create, FileAccess.Write, FileShare.None, 1);
-            using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-            var buffer = new byte[1 << 20];
-            long written = 0;
-            try
+            readonly NupFile nup;
+            public Copy(NupFile nup, string root) : base(root, nup.files.Select(f => (f.Key, f.Value.Size))) => this.nup = nup;
+
+            protected override Stream Start(string name)
             {
-                for (int n; (n = data.Read(buffer, 0, buffer.Length)) > 0;)
-                {
-                    if (cancelled != null && cancelled()) return false;
-                    if ((written += n) > e.Size) break;
-                    hash.AppendData(buffer, 0, n);
-                    o.Write(buffer, 0, n);
-                }
+                var e = nup.files[name];
+                var from = nup.open();
+                from.Position = e.Stored > 0 ? e.At : 0;
+                var packed = new Part(from, e.Stored);
+                return new Checked(e.Codec == 1 && e.Stored > 0 ? new SharpCompress.Compressors.ZStandard.DecompressionStream(packed, leaveOpen: false) : packed, e, Path.GetFileName(name));
             }
-            catch (Exception x) when (x is SharpCompress.Compressors.ZStandard.ZstdException || x is EndOfStreamException) { written = -1; }
-            if (written != e.Size || !hash.GetHashAndReset().AsSpan().SequenceEqual(e.Hash)) throw Bad(Path.GetFileName(to) + " in it is damaged");
-            return true;
+        }
+
+        /// <summary>A file's content, held against its own hash when its last byte is read.</summary>
+        sealed class Checked : Stream
+        {
+            readonly Stream from;
+            readonly Extent file;
+            readonly string name;
+            readonly IncrementalHash hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            long at;
+            public Checked(Stream from, Extent file, string name) { this.from = from; this.file = file; this.name = name; }
+            public override int Read(byte[] buffer, int offset, int count)
+            {
+                count = (int)Math.Min(count, file.Size - at);
+                if (count <= 0) return 0;
+                int n;
+                try { n = from.Read(buffer, offset, count); }
+                catch (Exception x) when (x is SharpCompress.Compressors.ZStandard.ZstdException || x is EndOfStreamException) { n = 0; }
+                if (n > 0) hash.AppendData(buffer, offset, n);
+                at += n;
+                if (n <= 0 || at == file.Size && !hash.GetHashAndReset().AsSpan().SequenceEqual(file.Hash)) throw Bad(name + " in it is damaged");
+                return n;
+            }
+            protected override void Dispose(bool disposing) { if (disposing) { from.Dispose(); hash.Dispose(); } base.Dispose(disposing); }
+            public override bool CanRead => true;
+            public override bool CanSeek => false;
+            public override bool CanWrite => false;
+            public override long Length => throw new NotSupportedException();
+            public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+            public override void Flush() { }
+            public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+            public override void SetLength(long value) => throw new NotSupportedException();
+            public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
         }
 
         /// <summary>The next `left` bytes of a file.</summary>
@@ -203,6 +214,7 @@ namespace PcConvert
                 left -= n;
                 return n;
             }
+            protected override void Dispose(bool disposing) { if (disposing) from.Dispose(); base.Dispose(disposing); }
             public override bool CanRead => true;
             public override bool CanSeek => false;
             public override bool CanWrite => false;

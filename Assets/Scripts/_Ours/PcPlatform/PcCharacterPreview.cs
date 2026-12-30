@@ -226,7 +226,12 @@ namespace PcPlatform
                     }
                     bool ownIdle = idle != null && !borrowed;               // (in the model's own bundle: unloaded with it by Clear)
                     if (prefab == null) { UnityEngine.Debug.LogWarning("[PcCharacterPreview] " + who + ": no model in the bundle"); showing = who; continue; }
+                    // (a protagonist's model enters itself as the field's player as it is made: with one, GameManager takes the start
+                    // menu for the field, and its scene switching ends at the zone that is not there)
+                    var player = EntityManager.activeFieldPlayer;
                     model = UnityEngine.Object.Instantiate(prefab, host.transform, false);
+                    foreach (var e in model.GetComponentsInChildren<BaseEntity>(true)) e.Unregister();
+                    EntityManager.activeFieldPlayer = player;
                     model.name = "Model";
                     model.transform.localPosition = Vector3.zero;
                     model.transform.localRotation = Quaternion.Euler(0f, StartAngle, 0f);

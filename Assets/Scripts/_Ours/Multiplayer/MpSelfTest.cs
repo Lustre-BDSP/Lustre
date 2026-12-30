@@ -332,7 +332,7 @@ namespace Udpr.Multiplayer
                 foreach (var (mons, held, inBattle) in new[] { (888, 1103, 781), (889, 1104, 782) })
                 {
                     var moves = Pml.WazaData.WazaDataSystem.s_wazaTable.Waza;
-                    if (!Pml.Personal.PersonalSystem.CheckPokeExist((Pml.MonsNo)mons, 1) || inBattle >= moves.Length) { log("rules: no crowned " + mons + " here"); continue; }
+                    if (!global::ZukanFormEx.Active || !Pml.Personal.PersonalSystem.CheckPokeExist((Pml.MonsNo)mons, 1) || inBattle >= moves.Length) { log("rules: no crowned " + mons + " here"); continue; }
                     var hero = new Pml.PokePara.PokemonParam((Pml.MonsNo)mons, 70, 0x1234567890UL);
                     hero.SetWaza(0, (Pml.WazaNo)442);
                     MpPokeSums plain = MpRuleRecords.Of(hero);

@@ -58,6 +58,32 @@ public static class PcRandomizer
 
 		public Settings Clone() => (Settings)MemberwiseClone();
 
+		/// <summary>The same Pokemon appear with these settings as with the others (what is set but has no effect may differ).</summary>
+		public bool PlaysAs(Settings o)
+		{
+			if (Mode != o.Mode || WildLevelPct != o.WildLevelPct || TrainerLevelPct != o.TrainerLevelPct || FullyEvolvedLevel != o.FullyEvolvedLevel) return false;
+			// (the seed also picks the branch a line evolves into: FinalOf)
+			if ((Mode != RMode.Off || FullyEvolvedLevel > 0) && Seed != o.Seed) return false;
+			return Mode == RMode.Off || Degree == o.Degree && KeepStage == o.KeepStage && Legendaries == o.Legendaries && Starters == o.Starters && Statics == o.Statics && Gifts == o.Gifts;
+		}
+
+		/// <summary>The settings for the player, in the game's language (Describe is the log's).</summary>
+		public string InWords()
+		{
+			string W(string english, params object[] args) => PcPlatform.PcStartMenuWords.W(english, args);
+			string Percent(int by) => (by > 0 ? "+" : "") + by + "%";
+			var l = new List<string>();
+			if (Mode != RMode.Off)
+			{
+				l.Add(W(Mode == RMode.Global ? "Global" : "Per area"));
+				l.Add(Degree >= Anything ? W("any stats") : W("±{0} stats", Degree));
+			}
+			if (WildLevelPct != 0) l.Add(W("wild levels {0}", Percent(WildLevelPct)));
+			if (TrainerLevelPct != 0) l.Add(W("trainer levels {0}", Percent(TrainerLevelPct)));
+			if (FullyEvolvedLevel > 0) l.Add(W("fully evolved from Lv. {0}", FullyEvolvedLevel));
+			return l.Count > 0 ? string.Join(", ", l) : W("Off");
+		}
+
 		public string Describe()
 		{
 			string lv = (WildLevelPct != 0 ? ", wild levels " + (WildLevelPct > 0 ? "+" : "") + WildLevelPct + "%" : "")

@@ -76,6 +76,10 @@ The install records an identity (`Lustre.ShaderConvert:<hash of what it installe
 writer that made it, as the fact `shaders` in the game's data file and in each mod's `mod.json`. When the identity changes, first start
 converts the game's data again, and mods converted by another writer are flagged in the log to be imported again.
 
+A change that only makes the converter faster also gives it a new identity. When its output was proven to be the same, byte for byte, the earlier identity
+goes into `same_output` in `setup/data/shader_converter.json`, with the date and what was compared: whole conversions by both converters, every entry. Data
+under such an identity is used as it is and keeps it. The list names the converter it was proven for and counts for no other.
+
 The binaries come from:
 - `Lustre.ShaderXlate.dll`: [tools/shader_xlate](../../tools/shader_xlate/README.md);
 - the native compiler for Linux and Windows: [native/shader_compiler](../../native/shader_compiler/README.md).

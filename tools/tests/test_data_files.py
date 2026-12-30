@@ -36,7 +36,7 @@ class DataFiles(unittest.TestCase):
         if not packs or not runtimes:
             raise unittest.SkipTest("No installed SDK reference pack or runtime")
         converter = ROOT / "Assets/Scripts/_Ours/Player/Converter"
-        sources = [Path(__file__).with_name("PackChecks.cs"), converter / "PackFile.cs", converter / "PackFiles.cs", converter / "DataPlaces.cs", converter / "DataDisk.cs", converter / "SetupLock.cs", converter / "MissingParts.cs", converter / "PackUpdate.cs", converter / "HeldFiles.cs", converter / "InPlace.cs", converter / "SoundPackage.cs", converter / "DataSource.cs"]
+        sources = [Path(__file__).with_name("PackChecks.cs"), converter / "PackFile.cs", converter / "PackFiles.cs", converter / "MountedCopy.cs", converter / "DataPlaces.cs", converter / "DataDisk.cs", converter / "SetupLock.cs", converter / "KeptBundles.cs", converter / "MissingParts.cs", converter / "PackUpdate.cs", converter / "PackMend.cs", converter / "HeldFiles.cs", converter / "InPlace.cs", converter / "SoundPackage.cs", converter / "DataSource.cs"]
         cls.program = Path(cls.temp.name) / "PackChecks.dll"
         response = Path(cls.temp.name) / "compile.rsp"
         response.write_text("\n".join(["-nologo", "-nostdlib+", "-target:exe", "-langversion:latest", '-out:"%s"' % cls.program] +
@@ -58,7 +58,7 @@ class DataFiles(unittest.TestCase):
     def test_the_converter_asks_for_files_through_the_data_files(self):
         """A plain System.IO.File does not see what lies in a data file: an import would not find what it changed itself and go on with the
         original. These work on real files only."""
-        own = {"PackFile.cs", "PackFiles.cs", "PackUpdate.cs", "DataPlaces.cs", "DataDisk.cs", "SetupLock.cs", "SevenZip.cs", "SoundPackage.cs", "InPlace.cs", "NupFile.cs"}
+        own = {"PackFile.cs", "PackFiles.cs", "PackUpdate.cs", "DataPlaces.cs", "DataDisk.cs", "SetupLock.cs", "SevenZip.cs", "SoundPackage.cs", "InPlace.cs", "NupFile.cs", "KeptShaders.cs", "KeptBundles.cs"}
         uses = re.compile(r"(?<![\w.])(File|Directory)\.(?!SeparatorChar)\w+\(")
         folders = [ROOT / "Assets/Scripts/_Ours/Player/Converter", ROOT / "setup/runtime_shader_sources/convert"]
         for f in sorted(x for folder in folders for x in folder.glob("*.cs")):
@@ -158,6 +158,44 @@ class DataFiles(unittest.TestCase):
             (folder / "v3" / sound).write_text("another")
             louder = made("v3", {}, "2026-01-04T00:00:00Z", "s3") if not files[3].unlink() else None
             self.assertIn("a sound differs", tool("split", louder, folder / "no.lustre", files[1]).stderr)
+
+    def test_the_small_file_of_a_mod(self):
+        """A mod's file for a phone gets a small one too: only what differs, for that mod alone; none when most of it is new or a sound is."""
+        tool = lambda *a: subprocess.run([sys.executable, str(ROOT / "tools/data_files.py"), *map(str, a)], capture_output=True, text=True)
+        sound = "Audio/GeneratedSoundBanks/Mac/12.wem"
+        with tempfile.TemporaryDirectory() as folder:
+            folder = Path(folder)
+
+            def made(name, content, when, mod="one"):
+                for path, text in content.items():
+                    (folder / name / path).parent.mkdir(parents=True, exist_ok=True)
+                    (folder / name / path).write_text(text)
+                self.assertEqual(tool("pack", folder / name, folder / (name + ".lustre"), "kind=mod", "id=" + mod, "ready=1", "title=M", "converted=" + when).returncode, 0)
+                return folder / (name + ".lustre")
+            first = {sound: "s", "mod.json": "1", "AssetAssistant/map": "m", "AssetAssistant/gone": "x"}
+            second = {sound: "s", "mod.json": "2", "AssetAssistant/map": "m", "AssetAssistant/new": "n"}
+            old, new = made("old", first, "2026-01-01T00:00:00Z"), made("new", second, "2026-01-02T00:00:00Z")
+            other = made("other", first, "2026-01-01T00:00:00Z", mod="two")
+            home, record = folder / "M.lustre", folder / "M.entries"
+            small = folder / "M update.lustre"
+            shutil.copy(old, home)
+            self.assertEqual(self.call("make", home, record).stdout, "both\n")
+            self.assertFalse(small.exists())                                           # (a mod's first file needs none)
+            shutil.copy(new, home)
+            self.assertEqual(self.call("make", home, record).stdout, "small\n")
+            self.assertEqual(self.call("match", old, small).stdout, "Fits\n")
+            self.assertEqual(self.call("match", other, small).stdout, "Strange\n")
+            listed = tool("list", small).stdout
+            self.assertTrue("mod.json" in listed and "AssetAssistant/new" in listed and "AssetAssistant/map" not in listed, listed)
+            place = folder / "phone"
+            place.mkdir()
+            shutil.copy(old, place / "M.lustre")
+            shutil.copy(small, place / "M update.lustre")
+            laid = self.call("laid", place / "M.lustre").stdout
+            self.assertTrue("AssetAssistant/new" in laid and "AssetAssistant/gone" not in laid, laid)
+            shutil.copy(made("loud", dict(second, **{sound: "another"}), "2026-01-03T00:00:00Z"), home)
+            self.assertEqual(self.call("make", home, record).stdout, "both\n")
+            self.assertFalse(small.exists())
 
     def test_the_tool_keeps_to_its_places(self):
         sys.path.insert(0, str(ROOT / "tools"))

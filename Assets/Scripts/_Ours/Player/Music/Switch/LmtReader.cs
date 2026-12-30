@@ -168,7 +168,7 @@ namespace PcMusic
             var open = new List<(int sound, long end)>();
             long settled = 0;
             foreach (var c in first) settled = Math.Max(settled, c.At + c.Clip.Length);
-            foreach (var c in again) settled = Math.Max(settled, loopAt + (1 + c.Later) * loop + c.At + c.Clip.Length);
+            foreach (var c in again) settled = Math.Max(settled, loopAt + Math.Max(0, 1 + c.Later) * loop + c.At + c.Clip.Length);
             settled += loop + 2 * Chunk;
             // (in the order Begin starts them)
             for (int i = 0, k = 0, p = 0, steps = 0; ; )

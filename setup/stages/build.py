@@ -28,9 +28,7 @@ earlier player keeps exactly the files it was built with.
   python -I setup/stages/build.py [--from STEP] [--until STEP] [--release] [--editlayer-from LINUX_PRODUCT_PLAYER]
 --until: checkpoint after that sub-step, allowing the shared Editor lock to be released between build phases.
 --release (or setup config "release_after_build": true): then the release stage (release.py) packages the new player as players
-get it - without the game's content, with the converter's packs - into Builds/release/. A product package carries the desktop
-Kraken helper: setup config "ooz_helper" names a Resources/ooz folder built outside the checkout with native/ooz/build.py
-(release.py --ooz), or "ooz_helper": false leaves it out on purpose (--without-ooz); unset, the release is refused before the build.
+get it - without the game's content, with the converter's packs - into Builds/release/.
 """
 import argparse
 import glob
@@ -296,9 +294,6 @@ def main():
         done = []
     # (an unfinished build - a failed step after the player, or an --until checkpoint - resumes at its first unfinished step)
     releasing = bool(a.release or paths.CFG.get("release_after_build")) and not (a.until and a.until != STEPS[-1])
-    if releasing and product_enabled() and paths.CFG.get("ooz_helper") is None:
-        sys.exit('build: a product release carries the desktop Kraken helper: setup config "ooz_helper": <Resources/ooz folder built '
-                 'with native/ooz/build.py>, or "ooz_helper": false to leave it out')
     runs_product = "product" not in done and not (a.until and STEPS.index(a.until) < STEPS.index("product"))
     if TARGET != "linux64" and product_enabled() and \
             ((runs_product and paths.CFG.get("editlayer") is not False) or releasing):
@@ -329,9 +324,6 @@ def main():
             args = ["--managed-like", LINUX_PRODUCT]     # (release.py refuses a Windows product package without it)
         else:
             args = []
-        if product_enabled():
-            ooz = paths.CFG.get("ooz_helper")
-            args += ["--without-ooz"] if ooz is False else ["--ooz", os.path.abspath(ooz)]
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "release.py")] + args)
         if r.returncode:
             sys.exit("build: the player is built, the release stage failed")

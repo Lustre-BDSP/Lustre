@@ -72,7 +72,7 @@ def build_stages():
         ("generator", "the code generator the player runs at first start: our Cpp2IL fork built at the pinned commit "
          "(setup/data/generator.json) into Assets/Plugins/Cpp2IL", [stage_cmd("generator.py")]),
         ("converter", "the shader converter the player runs at first start: this checkout's pinned translator and GLSL "
-         "compiler builds (setup/data/shader_converter.json) into Assets/Plugins/LustreShaderConvert, Linux and Windows",
+         "compiler builds (setup/data/shader_converter.json) into Assets/Plugins/LustreShaderConvert, computers and phones",
          [stage_cmd("shader_convert.py", "--project", P)]),
         ("check", "preflight: dump, Unity, Wwise, tools, disk, RAM", [stage_cmd("check.py")]),
         ("export", "AssetRipper exports the dump into <work>/export", [stage_cmd("ar_export.py")]),
@@ -161,6 +161,15 @@ def editor_dll_changed():
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.stale(paths.PROJECT, paths.WORK, (paths.CFG.get("build_target") or "win64").lower())   # (as stage editor_mode)
+
+
+def generator_changed():
+    """The project's code generator is not the build this checkout pins (a newer pin, or its files were changed)."""
+    spec = importlib.util.spec_from_file_location("generator", os.path.join(STAGES_DIR, "generator.py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with open(os.path.join(paths.SETUP_DATA, "generator.json"), encoding="utf-8") as f:
+        return not module.installed_ok(json.load(f), paths.work("generator", "installed.json"))
 
 
 def converter_changed():
@@ -268,6 +277,8 @@ def main():
                 fresh = True
             elif n == "editor_mode" and editor_dll_changed():
                 say("AGAIN %-13s (a newer generated game DLL)" % n)
+            elif n == "generator" and generator_changed():
+                say("AGAIN %-13s (the installed code generator is not this checkout's pinned one)" % n)
             elif n == "converter" and converter_changed():
                 say("AGAIN %-13s (the installed shader converter is not this checkout's pinned one)" % n)
             elif n == "verify" and ran:

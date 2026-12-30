@@ -43,6 +43,7 @@ namespace PcPlatform
         {
             public bool Ok;
             public bool BadInput;      // the dump, not the generator: missing files, an unsupported or mixed version (exit code 2)
+            public bool NoThread;      // this device refuses a thread with the stack the generator needs
             public string Problem;
             public Profile Profile;
             public double Seconds;
@@ -69,6 +70,15 @@ namespace PcPlatform
             if (File.Exists(bundle.Path("game_literals.txt")))
                 PcDebugViewText.WriteLiterals(metadata, bundle.Path("game_literals.txt"),
                     Path.Combine(Path.GetDirectoryName(outFile), PcDebugViewText.LiteralsFileName), log);
+        }
+
+        /// <summary>The assemblies the game's code is built against: the player's own Managed/ on the desktops, and on a phone, whose player has none, their
+        /// signatures only, shipped with it (setup/stages/product.py). Null in a player without them. Main thread (Unity's paths).</summary>
+        public static string References()
+        {
+            if (PcGameAssembly.ManagedDir() is string managed) return managed;
+            var shipped = Path.Combine(PcShipped.Dir, "references");
+            return File.Exists(Path.Combine(shipped, "Lustre.Player.dll")) ? shipped : null;
         }
 
         /// <summary>Working folder of the first start's build; the finished game assembly goes into the data file (PcGameAssembly.CodeDir).</summary>
@@ -143,7 +153,16 @@ namespace PcPlatform
         }
 
         public static string Sha256(string path)
-            => BitConverter.ToString(Cpp2IL.Core.Utils.ManagedSha256.HashData(File.ReadAllBytes(path))).Replace("-", "").ToLowerInvariant();
+        {
+#if ENABLE_IL2CPP && !UNITY_EDITOR
+            using var sha = System.Security.Cryptography.SHA256.Create();
+            using var s = File.OpenRead(path);                  // (never the whole file in a phone's memory)
+            var hash = sha.ComputeHash(s);
+#else
+            var hash = Cpp2IL.Core.Utils.ManagedSha256.HashData(File.ReadAllBytes(path));
+#endif
+            return BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
+        }
 
         /// <summary>The profile of this ExeFS + metadata, or null (with why in <paramref name="problem"/>).</summary>
         public static Profile Match(string exefs, string metadata, List<Profile> profiles, out string problem)
@@ -176,28 +195,71 @@ namespace PcPlatform
             return bad;
         }
 
-        // How far Run is, 0 to 95 (the rest is Graft's): the preparation by the generator's stage messages (about a tenth of the time), then
-        // the method bodies by the generator's own count of the methods it has begun, which it raises from every worker. All have begun
-        // after a third of the time: the longest ones go on (PcPace).
+        // The generator's messages, and the step of the bar that begins with each. The method bodies are counted by the generator's own count of the
+        // methods it has begun, which it raises from every worker.
         const int Methods = 48_645;                                  // (with a body, in either edition's code; only the bar depends on it)
-        // (what is reached when the stage's message comes, and about how many seconds the next one takes)
-        static readonly (string stage, int percent, int seconds)[] Stages = { ("Stage model: concrete generic methods", 1, 20), ("Stage before stubs", 5, 15), ("Stage prepare method bodies", Bodies, 0) };
-        const int Bodies = 9, End = 95;
-        static volatile int stage;                                   // (how many of the messages came)
-        static readonly System.Diagnostics.Stopwatch stageClock = new System.Diagnostics.Stopwatch();
-        static volatile PcPace pace;
-        static int methodsBefore;                                    // (the count goes on from one generation to the next)
-
-        /// <summary>How far the running generation is, in percent.</summary>
-        public static int Percent
+        static readonly (string over, PcProgress.Step next)[] Steps =
         {
-            get
+            ("Stage model: concrete generic methods", PcProgress.Step.Exceptions), ("Stage before stubs", PcProgress.Step.Types), ("Stage hierarchy, members, attributes", PcProgress.Step.Preparing),
+            ("Stage largest methods", PcProgress.Step.Bodies), ("Stage method bodies", PcProgress.Step.Writing),
+        };
+        // the largest methods, in their order, on a phone (as PcProgress' steps; only the bar depends on it)
+        static readonly double[] LargestSeconds = { 2, 36, 122, 77, 60, 7, 5, 31, 13, 8, 0.1, 0.1, 0.1, 0.1, 0.1 };
+        const string Prepared = "Stage prepare method bodies";
+        static readonly System.Text.RegularExpressions.Regex Alone = new System.Text.RegularExpressions.Regex(@"Budget mode: (\d+) methods over");
+
+        static readonly System.Text.RegularExpressions.Regex Stopped = new System.Text.RegularExpressions.Regex(@"Kept method bodies: (\d+) from a run");
+
+        /// <summary>Follows the generator by its messages. (A phone does the largest methods first, one alone at a time; a computer beside the others.)</summary>
+        sealed class Follower
+        {
+            readonly PcProgress bar;
+            readonly int before = MethodsBegun();                     // (the count goes on from one generation to the next)
+            int largest, kept;                                        // (kept: the methods of a stopped run, which begin like the others but take no time)
+            public Follower(PcProgress bar) { this.bar = bar; bar?.Enter(PcProgress.Step.Program); }
+            int Begun => MethodsBegun() - before;
+
+            public void Said(string m)
             {
-                int n = stage;
-                double seconds = stageClock.Elapsed.TotalSeconds;
-                if (n >= Stages.Length)
-                    return Bodies + (int)((End - Bodies) * (pace?.At((MethodsBegun() - methodsBefore) / (double)Methods, seconds) ?? 0));
-                return (int)PcPace.Towards(n == 0 ? 0 : Stages[n - 1].percent, Stages[n].percent, seconds, n == 0 ? 3 : Stages[n - 1].seconds);
+                if (bar == null) return;
+                if (m.Contains(Prepared)) { if (PcTarget.Phone) bar.Enter(PcProgress.Step.Largest); else Bodies(); return; }
+                var alone = Alone.Match(m);
+                if (alone.Success)
+                {
+                    largest = int.Parse(alone.Groups[1].Value);
+                    bar.Count(PcProgress.Step.Largest, Largest);
+                    return;
+                }
+                var stopped = Stopped.Match(m);
+                if (stopped.Success) { kept = int.Parse(stopped.Groups[1].Value); return; }
+                foreach (var (over, next) in Steps)
+                    if (m.Contains(over)) { if (next == PcProgress.Step.Bodies) Bodies(); else bar.Enter(next); return; }
+            }
+
+            double Largest(double seconds)
+            {
+                int had = Math.Min(kept, largest), at = Math.Clamp(Begun - 1, had, largest);
+                if (at != atLargest) { atLargest = at; since = seconds; }
+                double Time(int i) => LargestSeconds.Length == largest ? LargestSeconds[i] : 1;       // (another number of them: evenly)
+                double all = 0, done = 0;
+                for (int i = had; i < largest; i++) { all += Time(i); if (i < at) done += Time(i); }
+                if (at < largest) done += Time(at) * PcProgress.ByTime(seconds - since, Time(at) * bar.Speed);
+                return all > 0 ? done / all : 1;
+            }
+            int atLargest = -1;
+            double since;
+
+            void Bodies()
+            {
+                bar.Enter(PcProgress.Step.Bodies);
+                // (on a computer all have begun after about half of the time: the longest go on, PcPace)
+                var pace = new PcPace();
+                bar.Count(PcProgress.Step.Bodies, seconds =>
+                {
+                    int had = Math.Max(largest, kept);
+                    double counted = (Begun - had) / (double)Math.Max(1, Methods - had);
+                    return PcTarget.Phone ? counted : pace.At(counted, seconds);
+                });
             }
         }
 
@@ -212,15 +274,75 @@ namespace PcPlatform
             catch (ArgumentException) { return 0; }                  // (not registered before the first generation)
         }
 
+        /// <summary>Runs a step that loads the generated code and gives its memory back before anything else starts: it is up to a gigabyte, and IL2CPP's
+        /// collector also keeps what an address left on a living thread's stack points at.</summary>
+        static void OnItsOwnThread(Action work, Action<string> log)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo failed = null;
+            var thread = Cpp2IL.Core.Utils.DeepThread.Start(() =>
+            {
+                try { work(); }
+                catch (Exception e) { failed = System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e); }
+            }, "Lustre code generator", 16 << 20, log);
+            thread.Join();
+            PcPrepareGc.HandBack();
+            failed?.Throw();
+        }
+
+        /// <summary>Where a phone keeps the method bodies the generator has finished, until the code is whole.</summary>
+        static string KeptBodies => Path.Combine(BuildDir, "bodies.kept");
+
+        static string KeptFor(Profile profile) => PcShipped.Build + "|" + profile.MainSha256 + "|" + profile.MetadataSha256;
+
+        // How much of the method bodies' time a stopped run's file is worth, by its size. The file begins with what it is for (behind a number and the length).
+        const long KeptLargest = 2_600_000, KeptAll = 31_400_000;
+        static void KeptParts(string kept, string profileKey, PcProgress bar)
+        {
+            try
+            {
+                if (!File.Exists(kept)) return;
+                var begins = new byte[profileKey.Length + 16];
+                long size;
+                using (var f = File.OpenRead(kept)) { size = f.Length; f.Read(begins, 0, begins.Length); }
+                if (!System.Text.Encoding.UTF8.GetString(begins).Contains(profileKey)) return;
+                bar.Had(PcProgress.Step.Largest, size / (double)KeptLargest);
+                bar.Had(PcProgress.Step.Bodies, (size - KeptLargest) / (double)(KeptAll - KeptLargest));
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { }
+        }
+
+        static bool Helped(string kept) => kept != null && Cpp2IL.Core.Api.InProcessGeneration.KeptBodiesTaken > 0;
+
+        static void Generate(Profile profile, string exefs, string metadata, string outDir, string kept, PcProgress bar, Action<string> log)
+        {
+            if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
+            Directory.CreateDirectory(outDir);
+            var follower = new Follower(bar);
+            OnItsOwnThread(() => Cpp2IL.Core.Api.InProcessGeneration.Run(new Cpp2IL.Core.Api.InProcessGeneration.Options
+            {
+                BinaryPath = Path.Combine(exefs, "main"), MetadataPath = metadata, OutputDirectory = outDir,
+                KeyFunctionsPath = profile.KeyFunctions, NativeImportsPath = profile.Imports, EhHelpers = profile.EhHelpers,
+                KeptBodiesPath = kept, KeptBodiesIdentity = KeptFor(profile),
+                Log = (level, m) =>
+                {
+                    follower.Said(m);
+                    if (level != "warn") log?.Invoke(m);
+                },
+            }), log);
+            // the generator's process-wide temporary names in marker texts, renumbered per method (Lustre.Graft.GeneratedCanonical)
+            OnItsOwnThread(() =>
+            {
+                foreach (var a in new[] { "Assembly-CSharp.dll", "AssetAssistant.dll", "nn.dll", "DebugLog.dll" })
+                    if (File.Exists(Path.Combine(outDir, a)) && GeneratedCanonical.Run(Path.Combine(outDir, a)))
+                        log?.Invoke("generated " + a + ": marker names renumbered per method");
+            }, log);
+        }
+
         /// <summary>Generates the game's assemblies into <paramref name="outDir"/> (emptied first) and checks them against the profile.</summary>
-        public static Result Run(string exefs, string metadata, string outDir, Action<string> log)
+        public static Result Run(string exefs, string metadata, string outDir, Action<string> log, PcProgress bar = null)
         {
             var result = new Result();
             var started = DateTime.UtcNow;
-            stage = 0;
-            pace = null;
-            stageClock.Restart();
-            methodsBefore = MethodsBegun();
             try
             {
                 var profiles = LoadProfiles(Dir);
@@ -230,30 +352,32 @@ namespace PcPlatform
                 if (result.Profile == null) return result;
                 result.BadInput = false;
                 log?.Invoke("generating the game's code for " + result.Profile.Name);
-                if (Directory.Exists(outDir)) Directory.Delete(outDir, true);
-                Directory.CreateDirectory(outDir);
                 // the edit layer's inline-lift lists (its hook targets IL2CPP inlined into callers: the generator turns those copies
                 // back into calls, so the hooks reach them) - generation inputs the profile's hashes are for; read by the fork from
                 // the environment, once per process
+                // (a phone: one worker and a budget for the method bodies. The generator knows a phone's system by itself; this is for a test of one on a PC)
+                if (PcTarget.Phone) Environment.SetEnvironmentVariable("CPP2IL_PHONE_MODE", "1");
                 var bundle = EditLayerBundle();
                 if (bundle?.InlineTargets != null) Environment.SetEnvironmentVariable("CPP2IL_INLINE_TARGETS", bundle.InlineTargets);
                 if (bundle?.InlineExclude != null) Environment.SetEnvironmentVariable("CPP2IL_INLINE_LIFT_EXCLUDE", bundle.InlineExclude);
-                Cpp2IL.Core.Api.InProcessGeneration.Run(new Cpp2IL.Core.Api.InProcessGeneration.Options
+                // on a phone, which ends an app that is not in front, the finished method bodies are kept beside the code until it is whole: the next
+                // start goes on with them. Code made with their help that is not this release's is made once more without them
+                string kept = PcTarget.Phone && PcShipped.Build != null ? KeptBodies : null;
+                if (bar != null && kept != null) KeptParts(kept, profileKey: KeptFor(result.Profile), bar);
+                List<string> bad;
+                try
                 {
-                    BinaryPath = Path.Combine(exefs, "main"), MetadataPath = metadata, OutputDirectory = outDir,
-                    KeyFunctionsPath = result.Profile.KeyFunctions, NativeImportsPath = result.Profile.Imports, EhHelpers = result.Profile.EhHelpers,
-                    Log = (level, m) =>
-                    {
-                        for (int i = stage; i < Stages.Length; i++)
-                            if (m.Contains(Stages[i].stage)) { stageClock.Restart(); pace = new PcPace(); stage = i + 1; break; }
-                        if (level != "warn") log?.Invoke(m);
-                    },
-                });
-                // the generator's process-wide temporary names in marker texts, renumbered per method (Lustre.Graft.GeneratedCanonical)
-                foreach (var a in new[] { "Assembly-CSharp.dll", "AssetAssistant.dll", "nn.dll", "DebugLog.dll" })
-                    if (File.Exists(Path.Combine(outDir, a)) && GeneratedCanonical.Run(Path.Combine(outDir, a)))
-                        log?.Invoke("generated " + a + ": marker names renumbered per method");
-                var bad = CheckOutputs(result.Profile, outDir);
+                    Generate(result.Profile, exefs, metadata, outDir, kept, bar, log);
+                    bad = CheckOutputs(result.Profile, outDir);
+                }
+                catch (Exception e) when (Helped(kept) && !(e is OutOfMemoryException || e is IOException || e is Cpp2IL.Core.Utils.DeepThreadException)) { bad = new List<string> { e.GetType().Name + ": " + e.Message }; }
+                if (kept != null) File.Delete(kept);
+                if (bad.Count > 0 && Helped(kept))
+                {
+                    log?.Invoke("the code made with kept method bodies is not this release's (" + string.Join(", ", bad.Take(5)) + "): once more without them");
+                    Generate(result.Profile, exefs, metadata, outDir, null, bar, log);
+                    bad = CheckOutputs(result.Profile, outDir);
+                }
                 if (bad.Count > 0) { result.Problem = "The generated code does not match this release's (" + string.Join(", ", bad.Take(5)) + (bad.Count > 5 ? ", ..." : "") + ")."; return result; }
                 result.Ok = true;
                 return result;
@@ -261,6 +385,7 @@ namespace PcPlatform
             catch (Exception e)
             {
                 result.Problem = "Code generation failed: " + e.GetType().Name + ": " + e.Message;
+                result.NoThread = e is Cpp2IL.Core.Utils.DeepThreadException;
                 log?.Invoke(e.ToString());
                 return result;
             }
@@ -289,9 +414,17 @@ namespace PcPlatform
                     var e = EditLayer.Apply(bundle, genDir, managedDir, codeDir, log, profile.Id, PcArgs.Has("--record") && PcArgs.Has("--generate-only"));
                     if (!e.Ok) { result.Problem = "The game's code could not be built: " + e.Problem; return result; }
                     var built = Path.Combine(codeDir, "Assembly-CSharp.dll");
+                    string made = Sha256(built);                  // (as built and recorded: what a player checks, also on a phone)
+                    if (PcTarget.Interpreted)
+                    {
+                        var p = PhoneReferences.Run(built, built + ".phone", managedDir);
+                        File.Move(built + ".phone", built, true);
+                        log?.Invoke($"game assembly for a phone: {p.Moved} references to the assemblies that define the types, {p.Own} to itself, {p.TakenIn} types taken in" +
+                                    (p.Missing.Count != 0 ? "; not in any player: " + string.Join(", ", p.Missing) : ""));
+                    }
                     // A game-free bootstrap has no base DLL. Its bundle and generated inputs determine this result.
                     var baseHash = File.Exists(target) ? Sha256(target) : "-";
-                    File.WriteAllText(mark, $"{profile.Id}\teditlayer {bundle.Label}\t{baseHash}\t{Sha256(built)}\n");   // last: complete
+                    File.WriteAllText(mark, $"{profile.Id}\teditlayer {bundle.Label}\t{baseHash}\t{Sha256(built)}{(PcTarget.Interpreted ? "\t" + made : "")}\n");   // last: complete
                     log?.Invoke($"game assembly: the generated code + the edit layer {bundle.Label} ({e.Failures} refusals, as built), {e.Seconds:F0} s -> {built}");
                     result.Ok = true;
                     return result;
@@ -372,13 +505,19 @@ namespace PcPlatform
                 if (!File.Exists(marker) || !File.Exists(output)) return null;
                 var f = File.ReadAllText(marker).Trim().Split('\t');
                 var bundle = EditLayerBundle();
-                if (bundle == null || f.Length != 4 || f[1] != "editlayer " + bundle.Label) return null;
+                // (a phone's code has a fifth field: the recorded assembly it was made from)
+                if (bundle == null || f.Length != (PcTarget.Interpreted ? 5 : 4) || f[1] != "editlayer " + bundle.Label) return null;
                 var expected = bundle.ExpectedGameHash(f[0]);                    // (the edition it was made for)
-                return expected != null && f[3] == expected && f[3] == Sha256(output) ? f[0] : null;
+                return expected != null && f[f.Length - 1] == expected && f[3] == Sha256(output) ? f[0] : null;
             }
             catch (Exception) { return null; }
         }
 
+#if ENABLE_IL2CPP && !UNITY_EDITOR
+        // (a phone's player interprets the game's code where it lies in the data file: nothing to put in place)
+        public static bool Installed(string codeDir, string managedDir, out string reason) { reason = null; return true; }
+        public static bool Install(string codeDir, string managedDir, Action<string> log, out string problem) { problem = null; return false; }
+#else
         /// <summary>Whether Managed/ holds what Install would put there now: the game assembly the first start built (graft.txt,
         /// made by this player's edit layer), DebugLog beside it, and the native startup registry and script index naming it.
         /// Read-only. False (with the reason) after a new release was unpacked over an installed one - its index, registry and
@@ -501,6 +640,7 @@ namespace PcPlatform
             }
             finally { held?.Dispose(); }
         }
+#endif
 
         // ------------------------------------------------------------------ test hook
 
@@ -516,21 +656,37 @@ namespace PcPlatform
                 : new[] { Path.Combine(dump, "romfs", "Data"), Path.Combine(dump, "Data") }.FirstOrDefault(Directory.Exists));
             if (exefs == null || romfsData == null || string.IsNullOrEmpty(outDir))
             {
-                Log("usage: --generate-only --dump <folder with exefs/ + romfs/> --out <dir> [--graft]  (exefs " + exefs + ", romfs " + romfsData + ")");
+                Log("usage: --generate-only --dump <folder with exefs/ + romfs/> --out <dir> [--generated <folder>] [--graft]  (exefs " + exefs + ", romfs " + romfsData + ")");
                 PcArgs.Exit(2);
                 return;
             }
             outDir = Path.GetFullPath(outDir);
             var gen = Path.Combine(outDir, "gen");
-            var r = Run(exefs, FindMetadata(romfsData), gen, Log);
+            PcStageLog.Begin("the game's code");
+            PcMainThread.Init();
+            PcPrepareGc.Begin(1, false);
+            PcStageLog.Next("code generation: reading the program", PcTarget.Phone ? 1 : 0);          // (the generator takes one worker on a phone)
+            Result r = null;
+            if (PcArgs.Get("--generated") is string made)                          // (what an earlier run made, when it is whole)
+            {
+                gen = Path.GetFullPath(made);
+                var profile = Match(exefs, FindMetadata(romfsData), LoadProfiles(Dir), out _);
+                r = new Result { Profile = profile };
+                r.Ok = profile != null && CheckOutputs(profile, gen).Count == 0;
+                if (!r.Ok) r.Problem = "--generated: not this release's code in " + gen;
+            }
+            r ??= Run(exefs, FindMetadata(romfsData), gen, m => { PcStageLog.Generator(m, PcTarget.Phone ? 1 : 0); Log(m); });
             var line = r.Ok ? $"OK {r.Profile.Name}: {r.Profile.Outputs.Count} DLLs match, {r.Seconds:F0} s" : $"FAILED after {r.Seconds:F0} s: {r.Problem}";
             if (r.Ok) WriteDebugViewTexts(FindMetadata(romfsData), Path.Combine(outDir, PcDebugViewText.FileName), Log);
             if (r.Ok && PcArgs.Has("--graft"))
             {
-                var g = Graft(r.Profile, gen, Path.Combine(outDir, "code"), PcGameAssembly.ManagedDir(), Log);
+                PcStageLog.Next("edit layer", 1);
+                var g = Graft(r.Profile, gen, Path.Combine(outDir, "code"), References(), Log);
                 line += g.Ok ? $"; graft OK: {g.Spliced} methods, {g.Seconds:F0} s" : $"; graft FAILED after {g.Seconds:F0} s: {g.Problem}";
                 r.Ok = g.Ok;
             }
+            PcPrepareGc.End();
+            PcStageLog.End(r.Ok ? "done" : "FAILED");
             Log(line);
             try
             {

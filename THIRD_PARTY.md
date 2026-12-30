@@ -18,7 +18,7 @@
 | AMD FidelityFX SDK API headers | `native/lustre_fsr4/third_party/ffx/` | MIT License, Copyright (c) Advanced Micro Devices, Inc. - github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |
 | AMD FSR SDK (FidelityFX SDK) 2.4.0 Vulkan runtime: `amd_fidelityfx_loader_vk.dll` (1.0.2.4555), `amd_fidelityfx_upscaler_vk.dll` (4.1.2.4555: FSR Upscaling 4.1.2, 3.1.6, 2.3.4) from `Kits/FidelityFX/signedbin`, unmodified - copied into `fsr4/` beside every desktop player | `native/lustre_fsr4/redist/` | MIT License, Copyright (C) 2026 Advanced Micro Devices, Inc. (`native/lustre_fsr4/redist/LICENSE`, shipped as `fsr4/LICENSE.txt`) - github.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK |
 | SDL 3.4.22 (`SDL3.dll` from the official `SDL3-3.4.22-win32-x64.zip`, unmodified) - reads the controllers; part of every Windows player (Linux players use the system's SDL) | `Assets/Plugins/Windows/x86_64/`, pinned in `setup/data/sdl3.json` | zlib licence, Copyright (C) 1997-2026 Sam Lantinga (`docs/licenses/SDL3-LICENSE.txt`, shipped in `licenses/`) - github.com/libsdl-org/SDL |
-| ffx-vk-linux (`libffx_vk_linux.so`, commit d9926ef, Release build) - loads AMD's Vulkan DLLs natively on Linux; copied into `fsr4/` beside the Linux player | `native/lustre_fsr4/redist/` | MIT License, Copyright (c) 2026 DuIslingr (`native/lustre_fsr4/redist/LICENSE`) - github.com/DuIslingr/ffx-vk-linux |
+| ffx-vk-linux (`libffx_vk_linux.so`, commit a09f2fa, Release build) - loads AMD's Vulkan DLLs natively on Linux; copied into `fsr4/` beside the Linux player | `native/lustre_fsr4/redist/` | MIT License, Copyright (c) 2026 DuIslingr (`native/lustre_fsr4/redist/LICENSE`) - github.com/DuIslingr/ffx-vk-linux |
 
 | Intel's licence for its XeSS runtime (Intel Simplified Software License, Version October 2022), from github.com/intel/xess - the notice Windows releases must carry: Unity's Windows players include Intel's XeSS runtime (`libxess.dll`, `libxess_dx11.dll`) and Unity's `XeSSUnityPlugin.dll` | `docs/licenses/Intel-XeSS-LICENSE.txt` | Intel Simplified Software License: redistribution in binary form, unmodified, with the copyright notice and these terms reproduced; no reverse engineering, decompilation or disassembly |
 
@@ -48,7 +48,8 @@ The player converts the game's shaders at first start ([how it works](docs/clean
   notices in [tools/shader_xlate/THIRD_PARTY.md](tools/shader_xlate/THIRD_PARTY.md);
 - the [native GLSL compiler wrapper](native/shader_compiler/README.md), built against shaderc (Google), glslang, SPIRV-Tools
   and SPIRV-Headers (Khronos Group and their contributors), and [SPIRV-Cross](native/shader_msl/README.md) (Khronos Group, Arm Limited and
-  its contributors, Apache License 2.0) for Macs and iPhones; the Windows build uses LLVM-MinGW; the Mac build's
+  its contributors, Apache License 2.0) for Macs and iPhones; the Windows build uses LLVM-MinGW; the Android build contains LLVM's C++
+  runtime from Android's NDK (Apache License 2.0 with LLVM Exceptions); the Mac build's
   `native/shader_compiler/toolchains/macos_include/libcxx/__config_site` is LLVM's (Apache License 2.0 with LLVM Exceptions). The sources are pinned in
   [SOURCE_PIN.json](native/shader_compiler/SOURCE_PIN.json), and the complete licence notices are in
   [notices](native/shader_compiler/notices) (shipped in `licenses/`);
@@ -151,23 +152,9 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ```
 
-## Desktop Kraken helper
+## Kraken decoder
 
-The optional National Dex importer runs [zao/ooz](https://github.com/zao/ooz/tree/ff5aeb9e45e362e8d6bb1199aa82406285dd2a18)'s
-Kraken decoder as a separate program that unpacks block after block over its standard input and output. Copyright © 2016 Powzix,
-GPL-3.0-or-later. It uses [SIMDe](https://github.com/simd-everywhere/simde/tree/dd0b662fd8cf4b1617dbbb4d08aa053e512b08e4) under the
-MIT licence. ooz's three decoder files are compiled as published; the program's front end, `lustre_ooz.cpp`, is Lustre's, under
-GPL-3.0-or-later too.
-
-Desktop packages with this helper include both original source archives, the front end, the build script and both licences in
-`Resources/ooz/`. To rebuild, run `python build.py . GPL-3.0.txt ../ooz-rebuilt` from that directory with Python 3.12
-or newer and CMake; add `--windows` for `ooz.exe` (on Windows with Visual Studio's x64 C++ tools, elsewhere with
-[LLVM-MinGW](https://github.com/mstorsjo/llvm-mingw), `CXX_WIN` naming its `x86_64-w64-mingw32-clang++`), or `--macos` for the
-Mac's (Apple silicon; on a Mac with its own compiler, elsewhere with clang and lld). `TOOLCHAIN.txt` or
-`TOOLCHAIN-windows.txt` names the compiler of the program beside it.
-
-The Windows packages' `ooz.exe` is the LLVM-MinGW build. It contains parts of LLVM's compiler runtime (Apache-2.0 with LLVM exceptions)
-and of the MinGW-w64 runtime; their licences are in `Resources/ooz/llvm-mingw-notices/`.
-
-In the Mac app the helper is `Contents/Helpers/ooz`, and everything named above lies in `Contents/Resources/ooz/`; `TOOLCHAIN-macos.txt` says how it was built.
-
+Not third-party: the National Dex importer unpacks the archives of Scarlet/Violet and the Legends games with Lustre's own library
+([native/kraken](native/kraken/README.md), MIT). It replaced a separate program made from zao/ooz (GPL-3.0-or-later), which Lustre 1 carried in
+`Resources/ooz/`; nothing of that is in Lustre any more. The Windows library contains small parts of LLVM's compiler runtime (Apache-2.0 with
+LLVM exceptions) and of the MinGW-w64 runtime; their licences are in `licenses/` (`llvm-mingw-*`).

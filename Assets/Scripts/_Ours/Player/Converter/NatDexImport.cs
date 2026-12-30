@@ -634,26 +634,37 @@ namespace PcConvert
             return what.Count == 1 ? what[0] : string.Join(", ", what.Take(what.Count - 1)) + " and " + what[what.Count - 1];
         }
 
+        /// <summary>Told the name of each part of Build as it begins (PcPlatform.PcStageLog: the memory it takes).</summary>
+        internal static Action<string> Stage;
+
+        /// <summary>Counts how far Build is, or null.</summary>
+        internal static NatDexProgress Progress;
+
         // Only publish a complete layer. Missing optional archives leave the installed mod untouched.
         internal static int Build(string lumi,string sv,string za,string output,IKrakenDecoder decoder,
             Action<string> say, ISet<int> species = null,string swsh = null,string la = null,string lg = null,string bdsp = null,
             string sm = null,string usum = null,string xy = null,string oras = null,Func<bool> cancelled = null,
-            string homeBlueprints = null,string vanilla = null,bool complete = false)
+            string homeBlueprints = null,string vanilla = null,bool complete = false,string from = null)
         {
             // The folder holding vanilla BDSP's AssetAssistant: the converted data root, else the dump's.
             vanilla ??= bdsp==null ? null : Path.Combine(bdsp,Assets);
-            if (Directory.Exists(output)) throw new IOException("Expected a fresh National Dex output directory");
+            bool single = File.Split(output,out _,out _);
+            if (from==null ? Directory.Exists(output) : !single) throw new IOException("Expected a fresh National Dex output directory");
             SourceFiles.Use((lumi,"Luminescent"),(sv,"Scarlet/Violet"),(za,"Legends Z-A"),(swsh,"Sword/Shield"),(la,"Legends Arceus"),(lg,"Let's Go"),
                 (bdsp,"Brilliant Diamond"),(sm,"Sun/Moon"),(usum,"Ultra Sun/Moon"),(xy,"X/Y"),(oras,"Omega Ruby/Alpha Sapphire"));
             var report = new List<string>();
             var progress = say;
-            say = message => { report.Add(message); progress(message); };
+            ImportSteps steps = null;
+            say = message => { report.Add(message); steps?.Told(message); progress(message); };
             // A part that is not needed for the rest: what cannot be read of it is left out, and the import goes on.
             bool Part(string what,Action make)
             {
+                Stage?.Invoke(what);
                 try { make(); return true; }
                 catch (Exception e) when (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e)) { SourceFiles.Left(say,what,e); return false; }
+                finally { Stage?.Invoke("tables and texts"); }
             }
+            Stage?.Invoke("opening the games");
             using var violet = Open(sv,"sv",decoder,say,complete);
             using var legends = Open(za,"za",decoder,say,complete);
             if (violet == null) say("Scarlet/Violet absent. No new species beyond Luminescent's limit.");
@@ -674,12 +685,14 @@ namespace PcConvert
             if (sources.Length==0) return 0;
             SourceFiles.Check(say);
             // (a data file is written where it is asked for: nobody takes it for finished before it is installed)
-            bool single = File.Split(output,out _,out _);
+            PackFile pack = null;
             if (single)
             {
-                File.MountForWriting(output);
-                File.Mount(output).KeepRoomForSounds(64L << 20);              // (NatDexVoice comes after many GB of models)
+                pack=File.MountForWriting(output);
+                pack.KeepRoomForSounds(64L << 20);                            // (NatDexVoice comes after many GB of models)
             }
+            steps = new ImportSteps(from==null ? null : pack,from) { Again = report.Add, Passed = name => Progress?.Step(name) };
+            if (steps.Kept>0) progress($"Going on with the import that was stopped: {steps.Kept} finished steps are kept.");
             string stage = single ? output : output+"-"+Guid.NewGuid().ToString("N");
             string dir = Path.Combine(stage,Assets,"NatDex"), models = Path.Combine(dir,"Models");
             Directory.CreateDirectory(models);
@@ -693,6 +706,13 @@ namespace PcConvert
                     .Where(k=>Target(k.species,k.form) && (species==null || species.Contains(k.species)))
                     .OrderBy(k=>k.species).ThenBy(k=>k.form).ToList();
                 var done = new HashSet<(int species,int form)>();
+                // (counted for the newest game that has it, as the models are taken)
+                var bySlot = new Dictionary<Source,int>();
+                foreach (var (game,slot) in new[]{(violet,1),(galar,2),(hisui,3),(legends,4),(kanto,5),(ultra,6),(sun,7),(kalos,8),(hoenn,9)}) if (game!=null) bySlot[game]=slot;
+                int From((int species,int form) k) => bySlot[sources.First(g=>g.Archive==null ? g.Folders.ContainsKey(k) : g.Rows.ContainsKey(k))];
+                var asked = new int[10];
+                foreach (var k in candidates) asked[From(k)]++;
+                Progress?.Plan(Enumerable.Range(0,10).Select(bySlot.ContainsValue).ToArray(),asked,species==null || species.Count==0);
                 bool gen9 = NatDexMoves.Complete(violet?.Archive);
                 // Moves 827-850 come from Violet only (off without a Violet dump): Legends Arceus is not turn-based,
                 // so its numbers do not count.
@@ -714,11 +734,23 @@ namespace PcConvert
                         report.Add("Newest values: "+line);
                     if (gen9) NatDexMoves.Apply(lumi,stage,violet.Archive,data["WazaTable"],items);
                     if (violet!=null || legends!=null) Part("swirling particles",()=>CurlTable.Import(new[]{violet==null ? null : sv,legends==null ? null : za},dir,say));
+                    Stage?.Invoke("models");
+                    var tried = new int[10];
+                    int last = 0;
                     foreach (var (s,f) in candidates)
                     {
+                        if (last>0) Progress?.Did("models "+last,++tried[last],asked[last]);
+                        last = From((s,f));
                         if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                         if (s==1017 && f>=4 && (!gen9 || !done.Contains((s,f-4)))) continue;
                         if (!tables.CanUse(s,f) || (s>493 && f!=0 && !done.Contains((s,0)))) continue;
+                        if (steps.Do($"model {s} {f}",()=>Model(s,f) ? "1" : "").Length==0) continue;
+                        done.Add((s,f));
+                        if (done.Count%25==0) say($"Prepared {done.Count} National Dex models and variants.");
+                    }
+                    for (int i=1;i<10;i++) Progress?.Did("models "+i);
+                    bool Model(int s,int f)
+                    {
                         foreach (var g in sources)
                         {
                             if (!g.Prepare(s,f,models,say,donors)) continue;
@@ -731,13 +763,13 @@ namespace PcConvert
                                     File.WriteAllBytes(Path.Combine(models,key+"_00.lpanel"),panel.ToArray());
                                 else say($"No HOME panel loop for {s}/{f}. Retained the Violet material.");
                             }
-                            done.Add((s,f));
                             // The female where she looks different, from the newest game that has her.
                             sources.FirstOrDefault(h=>h.Prepare(s,f+SexLooks.Female,models,say,donors));
-                            if (done.Count%25==0) say($"Prepared {done.Count} National Dex models and variants.");
-                            break;
+                            return true;
                         }
+                        return false;
                     }
+                    Stage?.Invoke("tables and texts");
                     tables.Apply(done,shield);
                     // Luminescent's balance, as rules and our picks, for the rows Luminescent does not have.
                     foreach (string line in tables.Balance(data.GetValueOrDefault("WazaTable"))) report.Add("Luminescent-style balance: "+line);
@@ -745,7 +777,7 @@ namespace PcConvert
                     NatDexFossilImport.Apply(lumi,stage,dir,galar==null ? null : swsh,tables,data["UgItemTable"],say);
                 });
                 if (violet!=null && done.Any(k=>TrinityBattleModel.HasPanels(k.Item1)))
-                    TrinityPresentation.CompilePanels?.Invoke(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),models);
+                    steps.Do("panels",()=>{ TrinityPresentation.CompilePanels?.Invoke(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),models); return null; });
                 int bases = done.Count(k=>k.form==0), forms = done.Count-bases;
                 say($"National Dex added {bases} species and {forms} forms. {candidates.Count-done.Count} candidates skipped.");
                 var missing = Enumerable.Range(494,532).Where(s=>(species==null || species.Contains(s))
@@ -757,8 +789,8 @@ namespace PcConvert
                 var skipped = candidates.Except(done).Select(k=>$"{k.species}/{k.form}").ToList();
                 if (skipped.Count>0) say("Unavailable source rows: "+string.Join(",",skipped));
                 int animated=0;
-                Part("extra battle animations",()=>animated=PrepareVariants(sources,dir,species,say,cancelled));
-                Part("everyday motions",()=>PrepareLively(sources,dir,species,say,cancelled));
+                Part("extra battle animations",()=>animated=PrepareVariants(sources,dir,species,say,cancelled,steps));
+                Part("everyday motions",()=>PrepareLively(sources,dir,species,say,cancelled,steps));
                 if (done.Count==0 && kanto==null && animated==0) return 0;
                 MegaImport.Rewrite(lumi,stage,Catalog,new[]{"PokemonInfo","ShopTable"},data=>{
                     tables.Catalog(data["PokemonInfo"],new());
@@ -791,7 +823,8 @@ namespace PcConvert
                 // without touching the other games' move files.
                 if (violet!=null)
                 {
-                    try { NatDexMoveMedia.Write(violet.Archive,sv,dir,moveShaders,say,cancelled,gen9); }
+                    Stage?.Invoke("move scenes of Scarlet/Violet");
+                    try { NatDexMoveMedia.Write(violet.Archive,sv,dir,moveShaders,say,cancelled,gen9,steps); }
                     catch (Exception e) when (!gen9 && e is (InvalidDataException or EndOfStreamException or ArgumentException or OverflowException or KeyNotFoundException))
                     {
                         string partial=Path.Combine(dir,"Moves");
@@ -801,51 +834,56 @@ namespace PcConvert
                     // (a scene without all its files is not played: the move then runs without one)
                     catch (Exception e) when (gen9 && (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e))) { SourceFiles.Left(say,"move scenes of Scarlet/Violet",e); }
                 }
-                Part("move scenes of other games",()=>NatDexMoveMedia.ReportSequences(galar==null ? null : swsh,hisui==null ? null : la,legends?.Archive,say,dir,decoder,cancelled,za));
-                NatDexMoveMedia.CompileSources(dir,moveShaders,say,cancelled);
+                Part("move scenes of other games",()=>NatDexMoveMedia.ReportSequences(galar==null ? null : swsh,hisui==null ? null : la,legends?.Archive,say,dir,decoder,cancelled,za,steps));
+                Stage?.Invoke("shaders of the move scenes");
+                NatDexMoveMedia.CompileSources(dir,moveShaders,say,cancelled,steps);
                 if (legends!=null)
                     Part("Legends Z-A's attack motions",()=>say("Z-A battle locator skeletons for forms Scarlet/Violet lacks: "+
-                        NatDexMoveMedia.WriteLocators(legends.Archive,Path.Combine(dir,"Moves"),cancelled,"ik_",true,say)));
+                        steps.Do("Z-A locators",()=>NatDexMoveMedia.WriteLocators(legends.Archive,Path.Combine(dir,"Moves"),cancelled,"ik_",true,say).ToString())));
                 if (gen9 && !Part("Terastal scenes",()=>
                 {
-                    int jewels = TeraMedia.Write(violet.Archive,dir,cancelled);
-                    say(jewels == 0 ? "Tera resources incomplete, skipping jewel set" :
-                        $"Imported {jewels} Tera jewel resources");
-                    int scenes = jewels==0 ? 0 : TeraScene.Write(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
-                    if (scenes!=0)
+                    string[] tera = steps.Do("Terastal scenes",()=>
                     {
-                        say($"Imported {scenes} Tera activation resources");
-                        try
+                        int jewels = TeraMedia.Write(violet.Archive,dir,cancelled);
+                        say(jewels == 0 ? "Tera resources incomplete, skipping jewel set" :
+                            $"Imported {jewels} Tera jewel resources");
+                        int scenes = jewels==0 ? 0 : TeraScene.Write(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
+                        if (scenes!=0)
                         {
-                            int sounds=TeraScene.WriteAudio(violet.Archive,sv,Path.Combine(dir,"TeraScene"),cancelled,message=>say(message));
-                            say($"Imported {sounds} Tera activation and faint sounds");
+                            say($"Imported {scenes} Tera activation resources");
+                            try
+                            {
+                                int sounds=TeraScene.WriteAudio(violet.Archive,sv,Path.Combine(dir,"TeraScene"),cancelled,message=>say(message));
+                                say($"Imported {sounds} Tera activation and faint sounds");
+                            }
+                            catch (Exception ex) when (!SourceFiles.Stops(ex) && (ex is InvalidDataException or FileNotFoundException))
+                            {
+                                SourceFiles.Skipped(say,"Incomplete Tera activation audio: "+SourceFiles.Why(ex));
+                            }
+                            int trainerFiles=TeraScene.WriteTrainer(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
+                            if (trainerFiles>0)
+                            {
+                                int props=TeraFaintBall.Write(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
+                                say($"Imported {props} Terastal recall ball resources");
+                            }
+                            say(trainerFiles==0 ? "Tera trainer unavailable, retaining the short sequence" :
+                                $"Imported {trainerFiles} trainer and orb resources");
                         }
-                        catch (Exception ex) when (!SourceFiles.Stops(ex) && (ex is InvalidDataException or FileNotFoundException))
-                        {
-                            SourceFiles.Skipped(say,"Incomplete Tera activation audio: "+SourceFiles.Why(ex));
-                        }
-                        int trainerFiles=TeraScene.WriteTrainer(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
-                        if (trainerFiles>0)
-                        {
-                            int props=TeraFaintBall.Write(violet.Archive,Path.Combine(dir,"TeraScene"),cancelled);
-                            say($"Imported {props} Terastal recall ball resources");
-                        }
-                        say(trainerFiles==0 ? "Tera trainer unavailable, retaining the short sequence" :
-                            $"Imported {trainerFiles} trainer and orb resources");
-                    }
+                        return jewels+" "+scenes;
+                    }).Split(' ');
+                    int jewels = int.Parse(tera[0]), scenes = int.Parse(tera[1]);
                     if (jewels > 0 && TrinityPresentation.CompileMove != null)
                     {
                         if (cancelled?.Invoke() == true) throw new OperationCanceledException();
                         say("Compiling Tera jewel shaders");
-                        MoveBundleUpgrade.CompileMove(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
-                            Path.Combine(dir,"Tera"));
+                        Compile("Tera");
                         if (scenes!=0)
                         {
                             if (cancelled?.Invoke() == true) throw new OperationCanceledException();
                             say("Compiling Tera activation shaders");
-                            MoveBundleUpgrade.CompileMove(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
-                                Path.Combine(dir,"TeraScene"));
+                            Compile("TeraScene");
                         }
+                        void Compile(string part) => steps.Do("shaders "+part,()=>{ MoveBundleUpgrade.CompileMove(moveShaders,Path.Combine(dir,part)); return null; });
                     }
                 }))
                     // (half a set would be played: none is, and the change happens without a scene)
@@ -861,17 +899,20 @@ namespace PcConvert
                 {
                     if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                     say("Preparing Mega forms…");
+                    Stage?.Invoke("Mega forms");
                     string weather = usum;
                     if (weather != null && ((Directory.Exists(weather) && !File.Exists(Path.Combine(weather,"a/0/8/7"))) ||
                         (ultra != null && File.Exists(weather) && UltraEffects.IsArchive(weather))))
                         weather = null; // A model-only GARC contains no effect banks.
-                    int rules = MegaImport.Build(lumi,legends==null ? null : za,kanto==null ? null : lg,stage,decoder,stage,weather,cancelled,say,galar==null ? null : swsh);
+                    int rules = MegaImport.Build(lumi,legends==null ? null : za,kanto==null ? null : lg,stage,decoder,stage,weather,cancelled,say,galar==null ? null : swsh,steps);
                     say($"Prepared {rules} transformation rules.");
                     string table=Path.Combine(stage,Assets,"Mega","mega_table.tsv");
                     if (File.Exists(table))
                         foreach (string line in File.ReadLines(table).Where(l=>l.StartsWith("# "+MegaImport.ZLog,StringComparison.Ordinal)))
                             say(line.Substring(2));
                 }
+                Progress?.Built();
+                Stage?.Invoke("pictures and sizes");
                 GimmickIcons.Import(legends?.Archive,violet?.Archive,ultra==null ? null : usum,kanto==null ? null : Path.Combine(lg,"romfs/bin"),
                     Path.Combine(stage,Assets,"NatDex","icons"),say);
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();
@@ -885,13 +926,14 @@ namespace PcConvert
                 else foreach (string line in TrinityPresentation.CoverageReport(stage)) say(line);
                 report.Insert(0,"Sources used with Luminescent: "+string.Join(", ",sources.Select(g=>g.Name)));
                 File.WriteAllLines(Path.Combine(dir,"report.txt"),report);
+                steps.Finish();
                 built=true;
                 if (!single) Directory.Move(stage,output);
                 return Math.Max(1,done.Count);
             }
             finally
             {
-                if (single) { if (!built) File.Delete(output); }
+                if (single) { if (!built) { steps.Stop(); if (from==null) File.Delete(output); } }
                 else if (Directory.Exists(stage)) Directory.Delete(stage,true);
             }
         }

@@ -80,7 +80,7 @@ namespace PcPlatform
                         var (source, game) = MusicSources.Recognise(path);
                         Check(game != null, "music import: a game is recognised in " + path);
                         if (game == null) return true;
-                        musicImport = new PcMusicImport(source, game, path);
+                        musicImport = new PcMusicImport(source, game, path).Start();
                         PcMusicPlayer.Replace(musicImport);
                     }
                     if (a[2] == "start") return true;

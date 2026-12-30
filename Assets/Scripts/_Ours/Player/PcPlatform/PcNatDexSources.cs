@@ -72,6 +72,14 @@ namespace PcPlatform
             return valid ? path : null;
         }
 
+        /// <summary>What the importer reads of a Switch game (paths below the folder that holds romfs): Android copies no more than that of a chosen folder.</summary>
+        public static string[] Parts(int slot) => slot switch
+        {
+            1 or 4 => new[] { "romfs/arc", "romfs/audio/wwise/bin/Switch", "exefs/main", "exefs/main.npdm" },
+            _ => new[] { "romfs/bin/archive/pokemon", "romfs/bin/archive/battle", "romfs/bin/archive/field/resident", "romfs/bin/archive/field/light.gfpak", "romfs/bin/battle", "romfs/bin/effect/battle",
+                "romfs/bin/pokemon", "romfs/bin/pml", "romfs/bin/message", "romfs/bin/appli", "romfs/bin/app", "romfs/bin/sound/NX64/wwise/bank", "exefs/main", "exefs/main.npdm" }
+        };
+
         /// <summary>What the importer is given for `slot`: a 3DS image file as it is, else Folder; null when it is not usable.</summary>
         public static string Usable(int slot, string path)
         {

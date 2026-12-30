@@ -24,19 +24,22 @@ class PinnedBuildsTest(unittest.TestCase):
         self.assertEqual([f.name for f in shader_convert.pinned()],
                          ["Lustre.ShaderXlate.dll", "liblustre_shader_compiler.so", "lustre_shader_compiler.dll"])
 
-    def test_the_mac_and_metal_libraries_are_installed_and_do_not_count_for_linux_and_windows(self):
+    def test_the_mac_phone_and_metal_libraries_are_installed_and_do_not_count_for_linux_and_windows(self):
         more = dict(zip(shader_convert.MORE.values(), shader_convert.pinned(keys=tuple(shader_convert.MORE))))
         with tempfile.TemporaryDirectory() as d:
             project = Path(d)
             (project / shader_convert.PLAYER_ASMDEF).parent.mkdir(parents=True)
             (project / shader_convert.PLAYER_ASMDEF).write_text("{}", encoding="utf-8")
             files = shader_convert.plan(project, *shader_convert.pinned())
-        magic = {"Linux": b"\x7fELF", "Windows": b"MZ", "macOS": b"\xcf\xfa\xed\xfe"}
+        magic = {"Linux": b"\x7fELF", "Windows": b"MZ", "macOS": b"\xcf\xfa\xed\xfe", "Android": b"\x7fELF", "iOS": b"!<arch>\n"}
         for place, f in more.items():
             data, (importer, platforms) = files[place]
             self.assertEqual(data, f.read_bytes())
             self.assertTrue(data.startswith(magic[place.split("/")[0]]), place)
-            self.assertEqual(platforms[1][0], {"Linux": "Linux64", "Windows": "Win64", "macOS": "OSXUniversal"}[place.split("/")[0]])
+            system = place.split("/")[0]
+            player = {"Linux": "Linux64", "Windows": "Win64", "macOS": "OSXUniversal", "Android": "Android", "iOS": "iOS"}[system]
+            editor = [] if system in ("Android", "iOS") else ["Editor"]        # (the editor never loads a phone's library)
+            self.assertEqual([name for name, _ in platforms], editor + [player], place)
         self.assertIn("Notices/SPIRV-Cross-LICENSE.txt", files)
         for line in shader_convert.REGISTRATION.splitlines():                  # (a C# text does not go over a line's end)
             self.assertEqual(line.count('"') % 2, 0, line)
@@ -82,6 +85,35 @@ class IdentityTest(unittest.TestCase):
             files = shader_convert.plan(REPO, *shader_convert.pinned())
         registration = files[shader_convert.REGISTRATION_FILE][0].decode()
         self.assertIn(identity + '" + (ShaderTarget.Metal ? ":metal:' + mark, registration)
+
+
+    def pin(self, same):
+        t = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, t)
+        (t / "pin.json").write_text(json.dumps({"same_output": same}), encoding="utf-8")
+        return t / "pin.json"
+
+    def test_the_same_output_list_counts_only_for_the_converter_it_was_proven_for(self):
+        entry = {"identity": "0" * 32, "date": "2026-12-28", "compared": "everything"}
+        pin = self.pin({"identity": "1" * 32, "as": [entry]})
+        self.assertEqual(shader_convert.same_output("1" * 32, pin), ["0" * 32])
+        self.assertEqual(shader_convert.same_output("2" * 32, pin), [])
+        for lacking in ("date", "compared"):
+            with self.assertRaises(SystemExit):
+                shader_convert.same_output("1" * 32, self.pin({"identity": "1" * 32, "as": [{**entry, lacking: ""}]}))
+
+    def test_the_pinned_list_is_for_this_converter_and_reaches_the_player(self):
+        identity = shader_convert.converter_identity(*shader_convert.pinned())
+        listed = json.loads(shader_convert.PIN.read_text(encoding="utf-8")).get("same_output")
+        same = shader_convert.same_output(identity)
+        if listed:
+            self.assertEqual(listed["identity"], identity, "the converter changed: prove its output again or take the list out")
+        self.assertNotIn(identity, same)
+        registration = shader_convert.plan(REPO, *shader_convert.pinned())[shader_convert.REGISTRATION_FILE][0].decode()
+        line = next(l for l in registration.splitlines() if "SameOutput" in l)
+        self.assertEqual(line.count("Lustre.ShaderConvert:"), len(same))
+        for s in same:
+            self.assertIn('"Lustre.ShaderConvert:%s" + (ShaderTarget.Metal ? ":metal:%s" : "")' % (s, shader_convert.metal_identity()), line)
 
 
 class StaleTest(unittest.TestCase):

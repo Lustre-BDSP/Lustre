@@ -489,7 +489,8 @@ namespace Udpr.Multiplayer
             if (!rates.TryGetValue(client, out var rt)) rates[client] = rt = new Rate { WindowStart = now };
             if (now - rt.WindowStart >= 1f) { rt.WindowStart = now; rt.Msgs = 0; rt.Bytes = 0; }
             rt.Msgs++; rt.Bytes += bytes;
-            if (rt.Msgs > RateMsgs || rt.Bytes > RateBytes) { Strike(client, "over the rate"); return false; }
+            float seconds = 1f + MpSession.Behind;
+            if (rt.Msgs > RateMsgs * seconds || rt.Bytes > RateBytes * seconds) { Strike(client, "over the rate"); return false; }
             return true;
         }
 

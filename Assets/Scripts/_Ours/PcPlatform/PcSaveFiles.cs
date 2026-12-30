@@ -4,7 +4,8 @@
 // The start menu's game page (PcStartMenu) has Start, Import save, Export save and Delete save. A
 // game's save is the folder the game writes (PcFs): <the game's save dir (PcMods.SaveDirOf)>/nn/save/<application id>/<user>/
 // SaveData.bin + Backup.bin, byte for byte the Switch's (so the same files go to and from Ryujinx, JKSV, Checkpoint).
-//   Import  - a SaveData.bin chosen in the file picker becomes the game's save (its Backup.bin beside it too, else the same file).
+//   Import  - a SaveData.bin chosen in the file picker becomes the game's save (its Backup.bin beside it too, else the same file); also an exported
+//             save as a .zip, which is what a phone sends (PcShare).
 //   Export  - the save's files copied to <the user folder (PcPaths.UserDir)>/exports/<game> <date>/ (tests: LUSTRE_EXPORT_DIR
 //             instead). Everything Lustre writes stays in its user/ folder next to the game, not in Downloads.
 //   Delete  - the save's files moved out.
@@ -25,6 +26,9 @@ namespace PcPlatform
         // a save's side files (<save><ext>) and the folder's other files that belong to it (2026-11-28)
         static readonly string[] SideExts = { ".dexex", ".nuzlocke" };
         static readonly string[] Extras = { "randomizer.txt" };
+
+        // where a side file's data is, or null: the file, else the <file>.old that a replacing cut off in the middle has left (as SaveSystem.ReadSideFile)
+        static string SideAt(string file) => File.Exists(file) ? file : File.Exists(file + ".old") ? file + ".old" : null;
 
         // a save file's size: the game's 1.3.0 save is 979,108 bytes (older versions' a little smaller, which the game converts);
         // anything far from that is not a save of this game
@@ -142,7 +146,7 @@ namespace PcPlatform
                     Directory.CreateDirectory(stage);
                     File.WriteAllBytes(Path.Combine(stage, Main), bytes);
                     foreach (var ext in SideExts)
-                        if (File.Exists(backup + ext)) File.Copy(backup + ext, Path.Combine(stage, Main + ext));
+                        if (SideAt(backup + ext) is string side) File.Copy(side, Path.Combine(stage, Main + ext));
 
                     var old = Directory.GetFiles(dir, Main + "*");
                     if (old.Length > 0)
@@ -226,7 +230,7 @@ namespace PcPlatform
                     Directory.CreateDirectory(stage);
                     File.WriteAllBytes(Path.Combine(stage, Backup), bytes);
                     foreach (var ext in SideExts)
-                        if (File.Exists(backup + ext)) File.Copy(backup + ext, Path.Combine(stage, Backup + ext));
+                        if (SideAt(backup + ext) is string side) File.Copy(side, Path.Combine(stage, Backup + ext));
                     foreach (var extra in Extras)
                         if (File.Exists(Path.Combine(dir, extra))) File.Copy(Path.Combine(dir, extra), Path.Combine(stage, extra));
                     Directory.Move(stage, to);
@@ -291,8 +295,70 @@ namespace PcPlatform
                 return "The save could not be imported: " + e.Message;
             }
             using (held)
-                return ImportHeld(gameId, file);
+                return PcShare.IsZip(file) ? ImportPacked(gameId, file) : ImportHeld(gameId, file);
         }
+
+        static bool OfSave(string name) => Array.IndexOf(Extras, name) >= 0 || name == Main || name == Backup
+            || Array.Exists(SideExts, x => name == Main + x || name == Backup + x || name == Main + x + ".old" || name == Backup + x + ".old");
+
+        static string ImportPacked(string gameId, string zip)
+        {
+            string to = Path.Combine(PcPaths.Saves, "unpacked " + Guid.NewGuid().ToString("N"));
+            try
+            {
+                Directory.CreateDirectory(to);
+                PcShare.Unpack(zip, to, OfSave);
+                string save = Path.Combine(to, Main);
+                return File.Exists(save) ? ImportHeld(gameId, save) : Path.GetFileName(zip) + " holds no save (" + Main + ").";
+            }
+            catch (Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[PcSaveFiles] import " + zip + ": " + e);
+                return "The save could not be imported: " + e.Message;
+            }
+            finally
+            {
+                try { Directory.Delete(to, true); } catch (Exception) { }
+            }
+        }
+
+        /// <summary>The saves in Lustre's own folder that did not come from this phone's game: put there with a file app, or exported before. The newest
+        /// first.</summary>
+        internal static List<string> Lying()
+        {
+            var found = new List<string>();
+            void Look(string dir, int deeper)
+            {
+                try
+                {
+                    foreach (string f in Directory.GetFiles(dir))
+                    {
+                        string name = Path.GetFileName(f);
+                        if (name.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) ? PcShare.IsZip(f) && Holds(f) : name.EndsWith(".bin", StringComparison.OrdinalIgnoreCase) && name != Backup && HoldsGame(f, out _)) found.Add(f);
+                    }
+                    if (deeper > 0) foreach (string d in Directory.GetDirectories(dir)) if (!string.Equals(d, PcPaths.Saves, StringComparison.Ordinal)) Look(d, deeper - 1);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { UnityEngine.Debug.LogWarning("[PcSaveFiles] " + e.Message); }
+            }
+            Look(PcPaths.UserDir, 1);
+            Look(PcPaths.Saves, 0);
+            if (Directory.Exists(Exports)) Look(Exports, 1);
+            found.Sort((a, b) => File.GetLastWriteTimeUtc(b).CompareTo(File.GetLastWriteTimeUtc(a)));
+            return found;
+        }
+
+        static bool Holds(string zip)
+        {
+            try
+            {
+                using var z = System.IO.Compression.ZipFile.OpenRead(zip);
+                foreach (var e in z.Entries) if (e.Name == Main) return true;
+            }
+            catch (Exception) { }
+            return false;
+        }
+
+        static string Exports => Path.Combine(PcPaths.Saves, "exported");
 
         static string ImportHeld(string gameId, string file)
         {
@@ -324,10 +390,10 @@ namespace PcPlatform
                 var side = new Dictionary<string, byte[]>();
                 foreach (var ext in SideExts)
                 {
-                    string sf = file + ext, bf = besideBackup + ext;
-                    if (File.Exists(sf)) side[Main + ext] = File.ReadAllBytes(sf);
-                    if (backup != main && File.Exists(bf)) side[Backup + ext] = File.ReadAllBytes(bf);
-                    else if (File.Exists(sf)) side[Backup + ext] = File.ReadAllBytes(sf);
+                    string sf = SideAt(file + ext), bf = SideAt(besideBackup + ext);
+                    if (sf != null) side[Main + ext] = File.ReadAllBytes(sf);
+                    if (backup != main && bf != null) side[Backup + ext] = File.ReadAllBytes(bf);
+                    else if (sf != null) side[Backup + ext] = File.ReadAllBytes(sf);
                 }
                 foreach (var extra in Extras)
                 {
@@ -392,7 +458,7 @@ namespace PcPlatform
             {
                 string save = Find(gameId);
                 if (save == null) { problem = "There is no save to export."; return null; }
-                string root = Path.Combine(PcPaths.Saves, "exported");
+                string root = Exports;
                 string test = PcEnvironment.Get("EXPORT_DIR");   // (tests: a folder of their own)
                 if (!string.IsNullOrEmpty(test)) root = test;
                 foreach (char c in Path.GetInvalidFileNameChars()) title = title.Replace(c, ' ');

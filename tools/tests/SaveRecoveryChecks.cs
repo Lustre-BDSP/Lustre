@@ -331,6 +331,47 @@ static class SaveRecoveryChecks
         Start();
         Expect(File.ReadAllBytes(main)[5000] == 12 && Kept(root, "replaced").Any(d => File.ReadAllBytes(Path.Combine(d, PcSaveFiles.Main))[5000] == 10), "the imported save stays, the one before is kept");
 
+        // an exported save as one .zip (from a phone's Downloads) comes back the same way; a .zip without a save changes nothing
+        File.Delete(Path.Combine(from, PcSaveFiles.Main));
+        string packed = Path.Combine(root + "-packed", "save 1");
+        Directory.CreateDirectory(packed);
+        File.WriteAllBytes(Path.Combine(packed, PcSaveFiles.Main), Whole(15));
+        File.WriteAllText(Path.Combine(packed, "notes.txt"), "not the save's");
+        string zip = PcShare.Pack(packed);
+        refused = PcSaveFiles.Import(PcMods.Game, zip);
+        Expect(refused == null && File.ReadAllBytes(main)[5000] == 15 && !File.Exists(Path.Combine(dir, "notes.txt")), "imported from a .zip: " + refused);
+        Expect(!Directory.GetDirectories(PcPaths.Saves, "unpacked*").Any(), "nothing unpacked is left");
+        File.Delete(zip);
+        File.Delete(Path.Combine(packed, PcSaveFiles.Main));
+        zip = PcShare.Pack(packed);
+        Expect(PcSaveFiles.Import(PcMods.Game, zip) != null && File.ReadAllBytes(main)[5000] == 15, "a .zip without a save is refused");
+        Directory.Delete(root + "-packed", true);
+        // the replacing of its side files was cut off: what is left of them comes along, from the folder and from a .zip, under their own names
+        foreach (bool zipped in new[] { false, true })
+            foreach (bool own in new[] { false, true })             // (a backup that is another save has its own)
+            {
+                Directory.CreateDirectory(packed);
+                string save = Path.Combine(packed, PcSaveFiles.Main), other = Path.Combine(packed, PcSaveFiles.Backup);
+                File.WriteAllBytes(save, Whole(16));
+                File.WriteAllText(save + ".dexex.old", "sixteen");
+                File.WriteAllText(save + ".nuzlocke", "run");
+                File.WriteAllText(save + ".nuzlocke.old", "run before");
+                if (own) { File.WriteAllBytes(other, Whole(17)); File.WriteAllText(other + ".dexex.old", "seventeen"); }
+                refused = PcSaveFiles.Import(PcMods.Game, zipped ? PcShare.Pack(packed) : save);
+                string at = Path.Combine(dir, PcSaveFiles.Backup), what = (zipped ? "a .zip" : "a folder") + (own ? " with a backup" : "");
+                Expect(refused == null && File.ReadAllBytes(main)[5000] == 16 && Text(side) == "sixteen" && Text(main + ".nuzlocke") == "run", "a side file left as .old, " + what + ": " + refused);
+                Expect(File.ReadAllBytes(at)[5000] == (own ? 17 : 16) && Text(at + ".dexex") == (own ? "seventeen" : "sixteen"), "the backup's side file left as .old, " + what);
+                Expect(!Directory.GetFiles(dir, "*.old").Any(), "it has its own name again, " + what);
+                Directory.Delete(root + "-packed", true);
+                // the backup as the only save: kept, and restored, with it
+                File.Delete(main);
+                File.Move(at + ".dexex", at + ".dexex.old");
+                Expect(Text(Path.Combine(PcSaveFiles.KeepBackup(PcMods.Game), PcSaveFiles.Backup + ".dexex")) == (own ? "seventeen" : "sixteen"), "a kept backup, " + what);
+                Expect(PcSaveFiles.RestoreBackup(PcMods.Game) == null && Text(side) == (own ? "seventeen" : "sixteen"), "a restored backup, " + what);
+            }
+        foreach (string f in Directory.GetFiles(dir, PcSaveFiles.Backup + "*").Append(main + ".nuzlocke")) File.Delete(f);
+        PcSaveWriter.Know();
+
         // a side file that was not written is a save that was not written
         Expect(Write(Whole(13), "thirteen"), "a save with its side file");
         using (var write = PcSaveWriter.Begin(Whole(14), new byte[] { 1, 2 }, null, true, false))

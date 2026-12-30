@@ -119,7 +119,7 @@ namespace PcPlatform
                       Values = new[] { ("Any", "any"), ("Once per town", "once"), ("None", "none") },
                       Help = "How often Pokémon Centers heal your team." },
             new Def { Key = "nz.level_cap", Group = Nuzlocke, Label = "Hard level cap", Values = OffOn, VanillaOnly = false, ShownWith = "nz.enabled",
-                      Help = "On: no Exp. Points past the next Gym Leader's highest level." },
+                      Help = "On: your Pokémon don't level past the next Gym Leader's highest." },
             new Def { Key = "nz.set_mode", Group = Nuzlocke, Label = "Set battle style", Values = OffOn, VanillaOnly = false, ShownWith = "nz.enabled",
                       Help = "On: you aren't asked to switch Pokémon when an opponent's Pokémon faints." },
             // ---- quality of life (Luminescent: src/toggles/exp_share.cpp, infinitetms.cpp, everlasting_candies.cpp,

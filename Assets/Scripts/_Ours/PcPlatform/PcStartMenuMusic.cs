@@ -84,6 +84,7 @@ namespace PcPlatform
             music.Close();
             music.Remove();
             music = null;
+            screen.LookElsewhere();
             screen.Build(window);
             screen.Listen();
         }

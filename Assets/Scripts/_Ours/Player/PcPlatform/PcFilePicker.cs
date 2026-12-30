@@ -7,9 +7,11 @@
 //   Linux   - the desktop's picker: kdialog on KDE (SteamOS's desktop), else zenity (GNOME), yad or qarma, whichever is
 //             installed. (A Flatpak / portal-only system without them gets "no file picker": the menu then explains where to put
 //             mods instead.)
+//   Android - the system's chooser (native/android_app, LustrePicker): no permission is needed, but the file is copied into the app's folder.
 // The picker runs beside the game, which keeps drawing; Request.Done turns true when it closes (Path null: cancelled). There is one at a
 // time: asked again while it is open (or still opening), the same request goes on; Request.Cancel closes it.
-// Tests: LUSTRE_PICK_FILE=<path> answers at once without a picker.
+//   iOS     - the system's chooser (native/ios_app, PcIosChooser): what is chosen is read where it lies.
+// Tests: LUSTRE_PICK_FILE=<path> answers at once without a picker, LUSTRE_PICK_FOLDER=<path> where a folder is asked for.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -25,17 +27,21 @@ namespace PcPlatform
         public sealed class Request
         {
             public volatile bool Done;
-            public string Path;         // the file chosen; null: cancelled or no picker
+            public string Path;         // the file chosen (PickData on Android and PickSongs: a line for each of several); null: cancelled or no picker
             public string Problem;      // why there is no answer (no picker on this system)
             public string Tool;         // the picker used
+            public long Copied, Size = -1;      // Android: the file is copied into the app's folder first; bytes so far, of how many
             internal string Kind;
             internal int Process;       // the picker program while it runs (Linux, macOS)
             internal bool Cancelled;
 
             /// <summary>The answer is not wanted any more: the picker closes. (Windows' dialog stays until the player closes it, and is the one
-            /// the next Pick of that kind goes on with.)</summary>
+            /// the next Pick of that kind goes on with. On a phone the copy that is made ends.)</summary>
             public void Cancel()
             {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+                Cancelled = true;
+#endif
 #if (UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX) && !UNITY_EDITOR
                 lock (this)
                 {
@@ -52,15 +58,65 @@ namespace PcPlatform
         static readonly string[] Patterns = { "zip", "7z", "rar", "tar", "gz", "tgz", "xz", "txz", "bz2", "tbz2", "zst", "lz" };
 
         /// <summary>Opens the system's picker for a mod archive (call on the main thread); poll the request's Done.</summary>
-        public static Request PickArchive(string title) => Pick(title, "Mod archives", Patterns);
+        public static Request PickArchive(string title) => Pick(title, "Mod archives", Patterns, PcTarget.Phone ? PcPickedCopy.Folder : null);
 
-        /// <summary>Opens the system's picker for a save file (SaveData.bin).</summary>
-        public static Request PickSave(string title) => Pick(title, "Save files", new[] { "bin" });
+        /// <summary>Opens the system's picker for a save file (SaveData.bin, or an exported save as a .zip).</summary>
+        public static Request PickSave(string title) => Pick(title, "Save files", new[] { "bin", "zip" });
+
+        /// <summary>Opens the system's picker for a wonder card.</summary>
+        public static Request PickCard(string title) => Pick(title, "Wonder cards", new[] { "wb8" });
 
         /// <summary>Opens the system's picker for a prepared game file.</summary>
         public static Request PickData(string title) => Pick(title, "Lustre files", new[] { PcConvert.PackFile.Extension.TrimStart('.') });
 
-        static Request Pick(string title, string kind, string[] patterns)
+        /// <summary>Phones: the system's chooser for a game's copy that is one file (.nds, .3ds).</summary>
+        public static Request PickGame(string title) => Pick(title, "Game copies", new[] { "nds", "3ds", "cci", "cxi", "app" }, PcPickedCopy.Folder);
+
+        /// <summary>Phones: the same for one of several games; Android puts it into `into`, which is emptied before.</summary>
+        public static Request PickGame(string title, string into)
+        {
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // (not while a chooser is open: what it copies goes there, and this one does not open)
+            try { if ((open == null || open.Done) && Directory.Exists(into)) Directory.Delete(into, true); } catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+#endif
+            return Pick(title, "Game copies", new[] { "3ds", "cci", "ncch", "garc" }, into);
+        }
+
+        /// <summary>Phones: the same for the player's copy of BDSP as one .nup file (an iPhone; Android's is LustreCopy).</summary>
+        public static Request PickPackage() => Pick("", Packages, new[] { "nup" });
+        const string Packages = "Game packages";
+
+        /// <summary>Phones: for songs of the player's own, several at once (Path: a line for each). Android puts them into `folder`, elsewhere they still have to go there.</summary>
+        public static Request PickSongs(string title, string folder) => Pick(title, "Songs", new[] { "mp3", "ogg", "wav", "m4a", "aac", "mp4" }, folder, true);
+
+        /// <summary>Phones: the system's chooser for the folder of a Switch game's files. Android copies the parts named (paths below the game's folder) into PcPickedCopy.Folder,
+        /// when they and `room` bytes besides have space; an iPhone reads the folder where it lies.</summary>
+        public static Request PickGameFolder(string[] parts, long room, string into = null)
+        {
+            if (open != null && !open.Done) return new Request { Done = true };
+            var req = new Request { Kind = "Game folders" };
+            string test = PcEnvironment.Get("PICK_FOLDER");
+            if (!string.IsNullOrEmpty(test)) { req.Path = test == "-" ? null : test; req.Tool = "LUSTRE_PICK_FOLDER"; req.Done = true; return req; }
+#if UNITY_ANDROID && !UNITY_EDITOR
+            req.Tool = "Android's folder chooser";
+            PcAndroid.PickFolder(req, into ?? PcPickedCopy.Folder, parts, room);
+#elif UNITY_IOS && !UNITY_EDITOR
+            req.Tool = "iOS's folder chooser";
+            PcIosChooser.Pick(req, PcIosChooser.What.Folder);
+#else
+            req.Problem = "No folder picker on this platform.";
+            req.Done = true;
+#endif
+            open = req;
+            UnityEngine.Debug.Log("[PcFilePicker] " + (req.Tool ?? "-") + (req.Problem != null ? ": " + req.Problem : ": open"));
+            return req;
+        }
+
+        /// <summary>Whether this phone has choosers for games and songs.</summary>
+        public static bool ForGames => Application.platform is RuntimePlatform.Android or RuntimePlatform.IPhonePlayer || !string.IsNullOrEmpty(PcEnvironment.Get("PICK_FILE")) || !string.IsNullOrEmpty(PcEnvironment.Get("PICK_FOLDER"));
+
+        // into: where Android puts what was chosen (null: as before)
+        static Request Pick(string title, string kind, string[] patterns, string into = null, bool several = false)
         {
             if (open != null && !open.Done)
             {
@@ -95,6 +151,16 @@ namespace PcPlatform
             }
             req.Tool = tool;
             new Thread(() => Spawn(req, argv)) { IsBackground = true, Name = "Lustre file picker" }.Start();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+            req.Tool = "Android's file chooser";
+            // (a computer's file into a folder of its own: a file with the name of one of Lustre's own must not take its place)
+            bool data = patterns[0] == PcConvert.PackFile.Extension.TrimStart('.');
+            if (into == PcPickedCopy.Folder) PcPickedCopy.Forget();             // (one game at a time: they are gigabytes)
+            PcAndroid.Pick(req, into ?? (data ? PcPhoneTaking.Picked : PcPreparedFile.PhoneFolder), data || several);
+#elif UNITY_IOS && !UNITY_EDITOR
+            // (a computer's prepared file is not chosen there: Lustre moves it into its place, and this one would be gone where it lay)
+            if (patterns[0] == PcConvert.PackFile.Extension.TrimStart('.')) { req.Problem = "No file picker on this platform yet."; req.Done = true; }
+            else { req.Tool = "iOS's file chooser"; PcIosChooser.Pick(req, several ? PcIosChooser.What.Files : kind == Packages ? PcIosChooser.What.FileHere : PcIosChooser.What.File); }
 #else
             req.Problem = "No file picker on this platform yet.";
             req.Done = true;

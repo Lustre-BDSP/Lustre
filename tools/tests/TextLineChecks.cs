@@ -25,6 +25,11 @@ static class TextLineChecks
         Is("aaaa bbbb cccc dddd e", 36, "aaaa bbbb cccc", "dddd e");
         // the game's own full-width spaces
         Is("aaaaaaaa\u3000bbbbbbbb", 20, "aaaaaaaa", "bbbbbbbb");
+        // no spaces in Japanese and Chinese: after a sentence, else after a comma
+        Is("一二三四。五六，七八九", 14, "一二三四。", "五六，七八九");
+        Is("一二，三四，五六七", 12, "一二，三四，", "五六七");
+        // a short last word goes down alone when the earlier place would leave a second line that is too long
+        Is("a：bbbbbbbbbbbbb cc", 30, "a：bbbbbbbbbbbbb", "cc");
         // too long for two lines, and one word wider than the box
         Is("aaaaaaaa bbbbbbbb cccccccc", 20, "aaaaaaaa", "bbbbbbbb cccccccc", false);
         Is("aaaaaaaaaaaaaaaaaaaaaaaa", 20, "aaaaaaaaaaaaaaaaaaaaaaaa", "", false);

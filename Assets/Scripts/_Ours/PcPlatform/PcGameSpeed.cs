@@ -4,7 +4,7 @@
 // left out (this tree has no LAN play yet).
 //
 // The FastForward binding (PcBindings: Tab / left-stick click by default) toggles it (settings.ini ff_key=toggle, the default)
-// or runs it while held (ff_key=hold). While it runs, Time.timeScale = 1 / (average frame time x 30), clamped to 1 .. ff_speed
+// or runs it while held (ff_key=hold); by touch the drop-down's row toggles it either way (PcTouchControls). While it runs, Time.timeScale = 1 / (average frame time x 30), clamped to 1 .. ff_speed
 // (2 | 3 | 4 | 6 | 8, default 4): every frame advances the game by at most one 30 fps step, so the speed-up grows with the
 // frame rate (2x at 60 fps, the full setting when uncapped - PcFrameRate fps=0). A ">> 4x" badge shows in the top-right corner.
 // Contests, Poffin cooking, movies and the in-game keyboard keep normal speed (RequireNormalSpeed), and so does a capture frame
@@ -31,11 +31,25 @@ namespace PcPlatform
 
         static int normalFrame = -10;
         static bool lastHeld;
+        static bool touched;        // the touch controls' row, while the key is one to hold
         static bool scripted;       // a test script's `ff` request: on until `ff 1`, whatever the key mode
         static float avgDt;
         static float written = 1f;
 
         public static int[] AllSpeeds { get { return (int[])Speeds.Clone(); } }
+
+        /// <summary>The speeds a frame rate (0: unlimited) has room for. On a computer all of them, as ever. A phone shows no more frames than its screen does, and
+        /// every 30 of them are one step of speed: at 60 only 2x, at 30 none.</summary>
+        public static int[] SpeedsAt(int cap)
+        {
+            if (!PcTarget.Phone)
+                return AllSpeeds;
+            int refresh = PcFrameRate.Refresh(), most = (cap > 0 ? Mathf.Min(cap, refresh) : refresh) + 1;      // (+ 1: a screen of 59.94)
+            return Array.FindAll(Speeds, s => s * PcFrameClock.LogicRate <= most);
+        }
+
+        /// <summary>Fast-forward can do something at the frame rate now set.</summary>
+        public static bool HasRoom => SpeedsAt(PcFrameRate.Cap).Length > 0;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -79,6 +93,15 @@ namespace PcPlatform
             PcConfig.Log("fast-forward (test script): " + Speed + "x");
         }
 
+        /// <summary>On or off, from the touch controls.</summary>
+        public static void Toggle()
+        {
+            if (ToggleMode)
+                On = !On;
+            else
+                On = touched = !touched;
+        }
+
         // Keeps the game at normal speed this frame and the next (a scene that must not run fast calls it every frame).
         public static void RequireNormalSpeed()
         {
@@ -96,6 +119,7 @@ namespace PcPlatform
         public static void SetToggleMode(bool toggle, bool save)
         {
             ToggleMode = toggle;
+            touched = false;
             PcConfig.Log("fast-forward key: " + (toggle ? "toggles" : "held") + (save ? " (saved to settings.ini)" : ""));
             if (save)
                 PcSettingsIni.Set(IniComment, "ff_key=" + (toggle ? "toggle" : "hold"));
@@ -105,7 +129,7 @@ namespace PcPlatform
         {
             bool held = PcHid.FastForward;
             if (!ToggleMode)
-                On = held || scripted;
+                On = held || scripted || touched;
             else if (held && !lastHeld)
                 On = !On;
             lastHeld = held;

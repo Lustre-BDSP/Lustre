@@ -197,6 +197,9 @@ namespace PcPlatform
             }
         }
 
+        /// <summary>The frame rate chosen in the open window (0: unlimited).</summary>
+        public static int RateWanted => rateIndex < rates.Count ? rates[rateIndex] : CurrentCap;
+
         static bool CurrentVSync
         {
             get
@@ -209,6 +212,9 @@ namespace PcPlatform
             }
         }
 
+        // (never on a phone: its screen can change while the page is open - a folding one - and that is no choice of the player's)
+        static bool WindowChosen => !PcTarget.Phone && ((PcDisplay.Mode)modeIndex != PcDisplay.Current || sizes[sizeIndex] != PcDisplay.CurrentSize);
+
         // something chosen that is not in effect yet
         public static bool Pending
         {
@@ -216,7 +222,7 @@ namespace PcPlatform
             {
                 if (sizes.Count == 0 || rates.Count == 0)
                     return false;
-                return (PcDisplay.Mode)modeIndex != PcDisplay.Current || sizes[sizeIndex] != PcDisplay.CurrentSize || rates[rateIndex] != CurrentCap
+                return WindowChosen || rates[rateIndex] != CurrentCap
                     || (vsyncIndex == 0) != CurrentVSync || (hdrIndex == 0) != PcHdr.Wanted || PcControlsOptions.Pending
                     || PcUpscalingOptions.Pending || PcQualityOptions.Pending || PcWaterOptions.Pending || PcEffectOptions.Pending || PcExtrasOptions.Pending || PcQolOptions.Pending || PcCameraOptions.Pending
                     || PcUiOptions.Pending || PcSoundOptions.Pending;
@@ -282,18 +288,23 @@ namespace PcPlatform
                 hdr ? hdrIndex : 1, onValueChanged);
             hdrItem.SetPcLocked(!hdr);
 
-            modeItem.transform.SetSiblingIndex(0);
-            sizeItem.transform.SetSiblingIndex(1);
-            rateItem.transform.SetSiblingIndex(2);
-            vsyncItem.transform.SetSiblingIndex(3);
-            hdrItem.transform.SetSiblingIndex(4);
-            activeItems.InsertRange(0, new[] { modeItem, sizeItem, rateItem, vsyncItem, hdrItem });
+            // a phone has no window, one screen size, always swaps with its screen, and HDR was never tried on one: the frame rate only
+            var display = PcTarget.Phone ? new[] { rateItem } : new[] { modeItem, sizeItem, rateItem, vsyncItem, hdrItem };
+            foreach (var item in new[] { modeItem, sizeItem, rateItem, vsyncItem, hdrItem })
+                if (Array.IndexOf(display, item) < 0)
+                {
+                    item.transform.SetAsLastSibling();
+                    item.gameObject.SetActive(false);
+                }
+            for (int i = 0; i < display.Length; i++)
+                display[i].transform.SetSiblingIndex(i);
+            activeItems.InsertRange(0, display);
             // render scale / upscaler (the URP port), then the fast-forward and binding rows (uDPRE 0.5.15)
-            int upscaling = PcUpscalingOptions.Open(content, activeItems, onValueChanged, cursor, 5);
-            upscaling += PcQualityOptions.Open(content, activeItems, onValueChanged, cursor, 5 + upscaling);    // (Graphics page: shadows, mirrors)
-            upscaling += PcWaterOptions.Open(content, activeItems, onValueChanged, cursor, 5 + upscaling);      // (Graphics page: water)
-            upscaling += PcEffectOptions.Open(content, activeItems, onValueChanged, cursor, 5 + upscaling);     // (Graphics page: image effects)
-            PcControlsOptions.Open(content, activeItems, onValueChanged, cursor, 5 + upscaling);
+            int upscaling = PcUpscalingOptions.Open(content, activeItems, onValueChanged, cursor, display.Length);
+            upscaling += PcQualityOptions.Open(content, activeItems, onValueChanged, cursor, display.Length + upscaling);    // (Graphics page: shadows, mirrors)
+            upscaling += PcWaterOptions.Open(content, activeItems, onValueChanged, cursor, display.Length + upscaling);      // (Graphics page: water)
+            upscaling += PcEffectOptions.Open(content, activeItems, onValueChanged, cursor, display.Length + upscaling);     // (Graphics page: image effects)
+            PcControlsOptions.Open(content, activeItems, onValueChanged, cursor, display.Length + upscaling);
             PcQolOptions.Open(content, activeItems, onValueChanged, cursor, activeItems.Count);       // (Game / Controls pages: quality of life)
             PcCameraOptions.Open(content, activeItems, onValueChanged, cursor, activeItems.Count);    // (Controls page: Field Camera)
             PcExtrasOptions.Open(content, activeItems, onValueChanged, cursor, activeItems.Count);    // (their own page: Extras)
@@ -309,6 +320,8 @@ namespace PcPlatform
             int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
             if (refresh > 30)
                 set.Add(refresh);
+            if (PcTarget.Phone)
+                set.RemoveWhere(r => r > Mathf.Max(60, refresh));      // (more than its screen shows does nothing there)
             if (PcFrameRate.Cap > 0)
                 set.Add(PcFrameRate.Cap);
             var list = set.OrderBy(x => x).ToList();
@@ -352,7 +365,10 @@ namespace PcPlatform
             else if (item.configId == SizeRow)
                 sizeIndex = item.selectIndex;
             else if (item.configId == FpsRow)
+            {
                 rateIndex = item.selectIndex;
+                PcControlsOptions.RateChanged();
+            }
             else if (item.configId == VSyncRow)
                 vsyncIndex = item.selectIndex;
             else if (item.configId == HdrRow)
@@ -398,7 +414,7 @@ namespace PcPlatform
             PcSoundOptions.Accept();
             if (sizes.Count == 0 || rates.Count == 0)
                 return;
-            if ((PcDisplay.Mode)modeIndex != PcDisplay.Current || sizes[sizeIndex] != PcDisplay.CurrentSize)
+            if (WindowChosen)
                 PcDisplay.Apply((PcDisplay.Mode)modeIndex, sizes[sizeIndex], true);
 #if PC_UNLOCKED_FPS
             if (rates[rateIndex] != PcFrameRate.Cap)
@@ -425,6 +441,14 @@ namespace PcPlatform
             PcSoundOptions.ResetToDefault();
             if (modeItem == null || sizeItem == null || rateItem == null || vsyncItem == null || sizes.Count == 0 || rates.Count == 0)
                 return;
+            if (PcTarget.Phone)
+            {
+                rateIndex = Math.Max(0, rates.IndexOf(60));            // (PcFrameRate's own start on a phone)
+                rateItem.SetSelectIndex(rateIndex, true, false);
+                PcControlsOptions.RateChanged();
+                Accept();
+                return;
+            }
             modeIndex = (int)PcDisplay.DefaultMode;
             int i = sizes.IndexOf(PcDisplay.DefaultSize);
             sizeIndex = i >= 0 ? i : sizes.Count - 1;

@@ -69,8 +69,10 @@ libraries) on the user's ExeFS + metadata, then converts the data:
   pins (committed under `tools/shader_xlate/prebuilt` and `native/shader_compiler/prebuilt`) into
   `Assets/Plugins/LustreShaderConvert` (git-ignored), for Linux and Windows; the product player is not built without it
   ([SHADER_CONVERTER.md](cleanroom/SHADER_CONVERTER.md)).
-- Test hook: `Lustre.x86_64 -batchmode -nographics --generate-only --dump <folder with exefs/ + romfs/> --out <dir> [--graft]`.
-- Phones: IL2CPP players do not generate code yet (HybridCLR is the planned route).
+- Test hook: `Lustre.x86_64 -batchmode -nographics --generate-only --dump <folder with exefs/ + romfs/> --out <dir> [--graft] [--generated <folder of an earlier run>]`.
+- Phones: the same generator, compiled by IL2CPP, with a small budget and one worker (the fork's `CPP2IL_PHONE_MODE`, on by itself on a phone); its
+  DLLs are written one after the other. A phone's own assemblies are compiled away, so the app carries the Linux player's as references without code
+  (`setup/lib/references.py`; only the stand-ins for the Switch's types keep theirs). Same hashes as on a computer.
 - Installation works without a base game DLL, repairs the native startup registry on the next try if it was interrupted, and
   keeps the base-hash cache checks. Startup methods come from the generated metadata plus the bundle's
   `runtime_initializers.tsv`.
@@ -256,12 +258,10 @@ system has them, never hard links, so a player rebuilt in place never changes a 
 player's own Unity layouts (`udpr_convert.scripts relayout`): the product build writes a bundle of empty package objects
 (`converter_layouts/layouts`, `Assets/Editor/LustreProduct/ConverterLayouts.cs`; never packaged), so a development build of an
 older Unity still gives a correct pack (Unity 7000.0.0b2 added `TMP_FontAsset.m_DynamicDataPersistence`). A product player
-built before 2026-12-19 has no such bundle and is refused. It carries no `shaders.pack`: the desktop player converts the game's shaders itself. A product package also carries the desktop Kraken helper (`Resources/ooz`, see THIRD_PARTY.md):
-`--ooz <folder>` stages it with `native/ooz/build.py`'s `stage()` (pinned source archives, licences) from a `Resources/ooz` folder
-built outside the checkout (`build.py --release` takes that folder from setup config `ooz_helper`), whose program must be the build
-`setup/data/ooz_helper.json` names by its SHA-256 (`ooz` for Linux; `ooz.exe`, built with `build.py --windows`, for Windows - one folder may hold both; the import keeps one running and hands it block after block); `--without-ooz` leaves it out
-on purpose, and without either option the release is refused. A player without the helper stops a National Dex import that reads
-Scarlet/Violet, Sword/Shield or a Legends dump at once, naming the missing file, rather than leaving those forms out. `--dev` makes the old development
+built before 2026-12-19 has no such bundle and is refused. It carries no `shaders.pack`: the desktop player converts the game's shaders itself. It also has to
+carry the pinned Kraken decoder ([native/kraken](../native/kraken/README.md), `setup/data/kraken.json`), which Unity copies among the plugins: `setup/lib/kraken.py`
+refuses a player, a package or an app without exactly that file. A player that cannot load it stops a National Dex import that reads
+Scarlet/Violet or a Legends dump at once, naming the file, rather than leaving those forms out. `--dev` makes the old development
 package instead (a development player without the game's bundles, banks and movies, with `bundles.txt`); that one contains
 compiled base game code and is for local validation only. `--no-archive` publishes the folder as
 `Lustre-<target>-<time>-folder/`, and a package marked NOT FOR RELEASE (`--custom-converter`, `--allow-path-leak`) as `...-test/`
@@ -270,8 +270,8 @@ folder under `Builds/release/.staging/` and published under a lock for its name 
 build's `--release` in the same minute do not mix their files; the archive is made from the checked tree before it is published.
 A `.staging/` entry left by a killed run can be deleted.
 
-A Mac package (`"build_target": "macos"`) is the app, a read-me and `recomplauncher.json` in a `.zip`: licences, `scripts.pack` and the Kraken helper
-(`--ooz`) are inside the app; `--managed-like` names the Linux player its edit layer came from. The app is sealed and signed last.
+A Mac package (`"build_target": "macos"`) is the app, a read-me and `recomplauncher.json` in a `.zip`: licences and `scripts.pack`
+are inside the app; `--managed-like` names the Linux player its edit layer came from. The app is sealed and signed last.
 
 Nothing that is published names the machine it was made on. `release.py` looks for the checkout's folder, the drive (its mount folder
 and id), the home folder and the user name in every file of the package - also in file names, link targets and packed contents - and

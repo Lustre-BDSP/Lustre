@@ -65,7 +65,7 @@ namespace PcPlatform
         // panel - without re-parenting anything the game finds by path. Their shipped anchors are kept here; a full-screen fill (a
         // plain stretched Graphic with no children: the fader, a backdrop) keeps the whole screen. Anchors the game sets itself later
         // are taken as its new values.
-        sealed class Mapped { public Vector2 min, max, appliedMin, appliedMax, size, pos; public bool fill, screen, frame, hud; public int version; }
+        sealed class Mapped { public Vector2 min, max, appliedMin, appliedMax, size, pos; public bool fill, screen, frame, hud; public int version; public Transform root; }
         static readonly Dictionary<RectTransform, Mapped> mapped = new Dictionary<RectTransform, Mapped>();
         static int mappedVersion = -1;
         static readonly Vector2 Ui720 = new Vector2(1280f, 720f);
@@ -183,15 +183,6 @@ namespace PcPlatform
                     continue;
                 if (!mapped.TryGetValue(rt, out var m))
                 {
-                    if (mapped.Count > 4096)
-                    {
-                        var dead = new List<RectTransform>();
-                        foreach (var key in mapped.Keys)
-                            if (key == null)
-                                dead.Add(key);
-                        foreach (var key in dead)
-                            mapped.Remove(key);
-                    }
                     mapped[rt] = m = new Mapped { min = rt.anchorMin, max = rt.anchorMax, fill = IsFill(rt, root), screen = IsScreenSized(rt),
                         frame = IsFrame(rt), size = rt.sizeDelta, pos = rt.anchoredPosition };
                     m.hud = m.frame && !(Dpr.UI.UIManager.isInstantiated && root.IsChildOf(Dpr.UI.UIManager.GetGameObject().transform));
@@ -208,17 +199,53 @@ namespace PcPlatform
                 else if (all || m.version != PcSafeArea.Version)
                     Apply(rt, m, a0, a1);           // (an area change while its canvas was hidden: applied when it shows again)
                 m.version = PcSafeArea.Version;
+                m.root = root;
             }
+        }
+
+        // What leaves its canvas for a place inside a window gets its shipped anchors back and is forgotten. The game parks the arrow of
+        // a list of choices (and the cursors of the shops, the ribbons, the moves) right under the window's canvas while it opens, then
+        // puts it into a row: with the mapped anchor it stood at the side band's share of the row's width instead of the row's left
+        // edge, further over the words the wider the row was. In the same frame, before the canvases render. (A holder or a screen
+        // layer never leaves its canvas; one that does stays as it is.)
+        static readonly List<RectTransform> gone = new List<RectTransform>();
+        internal static System.Action<RectTransform> Left;      // (PcTest: which ones)
+
+        static void ReturnAnchors()
+        {
+            foreach (var pair in mapped)
+                if (pair.Key == null || !(pair.Value.hud || pair.Value.screen || pair.Value.frame) && pair.Key.parent != pair.Value.root)
+                    gone.Add(pair.Key);
+            foreach (var rt in gone)
+            {
+                var m = mapped[rt];
+                mapped.Remove(rt);
+                if (rt != null && rt.anchorMin == m.appliedMin && rt.anchorMax == m.appliedMax && (m.appliedMin != m.min || m.appliedMax != m.max))
+                {
+                    rt.anchorMin = m.min;
+                    rt.anchorMax = m.max;
+                    Left?.Invoke(rt);
+                }
+            }
+            gone.Clear();
         }
 
         // strips that span the whole 1280-unit UI inside the game's windows (headers, the key guide's bar) reach the screen's edges
         // instead of stopping at the 16:9 band; the open windows are looked at every 10 frames (a key guide arrives after its window)
         // and at once when the area changes. Nothing to do when the UI area is the whole width.
         // Images only: a RawImage shows a render texture of the game's 16:9 camera (the model views), widening it would stretch it.
-        sealed class Strip { public Vector2 offMin, offMax, size, pos; public bool stretch, maskable; }
+        // A plain see-through veil over the Switch's whole screen (behind "Communication was interrupted.") darkens all of the screen.
+        sealed class Strip { public Vector2 offMin, offMax, size, pos; public bool stretch, maskable, veil; }
         static readonly Dictionary<RectTransform, Strip> strips = new Dictionary<RectTransform, Strip>();
 
-        static void Bleed(Transform window, float left, float right)
+        static bool IsVeil(Image img, RectTransform rt)
+        {
+            return (img.sprite == null || img.sprite.name == "cmn_pl_plane_01")      // (the game's plain white 8x8 tile)
+                && img.color.a > 0f && img.color.a < 1f && rt.childCount == 0
+                && Mathf.Abs(rt.rect.width - 1280f) <= 1f && Mathf.Abs(rt.rect.height - 720f) <= 1f;
+        }
+
+        static void Bleed(Transform window, float left, float right, float down, float up)
         {
             foreach (var img in window.GetComponentsInChildren<Image>(true))
             {
@@ -227,18 +254,25 @@ namespace PcPlatform
                 {
                     bool stretch = rt.anchorMin.x == 0f && rt.anchorMax.x == 1f;
                     bool centred = rt.anchorMin.x == 0.5f && rt.anchorMax.x == 0.5f;
-                    if (!(stretch || centred) || Mathf.Abs(rt.rect.width - 1280f) > 1f || rt.rect.height > 200f)
+                    bool veil = IsVeil(img, rt);
+                    if (!veil && (!(stretch || centred) || Mathf.Abs(rt.rect.width - 1280f) > 1f || rt.rect.height > 200f))
                         continue;
                     strips[rt] = st = new Strip { offMin = rt.offsetMin, offMax = rt.offsetMax, size = rt.sizeDelta, pos = rt.anchoredPosition, stretch = stretch,
-                        maskable = img.maskable };
+                        maskable = img.maskable, veil = veil };
                 }
-                bool wide = left >= 0.5f || right >= 0.5f;
+                bool wide = left >= 0.5f || right >= 0.5f || (st.veil && (down >= 0.5f || up >= 0.5f));
                 if (img.maskable != (st.maskable && !wide))
                 {
                     img.maskable = st.maskable && !wide;          // (out of its window holder's clip while it reaches past it)
                     img.RecalculateClipping();                     // (the setter alone keeps a RectMask2D's clip)
                 }
-                if (st.stretch)
+                if (st.veil)
+                {
+                    Vector2 low = st.offMin - new Vector2(left, down), high = st.offMax + new Vector2(right, up);
+                    if (rt.offsetMin != low) rt.offsetMin = low;
+                    if (rt.offsetMax != high) rt.offsetMax = high;
+                }
+                else if (st.stretch)
                 {
                     float x0 = st.offMin.x - left, x1 = st.offMax.x + right;
                     if (rt.offsetMin.x != x0) rt.offsetMin = new Vector2(x0, rt.offsetMin.y);
@@ -319,7 +353,12 @@ namespace PcPlatform
                     mg.maskable = st.maskable;
                     mg.RecalculateClipping();
                 }
-                if (st.stretch)
+                if (st.veil)
+                {
+                    rt.offsetMin = st.offMin;
+                    rt.offsetMax = st.offMax;
+                }
+                else if (st.stretch)
                 {
                     rt.offsetMin = new Vector2(st.offMin.x, rt.offsetMin.y);
                     rt.offsetMax = new Vector2(st.offMax.x, rt.offsetMax.y);
@@ -344,9 +383,10 @@ namespace PcPlatform
             // sides beyond the 1280 units a centred strip spans (a strip stretched across a root's full-width child already reaches them)
             var sw = PcSafeArea.SwitchRect;
             float k = PcSafeArea.Scale, left = Mathf.Max(0f, sw.xMin) / k, right = Mathf.Max(0f, Screen.width - sw.xMax) / k;
+            float down = Mathf.Max(0f, sw.yMin) / k, up = Mathf.Max(0f, Screen.height - sw.yMax) / k;
             if (all && strips.Count > 0)
                 Unbleed();                                         // (the UI area changed: every strip measured again from its shipped size)
-            if (left < 0.5f && right < 0.5f && strips.Count == 0)
+            if (left < 0.5f && right < 0.5f && down < 0.5f && up < 0.5f && strips.Count == 0)
                 return;                                            // (16:9 and nothing widened before)
             foreach (Transform holder in main)
                 foreach (Transform window in holder)
@@ -363,7 +403,7 @@ namespace PcPlatform
             foreach (Transform holder in main)                 // Main/<Actives, ...>/<window>
                 foreach (Transform window in holder)
                     if (window.gameObject.activeInHierarchy)
-                        Bleed(window, left, right);
+                        Bleed(window, left, right, down, up);
         }
 
         static void ScaleConstantPixelCanvases()
@@ -408,6 +448,8 @@ namespace PcPlatform
                 }
                 MapChildren(canvas.transform, remapAll, a0, a1);
             }
+            if (remapAll || mapped.Count > 4096 || a0 != Vector2.zero || a1 != Vector2.one)
+                ReturnAnchors();                                // (a 16:9 screen's mapped anchors are the shipped ones)
             BleedWindows(remapAll);
         }
 

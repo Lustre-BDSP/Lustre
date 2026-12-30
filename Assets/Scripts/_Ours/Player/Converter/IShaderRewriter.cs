@@ -62,8 +62,16 @@ namespace PcConvert
         }
 
         /// <summary>The identity of the writer a conversion run now uses: DefaultIdentity with a registered writer (never
-        /// empty: "registered" when it names none), null with the pack.</summary>
-        public static string Identity => EnsureRegistered() == null ? null : (string.IsNullOrEmpty(DefaultIdentity) ? "registered" : DefaultIdentity);
+        /// empty: "registered" when it names none), null with the pack. Phones have the same writer as computers, with the libraries of
+        /// native/phones.</summary>
+        public static string Identity => EnsureRegistered() == null ? DefaultIdentity : (string.IsNullOrEmpty(DefaultIdentity) ? "registered" : DefaultIdentity);
+
+        /// <summary>Earlier writers that were proven to give the same output as this one, byte for byte (setup/data/shader_converter.json,
+        /// same_output, says how). What they made stays as it is, under their own identity. Set with DefaultIdentity.</summary>
+        public static string[] SameOutput;
+
+        /// <summary>Data made by the writer of this identity (null: the pack) is what this player's writer would make.</summary>
+        public static bool Current(string made) => made == Identity || Identity != null && made != null && SameOutput != null && SameOutput.Contains(made);
 
         /// <summary>Why the registered writer cannot work on this computer (it makes one small shader), or null. Set by its registration.</summary>
         public static Func<string> Check;

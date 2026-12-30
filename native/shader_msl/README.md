@@ -18,3 +18,7 @@ cmake --build msl-build
 The builds under `prebuilt/` are pinned in `setup/data/shader_converter.json` and installed by `setup/stages/shader_convert.py`; the Linux
 and Windows ones are stripped with `llvm-strip --strip-unneeded`. A build that writes other Metal text for the same program needs a change in
 `MetalPrograms.cs` (its comment will do), so that prepared files made with the old one are renewed.
+
+## iPhones
+
+[native/phones](../phones/README.md) builds the same sources as a static library that is linked into the app. No Android version: Android draws with Vulkan.

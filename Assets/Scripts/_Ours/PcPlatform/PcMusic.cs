@@ -53,7 +53,7 @@ namespace PcPlatform
 
         public static string OwnFolder => Path.Combine(PcPaths.UserDir, "music");
         /// <summary>The imported games: beside the converted game data.</summary>
-        public static string GamesFolder => Path.Combine(PcData.Folder, "music from games");
+        public static string GamesFolder => PcMusicFile.Games;
         static string ChoicesFile => Path.Combine(PcPaths.UserDir, "music.tsv");
 
         public static MusicLibrary Library { get { if (library == null) Load(); return library; } }

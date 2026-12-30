@@ -3,7 +3,7 @@
 //   Games       - left: the games; right: the chosen one's save (place, badges, party); below: Start and what can be done with the save; also the randomizer and the save's backups.
 //   Mods        - PcStartScreenMods.cs (adding one), PcStartScreenDex.cs (the National Dex).
 //   Characters  - PcStartScreenCharacters.cs: only with a mod that has replaceable characters.
-//   Options     - PcStartScreenOptions.cs, by group, for each game.
+//   Options     - PcStartScreenOptions.cs, by group, for each game; below them PcStartScreenPhone.cs, the files for a phone.
 //   Music       - the way into PcMusicScreen.
 //   Updates     - what this version could improve with the original files (PcStartScreenUpdates.cs).
 using System;
@@ -78,7 +78,9 @@ namespace PcPlatform
             view = View.Save;
             asked = null;
             HideModel();
+            CloseTake();
             if (Here_ == Part.Mods) OpenMods();
+            if (Here_ == Part.Options) OpenPhone();
             if (Here_ == Part.Updates) ReadUpdates();
         }
 
@@ -101,12 +103,12 @@ namespace PcPlatform
 
         // What is pressed for a file picker is not for the page: the key or the click that closes it can arrive here too, where Cancel or Stop is under the cursor by then.
         float pickerClosed = -1f;
-        protected override bool Held => (picking != null || savePick != null) && !Application.isFocused || Time.unscaledTime - pickerClosed < 0.6f;
+        protected override bool Held => (picking != null || savePick != null || phonePick != null) && !Application.isFocused || Time.unscaledTime - pickerClosed < 0.6f;
         protected override void WhileHeld() { if (!Picked()) SavePicked(); }
 
         protected override bool Frame(float dt) => Picked() || SavePicked() || Here_ switch
         {
-            Part.Games => GamesFrame(), Part.Mods => ModsFrame(), Part.Characters => CharactersFrame(), Part.Music => MusicFrame(), _ => false,
+            Part.Games => GamesFrame(), Part.Mods => ModsFrame(), Part.Characters => CharactersFrame(), Part.Music => MusicFrame(), Part.Options => PhoneFrame(), _ => false,
         };
 
         protected override void Keys(List<(SharedSpriteID key, string words)> keys)
@@ -122,8 +124,8 @@ namespace PcPlatform
             switch (Here_)
             {
                 case Part.Options:
-                    if (on?.X != null) keys.Add((SharedSpriteID.KEY_X, W("Original value")));
-                    if (games.Count > 1) keys.Add((SharedSpriteID.KEY_Y, W("Next game")));
+                    if (on?.X != null) keys.Add((SharedSpriteID.KEY_X, W(OnPhone ? "Choose its file" : "Original value")));
+                    if (games.Count > 1 && !OnPhone) keys.Add((SharedSpriteID.KEY_Y, W("Next game")));
                     break;
                 case Part.Characters: keys.Add((SharedSpriteID.KEY_Y, W("Auto turn") + ": " + W(PcCharacterPreview.AutoTurn ? "On" : "Off"))); break;
             }
@@ -145,6 +147,7 @@ namespace PcPlatform
             {
                 case Part.Games when view != View.Save: { string to = view == View.Random ? "random" : "backup"; view = View.Save; note = null; Go(to); return; }
                 case Part.Mods when ModsBack(): return;
+                case Part.Options when OnPhone && PhoneBack(): return;
             }
             if (Here?.Group > 0) { Go(left.Prefix + LeftAt); return; }
             if (Here_ != Part.Games && !Busy) Open(Part.Games);
@@ -181,7 +184,7 @@ namespace PcPlatform
 
         readonly List<Item> games = new List<Item>();
         int gameAt;
-        enum View { Save, Random, Backups }
+        enum View { Save, Random, Backups, Files }
         View view;
         Item Game => games[gameAt];
 
@@ -248,6 +251,7 @@ namespace PcPlatform
             d.Sheet(Window);
             if (view == View.Random) RandomPage();
             else if (view == View.Backups) BackupsPage();
+            else if (view == View.Files) FilesPage();
             else SavePage();
         }
 
@@ -292,7 +296,7 @@ namespace PcPlatform
                 }
             }
             var mods = PcMods.DataModsOf(it.Id);
-            string line = W("Mods") + ": <b>" + (mods.Count == 0 ? W("None") : string.Join(", ", mods.Select(m => m.Title))) + "</b>     " + W("Randomizer") + ": <b>" + W(global::PcRandomizer.Read(it.Id).Describe()) + "</b>";
+            string line = W("Mods") + ": <b>" + (mods.Count == 0 ? W("None") : string.Join(", ", mods.Select(m => m.Title))) + "</b>     " + W("Randomizer") + ": <b>" + global::PcRandomizer.Read(it.Id).InWords() + "</b>";
             d.Say(new Rect(x + 2f, 408f, Bar.width - 8f, 26f), line, 17f, Hex(0x3A4350));
             string says = asked == "delete" ? W("Press again to delete the save. It is kept in the game's \"earlier saves\" folder.") : note;
             if (!string.IsNullOrEmpty(says)) d.Say(new Rect(x + 2f, 438f, Bar.width - 8f, 72f), says, 17.5f, RedInk, TMPro.TextAlignmentOptions.TopLeft, true, 0.6f);
@@ -323,6 +327,9 @@ namespace PcPlatform
 
         bool AutoStart;
 
+        /// <summary>An iPhone: no app starts itself again, and this choice needs that.</summary>
+        internal void OpenAgain() => note = W("Close Lustre and open it again, then press Start: that takes another game or new mods in.");
+
         /// <summary>The player could not be started again: the save on disk is not the loaded one, the menu stays.</summary>
         internal void CouldNotStart() => note = W("The game could not be started again. Press Start again, or quit and start the game yourself.");
 
@@ -337,12 +344,13 @@ namespace PcPlatform
         {
             Strip(null, 0f);
             if (startAsk && !On("start")) startAsk = false;
-            var big = new Rect(Box.x + 24f, Box.y + 26f, 196f, 88f);
+            var big = PcTarget.Phone ? new Rect(Box.x + 18f, Box.y + 14f, 190f, 112f) : new Rect(Box.x + 24f, Box.y + 26f, 196f, 88f);
             d.Button(big, startAsk ? W("OK, start") : W("Start"), MenuLayer.Tone.Blue, "play", 27f);
             Add(new Spot { Key = "start", At = big, Group = 2, Home = true, Says = "Start", A = StartGame });
             var backups = PcQolOptions.SaveBackups ? PcSaveBackups.List(it.Id) : null;
             void Small(int i, string words, string key, Action act, MenuLayer.Tone tone = MenuLayer.Tone.Light) =>
-                Button(new Rect(Box.x + 238f + i % 3 * 185f, Box.y + 26f + i / 3 * 50f, 171f, 38f), words, key, tone, act, null, 17.5f);
+                Button(PcTarget.Phone ? new Rect(Box.x + 220f + i % 4 * 144f, Box.y + 14f + i / 4 * 60f, 136f, 52f) : new Rect(Box.x + 238f + i % 3 * 185f, Box.y + 26f + i / 3 * 50f, 171f, 38f),
+                    words, key, tone, act, null, 17.5f);
             Small(0, W("Randomizer"), "random", () => { view = View.Random; note = null; Go("r 0"); });
             Small(1, W("Start by itself") + ": " + W(AutoStart ? "On" : "Off"), "auto", () =>
             {
@@ -353,6 +361,7 @@ namespace PcPlatform
             Small(3, W("Import save"), "import", ImportSave);
             Small(4, W("Export save"), "export", saved ? ExportSave : (Action)null);
             Small(5, asked == "delete" ? W("Sure?") : W("Delete save"), "delete", saved ? DeleteSave : (Action)null, asked == "delete" ? MenuLayer.Tone.Red : MenuLayer.Tone.Light);
+            if (PcTarget.Phone) Small(6, W("Mystery Gift"), "card", AddCard);
         }
 
         // ---- the save's files (PcSaveFiles: nothing is destroyed - a save replaced or deleted is kept in the game's "earlier saves")
@@ -364,6 +373,7 @@ namespace PcPlatform
 
         void ImportSave()
         {
+            if (NoPicker) { ReadFiles(); view = View.Files; note = null; Go("w 0"); return; }
             savePick = PcFilePicker.PickSave(W("Import save"));
             savePickFor = Game.Id;
             if (savePick.Done && savePick.Path == null && savePick.Problem != null) { note = savePick.Problem; savePick = null; }
@@ -376,18 +386,27 @@ namespace PcPlatform
             var r = savePick;
             savePick = null;
             pickerClosed = Time.unscaledTime;
+            if (cardPick) { cardPick = false; CardPicked(r); return true; }
             if (Here_ != Part.Games && r.Path != null && !Busy) Open(Part.Games);
             // (for the game it was asked for, also when another one was opened meanwhile)
             int asker = games.FindIndex(g => g.Id == savePickFor);
             if (asker >= 0)
             {
-                if (r.Path != null) gameAt = asker;
+                if (r.Path != null && gameAt != asker)
+                {
+                    gameAt = asker;
+                    view = View.Save;
+                    startAsk = false;
+                    showOpen = true;
+                    Go(left.Prefix + asker);
+                }
                 if (r.Path == null) note = r.Problem;               // (cancelled: nothing to say)
                 else
                 {
                     string problem = PcSaveFiles.Import(Game.Id, r.Path);
                     Se(problem == null ? AK.EVENTS.UI_COMMON_DECIDE : AK.EVENTS.UI_COMMON_CANCEL);
                     note = problem ?? W("Save imported. The save it replaced is kept in the game's \"earlier saves\" folder.");
+                    Used(r.Path);
                 }
                 Draw();
             }
@@ -409,7 +428,7 @@ namespace PcPlatform
         void ExportSave()
         {
             string to = PcSaveFiles.Export(Game.Id, TitleOf(Game), out string problem);
-            note = to != null ? W("Exported to {0}", PcStartMenu.ShortPath(to)) : problem;
+            note = to == null ? problem : PcShare.Offered ? SendSave(to) : W("Exported to {0}", PcStartMenu.ShortPath(to));
         }
 
         void DeleteSave()
@@ -422,11 +441,11 @@ namespace PcPlatform
 
         // ---- its backups (Options, Game page, Save backups)
 
-        readonly Lines backupLines = new Lines { Prefix = "b ", Columns = 2, Rows = 9, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
+        readonly Lines backupLines = new Lines { Prefix = "b ", Columns = 2, Rows = WindowRows, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
 
         string askedBackup;                                 // the one "Sure?" stands for
 
-        static Rect Half(int i) => new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * 42f, 364f, 39f);
+        static Rect Half(int i) => new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * WindowRow, 364f, WindowRow - 3f);
 
         void BackupsPage()
         {
@@ -442,7 +461,7 @@ namespace PcPlatform
                 string key = "b " + i;
                 if (asked == key && askedBackup != e.Folder) asked = null;             // (a newer one came into this row)
                 d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
-                d.Tile("disk", r.x + 8f, r.y + 6f, 26f, asked == key ? RedInk : Look.Tile);
+                d.Tile("disk", r.x + 8f, r.center.y - 13f, 26f, asked == key ? RedInk : Look.Tile);
                 d.Say(new Rect(r.x + 46f, r.y, r.width - 50f, r.height), asked == key ? W("Sure?") : e.Time.ToString("yyyy-MM-dd HH:mm:ss", System.Globalization.CultureInfo.InvariantCulture), 18.5f, asked == key ? RedInk : Ink);
                 Add(new Spot
                 {
@@ -490,12 +509,12 @@ namespace PcPlatform
             Heading("note", W("Music"), W("{0} songs", lib.All.Count), 0f);
             musicSeen = (PcMusicPlayer.Listed, lib.All.Count);
             if (lib.Empty && PcMusicPlayer.Listed == null) Paragraph(W("No music yet. Import a game takes the music out of your own copy of another Pokémon game; My files shows where to put files of your own."));
-            for (int i = 0; i < lib.Games.Count && i < 18; i++)
+            for (int i = 0; i < lib.Games.Count && i < WindowRows * 2; i++)
             {
                 var g = lib.Games[i];
                 var r = Half(i);
                 d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
-                d.Cover(PcMenuCovers.Of(g.Id), r.x + 8f, r.y + 4f, 31f);
+                d.Cover(PcMenuCovers.Of(g.Id), r.x + 8f, r.center.y - 15.5f, 31f);
                 d.Say(new Rect(r.x + 50f, r.y, r.width - 120f, r.height), PcMusicScreen.GameName(g), 18.5f, Ink);
                 d.Say(new Rect(r.xMax - 66f, r.y, 56f, r.height), g.Tracks.Count.ToString(), 17f, Soft, TMPro.TextAlignmentOptions.MidlineRight);
             }

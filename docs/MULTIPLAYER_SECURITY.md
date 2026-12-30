@@ -374,10 +374,18 @@ so an old join code is worth nothing; what lasts is the host's identity (identit
   sideways swipe turns it, one page a swipe (PcTouchControls, PcMenuScreen.SwipesFrom). The keys named at the bottom (paste a code, clear a
   password, defaults) can be tapped too.
 - Android: broadcasts (the LAN list) reach an app only with a Wi-Fi multicast lock - held only while the LAN list is open
-  (MpAndroidLan). The Android build must declare INTERNET, ACCESS_WIFI_STATE and CHANGE_WIFI_MULTICAST_STATE in its manifest;
-  without the last, the lock is refused (logged) and only join codes work. Not yet built or tried on a phone.
-- iOS (if ever built): the local-network permission (NSLocalNetworkUsageDescription) is needed for LAN play.
-- A phone that leaves the game (home button) stops its network: its session ends for the others after NGO's timeout.
+  (MpAndroidLan). The app declares INTERNET, ACCESS_WIFI_STATE and CHANGE_WIFI_MULTICAST_STATE (setup/lib/android_app.py);
+  without the last, the lock is refused (logged) and only join codes work. Not yet tried on a phone.
+- iPhone: the system asks before an app talks to its local network; LustreProductIos writes the sentence it shows
+  (NSLocalNetworkUsageDescription). Sending and hearing broadcasts also needs Apple's multicast entitlement
+  (com.apple.developer.networking.multicast; [TN3179](https://developer.apple.com/documentation/technotes/tn3179-understanding-local-network-privacy)),
+  which Apple grants on request. Lustre's app does not have it, so on an iPhone no beacon is sent and the beacon port is never opened
+  (PcTarget.LanList): the Join page leads with the host's code, which needs no such permission.
+- A phone that leaves the game (home button) stops its network. For less than 30 s the session goes on: what the others sent meanwhile arrives in
+  one go, and the host's limits per second count for the seconds it missed too (MpSession.Behind, at most 60 s, for the 2 s after), so that
+  nobody is struck or dropped for that. After 30 s (the transport's timeout) the others see that player leave; the returning game ends its
+  connections at once as well instead of waiting for its own timeout.
+- A session that ends without the player's doing (the host left, the connection was lost) is said in the chat box, not only on the Multiplayer page.
 
 ## Session design
 - Hosting makes a fresh key pair + self-signed certificate (CN `udpr-session`, valid for the session, key never written to

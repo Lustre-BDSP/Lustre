@@ -34,7 +34,8 @@ namespace PcPlatform
     /// step-wise full collections with the automatic ones still on, from the conversion on (Induce: the code generation before it
     /// keeps about 1 GB live, its own collector copes, and induced ones there cost minutes), and with a step of at least what was
     /// live after the last one (what the generation leaves live is walked by every full collection). The low-memory check reads
-    /// PcMemory, which counts the memory cgroup's limit as well as the system's available memory.
+    /// PcMemory, which counts the memory cgroup's limit as well as the system's available memory. IL2CPP, the phones, also turns to
+    /// manual only then, and a low-memory collection before it leaves the step as it is.
     /// </summary>
     public static class PcPrepareGc
     {
@@ -45,11 +46,18 @@ namespace PcPlatform
         // 155 s, the process peak 3.0 -> 3.4 GB and the heap Boehm keeps for play 470 -> 843 MB. A 4 GB phone stays near 128.
         public const int MobileRamDivisor = 30, MobileRamMinMb = 64, MobileRamMaxMb = 384;
         const long LowMemoryLeft = 512L << 20;                       // less than this left (PcMemory) collects at once
+        // A full collection walks all that is live, however small the step was. So in manual mode the step also follows what is live and what the
+        // app may still take: measured 2026-12-27 (the phones' player under 3,376 MB, 600-800 MB live, a step of 64 MB) 5,966 collections
+        // took 918 of the 1,490 s the bundles needed.
+        const long RoomKept = 900L << 20, RoomyStep = 128L << 20;
+
+        /// <summary>The step of manual mode: what was set, or up to what is live (at least 128 MB) while a quarter of the memory left, less a reserve, allows it.</summary>
+        internal static long Step(long set, long live, long left) => left <= RoomKept ? set : Math.Max(set, Math.Min(Math.Max(live, RoomyStep), (left - RoomKept) / 4));
         static int depth;
         static ulong oldSlice;
         static GarbageCollector.Mode oldMode;
         static Thread watcher;
-        static volatile bool stop, warned, manual, induced, inducing, startInducing, sliced;
+        static volatile bool stop, warned, manual, manualLater, induced, inducing, startInducing, sliced;
         static bool mobile;
         static long growth, ramMb, inducedGrowth;   // (growth: the watcher's alone once it runs; Induce hands it inducedGrowth)
         public static int Collections, LowMemory;   // the watcher's full collections, the low-memory moments
@@ -72,7 +80,7 @@ namespace PcPlatform
         public static void Begin(int workers, bool inducing = true)
         {
             if (Interlocked.Increment(ref depth) != 1) return;
-            mobile = UnityEngine.Application.isMobilePlatform;
+            mobile = PcTarget.Phone;
             ramMb = mobile ? Total() >> 20 : -1;
             string spec = PcEnvironment.Get("PREPARE_GC");
             if (string.IsNullOrEmpty(spec))
@@ -96,13 +104,8 @@ namespace PcPlatform
                 case "manual":
                 case "induced":
                     growth = (long)Math.Max(16, n > 0 ? n : MinGrowthMb) << 20;
-                    manual = kind == "manual" && PcMainThread.Run(() =>
-                    {
-                        oldMode = GarbageCollector.GCMode;
-                        try { GarbageCollector.GCMode = GarbageCollector.Mode.Manual; }
-                        catch (InvalidOperationException) { return false; }    // (CoreCLR: "not supported on this platform")
-                        return GarbageCollector.GCMode == GarbageCollector.Mode.Manual;
-                    }, false);
+                    manualLater = kind == "manual" && !inducing;
+                    manual = kind == "manual" && inducing && SetManual();
                     induced = !manual;
                     Describe = (manual ? "manual:" : "induced:") + (growth >> 20);
                     break;
@@ -129,6 +132,27 @@ namespace PcPlatform
 
         static void OnLowMemory() { warned = true; }
 
+        /// <summary>Gives the system back what nothing holds any more: after a stage that took much, before one that counts what is left.</summary>
+        public static void HandBack()
+        {
+            try { GC.Collect(2, GCCollectionMode.Aggressive, true, true); }
+            catch (ArgumentException) { GC.Collect(); }                    // (a runtime without the aggressive mode)
+#if ENABLE_IL2CPP && !UNITY_EDITOR
+            // its collector gives a block back only when it was still free after six more collections (bdwgc allchblk.c, UNMAP_THRESHOLD)
+            GC.WaitForPendingFinalizers();
+            for (int i = 0; i < 8; i++) GC.Collect();
+#endif
+        }
+
+        /// <summary>No collections but the watcher's. False where the collector cannot be switched off.</summary>
+        static bool SetManual() => PcMainThread.Run(() =>
+        {
+            oldMode = GarbageCollector.GCMode;
+            try { GarbageCollector.GCMode = GarbageCollector.Mode.Manual; }
+            catch (InvalidOperationException) { return false; }            // (CoreCLR: "not supported on this platform")
+            return GarbageCollector.GCMode == GarbageCollector.Mode.Manual;
+        }, false);
+
         /// <summary>The default step in MB: phones by their RAM (or workers when it is unknown), desktops by workers.</summary>
         static long StepMb(int workers) =>
             mobile && ramMb > 0 ? Math.Max(MobileRamMinMb, Math.Min(MobileRamMaxMb, ramMb / MobileRamDivisor))
@@ -140,6 +164,11 @@ namespace PcPlatform
         public static void Induce(int workers)
         {
             if (inducing) return;
+            if (manualLater)
+            {
+                manualLater = false;
+                if (SetManual()) { induced = false; manual = true; Describe = "manual:" + (growth >> 20); }
+            }
             if (induced && string.IsNullOrEmpty(PcEnvironment.Get("PREPARE_GC")))      // (the default step follows the workers)
             {
                 inducedGrowth = StepMb(workers) << 20;
@@ -164,7 +193,7 @@ namespace PcPlatform
         /// <summary>Notes the heap's peak; in manual mode collects at every step of growth, and at once when memory runs low.</summary>
         static void Watch()
         {
-            long base_ = GC.GetTotalMemory(false), live = 0;
+            long base_ = GC.GetTotalMemory(false), live = 0, step = 0;     // (step: manual mode's, 0 = not worked out yet)
             int tick = 0;
             bool measured = PcMemory.FromSystem;                       // (elsewhere, iOS and macOS, the OS warning only)
             while (!stop)
@@ -185,8 +214,9 @@ namespace PcPlatform
                     warned = false;
                     LowMemory++;
                     GC.Collect();                                          // (any mode: the conversion's garbage goes first)
-                    if (manual || induced) growth = Math.Max(16L << 20, growth / 2);
+                    if (manual || induced && inducing) growth = Math.Max(16L << 20, growth / 2);
                     base_ = GC.GetTotalMemory(false);
+                    step = growth;
                     tick = -400;                                           // (checked again in 2 s: a busy machine stays low)
                     continue;
                 }
@@ -196,12 +226,14 @@ namespace PcPlatform
                     if (inducedGrowth > 0) growth = LowMemory > 0 ? Math.Min(growth, inducedGrowth) : inducedGrowth;   // (a halving stays)
                     base_ = live = now;                                    // (the caller has just collected)
                 }
-                if (!manual && !(induced && inducing) || now - base_ < (induced ? Math.Max(growth, live) : growth)) continue;
+                if (manual && step == 0) step = Step(growth, now, measured ? PcMemory.Available(true) : -1);
+                if (!manual && !(induced && inducing) || now - base_ < (induced ? Math.Max(growth, live) : step)) continue;
                 long g0 = System.Diagnostics.Stopwatch.GetTimestamp();
                 GC.Collect();
                 CollectTicks += System.Diagnostics.Stopwatch.GetTimestamp() - g0;
                 Collections++;
                 base_ = live = GC.GetTotalMemory(false);
+                if (manual) step = Step(growth, live, measured ? PcMemory.Available(true) : -1);
             }
         }
 

@@ -69,16 +69,16 @@ namespace Udpr.Multiplayer
         {
             switch (r)
             {
-                case Reason.Declined: return name + " declined.";
-                case Reason.Busy: return name + " is busy right now.";
-                case Reason.Far: return "You need to be standing next to " + name + ".";
-                case Reason.Timeout: return name + " did not answer.";
-                case Reason.Gone: return name + " left.";
-                case Reason.Cancelled: return name + " cancelled.";
-                case Reason.Invalid: return "The other Pokémon could not be accepted. The trade was cancelled.";
-                case Reason.Refused: return "Please wait a moment before asking again.";
-                case Reason.Unsupported: return "That is not available yet.";
-                default: return "Cancelled.";
+                case Reason.Declined: return MpTalkWords.W("{0} declined.", name);
+                case Reason.Busy: return MpTalkWords.W("{0} is busy right now.", name);
+                case Reason.Far: return MpTalkWords.W("You need to be standing next to {0}.", name);
+                case Reason.Timeout: return MpTalkWords.NoAnswer(name);
+                case Reason.Gone: return MpTalkWords.W("{0} left.", name);
+                case Reason.Cancelled: return MpTalkWords.W("{0} cancelled.", name);
+                case Reason.Invalid: return MpTalkWords.W("The other Pokémon could not be accepted. The trade was cancelled.");
+                case Reason.Refused: return MpTalkWords.W("Please wait a moment before asking again.");
+                case Reason.Unsupported: return MpTalkWords.W("That is not available yet.");
+                default: return MpTalkWords.W("Cancelled.");
             }
         }
 

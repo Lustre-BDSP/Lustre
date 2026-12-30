@@ -23,12 +23,15 @@ namespace PcPlatform
         {
             android = Application.platform == RuntimePlatform.Android;
             streaming = Application.streamingAssetsPath;
+            build = Application.buildGUID;
             PcConvert.TrinityColorFits.Folder = () => Path.Combine(Dir, "colours");
             if (!android) return;
             apk = Application.dataPath;
             persistent = Application.persistentDataPath;
-            build = Application.buildGUID;
         }
+
+        /// <summary>Tells one build of this player from every other; null before start-up ran.</summary>
+        internal static string Build => build;
 
         /// <summary>The player's own data folder (Application.dataPath: <game>/Lustre_Data), read at start-up on the main thread;
         /// null on Android or before start-up ran (tools and tests that set the paths themselves).</summary>

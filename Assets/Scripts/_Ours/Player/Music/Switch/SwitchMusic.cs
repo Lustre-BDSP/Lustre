@@ -22,7 +22,7 @@ namespace PcMusic
         const double ShortLoop = 9, ShortSound = 1.5, Shortest = 0.4;     // s
         const double Rounding = 50;                         // ms
         const string Ending = ".lmt";
-        const string Old = "bin/sound/NX64/wwise/bank", New = "audio/wwise/bin/Switch";
+        internal const string Old = "bin/sound/NX64/wwise/bank", New = "audio/wwise/bin/Switch";
 
         // Told apart by where the bank is and by the version it is written in.
         static readonly (string id, string name, string folder, string[] banks, uint version)[] All =

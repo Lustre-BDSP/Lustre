@@ -75,7 +75,7 @@ namespace PcConvert
         /// <summary>The mod at `path`, or null and a problem the player can act on. An archive other than .zip is unpacked into a new
         /// folder under `unpackInto` (null: refused), reporting (entries done, entries) and stopping when `cancelled` says so.</summary>
         public static ModSource Open(string path, out string problem, string unpackInto = null, Action<int, int> progress = null,
-                                     Func<bool> cancelled = null)
+                                     Func<bool> cancelled = null, Func<long, string> room = null)
         {
             problem = null;
             if (string.IsNullOrWhiteSpace(path)) { problem = "Pick the mod's .zip file or the folder you extracted it to."; return null; }
@@ -98,7 +98,12 @@ namespace PcConvert
                     problem = "This archive has to be unpacked first.";
                     return null;
                 }
-                try { return Unpack(path, unpackInto, progress, cancelled, out problem); }
+                try
+                {
+                    problem = room?.Invoke(Unpacked(path, cancelled));
+                    return problem != null ? null : Unpack(path, unpackInto, progress, cancelled, out problem);
+                }
+                catch (OperationCanceledException) { problem = "Stopped."; return null; }
                 catch (Exception e) { problem = "This file cannot be read as an archive (" + e.Message + ")."; return null; }
             }
             if (Directory.Exists(path)) return new ModSource(path, false);
@@ -187,6 +192,20 @@ namespace PcConvert
         {
             using (var h = SHA1.Create())
                 return BitConverter.ToString(h.ComputeHash(Read(rel))).Replace("-", "").ToLowerInvariant();
+        }
+
+        /// <summary>The bytes an archive's files have unpacked, as it says itself; 0: it does not tell.</summary>
+        static long Unpacked(string path, Func<bool> cancelled)
+        {
+            try
+            {
+                if (SevenZip.Is7z(path)) return SevenZip.Unpacked(path, cancelled);
+                long all = 0;
+                using (var archive = SharpCompress.Archives.ArchiveFactory.Open(path))
+                    foreach (var e in archive.Entries) if (!e.IsDirectory && e.Size > 0) all += e.Size;
+                return all;
+            }
+            catch (Exception e) when (!(e is OperationCanceledException)) { return 0; }      // (unpacking it says what is wrong with it)
         }
 
         static ModSource Unpack(string path, string into, Action<int, int> progress, Func<bool> cancelled, out string problem)
@@ -290,7 +309,7 @@ namespace PcConvert
         /// <summary>The name the player gave the mod's download (an archive's file name without its extensions).</summary>
         public string Title => name ?? Name;
 
-        static string StripArchiveExt(string n)
+        internal static string StripArchiveExt(string n)
         {
             for (int guard = 0; guard < 3; guard++)
             {
@@ -389,6 +408,9 @@ namespace PcConvert
         public string ForBase = "vanilla";
         /// <summary>ForBase was chosen (--mod-for): the game the mod's own Dpr.bin matches best does not replace it.</summary>
         public bool ForBaseExplicit;
+        /// <summary>The mod becomes one data file whatever it is: a phone gets every mod that way. Order: its place among the mods, when that is known already.</summary>
+        public bool AsFile;
+        public long? Order;
         public int Platform = 24, Workers = 2;
         public bool GpuHasAstc;
         public bool GpuHasBc = true;
@@ -494,9 +516,18 @@ namespace PcConvert
 
         volatile bool cancel;
         public void Cancel() { cancel = true; }
+        /// <summary>The download's name, known when Begin is called.</summary>
+        public string Download = "";
+        /// <summary>Why a folder's disk cannot take so many bytes more, or null (PcPlatform.PcPhoneWays: in words the menu has in every language).</summary>
+        public Func<string, long, string> Room;
+        string NoRoom(string folder, long needed) => Room != null ? Room(folder, needed) : DataDisk.Problem(folder, needed, Title ?? Download);
         /// <summary>Around the import, on its thread (PcPlatform.PcPrepareGc: the garbage collector while converting); Finished
         /// waits for End.</summary>
         public Action Begin, End;
+        /// <summary>Told the name of each stage as it begins (PcPlatform.PcStageLog: the memory it takes).</summary>
+        public Action<string> Stage;
+        /// <summary>The exception that ended the import, for the memory log.</summary>
+        public Action<Exception> Broke;
         volatile bool running;
         public bool Finished => !running && (Now == Phase.Done || Now == Phase.Failed || Now == Phase.Cancelled);
 
@@ -511,17 +542,32 @@ namespace PcConvert
             string work = null;
             staging = null;
             running = true;
-            IDisposable held = null, registry = null;
+            IDisposable held = null, registry = null, working = null;
+            Download = NexusName(ModSource.StripArchiveExt(Path.GetFileName(sourcePath.TrimEnd('/', '\\'))), out _);
             try
             {
                 Begin?.Invoke();                                            // (before the lock: End below always pairs with it)
                 held = SetupLock.TryTake(DataRoot, out string busy);
                 if (held == null) { Fail(busy); return; }
                 registry = GpuProgramIds.Hold();
+                // what an import left that was ended from outside: gone, unless another Lustre with the same working folder imports now
+                working = SetupLock.TryTake(DataPlaces.Work(Unpacked), out _);
+                if (working != null)
+                    foreach (string left in new[] { Unpacked, Importing })
+                        foreach (string f in Directory.GetDirectories(DataPlaces.Work(left)).Concat(Directory.GetFiles(DataPlaces.Work(left))))
+                            if (f != sourcePath) try { Remove(f); } catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { Log(x.Message); }
                 Now = Phase.Checking;
                 Status = "Reading the mod...";
+                Stage?.Invoke("reading");
+                if (ours && Made(sourcePath, out string id, out string title))
+                {
+                    (work, Id, Title, Base) = (sourcePath, id, title, ForBase);
+                    PutInPlace(work, DataPlaces.ModFile(Id, Title), InstalledAs(Id, out _));
+                    return;
+                }
                 using (var src = ModSource.Open(sourcePath, out string problem, DataPlaces.Work(Unpacked),
-                    (d, t) => { Status = "Unpacking the archive"; Done = d; Total = t; }, () => cancel))
+                    (d, t) => { Status = "Unpacking the archive"; Done = d; Total = t; }, () => cancel,
+                    size => size == 0 ? null : NoRoom(DataPlaces.Work(Unpacked), size + DataDisk.Mod(size))))
                 {
                     if (src == null) { Fail(problem); return; }
                     if (src.DataFile != null && !ours) { Fail(NoDownload); return; }
@@ -532,13 +578,28 @@ namespace PcConvert
             catch (Exception x)
             {
                 Fail("The import stopped: " + x.GetType().Name + ": " + x.Message);
+                Broke?.Invoke(x);
             }
             finally
             {
                 work = work ?? staging;                                     // (an import that threw: the folder it made)
-                if (Now != Phase.Done && work != null) try { Remove(work); } catch (Exception) { }
-                try { End?.Invoke(); } finally { registry?.Dispose(); held?.Dispose(); running = false; }
+                if (Now != Phase.Done && work != null) try { if (ours) File.Close(work); else Remove(work); } catch (Exception) { }     // (ours: it can be installed later)
+                try { End?.Invoke(); } finally { registry?.Dispose(); working?.Dispose(); held?.Dispose(); running = false; }
             }
+        }
+
+        /// <summary>An import that was ended between its last write and the moment its file took its place: there is nothing left to do but that.</summary>
+        internal static bool Made(string file, out string id, out string title)
+        {
+            (id, title) = (null, null);
+            if (!new FileInfo(file).Exists) return false;
+            try
+            {
+                using var p = PackFile.Read(file);
+                (id, title) = (p.Fact(DataPlaces.ModId), p.Fact("title"));
+                return p.Fact(DataPlaces.Ready) != null && p.Fact(DataPlaces.Kind) == DataPlaces.KindMod && id != null && title != null;
+            }
+            catch (Exception x) when (x is IOException || x is InvalidDataException || x is UnauthorizedAccessException) { return false; }
         }
 
         /// <summary>What a data file given as a mod is answered with.</summary>
@@ -738,13 +799,13 @@ namespace PcConvert
             }
             string earlierPlace = InstalledAs(Id, out _);
             // (a whole game over the game, or an import that comes as a data file: one data file, as the game's)
-            bool single = known != null || src.DataFile != null;
-            string final = single ? DataPlaces.DataFile(Id == DataPlaces.NationalId ? DataPlaces.National : Title) : Path.Combine(DataPlaces.Mods, DataPlaces.FileName(Title));
+            bool single = known != null || src.DataFile != null || AsFile;
+            string final = single ? DataPlaces.ModFile(Id, Title) : Path.Combine(DataPlaces.Mods, DataPlaces.PlaceName(Title));
             string work = src.DataFile ?? Path.Combine(DataPlaces.Work(Importing), Path.GetFileName(final));
             if (src.DataFile == null) Remove(work);
             // (an earlier import stays until this one is whole, so its room does not count)
-            string room = src.DataFile != null ? null : DataDisk.Problem(DataPlaces.Work(Importing), DataDisk.Mod(src.Files.Sum(f => src.Length(f))), Title);
-            if (room == null && src.DataFile == null) { Directory.CreateDirectory(Path.GetDirectoryName(final)); room = DataDisk.Problem(Path.GetDirectoryName(final), DataDisk.Mod(src.Files.Sum(f => src.Length(f))), Title); }
+            string room = src.DataFile != null ? null : NoRoom(DataPlaces.Work(Importing), DataDisk.Mod(src.Files.Sum(f => src.Length(f))));
+            if (room == null && src.DataFile == null) { Directory.CreateDirectory(Path.GetDirectoryName(final)); room = NoRoom(Path.GetDirectoryName(final), DataDisk.Mod(src.Files.Sum(f => src.Length(f)))); }
             if (room != null) { Fail(room); return null; }
             staging = work;
             if (single)
@@ -770,6 +831,7 @@ namespace PcConvert
             // ---- 2. index: shader names and CAB names of the layers below and of the mod
             Now = Phase.Indexing;
             Status = "Reading the game data...";
+            Stage?.Invoke("reading the bundles' lists");
             var clock = System.Diagnostics.Stopwatch.StartNew();
             int gcAtStart = System.GC.CollectionCount(0);               // (the converter's garbage: IL2CPP stops every worker for it)
             var below = new List<string>();                                 // bottom first
@@ -824,6 +886,7 @@ namespace PcConvert
 
             // ---- 3. convert
             Now = Phase.Converting;
+            Stage?.Invoke("bundles and shaders");
             int repaired = 0;
             var withClips = new List<(string rel, int count, string at)>();
             bool clipsPossible = ClipBlobs != null && Scripts?.ClassTree(ClipUpgrade.AnimationClip, out _) != null;
@@ -908,6 +971,7 @@ namespace PcConvert
             if (withClips.Count > 0)
             {
                 Status = "Converting the animation clips...";
+                Stage?.Invoke("clips");
                 var cstats = new Dictionary<string, int>();
                 foreach (var (rel, count, at) in withClips)
                 {
@@ -928,6 +992,7 @@ namespace PcConvert
             // ---- 4. the files used as they are
             Now = Phase.Copying;
             Status = "Copying the sound and the movies...";
+            Stage?.Invoke("sounds and movies");
             string banks = sa + "Audio/GeneratedSoundBanks/Switch/";
             int copied = 0;
             foreach (var f in src.Files)
@@ -1020,25 +1085,36 @@ namespace PcConvert
             sb.Append("  \"shader_failures\": [").Append(string.Join(", ", shaderFailureLines.ConvertAll(Q))).Append("],\n");
             sb.Append("  \"repaired\": ").Append(repaired).Append(",\n");
             sb.Append("  \"characters\": ").Append(HasCharacterApp(src) ? "true" : "false").Append(",\n");
-            sb.Append("  \"order\": ").Append(DateTime.UtcNow.Ticks).Append(",\n");
+            sb.Append("  \"order\": ").Append(Order ?? DateTime.UtcNow.Ticks).Append(",\n");
             sb.Append("  \"imported\": ").Append(Q(DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ"))).Append(",\n");
             sb.Append("  \"warnings\": [");
             lock (Errors) for (int i = 0; i < Warnings.Count; i++) sb.Append(i > 0 ? ", " : "").Append(Q(Warnings[i]));
             sb.Append("]\n}\n");
             File.WriteAllText(Path.Combine(work, "Lustre", "mod.json"), sb.ToString());
             Status = "Putting it in place...";
+            Stage?.Invoke("finishing");
             if (single)
             {
                 var file = File.Mount(work);
                 if (src.DataFile != null)                                   // (what the import above made something else of)
                     foreach (var f in src.Files) if (f.StartsWith(sa, StringComparison.Ordinal)) file.Remove(f);
+                file.SetFact(ImportSteps.From, null);                       // (from here on it is no import that could go on)
+                file.SetFact(ImportSteps.Whole, null);
                 file.SetFact(DataPlaces.Kind, DataPlaces.KindMod);
                 file.SetFact("title", Title);
+                file.SetFact(DataPlaces.ModId, Id);
+                file.SetFact(PackUpdate.Made, DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture));
                 file.SetFact(DataPlaces.Ready, "1");
                 file.Commit();
                 File.Close(work);
             }
-            // over an earlier import, which the game that runs may have open (InPlace)
+            PutInPlace(work, final, earlierPlace);
+            return null;
+        }
+
+        // over an earlier import, which the game that runs may have open (InPlace)
+        void PutInPlace(string work, string final, string earlierPlace)
+        {
             bool inPlace = InPlace.Put(work, final);
             if (earlierPlace != null && !InPlace.Same(earlierPlace, final))
                 try { inPlace &= InPlace.Delete(earlierPlace); } catch (Exception x) { Log($"{Title}: its earlier import {earlierPlace} could not be deleted: {x.Message}"); }
@@ -1049,7 +1125,6 @@ namespace PcConvert
             }
             Status = "Done.";
             Now = Phase.Done;
-            return null;
         }
 
         // the path-like strings of a Dpr.bin (bundle and asset names): enough to tell which game's file list it is

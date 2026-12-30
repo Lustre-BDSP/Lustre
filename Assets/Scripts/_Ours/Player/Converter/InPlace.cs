@@ -45,6 +45,9 @@ namespace PcConvert
             return Path.Combine(Path.GetDirectoryName(full), m.Groups[1].Value + end);
         }
 
+        /// <summary>A name that stands for a waiting file or folder, not for one of its own.</summary>
+        internal static bool Waits(string name) { Place(name, out int number); return number > 0; }
+
         static string Name(string place, int number)
         {
             if (number == 0) return place;

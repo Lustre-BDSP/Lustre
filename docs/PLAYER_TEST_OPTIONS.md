@@ -17,6 +17,8 @@ value parsing and default. Saved settings and paths are not rewritten.
 | `LUSTRE_PREPARE_GC_PEAKS=1` | Log conversion heap measurements |
 | `LUSTRE_CLIP_VERIFY=1` | Compare upgraded clips against the slow conversion path |
 | `LUSTRE_FIRSTRUN_DUMP` | Start first-run conversion from this local dump folder |
+| `LUSTRE_PHONE_CONVERTS=1` | On a phone, or a PC that behaves like one: show "Convert here" also where the converter is switched off (`PcPhoneWays.Converter`) |
+| `LUSTRE_PHONE_NEEDS_MB` | Pretend that converting on a phone needs this much free memory |
 | `LUSTRE_PICK_FILE` | Answer the file picker with a path; `-` means cancel |
 | `LUSTRE_ALLOW_PTRACE=1` | Enable the existing Linux profiling attachment opt-in |
 

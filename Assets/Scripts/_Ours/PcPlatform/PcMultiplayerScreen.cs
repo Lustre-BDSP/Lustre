@@ -130,7 +130,8 @@ namespace PcPlatform
         // the Host page's settings into the file
         void Keep()
         {
-            if (edit.SameAs(saved)) return;
+            // (a change that could not be written is in use all the same: taken back, it has to be told that too)
+            if (edit.SameAs(saved) && edit.SameAs(MpProfiles.Current)) return;
             MpProfiles.SaveCurrent(edit);
             if (!MpProfiles.SaveFailed) saved = edit.Copy();        // (else tried again the next time)
         }
@@ -234,7 +235,7 @@ namespace PcPlatform
             }));
             Next("password", "lock", "Password", W(edit.HasPassword ? "Set" : "Not set"), () => Ask(W("Session password (empty: none)"), "", 32, SoftwareKeyboard.KeyboardMode.ASCII, true,
                 t => { undo = null; edit.SetPassword(t); }, allowEmpty: true), null, edit.HasPassword ? () => { undo = null; edit.SetPassword(null); } : (Action)null);      // (its key now; the text goes no further)
-            Next("lan", "antenna", "On the LAN", W(edit.Lan ? "Visible" : "Hidden"), null, Set((e, _) => e.Lan = !e.Lan));
+            if (PcTarget.LanList) Next("lan", "antenna", "On the LAN", W(edit.Lan ? "Visible" : "Hidden"), null, Set((e, _) => e.Lan = !e.Lan));
             Next("most", "people", "Players", edit.MaxPlayers.ToString(), null, Set((e, by) =>
             {
                 int n = MpProtocol.MaxPlayers - MpHostSettings.MinPlayers + 1;
@@ -279,7 +280,7 @@ namespace PcPlatform
                 Chosen(r);
                 Person(r, 3, MpText.Show(waiting.Name), W("joins for the first time") + " · " + waiting.ShortId, 260f);
                 void Reply(float x, float wide, string words, MenuLayer.Tone tone, MpSession.Answer answer) =>
-                    Button(new Rect(r.xMax - x, r.y + 12f, wide, 32f), W(words), words + " " + waiting.Id, tone, () => AnswerTo(waiting, answer), null, 16.5f);
+                    Button(PcTarget.Phone ? new Rect(r.xMax - x, r.y + 4f, wide, 48f) : new Rect(r.xMax - x, r.y + 12f, wide, 32f), W(words), words + " " + waiting.Id, tone, () => AnswerTo(waiting, answer), null, 16.5f);
                 Reply(248f, 76f, "Allow", MenuLayer.Tone.Blue, MpSession.Answer.Allow);
                 Reply(164f, 72f, "Deny", MenuLayer.Tone.Light, MpSession.Answer.Deny);
                 Reply(84f, 76f, "Block", MenuLayer.Tone.Red, MpSession.Answer.Block);
@@ -406,7 +407,7 @@ namespace PcPlatform
 
         // ------------------------------------------------------------------ what became of a session
 
-        static string Reason(string why) => W(why switch
+        internal static string Reason(string why) => W(why switch
         {
             "denied" => "The host said no.",
             "busy" => "The host is busy. Try again in a minute.",
@@ -420,6 +421,7 @@ namespace PcPlatform
             "certificate" => "This is not the host the code is for.",
             "unreachable" => "The host could not be reached.",
             "host left" => "The host left.",
+            "away" => "The connection was lost while the game was paused.",
             "address" => "This is not a join code.",
             "other host" => "This is not the saved host.",
             "port" => "The port is in use.",
@@ -427,7 +429,9 @@ namespace PcPlatform
             _ => "The host refused.",
         });
 
-        static string Why(string reason) => Reason(reason) + (MpSession.LastDetail.Count > 0 ? "\n" + string.Join("; ", MpSession.LastDetail) : "");
+        // (what is wrong with the player's id is a whole sentence of its own)
+        internal static string Why(string reason) => reason == "identity" && MpSession.LastDetail.Count > 0 ? MpSession.LastDetail[0]
+            : Reason(reason) + (MpSession.LastDetail.Count > 0 ? "\n" + string.Join("; ", MpSession.LastDetail) : "");
 
         static string StateOf(MpSession s)
         {

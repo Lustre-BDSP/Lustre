@@ -38,6 +38,13 @@ namespace PcMusic
         /// <summary>About how many MB a game's music takes, 0 when that is not known.</summary>
         public static int SizeOf(string game) => sizes.TryGetValue(game, out int mb) ? mb : 0;
 
+        /// <summary>What a Switch game's import reads of its folder: a phone copies no more than that (PcFilePicker.PickGameFolder).</summary>
+        public static readonly string[] FolderParts =
+        {
+            "romfs/" + SwitchMusic.Old, "romfs/" + SwitchMusic.New, "romfs/" + SwitchNames.Places + ".dat", "romfs/" + SwitchNames.Places + ".tbl",
+            SwitchMusic.Old, SwitchMusic.New, SwitchNames.Places + ".dat", SwitchNames.Places + ".tbl",
+        };
+
         /// <summary>The game in this folder or file and who reads it, or (null, null).</summary>
         public static (IMusicSource source, string game) Recognise(string path)
         {

@@ -39,8 +39,9 @@ def unpack(folder):
         path.write_bytes(content["text"].encode() if "text" in content else zlib.decompress(base64.b64decode(content["packed"])))
 
 
-def build(test, temp, checks, names):
-    """The C# file `checks` with our sources `names` as a program in `temp`: returns run(*arguments), or skips the test without an SDK."""
+def build(test, temp, checks, names, libraries=()):
+    """The C# file `checks` with our sources `names` (and the DLLs `libraries`) as a program in `temp`:
+    returns run(*arguments), or skips the test without an SDK."""
     env = dict(os.environ, DOTNET_CLI_TELEMETRY_OPTOUT="1", DOTNET_SKIP_FIRST_TIME_EXPERIENCE="1")
     run = lambda *a: subprocess.run([DOTNET, *a], env=env, capture_output=True, text=True)
     sdks = re.findall(r"^(\S+) \[(.+)\]$", run("--list-sdks").stdout, re.MULTILINE)
@@ -52,11 +53,12 @@ def build(test, temp, checks, names):
     runtimes = re.findall(r"^Microsoft.NETCore.App (" + major + r"\.\S+) \[", run("--list-runtimes").stdout, re.MULTILINE)
     if not packs or not runtimes:
         test.skipTest("No installed SDK reference pack or runtime")
-    sources = [Path(__file__).with_name(checks)] + [ROOT / "Assets/Scripts/_Ours" / (n + ".cs") for n in names]
+    sources = [Path(__file__).parent / checks] + [ROOT / "Assets/Scripts/_Ours" / (n + ".cs") for n in names]
     program = Path(temp) / (Path(checks).stem + ".dll")
+    libraries = [shutil.copy(ROOT / dll, temp) for dll in libraries]
     response = Path(temp) / "compile.rsp"
     response.write_text("\n".join(["-nologo", "-nostdlib+", "-target:exe", "-define:UNITY_STANDALONE_LINUX", '-out:"%s"' % program] +
-                                  ['-r:"%s"' % p for p in packs[-1].glob("*.dll")] + ['"%s"' % p for p in sources]) + "\n")
+                                  ['-r:"%s"' % p for p in [*libraries, *packs[-1].glob("*.dll")]] + ['"%s"' % p for p in sources]) + "\n")
     built = run(str(Path(folder) / version / "Roslyn/bincore/csc.dll"), "@" + str(response))
     test.assertEqual(built.returncode, 0, built.stdout[:2000])
     program.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
@@ -69,7 +71,7 @@ class UpdateTests(unittest.TestCase):
     def test_nothing_is_lost(self):
         names = ["Multiplayer/" + n for n in ("MpWire", "MpText", "MpTradeJournal", "MpIdentity", "MpKnownPlayers", "MpProfiles", "MpProtocol", "MpJoinCode", "MpSavedSessions")] + [
             "Player/PcPlatform/" + n for n in ("PcFileMode", "RiftRules", "RiftTable", "PcFolder", "PcSettingsIni", "PcMove")] + [
-            "Player/Converter/" + n for n in ("DataPlaces", "PackFile", "PackFiles", "PackUpdate", "HeldFiles", "InPlace", "SetupLock")] + ["Species/ZukanFormEx", "PcPlatform/PcSaveVersions"]
+            "Player/Converter/" + n for n in ("DataPlaces", "PackFile", "PackFiles", "MountedCopy", "PackUpdate", "HeldFiles", "InPlace", "SetupLock")] + ["Species/ZukanFormEx", "PcPlatform/PcSaveVersions"]
         with tempfile.TemporaryDirectory() as temp:
             run = build(self, temp, "UpdateChecks.cs", names)
             first = Path(temp) / "first release"

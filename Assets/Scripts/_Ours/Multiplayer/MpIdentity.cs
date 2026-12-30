@@ -33,8 +33,8 @@ namespace Udpr.Multiplayer
         static MpIdentity mine;
         static bool persisted = true;    // false: the key of this run exists only in memory (its file could not be written)
         static bool saveWarned;
-        static string kept;              // why the file there stays as it is: this run's key is then never written over it
-        static string news;              // told once, when the player hosts or joins: this is a new identity
+        static Func<string> kept;              // why the file there stays as it is: this run's key is then never written over it
+        static Func<string> news;              // told once, when the player hosts or joins: this is a new identity
         static string pathOverride;
 
         public static string FilePath => pathOverride ?? Path.Combine(PcPlatform.PcPaths.Multiplayer, "identity.key");
@@ -80,7 +80,7 @@ namespace Udpr.Multiplayer
         public static bool EnsureSaved(out string why)
         {
             var m = Mine;
-            why = kept ?? news;
+            why = (kept ?? news)?.Invoke();
             news = null;
             if (why != null) return false;
             if (!persisted)
@@ -88,15 +88,8 @@ namespace Udpr.Multiplayer
                 try { PcPlatform.PcFileMode.WriteOwnerOnly(FilePath, m.Serialize()); persisted = true; }
                 catch (Exception e) { UnityEngine.Debug.LogWarning("[MpIdentity] still not saved: " + e.Message); }
             }
-            why = persisted ? null : "Your player identity could not be saved beside the game (" + FilePath + "). Make that folder writable to play online.";
+            why = persisted ? null : W("Your player id could not be saved. Make the game's folder writable.");
             return persisted;
-        }
-
-        /// <summary>The id as shown on the options page: its short form, or "unavailable" while it is not saved.</summary>
-        public static string Display()
-        {
-            try { return Persisted ? Short(Mine.Id) : "unavailable (not saved)"; }
-            catch (Exception) { return "unavailable"; }
         }
 
         // ------------------------------------------------------------------ ids
@@ -241,7 +234,7 @@ namespace Udpr.Multiplayer
                 var f = File.ReadAllText(path, Encoding.UTF8).Trim().Split(' ');
                 if (f[0].StartsWith(Named, StringComparison.Ordinal) && int.TryParse(f[0].Substring(Named.Length), out int version) && version > 1)
                 {
-                    kept = "Your player identity was made by a newer version of Lustre. Please update Lustre to play online. Nothing was changed.";
+                    kept = () => W("Your player id was made by a newer version of Lustre. Please update Lustre to play online. Nothing was changed.");
                     UnityEngine.Debug.LogWarning("[MpIdentity] " + path + ": version " + version + ", left alone");
                     return null;
                 }
@@ -272,19 +265,25 @@ namespace Udpr.Multiplayer
                 try
                 {
                     File.Move(path, aside);
-                    news = "Your player identity was damaged. You have a new one now, so friends have to allow you again. The old file is kept as " +
-                           Path.GetFileName(aside) + ". Host or join once more to go on.";
+                    news = () => W("Your player id was damaged. You have a new one now, so friends have to allow you again. Host or join once more to go on.");
+                    UnityEngine.Debug.LogWarning("[MpIdentity] the damaged file is kept as " + aside);
                 }
-                catch (Exception x) { kept = "Your player identity (" + path + ") is damaged and could not be put aside: " + x.Message; }
+                catch (Exception x)
+                {
+                    kept = () => W("Your player id is damaged. Close Lustre, delete {0} in Lustre's folder and start again: you then get a new one.", "saves/Multiplayer/" + Path.GetFileName(path));
+                    UnityEngine.Debug.LogWarning("[MpIdentity] " + path + " could not be put aside: " + x.Message);
+                }
                 return null;
             }
             catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
             {
                 UnityEngine.Debug.LogWarning("[MpIdentity] " + path + " cannot be opened: " + e.Message);
-                kept = "Your player identity (" + path + ") cannot be opened: " + e.Message + " Start Lustre again once it can be.";
+                kept = () => W("Your player id cannot be read. Is its file open in another program? Close that program and start Lustre again.");
                 return null;
             }
         }
+
+        static string W(string english, params object[] args) => PcPlatform.PcStartMenuWords.W(english, args);
 
         public void Dispose() { ec?.Dispose(); rsa?.Dispose(); ec = null; rsa = null; }
 

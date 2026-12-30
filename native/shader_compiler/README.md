@@ -122,6 +122,10 @@ cmake -S native/shader_compiler -B compiler-mac -G Ninja -DCMAKE_BUILD_TYPE=Rele
 cmake --build compiler-mac --target lustre_shader_compiler --parallel 2
 ```
 
+## Phones
+
+[native/phones](../phones/README.md) builds this library for Android and iPhones (`toolchains/ios_arm64.cmake`), with the decoder and, for iPhones, the translator to Metal.
+
 ## Tests
 
 [tests/README.md](tests/README.md) runs 39 checks of `GlslCompiler.cs` against a built library. They need a .NET 10 SDK and

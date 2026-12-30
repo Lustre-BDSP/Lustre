@@ -37,6 +37,8 @@
 //   probe audio                            ... every Wwise object's playing IDs and play positions
 //   swkbd <text ...>                       queue the next software-keyboard answer (PcSwkbd; the rest of the line, spaces kept)
 //   swkbdcancel                            queue a canceled software keyboard
+//   swkbdshow                              the next software keyboard is shown on the screen as for a player, for fingers and keys
+//   clipboard <text ...>                   put the text into the clipboard, as if copied elsewhere
 //   ...and the test commands of PcTest (state waits, route walking, PASS / FAIL checks, cheats, ff, quit) - see PcTest.cs
 using System;
 using System.Collections.Generic;
@@ -160,6 +162,8 @@ namespace PcPlatform
                         case "probe": s.text = t[1]; break;
                         case "swkbd": s.text = line.Trim().Substring(5).Trim(); break;
                         case "swkbdcancel": s.text = null; break;
+                        case "swkbdshow": break;
+                        case "clipboard": s.text = line.Trim().Substring(9).Trim(); break;
                         case "relaunched":
                             // the start menu starts the player again with the same script: that run goes on after this line
                             if (PcArgs.Has("--relaunched")) steps.Clear();
@@ -258,6 +262,10 @@ namespace PcPlatform
                         Probe(s.text);
                     else if (s.op == "swkbd" || s.op == "swkbdcancel")
                         PcSwkbd.Enqueue(s.text);
+                    else if (s.op == "swkbdshow")
+                        PcSwkbd.ShowNext = true;
+                    else if (s.op == "clipboard")
+                        GUIUtility.systemCopyBuffer = s.text;
                     else if (s.op == "repeat")
                         s.untilArmed = s.untilScene != null && !SceneLoaded(s.untilScene);
                 }

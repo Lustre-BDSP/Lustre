@@ -19,6 +19,13 @@ public partial class Title
             return;
         }
 
+        // Ours: after a soft reset the save is loaded at once, as if Continue had been chosen on the title screen.
+        if (global::PcPlatform.PcSoftReset.IntoSave())
+        {
+            EndTitle();
+            return;
+        }
+
         // Ours: the start menu may take over; it starts the opening itself when the loaded game is played.
         if (global::PcPlatform.PcStartMenu.Show(PlayOpeningSequence))
             return;

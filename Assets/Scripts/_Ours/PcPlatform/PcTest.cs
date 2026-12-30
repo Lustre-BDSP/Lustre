@@ -121,7 +121,7 @@ namespace PcPlatform
             "setflag", "setsys", "setwork", "givepoke", "label", "assert", "quit", "advance", "save", "gotozone", "map", "wildbattle", "markexp", "logtext", "throwbcl", "partyswap",
             "selftest", "giveitem", "shortcut", "setmoves", "setability", "setroamer", "radar", "gotopatch", "resetprobes", "soundend", "closing", "saving", "demo", "cutoutfade", "poketchapp",
             "poketchbutton", "poketchlarge", "uitree", "prompts", "uiarea", "upscaling", "evstate", "cameras", "timescale", "cameraoff", "options", "gfx", "gfxset", "photo", "water", "waterlook", "waterabsorb", "waterstretch", "waterinfo", "shore", "renderers", "fps", "skinned", "bodies", "randomencounters", "openwindow", "testmenu", "pointat", "xmenu", "bank", "nowloading", "menulang", "mem", "trainerbattle", "config", "encounter", "bonetrace", "fieldtrace", "scenedump", "viewcam", "orbit", "msgdump", "radarchain", "logwild", "wildtable", "wildsim", "rift", "particles", "npcanims",
-            "mpselftest", "mphost", "mpjoin", "mpwait", "mpanswer", "mpexpect", "mpsockets", "mpleave", "mpforget", "ruletweak", "givebox", "gameoption", "mpprofiles", "unionroom", "unionstate", "gotoopc", "waittext", "advanceto", "faceopc", "uitexdump", "colosseum", "evjump", "contestinfo", "underground", "ugdig", "ugwall", "ugbase", "worldstate", "chat", "chatraw", "chatexpect", "chatmute", "chatmuted", "feedtell", "partner", "battlestate", "itemevolve", "levelevolve", "tradeevolve", "ugpool", "uglottery", "setsteps", "timepenalty", "tpnpc", "ridebike", "findui", "mpinvite", "mpreply", "mptrade", "icon", "cutinfx", "fossil", "rnd", "cry", "crypos",
+            "mpselftest", "mphost", "mpjoin", "mpwait", "mpanswer", "mpexpect", "mpsockets", "mpleave", "mpforget", "ruletweak", "givebox", "gameoption", "mpprofiles", "unionroom", "unionstate", "gotoopc", "waittext", "advanceto", "faceopc", "uitexdump", "colosseum", "evjump", "contestinfo", "underground", "ugdig", "ugwall", "ugbase", "worldstate", "chat", "chatraw", "chatexpect", "chatmute", "chatmuted", "feedtell", "partner", "battlestate", "itemevolve", "levelevolve", "tradeevolve", "ugpool", "uglottery", "setsteps", "timepenalty", "tpnpc", "ridebike", "findui", "mpinvite", "mpreply", "talkwords", "mptrade", "icon", "cutinfx", "fossil", "rnd", "cry", "crypos",
             "partyhp", "holditem", "enemymoves", "enemyitem", "enemypoke", "enemysolo", "mega", "alpha", "ugstatues", "ugplace", "daytime", "music", "spots", "optrow", "inputtrace", "capfps", "seqshots", "ficklebeam", "lively", "fusion", "setui" };
 
         public static bool Knows(string op) { return Ops.Contains(op); }
@@ -569,6 +569,7 @@ namespace PcPlatform
             frameTimesFrame = Time.frameCount;
             frameTimes.Add(Time.unscaledDeltaTime);
             HookFrameCounters();
+            ArrowFrame();                                       // (PcTestTexts.cs: talkwords arrow)
             SeqShotsFrame();                                    // (Mega/PcTestMega.cs: seqshots)
             if (Time.unscaledTime < inputTraceUntil)
                 InputTraceFrame();
@@ -2913,6 +2914,9 @@ namespace PcPlatform
                     Check(global::Udpr.Multiplayer.MpTalk.TestAnswer(a[1] == "yes"), "mpreply " + a[1]);
                     return true;
                 }
+                case "talkwords":
+                    TalkWords(a);
+                    return true;
                 case "mptrade":
                 {
                     // mptrade pick party <0..5> | pick box <tray> <pos> | agree | reselect | confirm | quit | state [timeout=<s>]: the trade
@@ -3387,6 +3391,13 @@ namespace PcPlatform
                     Check(row != null && row.selectIndex == I(a[3]) && row.isPcLocked == wantLocked,
                         "optrow " + a[2] + " shows " + a[3] + ", " + a[4] + (row == null ? " (no row)" : " (got " + row.selectIndex + ", " + (row.isPcLocked ? "locked" : "open") + ")")
                         + ", option index " + PcGameOptions.Index(PcMods.Game, a[2]) + ", in use " + PcGameOptions.EffectiveIndex(a[2]));
+                    break;
+                }
+                case "at":
+                {
+                    // assert at <x> <y>: the player stands on that field square
+                    var here = Player != null ? Player.gridPosition : new Vector2Int(int.MinValue, int.MinValue);
+                    Check(here.x == I(a[2]) && here.y == I(a[3]), "at " + a[2] + "," + a[3] + " (is " + here.x + "," + here.y + ")");
                     break;
                 }
                 case "probe":

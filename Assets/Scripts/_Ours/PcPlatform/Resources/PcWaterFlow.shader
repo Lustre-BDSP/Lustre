@@ -44,7 +44,7 @@ Shader "Hidden/Lustre/WaterFlow"
             Cull Back
 
             HLSLPROGRAM
-            #pragma target 5.0
+            #pragma target 3.5      // (5.0 would ask for tessellation, which phones do not have)
             #pragma vertex vert
             #pragma fragment frag
 

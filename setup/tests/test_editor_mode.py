@@ -1,6 +1,7 @@
 """The default generated-DLL Editor mode (setup.py stages gamecode + editor_mode): its coordinator steps, the Play gate and the
 native asset audit, with authored inputs only (no Unity, no game files)."""
 import contextlib
+import hashlib
 import importlib.util
 import io
 import json
@@ -372,6 +373,30 @@ class SetupStageTests(unittest.TestCase):
         run = [l.split()[1] for l in out.stdout.splitlines() if l.startswith("RUN")]
         self.assertEqual(run[0], "base")
         self.assertIn("shaders", run)
+
+    def test_another_pin_of_the_code_generator_runs_its_stage_again(self):
+        import importlib.util
+        import subprocess
+        work = Path(tempfile.mkdtemp())
+        (work / "config.json").write_text(json.dumps({"work": str(work)}))
+        (work / "state.json").write_text(json.dumps({"generator": {"done": "before"}}))        # (done, but of what is not known)
+        out = subprocess.run([sys.executable, "-I", str(ROOT / "setup/setup.py"), "--plan"], env=dict(os.environ, BDSP_SETUP_CONFIG=str(work / "config.json")), capture_output=True, text=True)
+        self.assertRegex(out.stdout, r"AGAIN generator .*\nRUN  generator ")
+        # what is installed against what is pinned
+        spec = importlib.util.spec_from_file_location("setup_of_the_generator", ROOT / "setup/setup.py")
+        setup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(setup)
+        pin = json.loads((ROOT / "setup/data/generator.json").read_text(encoding="utf-8"))
+        plugins = work / "Assets/Plugins/Cpp2IL"
+        plugins.mkdir(parents=True)
+        for name in pin["assemblies"]:
+            (plugins / name).write_bytes(name.encode())
+        (work / "generator").mkdir(exist_ok=True)
+        record = {"commit": pin["commit"], "build_flags": "pathmap1", "assemblies": {n: hashlib.sha256(n.encode()).hexdigest() for n in pin["assemblies"]}}
+        with patch.object(setup.paths, "ASSETS", str(work / "Assets")), patch.object(setup.paths, "work", side_effect=lambda *a: str(work.joinpath(*a))):
+            for made, changed in ((record, False), (dict(record, commit="0" * 40), True)):
+                (work / "generator/installed.json").write_text(json.dumps(made))
+                self.assertEqual(setup.generator_changed(), changed)
 
     def test_editlayer_false_is_refused_up_front(self):
         out = self.plan(editlayer=False)

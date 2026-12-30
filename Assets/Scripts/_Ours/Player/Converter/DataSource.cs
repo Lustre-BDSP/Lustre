@@ -17,9 +17,9 @@ namespace PcConvert
         }
 
         /// <summary>The file holds textures that a graphics card like this cannot show: ASTC ones kept as they are, BC ones on a card without, or
-        /// ETC2, which cards with BC do not have.</summary>
-        public static bool ForAnotherCard(string source, bool astc, bool bc) =>
-            Has(source, "astc") && !astc || Has(source, "etc2") == bc;
+        /// ETC2, which a PC's cards do not have (`etc2`: a phone's all do, also the ones that have BC).</summary>
+        public static bool ForAnotherCard(string source, bool astc, bool bc, bool etc2 = false) =>
+            Has(source, "astc") && !astc || (Has(source, "etc2") ? bc && !etc2 : !bc);
 
         static bool Has(string source, string part)
         {

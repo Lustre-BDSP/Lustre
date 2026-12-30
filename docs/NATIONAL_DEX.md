@@ -1,6 +1,8 @@
 # National Dex import for Luminescent
 
-Use a prepared desktop player with Luminescent installed. The import is optional and runs inside the player. Supply your own local sources; what the import needs of Luminescent it takes from the installed mod. Each Switch path should contain a romfs directory. ## Import from the start menu
+Use a prepared desktop player with Luminescent installed. The import is optional and runs inside the player. Supply your own local sources; what the import needs of Luminescent it takes from the installed mod. Each Switch path should contain a romfs directory.
+
+## Import from the start menu
 
 Open **Mods** and choose **National Dex**. This button appears only after Luminescent Platinum is installed. Enable Luminescent in Mods before importing. National Dex is an overlay for Luminescent and cannot be applied to the vanilla game.
 
@@ -12,6 +14,17 @@ Luminescent itself is not asked for. Importing it in **Mods** keeps the few orig
 `data/Luminescent Platinum.lustre`, so its download can be deleted. If the installed Luminescent lacks them, Lustre uses the folder it was
 imported from; when that was an archive, or is gone, the page has a row **Luminescent** for its original folder. Import Luminescent
 once more in Mods and the row goes away.
+
+### Stop it and go on later
+
+While it works, the page shows a bar for each chosen game, one for the animations, one for Mega Evolution and one for the whole. After a stop the bars begin where the finished part ends.
+
+An import can be stopped, and it also survives when Lustre is closed or the system ends it. What it has finished stays in `cache/`, as an unfinished `National Dex.lustre`;
+the step it was in is made anew. The National Dex you play with is replaced only when the new one is complete and checked.
+
+Open **National Dex** again: the page then says how much is there. **Go on** makes the rest from the same games, **Choose the games** begins with another choice, **Throw away**
+deletes it. On an iPhone, and when **Remember folders** is off, choose the same games again first. Lustre goes on only when the games, Luminescent and Lustre itself are the same as
+before; otherwise it begins anew and says why. The command line goes on in the same way when it is given the same games.
 
 ## Remembered dump folders (Lustre extension)
 
@@ -71,7 +84,7 @@ For example, on Linux run
   --natdex-usum "/path/to/ultra-sun.ncch"
 ```
 
-Use the same data directory as your normal player, with Luminescent installed (`--mod` in the same command imports it first). Launch with Luminescent after preparation. The resulting mod is named **Lustre National Dex**. No Python or network service is used. Compressed Switch resources use the player's separate desktop decoder helper.
+Use the same data directory as your normal player, with Luminescent installed (`--mod` in the same command imports it first). Launch with Luminescent after preparation. The resulting mod is named **Lustre National Dex**. No Python or network service is used. Everything is read by the player itself; it needs no helper program.
 
 For animated Violet panels, place your local HOME blueprint exports (such as `pm0991_00.json`) in `home_blueprints` inside the selected Scarlet or Violet directory, or pass `--natdex-home-blueprints "/path/to/home_blueprints"`. Reimport to apply changes. The importer saves only the matched panel tracks alongside the local model. Without these exports the panels keep their source material settings and lack the HOME animation tracks.
 

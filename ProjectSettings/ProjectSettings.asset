@@ -867,7 +867,7 @@ PlayerSettings:
   suppressCommonWarnings: 0
   allowUnsafeCode: 1
   useDeterministicCompilation: 1
-  additionalIl2CppArgs: --compiler-flags="-fno-strict-aliasing"
+  additionalIl2CppArgs: --compiler-flags="-fno-strict-aliasing -DIL2CPP_ENABLE_PLATFORM_THREAD_STACKSIZE=1"
   scriptingRuntimeVersion: 1
   gcIncremental: 1
   gcWBarrierValidation: 0

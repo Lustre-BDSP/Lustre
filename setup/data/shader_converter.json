@@ -34,5 +34,31 @@
   "path": "native/shader_msl/prebuilt/macos-arm64/liblustre_shader_msl.dylib",
   "sha256": "15abf975255d8e7b8d8b80fdb7f6658a9fb764169aebe68e3ef1f7ff2dc66e10",
   "built": "native/shader_msl, toolchains/macos_arm64.cmake"
+ },
+ "android_lib": {
+  "path": "native/shader_compiler/prebuilt/android-arm64/liblustre_shader_compiler.so",
+  "sha256": "a5d10973faf103468745e2af8f9a51ed03545dbe3ed58fe22ed9685433ede2ea",
+  "built": "native/phones/build.py --android (NDK 27.2, clang 18.0.3), sources SOURCE_PIN.json"
+ },
+ "ios_lib": {
+  "path": "native/shader_compiler/prebuilt/ios-arm64/liblustre_shader_compiler.a",
+  "sha256": "58cbc5bcec26716d9fda1bf83dda9b45d263fdc9e92526d7961fdfba807d6f5c",
+  "built": "native/phones/build.py --ios (clang 23.1.7, libc++ headers of LLVM-MinGW 23), sources SOURCE_PIN.json"
+ },
+ "ios_metal": {
+  "path": "native/shader_msl/prebuilt/ios-arm64/liblustre_shader_msl.a",
+  "sha256": "cfbcfb625ccf452ab4c48af154aba6f9bf6eac9e72837f57fbc24047d4e935ff",
+  "built": "native/phones/build.py --ios (clang 23.1.7, libc++ headers of LLVM-MinGW 23); source: native/shader_msl/README.md"
+ },
+ "same_output": {
+  "about": "Earlier converters whose output is this one's, byte for byte: data they made is not converted again. The list is void for any other converter than identity; an entry needs the comparison it stands on.",
+  "identity": "9ef4df0e675cf57a3e160d4b9b920021",
+  "as": [
+   {
+    "identity": "8bb7a190aac5ee3ad507af2a05844ab9",
+    "date": "2026-12-28",
+    "compared": "Whole conversions by both, every entry of the data files: Brilliant Diamond (18,735) and Shining Pearl (18,734) for the computer, Brilliant Diamond for Android (18,747), Shining Pearl for iPhone (18,745), Luminescent for the computer (3,625), Sky-Battlen't for Android on one game file (1,884), and a National Dex with the Galar moves (6,084) made after the game and Luminescent by the same converter: equal but for the time and the converter's name in Lustre/mod.json; the same 5,358 shader numbers for the same passes. Only the search for the best keyword set was made faster. A shader number depends on what the same data folder had converted before (a number that is taken gives the pass its next one), so the same bundle can differ in it, and in its own name with it, between two folders with another history, with either converter: compare folders made in the same order."
+   }
+  ]
  }
 }

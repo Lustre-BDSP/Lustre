@@ -97,6 +97,9 @@ namespace Udpr.Multiplayer
             mine.Last = -100f; mine.WindowStart = 0f; mine.InWindow = 0;
         }
 
+        /// <summary>(MpChatBox) What was said after a session is over too.</summary>
+        internal static void Clear() => lines.Clear();
+
         /// <summary>(MpSession) Clears the box too (the session ended).</summary>
         internal static void Ended()
         {
@@ -118,11 +121,11 @@ namespace Udpr.Multiplayer
             if (string.IsNullOrWhiteSpace(clean)) return false;
             // (the host's own line goes through the host's check like anyone's - its answer says whether the line was said; a joiner's
             // is counted here, the host counts it again)
-            if (!force && !hosting && !AllowRate(mine)) { Add(new Line { Kind = LineKind.Notice, Text = "Slow down - one line a second, five every ten seconds." }); return false; }
+            if (!force && !hosting && !AllowRate(mine)) { Add(new Line { Kind = LineKind.Notice, Text = PcPlatform.PcStartMenuWords.W("Slow down: one line a second, five every ten seconds.") }); return false; }
             var w = new MpWriter(MaxFrame).U8(TLine).Utf8(clean, MaxBytes);
             if (!ToHost(w))
             {
-                if (hosting && !force) Add(new Line { Kind = LineKind.Notice, Text = "Slow down - one line a second, five every ten seconds." });
+                if (hosting && !force) Add(new Line { Kind = LineKind.Notice, Text = PcPlatform.PcStartMenuWords.W("Slow down: one line a second, five every ten seconds.") });
                 return false;
             }
             Add(new Line { Kind = LineKind.Mine, Name = MyName(), Text = clean });
@@ -201,7 +204,7 @@ namespace Udpr.Multiplayer
         static bool AllowRate(Rate r)
         {
             float now = Time.realtimeSinceStartup;
-            if (now - r.Last < MinGap) return false;
+            if (now - r.Last < MinGap && MpSession.Behind <= 0f) return false;
             if (now - r.WindowStart >= BurstWindow) { r.WindowStart = now; r.InWindow = 0; }
             if (r.InWindow >= BurstLines) return false;
             r.Last = now; r.InWindow++;
@@ -292,20 +295,20 @@ namespace Udpr.Multiplayer
                 {
                     if (!r.U8(out var kind) || !r.U16(out var number) || !r.End() || !EventOk(kind, number)) return;
                     if (name == null || muted.Contains(from)) return;
-                    Add(new Line { Kind = LineKind.Event, From = from, Name = name, Text = EventText((EventKind)kind, number) });
+                    Add(new Line { Kind = LineKind.Event, From = from, Name = name, Text = EventText((EventKind)kind, name, number) });
                     break;
                 }
             }
         }
 
-        static string EventText(EventKind kind, int species)
+        internal static string EventText(EventKind kind, string name, int species)
         {
             string mon = SpeciesName(species);
             switch (kind)
             {
-                case EventKind.Caught: return "caught " + mon + "!";
-                case EventKind.Evolved: return "'s Pokémon evolved into " + mon + "!";
-                case EventKind.Hatched: return "hatched " + mon + " from an Egg!";
+                case EventKind.Caught: return PcPlatform.PcStartMenuWords.W("{0} caught {1}!", name, mon);
+                case EventKind.Evolved: return PcPlatform.PcStartMenuWords.W("{0}'s Pokémon evolved into {1}!", name, mon);
+                case EventKind.Hatched: return PcPlatform.PcStartMenuWords.W("{0} hatched {1} from an Egg!", name, mon);
                 default: return "";
             }
         }

@@ -67,8 +67,11 @@ namespace LustreProduct
             var target = EditorUserBuildSettings.activeBuildTarget;
             bool linux = target == BuildTarget.StandaloneLinux64;
             bool mac = target == BuildTarget.StandaloneOSX;         // (a test player so far: docs/PORTING_MACOS.md)
-            if (!linux && !mac && target != BuildTarget.StandaloneWindows64)
-                throw new Exception("active build target " + target + " - start the editor with -buildTarget Linux64, Win64 or OSXUniversal");
+            bool ios = target == BuildTarget.iOS;                   // (an Xcode project: docs/PORTING_IOS.md)
+            bool android = target == BuildTarget.Android;           // (a Gradle project: docs/PORTING_ANDROID.md)
+            bool phone = ios || android;
+            if (!linux && !mac && !phone && target != BuildTarget.StandaloneWindows64)
+                throw new Exception("active build target " + target + " - start the editor with -buildTarget Linux64, Win64, OSXUniversal, iOS or Android");
             string outDir = Environment.GetEnvironmentVariable("LUSTRE_PRODUCT_OUT");
             if (string.IsNullOrEmpty(outDir))
                 throw new Exception("LUSTRE_PRODUCT_OUT is not set");
@@ -78,30 +81,51 @@ namespace LustreProduct
             if (scripts.Length > 0)
                 throw new Exception("game assemblies are part of this project: " + string.Join(", ", scripts));
 
-            var group = NamedBuildTarget.Standalone;
+            var group = ios ? NamedBuildTarget.iOS : android ? NamedBuildTarget.Android : NamedBuildTarget.Standalone;
             // Unity names its per-user places after the company (~/.config/unity3d/<company>/<product>, %USERPROFILE%\AppData\
             // LocalLow\<company>\<product>, HKEY_CURRENT_USER\Software\<company>\<product>): a name of Lustre's own, so that
             // the launchers' clean-up there (Lustre.sh, native/windows_launcher) never touches another game's
             PlayerSettings.companyName = Company;
-            PlayerSettings.SetScriptingBackend(group, ScriptingImplementation.CoreCLR);
-            PlayerSettings.SetManagedStrippingLevel(group, ManagedStrippingLevel.Disabled);
+            string version = Environment.GetEnvironmentVariable("LUSTRE_PRODUCT_VERSION");      // (native/windows_launcher/VERSION)
+            if (string.IsNullOrEmpty(version))
+                throw new Exception("LUSTRE_PRODUCT_VERSION is not set");
+            PlayerSettings.bundleVersion = version;                 // (what the Finder shows for the Mac app)
+            PlayerSettings.macOS.buildNumber = version;
+            if (!phone)                                             // (a phone: LustreProductHybrid.Prepare)
+            {
+                PlayerSettings.SetScriptingBackend(group, ScriptingImplementation.CoreCLR);
+                PlayerSettings.SetManagedStrippingLevel(group, ManagedStrippingLevel.Disabled);
+            }
             PlayerSettings.stripEngineCode = false;
             HybridCLR.Settings.HybridCLRSettings.instance.enable = false;   // (the phones' interpreter; in memory only: its build checks stand down)
+            string hybrid = LustreProductHybrid.CodeDir;                    // (a developer's phone-style test player; else null)
+            if (hybrid != null && !linux && !phone)
+                throw new Exception("LUSTRE_PRODUCT_HYBRID is for Linux64, iOS and Android only");
+            if (hybrid == null && phone)
+                throw new Exception("a phone's build needs LUSTRE_PRODUCT_HYBRID (the game's code decides what the player keeps for it)");
             PlayerSettings.SetUseDefaultGraphicsAPIs(target, false);
-            PlayerSettings.SetGraphicsAPIs(target, new[] { mac ? GraphicsDeviceType.Metal : GraphicsDeviceType.Vulkan });
+            PlayerSettings.SetGraphicsAPIs(target, new[] { mac || ios ? GraphicsDeviceType.Metal : GraphicsDeviceType.Vulkan });
             if (mac)
                 PlayerSettings.SetApplicationIdentifier(group, "org." + Company.ToLowerInvariant() + ".lustre");
+            if (ios)
+                LustreProductIos.Settings("org." + Company.ToLowerInvariant() + ".lustre");
+#if UNITY_ANDROID
+            if (android)
+                LustreProductAndroid.Settings("org." + Company.ToLowerInvariant() + ".lustre");
+#endif
             AssetDatabase.SaveAssets();
 
             MakeScene();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
-            string exe = Path.Combine(outDir, linux ? "Lustre.x86_64" : mac ? "Lustre.app" : "Lustre.exe");
+            if (hybrid != null)
+                LustreProductHybrid.Prepare(hybrid, group);
+            string exe = phone ? outDir : Path.Combine(outDir, linux ? "Lustre.x86_64" : mac ? "Lustre.app" : "Lustre.exe");
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = new[] { ScenePath },
                 locationPathName = exe,
                 target = target,
-                targetGroup = BuildTargetGroup.Standalone,
+                targetGroup = ios ? BuildTargetGroup.iOS : android ? BuildTargetGroup.Android : BuildTargetGroup.Standalone,
                 options = BuildOptions.None,
             });
             var sum = report.summary;
@@ -111,17 +135,36 @@ namespace LustreProduct
                 throw new Exception("BuildPlayer did not succeed (" + sum.result + ")");
 
             // (what is added to the app from here on breaks the seal Unity made: product.py's last step signs it again)
-            string data = mac ? Path.Combine(exe, "Contents", "Resources", "Data") : Path.Combine(outDir, "Lustre_Data");
+            string data = ios ? Path.Combine(outDir, "Data") : mac ? Path.Combine(exe, "Contents", "Resources", "Data") : Path.Combine(outDir, "Lustre_Data");
+            string streaming = Path.Combine(data, ios ? "Raw" : "StreamingAssets");
+#if UNITY_ANDROID
+            if (android)
+                streaming = LustreProductAndroid.Streaming(outDir);
+#endif
             // (Windows CoreCLR players keep Managed/ beside Lustre.exe, Linux ones under Lustre_Data)
             string managed = Directory.Exists(Path.Combine(outDir, "Managed")) ? Path.Combine(outDir, "Managed") : Path.Combine(data, "Managed");
+            if (hybrid != null)
+                LustreProductHybrid.Finish(outDir, streaming, target);
             foreach (var name in GameAssemblies)
                 if (File.Exists(Path.Combine(managed, name + ".dll")))
                     throw new Exception("the player carries a game assembly: " + name + ".dll");
-            if (!File.Exists(Path.Combine(managed, "Lustre.Player.dll")))
+            if (hybrid == null && !File.Exists(Path.Combine(managed, "Lustre.Player.dll")))
                 throw new Exception("the player is missing Lustre.Player.dll");
-            string shipped = Path.Combine(data, "StreamingAssets", "Lustre");
+            string shipped = Path.Combine(streaming, "Lustre");
             Directory.CreateDirectory(shipped);
             File.WriteAllText(Path.Combine(shipped, "bootstrap.txt"), "Lustre desktop game-free bootstrap v1\n", new UTF8Encoding(false));
+            if (ios)
+            {
+                LustreProductIos.Finish(outDir);
+                return outDir;
+            }
+#if UNITY_ANDROID
+            if (android)
+            {
+                LustreProductAndroid.Finish(outDir);
+                return outDir;
+            }
+#endif
             if (linux)
             {
                 // The Linux player looks in Plugins/, not in x86_64/, where Wwise's build step leaves its Profile engine.

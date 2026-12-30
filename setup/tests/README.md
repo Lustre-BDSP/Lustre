@@ -62,6 +62,12 @@ Members a generic type's generated code names on the open definition (`Graft/Ope
 python setup/tests/run_open_generic.py --dotnet <dotnet> --asmresolver <asmresolver> --work <new path>
 ```
 
+A phone interprets the game's code and has no forwarding assemblies; this checks the step that names the defining ones:
+
+```sh
+python setup/tests/run_phone_references.py --dotnet <dotnet> --asmresolver <asmresolver> --work <new path>
+```
+
 How the graft steps load modules (`Graft/Modules.cs`): a reference resolves from the module's own folder and added search
 directories only, never from the machine's GAC or .NET install (a Windows first start threw in `Patch.Relax` when System.Core came
 from the GAC). field_type tells a referenced value type from a class through the module's folder or the folders

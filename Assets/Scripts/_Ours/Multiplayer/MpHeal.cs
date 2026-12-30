@@ -151,7 +151,7 @@ namespace Udpr.Multiplayer
             if (!rates.TryGetValue(client, out var rt)) rates[client] = rt = new Rate { WindowStart = Time.realtimeSinceStartup };
             float now = Time.realtimeSinceStartup;
             if (now - rt.WindowStart >= Window) { rt.WindowStart = now; rt.Count = 0; }
-            if (++rt.Count > Burst) { Strike(client, "heal frames too fast"); return; }
+            if (++rt.Count > Burst * (1f + MpSession.Behind / Window)) { Strike(client, "heal frames too fast"); return; }
             if (!MpWorld.HostZoneOf(client, out var zone)) return;
             var mw = new MpWriter(MaxFrame + 1).U8(RHeal).U8(Slot(client)).U8(what).U8(slot).U8(ball);
             if (what == (byte)What.Put) mw.U16(mons).U8(form).U8(sex).U8(rare).U8(egg);

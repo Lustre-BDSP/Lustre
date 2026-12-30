@@ -9,6 +9,8 @@
 //   L / R                                   the point lower / higher
 //   A                                       a PNG of the picture, without the interface (user/screenshots/; a test run: its shot folder)
 //   B or F8                                 back to the battle as it was (camera, interface, time)
+// By touch (PcTouchControls): the battle's ☰ menu enters it, one finger turns, two zoom (pinch) and raise or lower (drag), a shutter key and a
+// cross to leave - not in the picture. On Android the photo also goes to the phone's gallery (PcShare).
 // While it runs the game gets no input (PcHid hands the frame's buttons and sticks here, as the in-game keyboard takes them). The
 // battle's camera is the enabled base camera with the largest camera stack (BattleCamera_Main and its overlays: the overlays follow
 // it with the offsets they had). The field is not offered yet (its maps are built for the fixed camera, far clip 75 m).
@@ -25,6 +27,8 @@ namespace PcPlatform
     {
         public static bool Enabled { get; private set; }
         public static bool Active { get; private set; }
+        /// <summary>The next picture is being taken: the touch controls are not drawn.</summary>
+        internal static bool Capturing { get; private set; }
 
         public static void SetEnabled(bool on)
         {
@@ -33,7 +37,7 @@ namespace PcPlatform
             Enabled = on;
             if (!on && Active)
                 Exit();
-            UnityEngine.Debug.Log("[PcPlatform] photo mode: " + (on ? "available in battles (F8 / hold the right stick)" : "off"));
+            UnityEngine.Debug.Log("[PcPlatform] photo mode: " + (on ? "available in battles (F8 / hold the right stick / the touch menu)" : "off"));
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -167,7 +171,7 @@ namespace PcPlatform
             hidden.Clear();
             // (the nested ones too: with its parent off a nested canvas draws on as a root of its own - the message window's frame)
             foreach (var c in UnityEngine.Object.FindObjectsByType<Canvas>())
-                if (c.enabled)
+                if (c.enabled && !PcTouchControls.Owns(c))
                 {
                     c.enabled = false;
                     hidden.Add(c);
@@ -210,6 +214,15 @@ namespace PcPlatform
             Apply();
         }
 
+        /// <summary>The point orbited higher or lower, by a part of what the view shows from top to bottom.</summary>
+        internal static void Raise(float views)
+        {
+            if (!Active || cam == null)
+                return;
+            pivot.y = Mathf.Clamp(pivot.y + views * 2f * dist * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad), -2f, 20f);
+            Apply();
+        }
+
         static void Apply()
         {
             var rot = Quaternion.Euler(pitch, yaw, 0f);
@@ -244,10 +257,49 @@ namespace PcPlatform
                 UnityEngine.Debug.LogWarning("[PcPlatform] photo mode: " + e.Message);
             }
             string path = Path.Combine(folder, file);
-            ScreenCapture.CaptureScreenshot(path);
+            if (Capturing)
+                return path;
+            if (!PcTarget.Phone && !PcTouchControls.Shown)
+                ScreenCapture.CaptureScreenshot(path);
+            else
+            {
+                Capturing = true;
+                var go = new GameObject("PcPhoto") { hideFlags = HideFlags.HideInHierarchy };
+                UnityEngine.Object.DontDestroyOnLoad(go);
+                go.AddComponent<Shutter>().StartCoroutine(Shutter.Take(go, path));
+            }
             shots++;
             UnityEngine.Debug.Log("[PcPlatform] photo mode: photo " + path);
             return path;
+        }
+
+        // The picture without the touch controls: they are gone at the end of the next frame. (Unity's own CaptureScreenshot also puts every
+        // file of a phone into one fixed folder.)
+        sealed class Shutter : MonoBehaviour
+        {
+            public static System.Collections.IEnumerator Take(GameObject own, string path)
+            {
+                yield return null;
+                yield return new WaitForEndOfFrame();
+                Texture2D picture = null;
+                try
+                {
+                    picture = ScreenCapture.CaptureScreenshotAsTexture();
+                    File.WriteAllBytes(path, picture.EncodeToPNG());
+                    PcShare.ToGallery(path);
+                }
+                catch (Exception e)
+                {
+                    UnityEngine.Debug.LogWarning("[PcPlatform] photo mode: the photo could not be kept: " + e.Message);
+                }
+                finally
+                {
+                    if (picture != null)
+                        UnityEngine.Object.Destroy(picture);
+                    Capturing = false;
+                    UnityEngine.Object.Destroy(own);
+                }
+            }
         }
     }
 }

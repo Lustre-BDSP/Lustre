@@ -69,6 +69,7 @@
 - `MpSession.cs`: Multiplayer: a session - hosting, joining, the host's approval of joiners (docs/MULTIPLAYER_SECURITY.md: rules 1-4, "Host approval", "Session design")
 - `MpSessionCert.cs`: Multiplayer: the host's per-session certificate for Unity Transport's DTLS (docs/MULTIPLAYER_SECURITY.md, "Session design")
 - `MpTalk.cs`: Multiplayer stage 4: talking to another player in the overworld - the field half of MpDeal
+- `MpTalkWords.cs`: What the boxes between two players say (MpTalk, MpDeal, MpBattle, MpTrade), in the game's language
 - `MpTeamCheck.cs`: Multiplayer: the rule check before a link battle (MpTeamRules says what is compared and why). docs/MULTIPLAYER_SECURITY.md "Different games in one battle"
 - `MpTeamRules.cs`: Multiplayer: whether two games that were imported from different source games give the Pokemon of a battle the same rules - the part without the game's own types (sums, ...
 - `MpText.cs`: Multiplayer: text from other players is inert (docs/MULTIPLAYER_SECURITY.md rule 6)

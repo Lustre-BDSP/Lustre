@@ -1,0 +1,49 @@
+# save: t_turtwig_outside.bin
+# The touch menu (the key with three bars) on the gamepad, its row Tap Controls = the minimal field mode, that one's menu (Run, Menu),
+# B on the menu bar, a drag as a stick, the row Gamepad back. Rows at 1280x720 with Soft Reset off and no chosen music (new menu 2026-12-27).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 1
+tap 900 560
+wait 3
+shot tm_full
+tap 527 40
+wait 1
+shot tm_menu_full
+tap 640 216
+wait 1
+shot tm_minimal
+tap 52 48
+wait 1
+shot tm_panel
+tap 189 288
+wait 1
+tap 52 48
+wait 1
+tap 189 144
+wait 2.5
+shot tm_menu
+tap 1250 712
+wait 2
+waitidle 10
+where
+log --- drag
+touch 2 down 640 420
+wait 0.1
+touch 2 move 640 380
+wait 0.1
+touch 2 move 640 320
+wait 1.2
+touch 2 up
+wait 0.5
+where
+shot tm_drag
+tap 52 48
+wait 1
+tap 502 432
+wait 1
+shot tm_back
+quit

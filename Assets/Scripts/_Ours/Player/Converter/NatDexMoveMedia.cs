@@ -704,7 +704,7 @@ namespace PcConvert
             catch (Exception e) when (SourceFiles.Unreadable(e)) { throw SourceFiles.Undecodable(bank,e); }
         }
 
-        internal static void CompileSources(string output,string template,Action<string> report,Func<bool> cancelled)
+        internal static void CompileSources(string output,string template,Action<string> report,Func<bool> cancelled,ImportSteps steps)
         {
             if (TrinityPresentation.CompileMove==null) return;
             foreach (string game in new[]{"Galar","Hisui","ZA"})
@@ -713,7 +713,7 @@ namespace PcConvert
                 if (!Directory.Exists(dir) || !Directory.EnumerateFiles(dir,"*.ptcl").Any()) continue;
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                 report("Compiling "+game+" move shaders");
-                MoveBundleUpgrade.CompileMove(template,dir);
+                steps.Do("shaders "+game,()=>{ MoveBundleUpgrade.CompileMove(template,dir); return null; });
             }
         }
 
@@ -1244,8 +1244,10 @@ namespace PcConvert
         }
 
         internal static void ReportSequences(string sword,string hisui,TrinityArchive za,Action<string> report,
-            string output=null,IKrakenDecoder decoder=null,Func<bool> cancelled=null,string zaRoot=null)
+            string output=null,IKrakenDecoder decoder=null,Func<bool> cancelled=null,string zaRoot=null,ImportSteps steps=null)
         {
+            void Step(string name,Action make) { if (steps==null) make(); else steps.Do(name,()=>{ make(); return null; }); }
+
             void Store(string game,string name,byte[] bytes)
             {
                 string dir=Path.Combine(output,"Moves",game);
@@ -1462,69 +1464,73 @@ namespace PcConvert
                     report($"Legends Arceus resolved {resolved}/{particles.Count} particle files and found {sounds.Count} sound event names.");
                 }
             }
-            if (output!=null && sword!=null)
+            if (output!=null && sword!=null) Step("Sword/Shield's glare and clips",()=>
             {
                 GalarGlare.Export(sword,Path.Combine(output,"Moves","Galar"),decoder,report,cancelled);
                 GalarScale.Export(sword,Path.Combine(output,"Moves","Galar"),decoder,report,cancelled);
                 ExportSignatureClips(sword,Path.Combine(output,"Moves","Galar"),decoder,report);
-            }
-            if (output!=null && hisui!=null && decoder!=null)
+            });
+            if (output!=null && hisui!=null && decoder!=null) Step("Legends Arceus' look and clips",()=>
             {
                 ExportHisuiLoopAttacks(hisui,Path.Combine(output,"Moves","Hisui"),decoder,report,cancelled);
                 HisuiLook.Export(hisui,Path.Combine(output,"Moves","Hisui"),decoder,report);
-            }
-            Loose("Sword/Shield",sword,"battle/waza/sequence","ew*.bseq");
-            Loose("Legends Arceus",hisui,"effect/battle/sequence","ew*.wbin");
+            });
+            Step("scenes of Sword/Shield",()=>Loose("Sword/Shield",sword,"battle/waza/sequence","ew*.bseq"));
+            Step("scenes of Legends Arceus",()=>Loose("Legends Arceus",hisui,"effect/battle/sequence","ew*.wbin"));
             // The personal table omits special actions. Search archive keys
             // directly, including moves beyond the last Scarlet/Violet ID.
-            if (za==null) return;
-            var keys=Enumerable.Range(1,9999).Where(id=>za.Has(LegendsTimeline(id))).ToArray();
-            if (output!=null)
+            if (za!=null) Step("scenes of Legends Z-A",Legends);
+
+            void Legends()
             {
-                foreach (int id in keys.Where(n=>n>NatDexMoves.Last))
+                var keys=Enumerable.Range(1,9999).Where(id=>za.Has(LegendsTimeline(id))).ToArray();
+                if (output!=null)
                 {
-                    string name=LegendsTimeline(id);
-                    string pack="arc/"+name.Replace("/","")+".trpak";
-                    foreach (var member in za.Members(n=>n==pack))
+                    foreach (int id in keys.Where(n=>n>NatDexMoves.Last))
                     {
-                        if (cancelled?.Invoke()==true) throw new OperationCanceledException();
-                        string ext=member.hash==TrinityArchive.Hash(name) ? ".trtml" :
-                            member.data.AsSpan().StartsWith(ParticleMagic) ? ".ptcl" : ".data";
-                        Store("ZA",member.hash.ToString("x16")+ext,member.data);
+                        string name=LegendsTimeline(id);
+                        string pack="arc/"+name.Replace("/","")+".trpak";
+                        foreach (var member in za.Members(n=>n==pack))
+                        {
+                            if (cancelled?.Invoke()==true) throw new OperationCanceledException();
+                            string ext=member.hash==TrinityArchive.Hash(name) ? ".trtml" :
+                                member.data.AsSpan().StartsWith(ParticleMagic) ? ".ptcl" : ".data";
+                            Store("ZA",member.hash.ToString("x16")+ext,member.data);
+                        }
                     }
                 }
-            }
-            if (output!=null && keys.Contains(920))
-            {
-                try { WriteNihil(za,Path.Combine(output,"Moves"),report); }
-                catch (Exception ex) when (!SourceFiles.Stops(ex) && (ex is InvalidDataException or InvalidOperationException or FileNotFoundException or KeyNotFoundException))
+                if (output!=null && keys.Contains(920))
                 {
-                    File.Delete(Path.Combine(output,"Moves","ZA","920.shot"));
-                    SourceFiles.Skipped(report,"Incomplete Nihil Light resources. "+SourceFiles.Why(ex));
-                }
-            }
-            if (output!=null && zaRoot!=null)
-            {
-                // Z-A resolves skill sounds outside the virtual animation
-                // timeline. Match names against actual HIRC events first.
-                string dir=Path.Combine(zaRoot,"romfs/audio/wwise/bin/Switch");
-                string file=Path.Combine(dir,"PM_SKILLS.bnk");
-                if (File.Exists(file))
-                {
-                    try
+                    try { WriteNihil(za,Path.Combine(output,"Moves"),report); }
+                    catch (Exception ex) when (!SourceFiles.Stops(ex) && (ex is InvalidDataException or InvalidOperationException or FileNotFoundException or KeyNotFoundException))
                     {
-                        var bank=new NatDexVoice.Bank(file);
-                        var names=keys.Where(n=>n>NatDexMoves.Last)
-                            .SelectMany(n=>Enumerable.Range(0,100).Select(i=>FormattableString.Invariant($"PLAY_EW{n:D4}_{i:D2}")))
-                            .Where(n=>bank.Nodes.TryGetValue(NatDexVoice.Hash(n),out var node) && node.type==4).ToHashSet();
-                        if (keys.Contains(920)) names.Add("START_EW_CMN_READY_15");
-                        Audio("ZA",dir,new Dictionary<string,HashSet<string>> { ["PM_SKILLS"]=names });
+                        File.Delete(Path.Combine(output,"Moves","ZA","920.shot"));
+                        SourceFiles.Skipped(report,"Incomplete Nihil Light resources. "+SourceFiles.Why(ex));
                     }
-                    catch (InvalidDataException) { report("Unreadable Legends Z-A skill bank."); }
                 }
+                if (output!=null && zaRoot!=null)
+                {
+                    // Z-A resolves skill sounds outside the virtual animation
+                    // timeline. Match names against actual HIRC events first.
+                    string dir=Path.Combine(zaRoot,"romfs/audio/wwise/bin/Switch");
+                    string file=Path.Combine(dir,"PM_SKILLS.bnk");
+                    if (File.Exists(file))
+                    {
+                        try
+                        {
+                            var bank=new NatDexVoice.Bank(file);
+                            var names=keys.Where(n=>n>NatDexMoves.Last)
+                                .SelectMany(n=>Enumerable.Range(0,100).Select(i=>FormattableString.Invariant($"PLAY_EW{n:D4}_{i:D2}")))
+                                .Where(n=>bank.Nodes.TryGetValue(NatDexVoice.Hash(n),out var node) && node.type==4).ToHashSet();
+                            if (keys.Contains(920)) names.Add("START_EW_CMN_READY_15");
+                            Audio("ZA",dir,new Dictionary<string,HashSet<string>> { ["PM_SKILLS"]=names });
+                        }
+                        catch (InvalidDataException) { report("Unreadable Legends Z-A skill bank."); }
+                    }
+                }
+                report($"Legends Z-A move sources found for {keys.Length} primary timelines " +
+                    $"({keys.Count(id=>id>NatDexMoves.Last)} beyond Scarlet/Violet).");
             }
-            report($"Legends Z-A move sources found for {keys.Length} primary timelines " +
-                $"({keys.Count(id=>id>NatDexMoves.Last)} beyond Scarlet/Violet).");
         }
 
         // The model skeleton contains joints. Battle attachments live in
@@ -2051,12 +2057,36 @@ namespace PcConvert
         internal static bool VioletMove(int id,bool gen9) =>
             GalarMove(id) || gen9 && id is >=NatDexMoves.First and <=NatDexMoves.Last;
 
-        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,bool gen9=true)
+        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,bool gen9,ImportSteps steps)
         {
-            string audio=Path.Combine(root,"romfs/audio/wwise/bin/Switch");
-            string bank=Path.Combine(audio,"PM_SKILLS.bnk");
             string folder=Path.Combine(dir,"Moves");
             Directory.CreateDirectory(folder);
+            string[] scenes=steps.Do("scenes of Scarlet/Violet",()=>WriteScenes(archive,root,folder,say,cancelled,gen9)).Split('\t');
+            if (scenes[0].Length==0) return;
+            var timelines=scenes[0].Split(',').Select(int.Parse).ToArray();
+            if (TrinityPresentation.CompileMove!=null)
+            {
+                int compiled=0;
+                foreach (int id in timelines)
+                {
+                    if (cancelled?.Invoke()==true) throw new OperationCanceledException();
+                    NatDexImport.Progress?.Did("shaders 1",compiled,timelines.Length);
+                    say($"Compiling move shaders {++compiled}/{timelines.Length}");
+                    try { steps.Do("shaders "+id,()=>{ MoveBundleUpgrade.CompileMove(template,Path.Combine(folder,id.ToString(CultureInfo.InvariantCulture))); return null; }); }
+                    catch (InvalidDataException ex) when (GalarMove(id))
+                    {
+                        // A secondary presentation cannot invalidate the main import.
+                        say($"SV alternate move {id} unavailable: {SourceFiles.Why(ex)}");
+                    }
+                }
+            }
+            else say("Move shader compiler absent. Original particle programs retained.");
+            steps.Do("sounds of Scarlet/Violet",()=>{ WriteSounds(root,folder,scenes.Skip(1),say,cancelled); return null; });
+        }
+
+        // The files of the moves' scenes. The moves that have one, then (behind tabs) the sound events they ask for.
+        static string WriteScenes(TrinityArchive archive,string root,string folder,Action<string> say,Func<bool> cancelled,bool gen9)
+        {
             say($"SV battle locator skeletons: {WriteLocators(archive,folder,cancelled,say:say)}");
             if (gen9 && archive.Has("chara/model_ob/ob0009_dbase/ob0009_00.trmdl"))
             {
@@ -2145,7 +2175,7 @@ namespace PcConvert
                 foreach (string scene in scenes.Keys.Where(k=>k.StartsWith(half,StringComparison.Ordinal)).ToList()) scenes.Remove(scene);
                 if (Directory.Exists(half)) Directory.Delete(half,true);
             }
-            if (timelines.Count==0) return;
+            if (timelines.Count==0) return "";
             var models=scenes.Values.SelectMany(items=>items).Select(item=>item.resource)
                 .Where(path=>path.EndsWith(".trmdl",StringComparison.Ordinal));
             if (timelines.Contains(856))
@@ -2154,22 +2184,12 @@ namespace PcConvert
             try { say($"SV model effect bindings: {PrepareEffects(archive,folder,models)}"); }
             catch (Exception e) when (SourceFiles.IsFile(e)) { SourceFiles.Left(say,"shaders of some move scenes",e); }
             say($"SV move resources: {assets.Count} files, {sequences} timelines, {cues} cues, {scenes.Count} scenes, {particles} particle banks, {shaders} shader programs.");
-            if (TrinityPresentation.CompileMove!=null)
-            {
-                int compiled=0;
-                foreach (int id in timelines.OrderBy(n=>n))
-                {
-                    if (cancelled?.Invoke()==true) throw new OperationCanceledException();
-                    say($"Compiling move shaders {++compiled}/{timelines.Count}");
-                    try { MoveBundleUpgrade.CompileMove(template,Path.Combine(folder,id.ToString(CultureInfo.InvariantCulture))); }
-                    catch (InvalidDataException ex) when (GalarMove(id))
-                    {
-                        // A secondary presentation cannot invalidate the main import.
-                        say($"SV alternate move {id} unavailable: {SourceFiles.Why(ex)}");
-                    }
-                }
-            }
-            else say("Move shader compiler absent. Original particle programs retained.");
+            return string.Join('\t',events.Prepend(string.Join(',',timelines.OrderBy(n=>n))));
+        }
+
+        static void WriteSounds(string root,string folder,IEnumerable<string> events,Action<string> say,Func<bool> cancelled)
+        {
+            string audio=Path.Combine(root,"romfs/audio/wwise/bin/Switch"), bank=Path.Combine(audio,"PM_SKILLS.bnk");
             if (!File.Exists(bank))
             {
                 SourceFiles.Left(say,"sounds of Scarlet/Violet's moves",SourceFiles.Absent(SourceFiles.Place(bank)));

@@ -11,9 +11,8 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
-> **This page is about the next version, which is not out yet.** The download on the Releases page is still Lustre 1 for Linux and Windows:
-> [its own page](https://github.com/Lustre-BDSP/Lustre/tree/release-1#readme) says what it does. What is coming, the Mac version among it, is in the
-> [release notes](docs/RELEASE_NOTES.md#coming-with-the-next-version).
+**[Download Lustre 1.1.0](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
+[What is new](docs/RELEASE_NOTES.md#new-in-110)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -23,6 +22,7 @@ the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 | | |
 |---|---|
 | <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/02_inside_a_rift.jpg"><img alt="Inside a distortion rift" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/02_inside_a_rift.jpg" width="410"></a><br>Inside a distortion rift | <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.jpg"><img alt="Livelier wild Pokémon" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/04_livelier_wild_pokemon.jpg" width="410"></a><br>Livelier wild Pokémon |
+| <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/10_music_import.jpg"><img alt="Music from other games: choose what to import" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/10_music_import.jpg" width="410"></a><br>Music from other games: choose what to import | <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/11_music_choice.jpg"><img alt="Your own songs for Gym Leader battles" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/11_music_choice.jpg" width="410"></a><br>Your own songs for Gym Leader battles |
 
 [More pictures and three short clips](docs/PREVIEW.md)
 
@@ -71,8 +71,8 @@ Lustre is a work in progress. What that means for you today:
 |---|---|
 | Linux (x86_64) | Supported, and where nearly all testing happens. Vulkan only. |
 | Windows 10/11 (x64) | **Lightly tested:** in a virtual machine and through Wine, not yet on a real PC with a graphics card. Reports are very welcome. Vulkan only (no Direct3D, by design). |
-| macOS 12 or later, Apple silicon | **Lightly tested,** on one Mac (M1, 8 GB). Uses Metal. Reports are very welcome. |
-| Phones | iPhone and Android versions are on their way. |
+| macOS 12 or later, Apple silicon | **Limited testing,** on one Mac (M1, 8 GB). There may be rendering issues the further you get in the game. Uses Metal. Reports are very welcome. |
+| Phones | **Not released yet.** Android and iPhone versions are in the works, and you can already make the files for them on a computer: [Lustre on a phone](docs/PHONES.md). |
 | Brilliant Diamond 1.3.0 | Supported. |
 | Shining Pearl 1.3.0 | Supported. A first start from either game works; the other can be added later. |
 | Ready-made downloads | On this repository's **Releases** page, for Linux, Windows and Macs (Linux: a `.tar.gz`, or an `.AppImage` with the same files, which makes a folder `Lustre` beside itself). What is new and what is known to be wrong: [release notes](docs/RELEASE_NOTES.md). |
@@ -91,8 +91,7 @@ Lustre is a work in progress. What that means for you today:
   - `exefs/` - the game's program files (`main`, `main.npdm`, `rtld`, `sdk`, `subsdk0`);
   - `romfs/` - the game's data.
 
-  A `.nup` file with the game and its 1.3.0 update works too; it is unpacked for the first start, which needs as much free space
-  again as the game. An encrypted package (`.nsp`, `.xci`, `.nsz`, `.xcz`) is not accepted, and neither is a dump without the 1.3.0 update -
+  A `.nup` file with the game and its 1.3.0 update works too; it is read as it is and needs no more room. An encrypted package (`.nsp`, `.xci`, `.nsz`, `.xcz`) is not accepted, and neither is a dump without the 1.3.0 update -
   Lustre tells you which is the problem. How to dump the game is not covered here. Lustre never decrypts anything and never
   needs keys.
 
@@ -294,7 +293,7 @@ All of this works in Luminescent Platinum too. Some of it is already part of the
 
 - **Instant text** and **Auto-advance text** (Fast, Normal or Slow).
 - **Running** - Always: run without holding B, hold B to walk.
-- **Soft reset** - L + R + − + + (or Ctrl + R) goes back into your save without the opening.
+- **Soft reset** - L + R + − + + (or Ctrl + R) goes straight back into your last save, without the opening and the title screen.
 - **Save backups** - see [your saves](#the-start-menu-and-your-saves).
 - **Battle camera fix** - no cut back to the default view after each move.
 - **Luminescent buttons** - Pokétch on +, registered items on Y. **Two-button Pokétch** - ZL goes to the previous app.
@@ -547,6 +546,7 @@ An update keeps your saves, settings, mods and prepared game. Close Lustre first
 | Windows ZIP | Unpack the new ZIP. Copy everything **inside** its folder into your Lustre folder and let Windows replace the files. |
 | Linux `.tar.gz` | Unpack the new archive. Delete `program/` in your Lustre folder, then copy everything **inside** the new folder into it. |
 | Linux `.AppImage` | Put the new AppImage where the old one was, beside the folder `Lustre`, and start it. It replaces `program/` by itself. You can delete the old AppImage. |
+| Mac ZIP | Put the new **Lustre** where the old one was and choose **Replace**. Your prepared game, saves and settings are not in the app but in your Library folder, under `Application Support/Lustre`; they stay, also when you delete the app. |
 
 **Keep your original game files**, also the ones you imported the National Dex or music from. Lustre does as much as it can without them:
 

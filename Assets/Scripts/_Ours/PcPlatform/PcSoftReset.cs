@@ -1,12 +1,12 @@
 #if !SWITCH
 // PC platform layer: soft reset + fast boot (Options > Game > Soft reset, PcQolOptions).
 // L + R + Minus + Plus held together on a controller - or Ctrl + R on
-// the keyboard - starts the player again (PcProgram.Relaunch, as the start menu does for another game) with --softreset: the
-// same game straight into its save, without the start menu, the logos and the title screen (Title.Initialize -> PcSoftReset.FastBoot
-// -> the title's own Continue path). For shiny hunting and resets before a battle; nothing is saved first.
+// the keyboard, or by touch the row of the ☰ menu (PcTouchControls: tapped twice) - starts the player again (PcProgram.Relaunch, as the start menu does for another game) with --softreset: the
+// same game straight into its save, without the start menu, the logos and the title screen (Title.Initialize -> IntoSave
+// -> the title's own Continue path); a missing or damaged save gets the normal opening and title. For shiny hunting and resets before a battle; nothing is saved first.
 // Never during a multiplayer session or a local-wireless link (the others would see a player vanish mid-trade / battle), never
 // while the game writes its save (the reset waits for the write to end). Only where the player can start itself again (Linux,
-// macOS, Windows): the row is hidden elsewhere (iOS never quits itself; Android has no relaunch yet).
+// macOS, Windows, Android): the row is hidden on an iPhone, where no app can.
 using System;
 using UnityEngine;
 
@@ -26,13 +26,30 @@ namespace PcPlatform
             get
             {
                 var p = Application.platform;
-                return p == RuntimePlatform.LinuxPlayer || p == RuntimePlatform.WindowsPlayer || p == RuntimePlatform.OSXPlayer
+                return p == RuntimePlatform.LinuxPlayer || p == RuntimePlatform.Android || p == RuntimePlatform.WindowsPlayer || p == RuntimePlatform.OSXPlayer
                     || p == RuntimePlatform.LinuxEditor || p == RuntimePlatform.WindowsEditor || p == RuntimePlatform.OSXEditor;
             }
         }
 
-        /// <summary>This run was started by a soft reset: the title goes straight to the save (Title.Initialize).</summary>
+        /// <summary>This run was started by a soft reset.</summary>
         public static bool FastBoot => PcArgs.Has(Flag);
+
+        static bool titleSeen;
+
+        /// <summary>The title is left at once for the save (Title.Initialize): once, on the first title of a run that a soft reset started - a title
+        /// the game comes back to later, after its ending, is shown - and only with a save that could be read.</summary>
+        public static bool IntoSave()
+        {
+            if (!FastBoot || titleSeen)
+                return false;
+            titleSeen = true;
+            var read = PlayerWork.GetLoadResult();
+            bool ok = read == PlayerWork.LoadResult.SUCCESS;
+            if (ok)
+                PcTest.Probe("soft_reset_into_save");
+            UnityEngine.Debug.Log("[PcPlatform] soft reset: " + (ok ? "into the save, no title" : "the save cannot be loaded (" + read + "): the normal opening"));
+            return ok;
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -44,8 +61,13 @@ namespace PcPlatform
             DontDestroyOnLoad(go);
             go.AddComponent<PcSoftReset>();
             if (FastBoot)
-                PcConfig.Log("soft reset: this run starts straight into the save");
+                PcConfig.Log("soft reset: this run was started by one");
         }
+
+        static bool requested;
+
+        /// <summary>As the buttons do it (the touch controls' row).</summary>
+        public static void Request() => requested = true;
 
         void Update()
         {
@@ -56,6 +78,8 @@ namespace PcPlatform
             wasHeld = held;
             if (!pressed && Input.GetKeyDown(KeyCode.R) && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)))
                 pressed = true;
+            pressed |= requested;
+            requested = false;
             if (pressed && PcQolOptions.SoftReset)
             {
                 string why = Blocked();

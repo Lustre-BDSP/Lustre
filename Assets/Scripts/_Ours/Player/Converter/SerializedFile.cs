@@ -98,6 +98,21 @@ namespace PcConvert
             return v >= 9 && v <= 30;
         }
 
+        /// <summary>Writes another target platform into a file's bytes (nothing else of a file depends on it).</summary>
+        public static void SetPlatform(byte[] d, int platform)
+        {
+            var h = new BinReader(d, true) { Pos = 8 };
+            uint version = h.U32();
+            if (version < 17 || version > 21) throw new ConvertException("serialized format " + version);
+            h.Pos = 16;
+            bool big = h.Bool();
+            var r = new BinReader(d, big) { Pos = 20 };
+            r.CString();
+            var at = new Span<byte>(d, (int)r.Pos, 4);
+            if (big) System.Buffers.Binary.BinaryPrimitives.WriteInt32BigEndian(at, platform);
+            else System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(at, platform);
+        }
+
         public static SerializedFile Read(byte[] d, string name)
         {
             var h = new BinReader(d, true);

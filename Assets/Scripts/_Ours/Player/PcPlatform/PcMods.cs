@@ -69,8 +69,10 @@ namespace PcPlatform
         // settings.ini only, never in the mod's files, which may be given to somebody else. Below the Lustre folder without that folder's own path.
         const string SourceKey = "mod_source_";
 
-        static void KeepSource(string id, string path)
+        internal static void KeepSource(string id, string path)
         {
+            if (PcTarget.Other) return;                         // (made for a phone: from what is known already)
+            if (PcPickedCopy.IsCopy(path)) return;              // (Android's working copy goes after the import)
             path = Path.GetFullPath(path);
             string root = Path.GetFullPath(PcPaths.UserDir).TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
             if (path.StartsWith(root, StringComparison.Ordinal)) path = path.Substring(root.Length);
@@ -176,7 +178,12 @@ namespace PcPlatform
         public static void Delete(Mod m)
         {
             if (m == null) return;
-            try { Log("deleted " + m.Id + (PcConvert.InPlace.Delete(m.Dir) ? "" : " (in use: its files go at the next start)")); }
+            try
+            {
+                string small = PcConvert.PackUpdate.Of(m.Dir);                  // (a computer's small file beside it)
+                Log("deleted " + m.Id + (PcConvert.InPlace.Delete(m.Dir) ? "" : " (in use: its files go at the next start)"));
+                if (small != null) PcConvert.InPlace.Delete(small);
+            }
             catch (Exception e) { Log("could not delete " + m.Id + ": " + e.Message); }
             if (Off.Remove(m.Id))
             {
@@ -295,7 +302,7 @@ namespace PcPlatform
             if (j.TryGetValue("shader_objects", out var n) && n != null && Convert.ToInt64(n) == 0) return false;
             if (!j.ContainsKey("shader_objects") && PcConvert.ShaderRewriters.Identity == null) return false;   // (old import, pack player)
             string made = j.TryGetValue("shaders", out var v) && v != null ? Convert.ToString(v) : null;
-            return made != PcConvert.ShaderRewriters.Identity;
+            return !PcConvert.ShaderRewriters.Current(made);
         }
 
         // ---- order and base game as the player changed them (settings.ini mods_changed=<id>|<order it was imported with>|<order>|<base>,...).
@@ -402,6 +409,12 @@ namespace PcPlatform
                     {
                         Log(manifest + ": format " + format + ", this player reads " + PcConvert.ModImport.Format);
                         NotUsable(d, format > PcConvert.ModImport.Format ? PcConvert.PackFile.NewerText : "please import it again, this version of Lustre needs it in another form.");
+                        continue;
+                    }
+                    if (PcFits.Why(j, false) is string unfit)
+                    {
+                        Log(manifest + ": " + unfit);
+                        NotUsable(d, unfit);
                         continue;
                     }
                     var m = new Mod

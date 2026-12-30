@@ -11,7 +11,7 @@
 // Use: PcSwkbd.ShowKeyboardAsync opens it for Dpr.UI.SoftwareKeyboard (settings.ini `swkbd=dialog` keeps the old blocking
 // dialogs). Keyboard: type, Enter = OK, Esc = cancel, arrows / Home / End / Delete, Ctrl+V pastes. Controller (Switch names):
 // stick / d-pad pick a character, A types it, B deletes (B on an empty line cancels), Y types a space, L / R turn the page,
-// ZL / ZR move the caret, + = OK, - = cancel. Mouse: click a character, a page tab, OK or Cancel.
+// ZL / ZR move the caret, + = OK, - = cancel. Mouse or finger: a character, a page tab, Space, Delete (held: more than one), OK or Cancel.
 // While it is open, and until the keys / buttons that closed it are released, the game gets no keyboard or pad input
 // (PcHid.Sample asks Captures).
 using System;
@@ -305,6 +305,7 @@ namespace PcPlatform
 
         const float PanelW = 900f, Pad_ = 24f, CellW = 62f, CellH = 50f, CellGap = 4f;
         const float ViewW = 728f;
+        static float TabH => PcTarget.Phone ? 42f : 28f;       // (for a finger)
 
         GameObject canvasGo;
         Canvas canvasComp;
@@ -318,8 +319,9 @@ namespace PcPlatform
         readonly List<TextMeshProUGUI> cellText = new List<TextMeshProUGUI>();
         readonly List<Image> tabs = new List<Image>();
         readonly List<TextMeshProUGUI> tabText = new List<TextMeshProUGUI>();
-        Image okButton, cancelButton;
-        TextMeshProUGUI okText, cancelText;
+        Image okButton, cancelButton, spaceButton, deleteButton;
+        TextMeshProUGUI okText, cancelText, spaceText, deleteText;
+        float deleteAt;                          // the held Delete button takes the next character away then; 0: not held
         string shownPageKey;
 
         public static bool IsOpen { get { return cur != null; } }
@@ -359,6 +361,7 @@ namespace PcPlatform
             onCancel = cancel;
             error = null;
             openedFrame = Time.frameCount;
+            instance.deleteAt = 0f;
             padBlocked = PcHid.SamplePad(out int lx, out int ly);
             stickBlocked = StickDir(lx, ly) != 0;
             keysArmed = false;
@@ -574,7 +577,7 @@ namespace PcPlatform
             {
                 if (line.Text.Length < 1)
                     cancel = bNew;
-                else
+                else if (!composing)
                     line.Backspace();
             }
             if ((now & NpadButton.Minus) != 0 && (padPrev & NpadButton.Minus) == 0)
@@ -599,17 +602,17 @@ namespace PcPlatform
             // a click, or a finger put down (touch screens: PcTouchControls turns Unity's touch-to-mouse simulation off)
             bool down = PcMouseButtons.Down(0);
             Vector2 at = Input.mousePosition;
-            for (int t = 0; !down && t < Input.touchCount; t++)
+            if (!down && PcTouchControls.PutDown(out var finger))
             {
-                var touch = Input.GetTouch(t);
-                if (touch.phase == TouchPhase.Began)
-                {
-                    down = true;
-                    at = touch.position;
-                }
+                down = true;
+                at = finger;
             }
             if (!down)
+            {
+                HoldDelete(composing);
                 return;
+            }
+            deleteAt = 0f;
             if (okButton != null && Hit(okButton.rectTransform, at))
             {
                 if (!composing)
@@ -623,6 +626,18 @@ namespace PcPlatform
             }
             if (grid == null)
                 return;
+            if (Hit(spaceButton.rectTransform, at))
+            {
+                line.Insert(" ");
+                return;
+            }
+            if (Hit(deleteButton.rectTransform, at))
+            {
+                if (!composing)
+                    line.Backspace();
+                deleteAt = Time.unscaledTime + 0.4f;
+                return;
+            }
             for (int i = 0; i < tabs.Count; i++)
                 if (tabs[i].gameObject.activeSelf && Hit(tabs[i].rectTransform, at))
                 {
@@ -637,6 +652,21 @@ namespace PcPlatform
                     line.Insert(grid.Chars[i].ToString());
                     return;
                 }
+        }
+
+        void HoldDelete(bool composing)
+        {
+            if (deleteAt == 0f)
+                return;
+            bool held = PcMouseButtons.Held(0) && Hit(deleteButton.rectTransform, Input.mousePosition);
+            held = held || PcTouchControls.RestsOn(p => Hit(deleteButton.rectTransform, p));
+            if (!held)
+                deleteAt = 0f;
+            else if (!composing && Time.unscaledTime >= deleteAt)
+            {
+                line.Backspace();
+                deleteAt = Time.unscaledTime + 0.1f;
+            }
         }
 
         static bool AnyKeyOrMouse()
@@ -761,6 +791,9 @@ namespace PcPlatform
             return img;
         }
 
+        // (a longer word of another language gets smaller, never cut)
+        static void Fits(TextMeshProUGUI t, float size) { t.enableAutoSizing = true; t.fontSizeMax = size; t.fontSizeMin = size * 0.6f; }
+
         void Build()
         {
             canvasGo = new GameObject("PcTextInputCanvas");
@@ -776,7 +809,11 @@ namespace PcPlatform
 
             modalRoot = NewRect("Modal", canvasGo.transform);
             Stretch(modalRoot);
-            dim = modalRoot.gameObject.AddComponent<Image>();
+            var behind = NewRect("Dim", modalRoot);
+            Stretch(behind);
+            behind.offsetMin = new Vector2(-2000f, -2000f);           // (over the whole screen, where the canvas keeps to a phone's 16:9 part)
+            behind.offsetMax = new Vector2(2000f, 2000f);
+            dim = behind.gameObject.AddComponent<Image>();
             dim.color = Dim;
             dim.raycastTarget = false;
 
@@ -796,10 +833,15 @@ namespace PcPlatform
             counter = Label(linePlate, "Count", 18f, Grey, TextAlignmentOptions.Right);
             errorText = Label(panel, "Error", 20f, ErrorColor, TextAlignmentOptions.TopLeft);
             gridRoot = NewRect("Grid", panel);
+            spaceButton = Button(gridRoot, "Space", CellColor, out spaceText);
+            deleteButton = Button(gridRoot, "Delete", CellColor, out deleteText);
+            Fits(spaceText, 18f); Fits(deleteText, 18f);
             hint = Label(panel, "Hint", 16f, Grey, TextAlignmentOptions.TopLeft);
+            Fits(hint, 16f);
             okButton = Button(panel, "OK", CellSel, out okText);
             okText.color = DarkText;
             cancelButton = Button(panel, "Cancel", CellColor, out cancelText);
+            Fits(okText, 22f); Fits(cancelText, 22f);
             builtFont = CurrentFont();
         }
 
@@ -864,7 +906,7 @@ namespace PcPlatform
             gridRoot.gameObject.SetActive(pages > 0);
             if (pages > 0)
             {
-                Place(gridRoot, Pad_, y, inner, 358f);
+                Place(gridRoot, Pad_, y, inner, 330f + TabH);
                 while (tabs.Count < pages)
                 {
                     tabs.Add(Button(gridRoot, "", CellColor, out var t));
@@ -875,8 +917,11 @@ namespace PcPlatform
                 {
                     tabs[i].gameObject.SetActive(i < pages);
                     if (i < pages)
-                        Place(tabs[i].rectTransform, i * 92f, 0f, 86f, 28f);
+                        Place(tabs[i].rectTransform, i * 92f, 0f, 86f, TabH);
                 }
+                Place(spaceButton.rectTransform, inner - 204f, 0f, 98f, TabH);
+                Place(deleteButton.rectTransform, inner - 98f, 0f, 98f, TabH);
+                spaceButton.gameObject.SetActive(line.Accept(' '));
                 while (cells.Count < PcTextGrid.PerPage)
                 {
                     cells.Add(Button(gridRoot, "", CellColor, out var t));
@@ -884,27 +929,33 @@ namespace PcPlatform
                     cellText.Add(t);
                 }
                 for (int i = 0; i < cells.Count; i++)
-                    Place(cells[i].rectTransform, (i % PcTextGrid.Cols) * (CellW + CellGap), -34f - (i / PcTextGrid.Cols) * (CellH + CellGap), CellW, CellH);
-                y -= 364f;
+                    Place(cells[i].rectTransform, (i % PcTextGrid.Cols) * (CellW + CellGap), -(TabH + 6f) - (i / PcTextGrid.Cols) * (CellH + CellGap), CellW, CellH);
+                y -= 336f + TabH;
             }
             Place(hint.rectTransform, Pad_, y - 8f, 552f, 44f);
             hint.text = HintText();
             okText.text = string.IsNullOrEmpty(cur.OkText) ? "OK" : cur.OkText;
-            cancelText.text = "Cancel";
+            cancelText.text = PcStartMenuWords.W("Cancel");
+            spaceText.text = PcStartMenuWords.W("Space");
+            deleteText.text = PcStartMenuWords.W("Backspace");
+            AddGlyphs(hint.text + okText.text + cancelText.text + spaceText.text + deleteText.text + cur.Header + cur.Guide);
             Place(okButton.rectTransform, 736f, y, 140f, 44f);
             Place(cancelButton.rectTransform, 586f, y, 140f, 44f);
             panel.sizeDelta = new Vector2(PanelW, -(y - 68f));
             panel.anchoredPosition = Vector2.zero;
+            // (a phone's screen is small: as large as fits)
+            panel.localScale = Vector3.one * (PcTarget.Phone ? Mathf.Clamp(704f / panel.sizeDelta.y, 1f, 1.3f) : 1f);
         }
 
         // The controller's buttons as they are bound (PcBindings).
         static string HintText()
         {
+            if (PcTarget.Phone)
+                return PcStartMenuWords.W("Tap the letters. Hold {0} to take more than one away.", PcStartMenuWords.W("Backspace"));
             PadControl[] p = PcBindings.Live.pad;
             Func<PcAction, string> n = a => PcBindings.PadName(p[(int)a]);
-            return "Keyboard: type, Enter = OK, Esc = cancel\nController: " + n(PcAction.A) + " type, " + n(PcAction.B) + " delete, "
-                + n(PcAction.Y) + " space, " + n(PcAction.L) + "/" + n(PcAction.R) + " page, " + n(PcAction.Plus) + " OK, "
-                + n(PcAction.Minus) + " cancel";
+            return PcStartMenuWords.W("Keyboard: type, Enter = OK, Esc = cancel") + "\n" + PcStartMenuWords.W("Controller: {0} type, {1} delete, {2} space, {3} page, {4} OK, {5} cancel",
+                n(PcAction.A), n(PcAction.B), n(PcAction.Y), n(PcAction.L) + "/" + n(PcAction.R), n(PcAction.Plus), n(PcAction.Minus));
         }
 
         void Render()

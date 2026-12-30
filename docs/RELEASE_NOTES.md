@@ -1,4 +1,4 @@
-# Lustre 1: the first release
+# Lustre 1.1.0
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
 game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
@@ -9,45 +9,73 @@ your own copy.
 Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
 legal notice is in the [README](../README.md#legal).
 
-## Coming with the next version
+## New in 1.1.0
 
-- **A Mac version**, for Apple silicon and macOS 12 or later. It is lightly tested.
-- Support for [RecompLauncher](RECOMPLAUNCHER.md), which sets Lustre up and starts it, on Linux, Windows and Macs.
-- Your copy of the game can also be a `.nup` file.
-- Mega Evolution, Z-Moves and Terastallization are three groups in the options, each with its own switch. What you had turned on stays on.
-- Strong trainers can use them too: **Trainers Mega Evolve**, **Trainers use Z-Moves** and **Trainers Terastallize**, off by default.
-- Day and night: **Moving sun** lets the sun, the shadows and the colours change all day long, and **A day lasts** gives the game a clock of its
-  own, with a day in 24 minutes (as in Legends: Arceus and Legends: Z-A), 72 minutes (as in Scarlet and Violet), 2 hours or a length of your
-  own. Both are off by default. In multiplayer everybody has the host's time of day.
-- **Music from other games**: import the music of the Pokemon games you have on Nintendo Switch, Nintendo 3DS and Nintendo DS, or add files of
+**New features**
+
+- **A Mac version**, for Apple silicon and macOS 12 or later. **It had limited testing:** the further you get in the game, the more likely you are to see
+  something drawn wrongly. Please report it, with a screenshot if you can.
+- **Music from other games**: import the music of the Pokémon games you have on Nintendo Switch, Nintendo 3DS and Nintendo DS, or add files of
   your own, and choose for wild battles, Gym Leaders, towns, routes and many more what plays: the original, songs you pick, or a shuffle. You
   say what of a game to import (only the battle music, for example), and can change everything while you play: the X menu has a Music button.
   This game's own songs are in the list by themselves, so Cynthia's battle song can play for every Gym Leader too.
   Mods can bring music too. See [MUSIC.md](MUSIC.md).
+- **Song names** can show which song starts and what game it is from, and **Next song** goes to another one while you play.
+- **Day and night**: **Moving sun** lets the sun, the shadows and the colours change all day long, and **A day lasts** gives the game a clock of its
+  own, with a day in 24 minutes (as in Legends: Arceus and Legends: Z-A), 72 minutes (as in Scarlet and Violet), 2 hours or a length of your
+  own. Both are off by default. In multiplayer everybody has the host's time of day.
+- **Strong trainers can use the battle gimmicks**: **Trainers Mega Evolve**, **Trainers use Z-Moves** and **Trainers Terastallize**, off by default.
+- **[RecompLauncher](RECOMPLAUNCHER.md)** can set Lustre up and start it, on Linux, Windows and Macs.
+- **Prepare for a phone**, a new page under Options, lets you get ready for the Android and iPhone versions, **which are not released yet**. It lists what is
+  installed on your computer - the game, mods, the National Dex, music from other games - and makes a file for a phone of everything you tick. When
+  a phone version is out, it may need one more small file for what changed since. See [PHONES.md](PHONES.md).
+- A mod folder that was made for another system or another kind of graphics card is refused, with the reason, and no longer shown with wrong textures.
+- Your copy of the game can also be a `.nup` file.
+- The new page **Updates** in the start menu says when an update could improve something you imported but needs its game for that: what gets
+  better, and which games it needs. You can always go on without them.
+
+**Changes**
+
 - **New menus**: the start menu, the Music page and the Multiplayer menu are new, with tabs and pictures, for controller, mouse and touch. The
   Games page shows where each save is, with its badges and party, and the Multiplayer menu is in all nine languages.
-- **Song names** can show which song starts and what game it is from, and **Next song** goes to another one while you play.
-- Dechibified Platinum 2.0.0 and the character pack "Playable Characters BDSP" can be added. Lustre 1 refused them.
-- You can play as a character from a character pack again. In Lustre 1 the game stayed on a black loading screen.
-- Some imported moves had noise in place of one of their sounds. Fixed with a new National Dex import.
-- Imported Pokemon show the right parts in animations taken from another game: some showed a shut lid over an open eye or two pairs of
-  wings. About 250 Pokemon and forms were affected.
-- The eyes of Froakie, Frogadier, Greninja, Yamask, Falinks, Nymble, Tadbulb, Bellibolt and some others have their proper shape and pupils;
-  they were plain black or too big. For this Lustre imports the National Dex once more by itself, from the game files you chose before.
+- **An incomplete copy of the game is noticed before anything is converted**, and Lustre says how many files are missing. Files that only the folder's list leaves out (some
+  programs that show a Linux disk on Windows do that) are used. If the game finds a file of the converted game missing or damaged, it says so instead of
+  staying on a black screen. **Make it again** then checks the whole converted game and makes only what is damaged again, from your copy. Your saves stay as they are.
+- **One bar for the whole conversion**: it moves evenly, never goes back, and after a stop it goes on from where the last run came to. The shaders are counted beside it.
+- **A stopped National Dex import goes on where it was**, and the page shows how far each game is.
+- Lustre unpacks the archives of Scarlet, Violet and the Legends games with its own code. The separate helper program of Lustre 1 is gone from the download.
+- The help for every option, and in multiplayer the chat and the boxes between two players, are in all nine languages.
+- **Updates ask for your original game files less often**: Lustre keeps the two small ones it needs most and brings your prepared game up to date
+  by itself. **This one time it still asks for your copy of the game**, because Lustre 1 did not keep them. Only what changed is made again.
+- Mega Evolution, Z-Moves and Terastallization are three groups in the options, each with its own switch. What you had turned on stays on.
 - Seven more options work in Luminescent Platinum: only Double Battles, no running away, IVs and EVs in the Box, bike music, the bump sound on
   people, no clock penalty and the shiny look Underground.
-- A save from Luminescent Platinum is recognised: Lustre no longer opens it as a Brilliant Diamond or Shining Pearl save.
-- **Stop** during the first start says what it is waiting for, and the last files say why they take longer.
-- Messages from other players no longer cover the game's own text box, and Salt Cure has its message.
-- The first start is quicker: about a third less time on the PC it was measured on.
-- Photo mode hides the whole message window, and a click on a Bag or shop tab while the game asks something no longer leaves the question behind.
-- Updates ask for your original game files less often: Lustre keeps the two small ones it needs most and brings your prepared game up to date by
-  itself. **This one time it still asks for your copy of the game**, because Lustre 1 did not keep them.
-- When an update could improve something you imported but needs its game for that, the new page **Updates** in the start menu says what gets
-  better and which games it needs. You can always go on without them. The first start now also reminds you to keep your original files.
+- The first start is quicker: about a third less time on the PC it was measured on. **Stop** says what it is waiting for, the last files say why
+  they take longer, and a note reminds you to keep your original files.
 - Linux: FSR 4 is prepared for RX 9000 graphics cards. There was no such card to test it on, so tell us how it runs if you have one.
-- Two players need the same version of Lustre again.
 - `Lustre.exe` shows its name, version and home page in its details.
+- Two players need the same version of Lustre again.
+
+**Fixes**
+
+- **Windows:** Lustre no longer closes itself seconds to minutes after its first page opened, and its window no longer stays black or white with AMD graphics cards
+  (confirmed on a Radeon RX 9070 XT). If you have 1.0.2 or 1.0.3, you have both fixes already.
+- **The Pokémon in the PC boxes stand in their slots again** in full screen and in any window larger than 1280 x 720. If you have 1.0.3, you have this fix already.
+- **Clicking or tapping the ground to walk** now goes through doors, over doormats and up and down stairs, and around signs, letterboxes and people. Clicks near
+  the front wall of a room work too.
+- Importing or restoring a save also brings back what Lustre keeps beside it when the last write of it was interrupted.
+- Imported Pokémon show the right parts in animations taken from another game: some showed a shut lid over an open eye or two pairs of
+  wings. About 250 Pokémon and forms were affected.
+- The eyes of Froakie, Frogadier, Greninja, Yamask, Falinks, Nymble, Tadbulb, Bellibolt and some others have their proper shape and pupils;
+  they were plain black or too big.
+- Some imported moves had noise in place of one of their sounds. For this and the two fixes above, Lustre imports the National Dex once more by
+  itself, from the game files you chose before.
+- Dechibified Platinum 2.0.0 and the character pack "Playable Characters BDSP" can be added. Lustre 1 refused them.
+- You can play as a character from a character pack again. In Lustre 1 the game stayed on a black loading screen.
+- A save from Luminescent Platinum is recognised: Lustre no longer opens it as a Brilliant Diamond or Shining Pearl save.
+- Messages from other players no longer cover the game's own text box, and Salt Cure has its message.
+- On screens wider than 16:9, the arrow in a list of choices (Yes and No, a drinks machine, Single or Double Battle) no longer covers the words.
+- Photo mode hides the whole message window, and a click on a Bag or shop tab while the game asks something no longer leaves the question behind.
 
 ## What it adds
 
@@ -157,10 +185,13 @@ Keep your dump: some versions ask for it once, to bring the prepared game up to 
   Windows PC. Reports are very welcome.
 - **NVIDIA and Intel graphics cards**, and so DLSS and XeSS, have not been tested with this version.
 - **Multiplayer** was tested with several copies on one PC, not between two PCs or over the internet.
-- **The Mac version is lightly tested,** on one Mac (M1, 8 GB). Reports are very welcome. **iPhone and Android** versions are on their way.
+- **The Mac version had limited testing,** on one Mac (M1, 8 GB): converting, mods, the National Dex and the first part of the game. Later places may be drawn wrongly.
+  Reports are very welcome.
+- **There is no phone version yet.** What stands so far is in [PHONES.md](PHONES.md).
 
 ## Known issues
 
+- **On a Mac** there may be rendering issues, more so the further you get in the game. Most of it has not been seen on a Mac yet.
 - **HDR** works on Linux only and is experimental.
 - **Internet play** needs the host's port to be reachable from outside (port forwarding).
 - **Mystery Gift** with a code or password does not work. Wonder card files do.
@@ -226,6 +257,21 @@ The original game, or Luminescent Platinum in its mode, also has these. Where co
   one battle-able Pokémon is left. The key hint shows Judge whenever the Plus/Minus button opens Judge.
 - **Balloons over heads** (a trainer's "!", a bite while fishing) keep their pictures. After the first battle, sometimes
   before, they were white squares until the game was started again.
+
+## Earlier versions
+
+### 1.0.3 (Windows and Linux)
+
+Fixes the Pokémon in the PC boxes standing too far to the right in full screen and in any window larger than 1280 x 720.
+
+### 1.0.2 (Windows)
+
+Fixes a window that stays black or white after Lustre starts on Windows with an AMD graphics card (seen on a Radeon RX 9070 XT; with this version
+its first page appears there). It has the fix of 1.0.1 as well. Linux does not have this fault.
+
+### 1.0.1 (Windows)
+
+Fixes Lustre 1 closing itself on Windows, usually seconds to minutes after its first page opened. Linux does not have this fault.
 
 ## Reporting a problem
 

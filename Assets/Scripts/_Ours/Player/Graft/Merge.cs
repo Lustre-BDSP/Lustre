@@ -118,4 +118,3 @@ public static class Merge
         main.Write(outPath);
     }
 }
-

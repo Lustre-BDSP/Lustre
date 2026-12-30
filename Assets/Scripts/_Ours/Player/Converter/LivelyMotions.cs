@@ -545,15 +545,18 @@ namespace PcConvert
         }
 
         /// <summary>NatDex/Lively/species_form.llively: each motion from the newest supplied game that has it.</summary>
-        internal static int PrepareLively(Source[] sources,string dir,ISet<int> species,Action<string> say,Func<bool> cancelled)
+        internal static int PrepareLively(Source[] sources,string dir,ISet<int> species,Action<string> say,Func<bool> cancelled,ImportSteps steps)
         {
             string path=Path.Combine(dir,"Lively");
             Directory.CreateDirectory(path);
             int forms=0,total=0;
             long bytes=0;
             var written=new Dictionary<string,(int species,int form)>();
-            foreach (var key in sources.SelectMany(s=>s.Folders.Keys).Distinct().OrderBy(k=>k))
+            var keys=sources.SelectMany(s=>s.Folders.Keys).Distinct().OrderBy(k=>k).ToList();
+            int at=0;
+            foreach (var key in keys)
             {
+                Progress?.Did("everyday motions",at++,keys.Count);
                 var (s,f)=key;
                 if (s<1 || s>1025 || f>=2*SexLooks.Female || species!=null && !species.Contains(s)) continue;
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();
@@ -566,6 +569,20 @@ namespace PcConvert
                     forms++;
                     continue;
                 }
+                // (how many motions and bytes)
+                string[] made=steps.Do($"lively {s} {f}",()=>Lively(key,file)).Split(' ');
+                if (made.Length<2) { written[shared]=(0,0); continue; }
+                written[shared]=key;
+                total+=int.Parse(made[0]);
+                bytes+=long.Parse(made[1]);
+                if (++forms%100==0) say($"Collected everyday motions for {forms} forms…");
+            }
+
+            Progress?.Did("everyday motions");
+
+            string Lively((int species,int form) key,string file)
+            {
+                var (s,f)=key;
                 var found=new Dictionary<(LivelySet,LivelyClip),(TrinityMotion,TrinityModel)>();
                 LivelySet? stance=null;
                 foreach (var source in sources)
@@ -582,13 +599,10 @@ namespace PcConvert
                     }
                 }
                 // A battle-only form (a Mega) has no everyday life.
-                if (!found.Keys.Any(k=>k.Item2 is >=LivelyClip.Look and <=LivelyClip.Eat)) { written[shared]=(0,0); continue; }
+                if (!found.Keys.Any(k=>k.Item2 is >=LivelyClip.Look and <=LivelyClip.Eat)) return "";
                 byte[] output=LivelyFile.Write(stance ?? LivelySet.Ground,found);
                 File.WriteAllBytes(file,output);
-                written[shared]=key;
-                bytes+=output.Length;
-                total+=found.Count;
-                if (++forms%100==0) say($"Collected everyday motions for {forms} forms…");
+                return found.Count+" "+output.Length;
             }
             say($"Everyday motions: {total} for {forms} forms, {bytes>>20} MB.");
             return forms;

@@ -74,7 +74,7 @@ namespace PcPlatform
 
         static string Pct(int p) => p == 0 ? "As they are" : (p > 0 ? "+" : "−") + Math.Abs(p) + "%";
 
-        readonly Lines randomLines = new Lines { Prefix = "r ", Rows = 9, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
+        readonly Lines randomLines = new Lines { Prefix = "r ", Rows = WindowRows, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
 
         void RandomPage()
         {
@@ -87,7 +87,7 @@ namespace PcPlatform
             foreach (int i in randomLines.Shown())
             {
                 var c = list[i];
-                Setting(new Rect(Bar.x, 124f + (i - randomLines.First) * 42f, Bar.width, 41f), W(c.Label), W(c.At >= 0 && c.Values[c.At].label != null && c.Now == null ? c.Values[c.At].label : c.At >= 0 && c.Label != "Fine tuning" ? c.Values[c.At].label : c.Now),
+                Setting(new Rect(Bar.x, 124f + (i - randomLines.First) * WindowRow, Bar.width, WindowRow - 1f), W(c.Label), W(c.At >= 0 && c.Values[c.At].label != null && c.Now == null ? c.Values[c.At].label : c.At >= 0 && c.Label != "Fine tuning" ? c.Values[c.At].label : c.Now),
                     !c.Original, "r " + i, by =>
                     {
                         var now = R.Read(id);

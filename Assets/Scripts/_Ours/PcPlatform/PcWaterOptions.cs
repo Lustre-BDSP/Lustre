@@ -11,8 +11,7 @@
 //                                             darker blue-green with depth, physical Fresnel, sharp sun glints, a light foam
 //                                             band at real shores (PcWater's replacement water shaders), not
 //                                             the game's deep sea blue
-// Off + Original is the game as made (the default): the game's own water shaders draw, PcWater changes nothing. Phones and the
-// IL2CPP / HybridCLR players keep Off + Original: no rows, the settings.ini values are not read there.
+// Off + Original is the game as made (the default): the game's own water shaders draw, PcWater changes nothing.
 // settings.ini: water_reflections=off|subtle|clear ("on" read as subtle), water_quality=original|realistic ("enhanced" read as realistic) (`--set` for one run); applied with the window's
 // "save these settings?" yes, from the next frame on.
 using System;
@@ -31,8 +30,6 @@ namespace PcPlatform
         const int ReflectionRow = 0, QualityRow = 1;
         static readonly string[] RowNames = { "PcWaterReflections", "PcWaterQuality" };
 
-        public static bool Supported => PcQualityOptions.Supported;
-
         static bool loaded;
         static int reflections, quality;        // in effect
         static readonly int[] chosen = new int[Count];
@@ -49,8 +46,6 @@ namespace PcPlatform
             if (loaded)
                 return;
             loaded = true;
-            if (!Supported)
-                return;
             string r = PcSettingsIni.Get("water_reflections");
             reflections = Parse(r != null && r.Trim().ToLowerInvariant() == "on" ? "subtle" : r, new[] { "off", "subtle", "clear" });
             string q = PcSettingsIni.Get("water_quality");
@@ -82,8 +77,6 @@ namespace PcPlatform
         public static void Set(int reflectionLevel, bool enhanced)
         {
             Load();
-            if (!Supported)
-                return;
             reflections = Mathf.Clamp(reflectionLevel, 0, 2);
             quality = enhanced ? 1 : 0;
             Apply();
@@ -104,21 +97,11 @@ namespace PcPlatform
             }
         }
 
-        // the rows at list position insertAt (after the shadow / mirror rows); returns how many were put in (0 where unsupported)
+        // the rows at list position insertAt (after the shadow / mirror rows); returns how many were put in
         public static int Open(Transform content, List<SettingMenuItem> activeItems, UnityAction<SettingMenuItem> onValueChanged, Transform cursor,
             int insertAt)
         {
             Load();
-            if (!Supported)
-            {
-                foreach (var name in RowNames)
-                {
-                    var t = content.Find(name);
-                    if (t != null)
-                        t.gameObject.SetActive(false);
-                }
-                return 0;
-            }
             chosen[ReflectionRow] = reflections;
             chosen[QualityRow] = quality;
             var values = new[]
@@ -159,7 +142,7 @@ namespace PcPlatform
         {
             get
             {
-                if (!loaded || !Supported)
+                if (!loaded)
                     return false;
                 return items[ReflectionRow] != null && chosen[ReflectionRow] != reflections
                     || items[QualityRow] != null && chosen[QualityRow] != quality;

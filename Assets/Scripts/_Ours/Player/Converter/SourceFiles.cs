@@ -69,11 +69,11 @@ namespace PcConvert
             : e.HResult is 28 or 122 || e.HResult==69 && OperatingSystem.IsMacOS()) || e.Message.StartsWith("IO_DiskFull",StringComparison.Ordinal));
 
         /// <summary>An error after which nothing may be left out and the import go on: the drive is full or fails, a file that is not one of a
-        /// game's is not there, the Kraken helper is gone, the import was cancelled. Every "leave this out" asks here first.</summary>
+        /// game's is not there, the Kraken decoder is gone, the import was cancelled. Every "leave this out" asks here first.</summary>
         internal static bool Stops(Exception e)
         {
             if (e is AggregateException all) return all.Flatten().InnerExceptions.Any(Stops);
-            if (e is OperationCanceledException or KrakenHelperException) return true;
+            if (e is OperationCanceledException or KrakenMissingException) return true;
             if (e.Data.Contains(Mark) || e is EndOfStreamException) return false;
             if (e is FileNotFoundException or DirectoryNotFoundException or UnauthorizedAccessException)
                 return PathIn(e) is string path ? !OfAGame(path) : Key.IsMatch(e.Message) || e is not FileNotFoundException;
@@ -109,7 +109,7 @@ namespace PcConvert
             return e;
         }
 
-        /// <summary>What reading a damaged file throws (not: the Kraken helper is gone, the drive is full, a cancelled import).</summary>
+        /// <summary>What reading a damaged file throws (not: the Kraken decoder is gone, the drive is full, a cancelled import).</summary>
         internal static bool Unreadable(Exception e) => e is InvalidDataException or EndOfStreamException or OverflowException or IndexOutOfRangeException
             or ArgumentException or KeyNotFoundException or ConvertException or TimeoutException;
 
@@ -173,6 +173,7 @@ namespace PcConvert
                 list.Add(what);
                 gone.Add(what+" ("+why+")");
             }
+            Noted?.Invoke("left\t"+why+"\t"+what);
             if (first) say?.Invoke("Left out: "+what+" ("+why+").");
         }
 
@@ -180,7 +181,22 @@ namespace PcConvert
         internal static void Skipped(Action<string> say,string message)
         {
             lock (losses) gone.Add(message);
+            Noted?.Invoke("gone\t"+message);
             say?.Invoke(message);
+        }
+
+        /// <summary>Gets a line for all that is left out; Again takes it back in an import that goes on (ImportSteps).</summary>
+        internal static Action<string> Noted;
+        internal static void Again(string line)
+        {
+            var p=line.Split('\t',3);
+            lock (losses)
+            {
+                if (p[0]!="left") { gone.Add(line.Substring(5)); return; }
+                if (!losses.TryGetValue(p[1],out var list)) losses.Add(p[1],list=new List<string>());
+                if (!list.Contains(p[2])) list.Add(p[2]);
+                gone.Add(p[2]+" ("+p[1]+")");
+            }
         }
 
         /// <summary>All that this import left out, one line each. The layer keeps them (NatDexImport.LeftFile).</summary>

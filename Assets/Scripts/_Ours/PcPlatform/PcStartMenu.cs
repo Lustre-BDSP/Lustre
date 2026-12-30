@@ -109,12 +109,12 @@ namespace PcPlatform
             return t;
         }
 
-        // a folder under the home folder as ~/... (not on Windows, where ~ means nothing to a user)
+        // a folder as the player finds it: on a phone as its Files app names it (never ~/...: the game's font draws ~ as a dash)
         internal static string ShortPath(string path)
         {
-            if (Application.platform == RuntimePlatform.WindowsPlayer) return path;
-            string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
-            return !string.IsNullOrEmpty(home) && path.StartsWith(home + "/", StringComparison.Ordinal) ? "~" + path.Substring(home.Length) : path;
+            if (PcTarget.Phone && path.StartsWith(PcPaths.UserDir, StringComparison.Ordinal))
+                return (Application.platform == RuntimePlatform.Android ? "Android/data/" + Application.identifier + "/files" : "Lustre") + path.Substring(PcPaths.UserDir.Length);
+            return path;
         }
 
         // ------------------------------------------------------------------ the saves
@@ -225,10 +225,11 @@ namespace PcPlatform
 
         internal void Play(string id, bool importedAfterLoad)
         {
-            screen.Close();
             string loaded = PcMods.Loaded ?? PcMods.LayerKey(PcMods.Game);
             string want = PcMods.LayerKey(id);
             PcMods.Remember(id);
+            if (Application.platform == RuntimePlatform.IPhonePlayer && (importedAfterLoad || want != loaded || PcCharacters.Changed || PcSaveFiles.Changed(id))) { screen.OpenAgain(); return; }
+            screen.Close();
             if (!importedAfterLoad && want == loaded && !PcCharacters.Changed && !PcSaveFiles.Changed(id))          // (another outfit choice: the models may be loaded already - start again)
             {
                 UnityEngine.Debug.Log("[PcStartMenu] play " + id + " (loaded: " + loaded + ")");

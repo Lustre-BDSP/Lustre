@@ -116,7 +116,7 @@ namespace PcPlatform
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Install()
         {
-            if (installed || !PcWaterOptions.Supported)
+            if (installed)
                 return;
             installed = true;
             Application.onBeforeRender += BeforeRender;

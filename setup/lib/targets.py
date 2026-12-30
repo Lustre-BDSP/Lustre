@@ -1,10 +1,12 @@
-"""The desktop systems a product player is built for, and where each keeps its parts (paths relative to the player folder)."""
+"""The systems a product player is built for, and where each keeps its parts (paths relative to the player folder)."""
 import os
 import sys
 
-UNITY = {"linux64": "Linux64", "win64": "Win64", "macos": "OSXUniversal"}                    # Unity's -buildTarget
-PROGRAM = {"linux64": "Lustre.x86_64", "win64": "Lustre.exe", "macos": "Lustre.app/Contents/MacOS/Lustre"}
-DATA = {"linux64": "Lustre_Data", "win64": "Lustre_Data", "macos": "Lustre.app/Contents/Resources/Data"}
+UNITY = {"linux64": "Linux64", "win64": "Win64", "macos": "OSXUniversal", "ios": "iOS", "android": "Android"}     # Unity's -buildTarget
+PROGRAM = {"linux64": "Lustre.x86_64", "win64": "Lustre.exe", "macos": "Lustre.app/Contents/MacOS/Lustre",
+           "ios": "Data", "android": "unityLibrary"}                                            # (an Xcode project, a Gradle project)
+DATA = {"linux64": "Lustre_Data", "win64": "Lustre_Data", "macos": "Lustre.app/Contents/Resources/Data", "ios": "Data",
+        "android": "unityLibrary/src/main/assets"}
 APP = "Lustre.app"                                                                              # (the Mac: the app holds everything)
 
 
@@ -12,6 +14,10 @@ def of(player):
     """The system a player folder is for."""
     if os.path.isdir(os.path.join(player, APP)):
         return "macos"
+    if any(n.endswith(".xcodeproj") for n in (os.listdir(player) if os.path.isdir(player) else ())):
+        return "ios"
+    if os.path.isfile(os.path.join(player, "unityLibrary", "build.gradle")):
+        return "android"
     return "win64" if os.path.exists(os.path.join(player, PROGRAM["win64"])) else "linux64"
 
 
@@ -31,6 +37,7 @@ def managed(player):
 def need(target, known, what):
     """Stops with a clear message when a step does not handle this system yet."""
     if target not in UNITY:
-        sys.exit("setup config build_target must be win64, linux64 or macos, not %r" % target)
+        sys.exit("setup config build_target must be win64, linux64, macos, ios or android, not %r" % target)
     if target not in known:
-        sys.exit("%s: not for a Mac yet (docs/PORTING_MACOS.md); setup/stages/product.py builds the Mac test player" % what)
+        sys.exit("%s: not for %s yet (docs/PORTING_%s.md); setup/stages/product.py builds the test player" %
+                 ((what,) + {"ios": ("an iPhone", "IOS"), "android": ("Android", "ANDROID")}.get(target, ("a Mac", "MACOS"))))

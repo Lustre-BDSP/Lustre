@@ -176,21 +176,31 @@ namespace PcConvert
         }
 
         static void PrepareModels(TrinityArchive archive, IEnumerable<MegaRule> rules, string output, Func<bool> cancelled,
-            IReadOnlyDictionary<(int, int), string> folders, Action<string> say)
+            IReadOnlyDictionary<(int, int), string> folders, Action<string> say, ImportSteps steps)
         {
             var written = new HashSet<string>(StringComparer.Ordinal);
             var directory = Path.Combine(output, "Models");
             string presentation = Path.Combine(output,"Presentation");
             Directory.CreateDirectory(presentation);
             Directory.CreateDirectory(directory);
-            foreach (var rule in rules)
+            var list = rules.ToList();
+            int at = 0;
+            foreach (var rule in list)
             {
+                NatDexImport.Progress?.Did("Mega", at++, list.Count);
                 if (cancelled?.Invoke() == true) throw new OperationCanceledException();
+                string key = steps == null ? Model(rule) : steps.Do($"Mega {rule.Species} {rule.From} {rule.To}", () => Model(rule));
+                if (key.Length > 0) written.Add(key);
+            }
+
+            // the model that is there now ("": none)
+            string Model(MegaRule rule)
+            {
                 // (a Z-A dump without its expansion lacks some of the models that the 3DS games' and Let's Go's rules ask for)
                 if (!folders.TryGetValue((rule.Species, rule.To), out string key))
                 {
                     SourceFiles.Skipped(say, $"Legends Z-A has no model of the Mega or Primal {SourceFiles.Mon(rule.Species,rule.To)}. It keeps its ordinary look.");
-                    continue;
+                    return "";
                 }
                 try
                 {
@@ -217,13 +227,14 @@ namespace PcConvert
                         using var model = new MemoryStream();
                         TrinityBattleModel.Prepare(archive, key, model, ("za",rule.Species,rule.To));
                         File.WriteAllBytes(Path.Combine(directory, key + ".lmodel"), model.ToArray());
-                        written.Add(key);
                     }
                     File.WriteAllText(Path.Combine(directory, $"{rule.Species}_{rule.To}.ref"), key);
+                    return key;
                 }
                 // (the rule stays: a link battle needs the same ones on both sides. The Pokemon keeps its look)
                 catch (Exception e) when (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e))
                 { SourceFiles.Left(say, $"the Mega or Primal model of {SourceFiles.Mon(rule.Species,rule.To)}", e); }
+                return written.Contains(key) ? key : "";
             }
         }
 
@@ -307,8 +318,9 @@ namespace PcConvert
         }
 
         public static int Build(string lumi, string za, string letsGo, string output, IKrakenDecoder decoder, string nationalTables, string ultra, Func<bool> cancelled,
-            Action<string> say = null, string shield = null)
+            Action<string> say = null, string shield = null, ImportSteps made = null)
         {
+            void Step(string name, Action make) { if (made == null) make(); else made.Do(name, () => { make(); return null; }); }
             // No one title is required: each transformation comes from the first supplied title that has it, Z-A, Ultra Sun,
             // then Let's Go.
             var bin = string.IsNullOrEmpty(letsGo) ? null : Path.Combine(letsGo, "romfs/bin");
@@ -369,20 +381,23 @@ namespace PcConvert
             if (archive != null)
             {
                 var folders = TrinityModel.Catalog(archive);
-                PrepareModels(archive, ordinary, dir, cancelled, folders, say);
-                try { TrinityPresentation.Prepare(archive, ordinary, Path.Combine(dir, "Presentation")); }
-                catch (Exception e) when (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e))
+                PrepareModels(archive, ordinary, dir, cancelled, folders, say, made);
+                Step("Mega scene", () =>
                 {
-                    SourceFiles.Left(say, "the Mega Evolution scene", e);
-                    if (Directory.Exists(Path.Combine(dir, "Presentation"))) Directory.Delete(Path.Combine(dir, "Presentation"), true);
-                }
-                TrinityPresentation.CompilePanels?.Invoke(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
-                    Path.Combine(dir,"Models"));
+                    try { TrinityPresentation.Prepare(archive, ordinary, Path.Combine(dir, "Presentation")); }
+                    catch (Exception e) when (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e))
+                    {
+                        SourceFiles.Left(say, "the Mega Evolution scene", e);
+                        if (Directory.Exists(Path.Combine(dir, "Presentation"))) Directory.Delete(Path.Combine(dir, "Presentation"), true);
+                    }
+                });
+                Step("Mega panels", () => TrinityPresentation.CompilePanels?.Invoke(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
+                    Path.Combine(dir,"Models")));
                 if (TrinityPresentation.CompileParticles!=null)
-                    MoveBundleUpgrade.CompileParticles(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
-                        Path.Combine(dir,"Presentation"));
+                    Step("shaders of the Mega scene", () => MoveBundleUpgrade.CompileParticles(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),
+                        Path.Combine(dir,"Presentation")));
             }
-            if (!string.IsNullOrEmpty(ultra))
+            if (!string.IsNullOrEmpty(ultra)) Step("weather and Z-Moves", () =>
             {
                 string weather=Path.Combine(dir,"Weather");
                 try { UltraEffects.Prepare(ultra,weather,rules.Any(r=>r.Ultra)); }
@@ -396,7 +411,7 @@ namespace PcConvert
                 if (File.Exists(Path.Combine(weather,"bond.bin")))
                     if (TrinityPresentation.CompileParticles!=null)
                         MoveBundleUpgrade.CompileParticles(Path.Combine(lumi,Assets,"AssetAssistant","Dpr","shaders"),weather);
-            }
+            });
             using var writer = File.CreateText(Path.Combine(dir, "mega_table.tsv"));
             writer.WriteLine("kind\tspecies\tfrom_form\tto_form\titem\tmove");
             writer.WriteLine($"keystone\t0\t0\t0\t{MegaItems.MegaRing}\t0");

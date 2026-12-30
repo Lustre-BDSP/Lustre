@@ -76,50 +76,7 @@ class RelayoutTests(unittest.TestCase):
         self.assertIn("converter_layouts", release.SKIP_TOP)
 
 
-class OozTests(unittest.TestCase):
-    """release.ooz_problem (2026-12-19): a product package carries the desktop Kraken helper unless --without-ooz says otherwise;
-    forgetting --ooz no longer makes a package whose National Dex import cannot read the Switch dumps."""
-    @staticmethod
-    def args(ooz=None, without=False):
-        return mock.Mock(ooz=ooz, without_ooz=without)
-
-    def test_a_product_needs_the_helper_or_the_waiver(self):
-        self.assertIn("--without-ooz", release.ooz_problem(self.args(), product=True))
-        self.assertIsNone(release.ooz_problem(self.args(without=True), product=True))
-        self.assertIsNone(release.ooz_problem(self.args(), product=False))
-
-    def test_the_helper_folder_must_hold_the_executable(self):
-        with tempfile.TemporaryDirectory() as d:
-            self.assertIn("no helper executable", release.ooz_problem(self.args(ooz=d), product=True))
-            Path(d, "ooz.exe" if release.TARGET == "win64" else "ooz").write_bytes(b"x")
-            with mock.patch.object(release, "ooz_pin", lambda: hashlib.sha256(b"x").hexdigest()):
-                self.assertIsNone(release.ooz_problem(self.args(ooz=d), product=True))
-            self.assertIn("together", release.ooz_problem(self.args(ooz=d, without=True), product=True))
-
-    def test_the_helper_must_be_the_pinned_build(self):
-        with tempfile.TemporaryDirectory() as d:
-            Path(d, "ooz.exe" if release.TARGET == "win64" else "ooz").write_bytes(b"another build")
-            for product in (True, False):
-                self.assertIn("ooz_helper.json", release.ooz_problem(self.args(ooz=d), product=product))
-            with mock.patch.object(release, "ooz_pin", lambda: None):       # (no approved build for this target)
-                self.assertIn("ooz_helper.json", release.ooz_problem(self.args(ooz=d), product=True))
-        for target in ("linux64", "win64", "macos"):
-            with mock.patch.object(release, "TARGET", target):
-                self.assertEqual(len(release.ooz_pin()), 64)
-
-    def test_the_copy_in_the_package_is_checked(self):
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(release, "ooz_pin", lambda: hashlib.sha256(b"x").hexdigest()):
-            folder = Path(d, "Resources", "ooz")
-            folder.mkdir(parents=True)
-            with self.assertRaises(SystemExit):                         # (none at all)
-                release.check_helper(d)
-            program = folder / ("ooz.exe" if release.TARGET == "win64" else "ooz")
-            program.write_bytes(b"x")
-            release.check_helper(d)
-            program.write_bytes(b"changed on the way")
-            with self.assertRaises(SystemExit):
-                release.check_helper(d)
-
+class ArrangeTests(unittest.TestCase):
     def test_the_second_lustre_exe_is_the_checked_one(self):
         def damaged(src, dst):
             Path(dst).write_bytes(b"not it")
@@ -127,27 +84,6 @@ class OozTests(unittest.TestCase):
             Path(d, "Lustre.exe").write_bytes(b"MZ")
             with self.assertRaises(SystemExit):
                 release.arrange(d, True, "win64")
-
-    def test_a_windows_package_carries_the_runtime_licences(self):
-        import runpy
-        script = os.path.join(release.paths.PROJECT, "native", "ooz", "build.py")
-        helper = runpy.run_path(script)
-        with tempfile.TemporaryDirectory() as d, mock.patch.dict(helper["stage"].__globals__, {"PINS": {"src": hashlib.sha256(b"src").hexdigest()}}):
-            source = Path(d, "from")
-            notices = [helper["RUNTIME"] + "/" + n for n in helper["RUNTIME_TEXTS"]]
-            for name in ["ooz", "ooz.exe", "GPL-3.0.txt", "SIMDe-MIT.txt", "TOOLCHAIN.txt", "TOOLCHAIN-windows.txt", "src.tar.gz"] + notices:
-                Path(source, name).parent.mkdir(parents=True, exist_ok=True)
-                Path(source, name).write_bytes(b"src")
-            for name in ("build.py", helper["FRONT"]):
-                Path(source, name).write_bytes(Path(script).with_name(name).read_bytes())
-            helper["stage"](source, Path(d, "win"), True)
-            helper["stage"](source, Path(d, "linux"), False)
-            self.assertTrue(all(Path(d, "win", n).is_file() for n in ["ooz.exe", "TOOLCHAIN-windows.txt", helper["FRONT"]] + notices))
-            self.assertFalse(Path(d, "win", "ooz").exists() or Path(d, "linux", "ooz.exe").exists() or Path(d, "linux", helper["RUNTIME"]).exists())
-            self.assertTrue(Path(d, "linux", helper["FRONT"]).is_file() and Path(d, "linux", "TOOLCHAIN.txt").is_file())
-            Path(source, notices[0]).unlink()
-            with self.assertRaisesRegex(ValueError, "Missing or invalid"):
-                helper["stage"](source, Path(d, "again"), True)
 
 
 class ConverterFilesTests(unittest.TestCase):

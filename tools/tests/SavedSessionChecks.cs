@@ -20,6 +20,7 @@ namespace UnityEngine
 namespace PcPlatform
 {
     static class PcPaths { public static string Multiplayer; }
+    static class PcStartMenuWords { public static string W(string english, params object[] args) => args.Length > 0 ? string.Format(english, args) : english; }
     static class PcClosing { sealed class None : IDisposable { public void Dispose() { } } public static IDisposable Writing() => new None(); }
 }
 namespace Udpr.Multiplayer

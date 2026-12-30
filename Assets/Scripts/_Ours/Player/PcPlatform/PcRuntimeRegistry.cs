@@ -1,4 +1,4 @@
-#if !SWITCH
+#if !SWITCH && (!ENABLE_IL2CPP || UNITY_EDITOR)
 // PC platform layer: native CoreCLR startup registration for code installed on first start.
 using System;
 using System.Collections.Generic;

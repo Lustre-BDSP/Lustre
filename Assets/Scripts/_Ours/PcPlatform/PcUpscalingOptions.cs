@@ -132,6 +132,14 @@ namespace PcPlatform
             modelItem.SetupPc(ModelRow, S(Key.TitleModel), new[] { S(Key.Full), S(Key.Lite) }, modelIndex, onValueChanged);
             sharpItem.SetupPc(SharpnessRow, S(Key.TitleSharpness),
                 Sharpnesses.Select(s => s <= 0f ? S(Key.Off) : Mathf.RoundToInt(s * 100f) + "%").ToArray(), sharpIndex, onValueChanged);
+            // a phone runs none of the FSRs that the last two rows are for
+            if (PcTarget.Phone && !upscalers.Any(u => b.Fsr(u, false) || b.Fsr(u, true)))
+                foreach (var item in new[] { modelItem, sharpItem })
+                {
+                    rows.Remove(item);
+                    item.transform.SetAsLastSibling();
+                    item.gameObject.SetActive(false);
+                }
             for (int i = 0; i < rows.Count; i++)
             {
                 rows[i].gameObject.SetActive(true);

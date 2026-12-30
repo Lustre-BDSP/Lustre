@@ -3,7 +3,7 @@
 //   Display page   UI Area         16:9 (default: the shipped layout in a 16:9 area, PcSafeArea) / Full Width     ConfigID 190
 //   Controls page  Button Prompts  Auto / Switch (default: the game's icons) / Xbox / PlayStation / Keyboard       ConfigID 191
 // Applied with the window's "save these settings?" yes (as every PC row), saved to settings.ini (ui_area, button_prompts).
-// Phones: no Button Prompts row (touch: the game's own icons, which a tap presses; PcButtonPrompts keeps the saved style).
+// Phones too: Button Prompts for the controllers one can connect to them (Auto: a touch shows the game's own icons).
 using System;
 using System.Collections.Generic;
 using Dpr.Message;
@@ -24,8 +24,6 @@ namespace PcPlatform
         public static bool Owns(SettingMenuItem item) => item != null && Owns(item.configId);
         public static bool Owns(ConfigID id) => id == AreaRow || id == PromptsRow;
 
-        static bool PromptsOffered => !Application.isMobilePlatform;
-
         public static void MoveRowsToEnd(Transform content)
         {
             foreach (var name in new[] { AreaName, PromptsName })
@@ -40,7 +38,7 @@ namespace PcPlatform
         public static void Open(Transform content, List<SettingMenuItem> activeItems, UnityAction<SettingMenuItem> onValueChanged, Transform cursor)
         {
             areaItem = PcDisplayOptions.Row(content, AreaName, cursor);
-            promptsItem = PromptsOffered ? PcDisplayOptions.Row(content, PromptsName, cursor) : null;
+            promptsItem = PcDisplayOptions.Row(content, PromptsName, cursor);
             if (areaItem == null)
             {
                 UnityEngine.Debug.LogWarning("[PcPlatform] UI options: no row to clone");
@@ -48,7 +46,7 @@ namespace PcPlatform
             }
             areaIndex = PcSafeArea.FullWidth ? 1 : 0;
             areaItem.SetupPc(AreaRow, S(Key.TitleArea), new[] { S(Key.Area169), S(Key.AreaFull) }, areaIndex, onValueChanged);
-            InsertAfter(activeItems, areaItem, PcDisplayOptions.HdrRow);
+            InsertAfter(activeItems, areaItem, PcTarget.Phone ? PcDisplayOptions.FpsRow : PcDisplayOptions.HdrRow);
             if (promptsItem != null)
             {
                 promptsIndex = (int)PcButtonPrompts.Current;

@@ -1,8 +1,8 @@
-// PC platform layer: local Trinity archives and the separate desktop decoder.
+// PC platform layer: local Trinity archives and their decoder.
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Text;
 using File = PcConvert.PackFiles;                 // (also files inside Lustre data files)
 using Directory = PcConvert.PackFolders;
@@ -14,171 +14,53 @@ namespace PcConvert
         byte[] Decode(byte[] compressed, int length);
     }
 
-    // The helper is missing, or the system does not let it run (an antivirus program can remove or block it, also in the middle of an
-    // import): the import stops with this, naming the file. It is not an IOException, so the importers' per-form "skip what cannot be
-    // read" filters (NatDexImport.Recoverable ...) never swallow it: forms are never left out silently because of it.
-    internal sealed class KrakenHelperException : Exception
+    /// <summary>The decoder of an import: Lustre's own library (native/kraken), called in this process. It keeps nothing between two calls and any number
+    /// of threads may call it. Scarlet/Violet, Legends: Arceus and Legends: Z-A need it; Sword/Shield's archives are LZ4.</summary>
+    internal sealed class Kraken : IKrakenDecoder
     {
-        public KrakenHelperException(string exe, string problem = null) : base(
-            (problem == null ? "The file " + Path.GetFileName(exe) + " is missing. It belongs to Lustre: " + exe + "."
-                : "The file " + exe + " " + problem + ".") +
-            " Scarlet/Violet, Legends: Arceus and Legends: Z-A cannot be imported without it." +
-            (Path.DirectorySeparatorChar == '\\' ? " An antivirus program may have removed or blocked it: allow the file there, or copy it from the download again." : "") +
-            " Nothing was changed.") { }
-    }
+#if UNITY_IOS && !UNITY_EDITOR
+        const string Library = "__Internal";     // (a part of the app itself)
+#else
+        const string Library = "lustre_kraken";
+#endif
+        // 0: done, 1: refused (damaged, or of an unknown kind), 2: no memory. It neither reads nor writes outside the two arrays, whatever the block holds.
+        [DllImport(Library, CallingConvention = CallingConvention.Cdecl)] static extern int lustre_kraken(byte[] block, uint length, byte[] to, uint size);
 
-    // No native imports. The helper is installed with the application, never resolved
-    // from PATH, a mod, or the dump. Only use for explicitly selected local game dumps.
-    //
-    // One helper process decodes block after block over its stdin and stdout (native/ooz/lustre_ooz.cpp has the protocol): an import
-    // asks for tens of thousands of blocks, and starting a program for each took hours on Windows. A thread that asks while another waits
-    // gets a process of its own. A block is written whole, then its answer read whole, and the helper answers only a complete block:
-    // the two never write at each other. A helper ends when its stdin closes, so none outlives the player, however that ends.
-    internal sealed class DesktopKraken : IKrakenDecoder, IDisposable
-    {
-        internal int Patience = 60000;           // ms for one block
-        readonly string exe;
-        readonly Stack<Helper> idle = new Stack<Helper>();
-        bool disposed;
-
-        /// <summary>How often the helper was started, and how many blocks it was asked for (reports, tests).</summary>
-        public int Started, Blocks;
-
-        /// <summary>folder: where Lustre keeps the helper (PcPaths.Helpers).</summary>
-        public DesktopKraken(string folder)
+        /// <summary>Before an import that reads such archives: stops at once when the library is not there or does not work, not part-way through.</summary>
+        public void Require()
         {
-            exe = Path.GetFullPath(Path.Combine(folder, Path.DirectorySeparatorChar == '\\' ? "ooz.exe" : "ooz"));
+            var made = Decode(new byte[] { 0x8c, 6, 7, 0xff, 0xff, 0x5a }, 1000);       // (a thousand times the same letter)
+            if (Array.Exists(made, b => b != 0x5a)) throw new KrakenMissingException(null);
         }
-
-        /// <summary>Before an import that reads Kraken-compressed archives (Scarlet/Violet, Legends: Arceus, Legends: Z-A; Sword/Shield's
-        /// are LZ4): stop at once, naming the helper that is missing or may not run, rather than part-way through.</summary>
-        public void Require() => Return(Rent());
 
         public byte[] Decode(byte[] compressed, int length)
         {
             if (!TrinityArchive.IsKrakenBlock(compressed,length))
                 throw new InvalidDataException("Unexpected Kraken block");
-            System.Threading.Interlocked.Increment(ref Blocks);
-            for (bool again = false; ; again = true)
+            var made = new byte[length];
+            int answer;
+            try { answer = lustre_kraken(compressed, (uint)compressed.Length, made, (uint)length); }
+            catch (Exception e) when (e is DllNotFoundException or EntryPointNotFoundException or BadImageFormatException) { throw new KrakenMissingException(e); }
+            return answer switch
             {
-                var helper = Rent();
-                byte[] data;
-                Helper.Answer answer;
-                try { answer = helper.Ask(compressed, length, out data); }
-                catch { helper.Dispose(); throw; }
-                if (answer == Helper.Answer.Data) { Return(helper); return data; }
-                helper.Dispose();                // (it ends itself after a block it refuses)
-                if (answer == Helper.Answer.Refused) throw new InvalidDataException("Damaged compressed data");
-                if (answer == Helper.Answer.Late) throw new TimeoutException("Compressed data took too long to unpack");
-                // (it is gone: ended by something else, or by this block. Once more with a new one)
-                if (again) throw new InvalidDataException("Compressed data that cannot be unpacked");
-            }
+                0 => made,
+                2 => throw new OutOfMemoryException("No memory left to unpack a file"),
+                _ => throw new InvalidDataException("Damaged compressed data"),
+            };
         }
+    }
 
-        Helper Rent()
-        {
-            lock (idle)
-            {
-                if (disposed) throw new ObjectDisposedException(nameof(DesktopKraken));
-                if (idle.Count > 0) return idle.Pop();
-            }
-            if (!File.Exists(exe)) throw new KrakenHelperException(exe);
-            System.Threading.Interlocked.Increment(ref Started);
-            return new Helper(exe, Patience);
-        }
-
-        void Return(Helper helper)
-        {
-            lock (idle) if (!disposed) { idle.Push(helper); return; }
-            helper.Dispose();
-        }
-
-        /// <summary>Ends the helpers. A thread that still decodes ends its own.</summary>
-        public void Dispose()
-        {
-            var all = new List<Helper>();
-            lock (idle) { disposed = true; all.AddRange(idle); idle.Clear(); }
-            foreach (var helper in all) helper.Dispose();
-        }
-
-        sealed class Helper : IDisposable
-        {
-            internal enum Answer { Data, Refused, Late, Gone }
-            const string Greeting = "LUSTOOZ1";
-            readonly Process child;
-            readonly Stream to, from;
-            readonly System.Threading.Timer watch;
-            readonly int patience;
-            volatile bool late;
-
-            internal Helper(string exe, int patience)
-            {
-                this.patience = patience;
-                var start = new ProcessStartInfo(exe, "serve")
-                    { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true,
-                      WorkingDirectory = Path.GetDirectoryName(exe) };
-                try { child = Process.Start(start); }
-                catch (System.ComponentModel.Win32Exception e)
-                {
-                    if (!File.Exists(exe)) throw new KrakenHelperException(exe);
-                    throw new KrakenHelperException(exe, "could not be started (" + new System.ComponentModel.Win32Exception(e.NativeErrorCode).Message + ")");
-                }
-                to = child.StandardInput.BaseStream;
-                from = child.StandardOutput.BaseStream;
-                watch = new System.Threading.Timer(_ => { late = true; Kill(); });
-                var hello = new byte[Greeting.Length];
-                bool greeted = false;
-                Watch(true);
-                try { from.ReadExactly(hello); greeted = Encoding.ASCII.GetString(hello) == Greeting; }
-                catch (IOException) { }
-                Watch(false);
-                if (greeted) return;
-                Dispose();
-                if (!File.Exists(exe)) throw new KrakenHelperException(exe);
-                throw new KrakenHelperException(exe, "ended at once or is not this version's");
-            }
-
-            internal Answer Ask(byte[] block, int length, out byte[] data)
-            {
-                data = null;
-                var number = new byte[8];
-                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(number, block.Length);
-                System.Buffers.Binary.BinaryPrimitives.WriteInt32LittleEndian(number.AsSpan(4), length);
-                Watch(true);
-                try
-                {
-                    to.Write(number, 0, 8);
-                    to.Write(block, 0, block.Length);
-                    to.Flush();
-                    from.ReadExactly(number, 0, 4);
-                    if (BitConverter.ToInt32(number, 0) != 0) return Answer.Refused;
-                    var result = new byte[length];
-                    from.ReadExactly(result, 0, length);
-                    data = result;
-                    return Answer.Data;
-                }
-                catch (IOException) { return late ? Answer.Late : Answer.Gone; }        // (EndOfStreamException is one)
-                finally { Watch(false); }
-            }
-
-            void Watch(bool on) => watch.Change(on ? patience : System.Threading.Timeout.Infinite, System.Threading.Timeout.Infinite);
-
-            void Kill()
-            {
-                try { child.Kill(); }
-                catch (InvalidOperationException) { }
-                catch (System.ComponentModel.Win32Exception) { }
-            }
-
-            public void Dispose()
-            {
-                watch.Dispose();
-                try { to.Dispose(); } catch (IOException) { }           // (its end of input: it leaves by itself)
-                if (!child.WaitForExit(2000)) { Kill(); child.WaitForExit(2000); }
-                from.Dispose();
-                child.Dispose();
-            }
-        }
+    // The library is missing, or the system does not load it (an antivirus program can remove or block it): the import stops with this, naming the
+    // file. It is not an IOException, so the importers' per-form "skip what cannot be read" filters (NatDexImport.Recoverable ...) never swallow it:
+    // forms are never left out silently because of it.
+    internal sealed class KrakenMissingException : Exception
+    {
+        public KrakenMissingException(Exception inner) : base(
+            "The file " + FileName + " is missing or does not work. It belongs to Lustre." +
+            " Scarlet/Violet, Legends: Arceus and Legends: Z-A cannot be imported without it." +
+            (OperatingSystem.IsWindows() ? " An antivirus program may have removed or blocked it: allow the file there, or copy it from the download again." : "") +
+            " Nothing was changed.", inner) { }
+        static string FileName => OperatingSystem.IsWindows() ? "lustre_kraken.dll" : OperatingSystem.IsMacOS() ? "liblustre_kraken.dylib" : "liblustre_kraken.so";
     }
 
     // FlatBuffer offsets are relative to the address of each pointer. A table
@@ -285,7 +167,7 @@ namespace PcConvert
         TrinityTable pack;
 
         // Short companion tracks can be stored verbatim inside a single
-        // framed block. Keep decoding in the separate desktop helper.
+        // framed block.
         internal static bool IsKrakenBlock(byte[] bytes,int length) =>
             length>0 && length<=268435456 && bytes.Length>=2 &&
             (bytes[0]==0x8c || bytes[0]==0xcc && bytes[1]==6 && length<=262144 && bytes.Length==length+2);

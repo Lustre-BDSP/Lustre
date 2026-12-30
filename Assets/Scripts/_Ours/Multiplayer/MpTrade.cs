@@ -323,7 +323,7 @@ namespace Udpr.Multiplayer
 
         // ------------------------------------------------------------------ the commit
 
-        const string NotSaved = "The trade is done, but the game could not be saved. Please save the game yourself.";
+        static string NotSaved => MpTalkWords.W("The trade is done, but the game could not be saved. Please save the game yourself.");
 
         static void Commit()
         {
@@ -337,7 +337,7 @@ namespace Udpr.Multiplayer
                 Log("nothing applied: the record stays");
                 refusedDeal = deal != null ? deal.Id : 0;
                 if (box != null && !box.IsClosed) box.Close(null, UIWindow.WINDOWID_FIELD);
-                Tell("The trade with " + MpText.Plain(otherName) + " could not be finished here. It is tried again when the game starts.");
+                Tell(MpTalkWords.W("The trade with {0} could not be finished here. It is tried again when the game starts.", MpText.Plain(otherName)));
                 End("failed");
                 return;
             }
@@ -561,14 +561,14 @@ namespace Udpr.Multiplayer
                 if (unused.Damaged != null)
                 {
                     Log("journal unreadable: kept as " + Path.GetFileName(unused.Damaged));
-                    Tell("The record of a trade that did not finish cannot be read, so it is not known whether the trade was done. It is kept in saves/Multiplayer as " +
-                         Path.GetFileName(unused.Damaged) + ".");
+                    Tell(MpTalkWords.W("The record of a trade that did not finish cannot be read, so it is not known whether the trade was done. It is kept in saves/Multiplayer as {0}.",
+                        Path.GetFileName(unused.Damaged)));
                 }
                 if (unused.Newer && !journalTold)
                 {
                     journalTold = true;
                     Log("journal of a newer Lustre: left alone");
-                    Tell("A trade did not finish in a newer version of Lustre. Please update Lustre to finish it. Nothing was changed.");
+                    Tell(MpTalkWords.W("A trade did not finish in a newer version of Lustre. Please update Lustre to finish it. Nothing was changed."));
                 }
                 closed = unused.Closed;
                 return all;
@@ -640,8 +640,8 @@ namespace Udpr.Multiplayer
             if (Apply(j.Tray, j.Pos, j.MyHash, j.TheirCore, out _, out _, out _, out _, out _))
             {
                 Log("journaled trade applied (" + why + ")");
-                if (Save()) Tell("The trade with " + MpText.Plain(j.Other) + " was finished.");
-                else Tell("The trade with " + MpText.Plain(j.Other) + " was finished, but the game could not be saved. Please save the game yourself.");
+                if (Save()) Tell(MpTalkWords.W("The trade with {0} was finished.", MpText.Plain(j.Other)));
+                else Tell(MpTalkWords.W("The trade with {0} was finished, but the game could not be saved. Please save the game yourself.", MpText.Plain(j.Other)));
             }
             else
             {

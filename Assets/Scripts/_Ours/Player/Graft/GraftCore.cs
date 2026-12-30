@@ -794,4 +794,3 @@ static class Access
                 new CustomAttributeSignature(new CustomAttributeArgument(module.CorLibTypeFactory.String, name))));
     }
 }
-

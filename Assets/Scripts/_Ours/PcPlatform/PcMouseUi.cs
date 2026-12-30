@@ -190,6 +190,7 @@ namespace PcPlatform
                 tapOnly = PcTouchControls.PointerActive;
                 aDelay = tapOnly ? 2 : 1;
                 pressFrame = Time.frameCount;
+                pressWindow = CurrentWindow;
             }
             // A starts one sample after the press: the press made hover due, so the item under the pointer is selected first
             // whatever order a window checks hover and A in
@@ -197,13 +198,15 @@ namespace PcPlatform
             {
                 if (aDelay > 0)
                     aDelay--;
-                else if ((tapOnly && !NothingToHit || CurrentWindow is ContextMenuWindow) && PcMouseHover.HitFrame < pressFrame && !DialogueOpen)
+                else if (tapOnly && !aSent && CurrentWindow != pressWindow || PcMouseHover.HitFrame < pressFrame
+                    && (PcMouseHover.PlaceFrame >= pressFrame || (tapOnly && !NothingToHit(pos) || CurrentWindow is ContextMenuWindow) && !DialogueOpen))
                 {
                     // touch: a tap on nothing (no item, button, key icon - and no dialogue to move on) does nothing; the mouse
-                    // the same in a list of answers (a click beside Yes and No was a Yes: the answer the cursor stood on)
+                    // the same in a list of answers (a click beside Yes and No was a Yes: the answer the cursor stood on).
+                    // And a tap does nothing when another window came or went between it and its A: it was not meant for that one
                     leftHeldInUi = false;
                     if (PcInput.Scripted)
-                        UnityEngine.Debug.Log("[PcPlatform] touch: a tap on nothing at " + pos);
+                        UnityEngine.Debug.Log("[PcPlatform] touch: a tap on nothing at " + pos + " in " + (CurrentWindow != null ? CurrentWindow.GetType().Name : "no window"));
                 }
                 else
                 {
@@ -273,8 +276,16 @@ namespace PcPlatform
         static bool prevLeft, prevRight, tapOnly;
 
         // no window and no battle: the title, a movie, the credits. Nothing there can be hit and all of it waits for A, so a tap
-        // anywhere is A
-        static bool NothingToHit => CurrentWindow == null && !PlayerWork.isBattling;
+        // anywhere is A. The field has the Pokétch as its window, also before the player owns one: beside it the same (the report on
+        // the TV at the start of a new game, a fish that bites: neither is a message window, and both wait for A). And the pages
+        // that only wait for A and ask nothing: named one by one, because on any other window a stray tap could choose something
+        static bool NothingToHit(Vector2 at)
+        {
+            var w = CurrentWindow;
+            if (w is UILevelUp || w is UIZukanRegister || w is UIPofinResult || w is UIContestInfo || w is UIContestPhoto || w is DialogWindow)
+                return true;
+            return !PlayerWork.isBattling && (w == null || w is PoketchWindow && !PcTouchControls.OverPoketch(at));
+        }
         static int pressFrame;
 
         // a message (a dialogue, a sign) is open: a tap anywhere moves it on
@@ -289,8 +300,8 @@ namespace PcPlatform
                 if (m == null || m.MsgWindow == null || !m.MsgWindow.IsOpen)
                     return false;
                 var w = CurrentWindow;
-                if (w == null || w is PoketchWindow || PlayerWork.isBattling)
-                    return true;
+                if (w == null || w is PoketchWindow || PlayerWork.isBattling && !(w is ContextMenuWindow))
+                    return true;    // (a question with its answers in a battle: the tap has to be on an answer)
                 if (!m.MsgWindow.IsEnabledInput)
                     return false;
                 var state = m.MsgWindow.MsgState;
@@ -303,6 +314,7 @@ namespace PcPlatform
         static float keyPulseUntil;
         static UIWindow keyPulseOwner;
         static bool aSent;
+        static UIWindow pressWindow;
     }
 }
 #endif

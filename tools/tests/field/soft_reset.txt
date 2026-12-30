@@ -1,0 +1,25 @@
+# save: t_turtwig_outside.bin
+# A soft reset (settings.ini qol_soft_reset=1): the player starts again and is back where the save was made, with no start menu, opening
+# or title in between; the steps walked since are gone. The new run goes on after `relaunched`; its first seconds are pictures.
+# With the save deleted or damaged a run started with --softreset shows the normal opening (tools/tests/field/soft_reset_no_save.txt).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+assert at 116 886
+stick L 0 -1 1.5
+wait 0.5
+where
+press L+R+Minus+Plus
+wait 60
+relaunched
+shotin 0.5 reset 24 0.5
+waitscene Field 60
+waitidle 60
+assert probe soft_reset_into_save 1 1
+assert at 116 886
+wait 1
+shot reset_field
+quit

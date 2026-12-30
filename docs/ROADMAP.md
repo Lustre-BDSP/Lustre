@@ -40,7 +40,6 @@ have to be a programmer to help here: a good list of who should have what, and w
 - Sorting the source: splitting the largest files and folders, so that it is easier to find your way around.
 - A dedicated server for multiplayer.
 - Mods with code of their own, through a small and stable interface.
-- **The Mac version** (Apple silicon), the first thing after this release: it runs, but needs testing on real Macs, also the conversion of the
-  game and the National Dex import.
+- More testing on Macs, above all of the later parts of the game.
 - More testing on Windows, and on NVIDIA and Intel graphics cards. Reports help as much as code.
-- **iPhone and Android versions**, after the Mac. Both exist as early test builds.
+- **iPhone and Android versions.** Both exist as early test builds.

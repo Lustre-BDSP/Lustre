@@ -34,7 +34,10 @@
 ## LustreProduct
 
 - `ConverterLayouts.cs`: The converter's script layouts of THIS Unity version (2026-12-19, Unity 7000.0.0b2 move): one asset bundle, written beside the product player (converter_layouts/layouts, ...
+- `LustreProductAndroid.cs`: The Android part of the product build (LustreProductBuild with -buildTarget Android): the settings of the app, and the interpreter's runtime sources in the exported ...
 - `LustreProductBuild.cs`: The product player: Lustre's desktop player with no game code and no game data in it (docs/PLAYER_PACKAGING.md 1, 8)
+- `LustreProductHybrid.cs`: The phones' way to build the product player, for iOS (LustreProductIos) and as a test player on Linux (docs/PLAYER_PACKAGING.md 1a "Phones")
+- `LustreProductIos.cs`: The iOS part of the product build (LustreProductBuild with -buildTarget iOS): the settings of the app, and what the exported Xcode project needs before it goes to a Mac
 
 ## LustreSetup
 

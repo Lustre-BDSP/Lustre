@@ -1,9 +1,11 @@
 """Compatible player option names through real C# code in an authored host; no Unity or game inputs."""
+import lzma
 import os
 from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -35,8 +37,8 @@ class PlayerEnvironmentTests(unittest.TestCase):
         cls.program = cls.folder / "PlayerEnvironmentChecks.dll"
         source = ROOT / "Assets/Scripts/_Ours/Player/PcPlatform"
         sources = [Path(__file__).with_name("PlayerEnvironmentChecks.cs")] + [source / (name + ".cs") for name in
-                   ("PcEnvironment", "PcArgs", "PcFilePicker", "PcPrepareGc", "PcMemory", "PcPace", "PcMegaScratch", "AlphaRules", "AlphaEyes", "AlphaIcon")]
-        sources += [Path(__file__).with_name("AlphaChecks.cs"), Path(__file__).with_name("PaceChecks.cs")]
+                   ("PcEnvironment", "PcArgs", "PcFilePicker", "PcPickedCopy", "PcShare", "PcPrepareGc", "PcMemory", "PcPace", "PcProgress", "PcMegaScratch", "AlphaRules", "AlphaEyes", "AlphaIcon")]
+        sources += [Path(__file__).with_name("AlphaChecks.cs"), Path(__file__).with_name("PaceChecks.cs"), Path(__file__).with_name("ProgressChecks.cs"), source.parent / "Converter/ShaderCount.cs"]
         sources += [source.parent.parent / "PcPlatform/PcAudioRecovery.cs", Path(__file__).with_name("LinuxAudioChecks.cs")]
         sources += [source.parent.parent / "Mega/MegaTable.cs", source.parent.parent / "Mega/UltraZMove.cs",
                     Path(__file__).with_name("ZMoveChecks.cs"), source.parent.parent / "Mega/GimmickChoice.cs", Path(__file__).with_name("GimmickChoiceChecks.cs")]
@@ -47,7 +49,7 @@ class PlayerEnvironmentTests(unittest.TestCase):
                           "TrinityHomeGrade", "TrinityColorFits", "TrinityViewFits", "TrinityParticles", "ParticlePositionField", "ParticleImpulse", "TrinityParticleBanks", "StripeTrail", "TrinityTimeline",
                           "UltraEffects", "UltraSound", "UltraWeather", "UltraSurfaces", "UltraDrawOrder", "Etc", "TrinityPresentation", "SvScreenPost", "ZaPostChain", "TrinityTrainer", "TrainerSkin",
                           "Json", "SceneProbeMath", "TrinityTexture", "TrinityFace", "Bin", "Bc", "Il2CppSetOption", "TrinityBattleModel", "MegaImport", "MegaItems", "GimmickIcons", "LumiOriginals", "MegaMessages",
-                          "NatDexImport", "NatDexVariants", "MotionVariants", "LivelyMotions", "NatDexSurface", "NatDexVoice", "NatDexFormPeople", "AlphaSounds", "NatDexTables", "NatDexLabels", "NatDexMoves", "NatDexMoveMedia", "OrderUpMaterials", "NatDexItems", "NatDexEncounters", "NatDexEvolution", "NatDexFossilImport", "NatDexScripts", "NatDexNewest", "NatDexBalance", "GfPack", "GfModel", "BchModel", "BchMotion", "AlolaArchive", "AlolaMotion", "AlolaModel", "SerializedFile",
+                          "NatDexImport", "NatDexProgress", "ImportSteps", "NatDexVariants", "MotionVariants", "LivelyMotions", "NatDexSurface", "NatDexVoice", "NatDexFormPeople", "AlphaSounds", "NatDexTables", "NatDexLabels", "NatDexMoves", "NatDexMoveMedia", "OrderUpMaterials", "NatDexItems", "NatDexEncounters", "NatDexEvolution", "NatDexFossilImport", "NatDexScripts", "NatDexNewest", "NatDexBalance", "GfPack", "GfModel", "BchModel", "BchMotion", "AlolaArchive", "AlolaMotion", "AlolaModel", "SerializedFile",
                           "UnityFs", "TypeTree", "TypeValue", "Lzma", "Lz4", "CommonStrings", "MoveBundleUpgrade", "CurlNoise", "IShaderRewriter")]
         sources += [source.parent / "Converter/GalarScreen.cs", source.parent / "Converter/GalarRadial.cs", source.parent / "Converter/HisuiPost.cs", source.parent / "Converter/HisuiLook.cs", source.parent / "Converter/HisuiFraming.cs", source.parent / "Converter/HisuiShake.cs", source.parent / "Converter/GalarAttachment.cs",
                     source.parent / "Converter/GalarLocators.cs", source.parent / "Converter/GalarScale.cs", source.parent / "Converter/GalarRim.cs", Path(__file__).with_name("GalarSignatureChecks.cs"),
@@ -57,12 +59,12 @@ class PlayerEnvironmentTests(unittest.TestCase):
         sources += [source.parent / "Converter/TrueSize.cs", source.parent / "Converter/LargeFraming.cs", Path(__file__).with_name("TrueSizeChecks.cs"),
                     Path(__file__).with_name("SexLooksChecks.cs")]
         sources += [source.parent.parent / "Multiplayer/MpWire.cs", source.parent.parent / "Multiplayer/MpTeamRules.cs", Path(__file__).with_name("MpRuleChecks.cs")]
-        sources += [Path(__file__).with_name("KrakenHelperChecks.cs"), Path(__file__).with_name("SourceFileChecks.cs"), Path(__file__).with_name("ImportRecoveryChecks.cs"), Path(__file__).with_name("WwiseSoundChecks.cs")]
+        sources += [Path(__file__).with_name("KrakenChecks.cs"), Path(__file__).with_name("SourceFileChecks.cs"), Path(__file__).with_name("ImportRecoveryChecks.cs"), Path(__file__).with_name("WwiseSoundChecks.cs")]
         sources += [source / "PcLivelyMind.cs", Path(__file__).with_name("LivelyChecks.cs")]
         sources += [source / "RiftTable.cs", source / "RiftRules.cs", source / "RiftSpots.cs", source / "RiftWords.cs", Path(__file__).with_name("RiftChecks.cs")]
         sources += [source / "PcNatDexSources.cs", source / "PcSettingsIni.cs", source / "PcMove.cs", Path(__file__).with_name("NatDexMemoryChecks.cs")]
         sources += [source.parent / "Converter/ParticleSeed.cs", Path(__file__).with_name("ParticleEngineChecks.cs")]
-        sources += [source.parent / "Converter/PackFile.cs", source.parent / "Converter/PackFiles.cs", source.parent / "Converter/PackUpdate.cs", source.parent / "Converter/HeldFiles.cs", source.parent / "Converter/InPlace.cs", source.parent / "Converter/DataPlaces.cs", source.parent / "Converter/DataDisk.cs", source.parent.parent / "PcPlatform/PcSaveFiles.cs",
+        sources += [source.parent / "Converter/PackFile.cs", source.parent / "Converter/PackFiles.cs", source.parent / "Converter/MountedCopy.cs", source.parent / "Converter/PackUpdate.cs", source.parent / "Converter/HeldFiles.cs", source.parent / "Converter/InPlace.cs", source.parent / "Converter/DataPlaces.cs", source.parent / "Converter/DataDisk.cs", source.parent.parent / "PcPlatform/PcSaveFiles.cs",
                     source.parent.parent / "PcPlatform/PcSaveWriter.cs", source.parent / "Converter/SetupLock.cs",
                     source.parent.parent / "Species/ZukanFormEx.cs", Path(__file__).with_name("SaveRecoveryChecks.cs")]
         sources.append(ROOT / "setup/runtime_shader_sources/convert/ParticleTarget.cs")
@@ -75,6 +77,10 @@ class PlayerEnvironmentTests(unittest.TestCase):
                                 env=env, capture_output=True, text=True)
         if result.returncode:
             raise AssertionError("Player option fixture did not compile: " + result.stdout[:2000] + result.stderr[:1000])
+        library = {"linux": "Linux/x86_64/liblustre_kraken.so", "win32": "Windows/x86_64/lustre_kraken.dll", "darwin": "macOS/liblustre_kraken.dylib"}.get(sys.platform)
+        if library:                                                      # (KrakenChecks)
+            shutil.copy(ROOT / "Assets/Plugins" / library, cls.folder)
+            (cls.folder / "made_blocks.test").write_bytes(lzma.decompress((ROOT / "native/kraken/test/made_blocks.test.xz").read_bytes()))
         import json
         cls.program.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
             "framework": {"name": "Microsoft.NETCore.App", "version": runtimes[-1]}}}))
@@ -98,7 +104,7 @@ class PlayerEnvironmentTests(unittest.TestCase):
 
     def test_every_net_of_the_import_asks_what_ends_it(self):
         """A catch of the National Dex import that takes an IOException asks SourceFiles.Stops: a full drive, a drive taken out or a missing
-        helper must never pass for one more thing to leave out."""
+        decoder must never pass for one more thing to leave out."""
         folder = ROOT / "Assets/Scripts/_Ours/Player/Converter"
         # (memory only; the in-game checks of an installed layer; the drive's free space)
         fine = ("(memory only)", "(in the game too)", "return long.MaxValue;", "UnauthorizedAccessException) { }")
@@ -155,6 +161,7 @@ class PlayerEnvironmentTests(unittest.TestCase):
 
     def test_progress_bar_never_stands_still_or_goes_back(self):
         self.assertEqual(self.run_case("pace"), "ok")
+        self.assertEqual(self.run_case("progress"), "ok")
 
     def test_alpha_pokemon_rules_and_eyes(self):
         self.assertEqual(self.run_case("alpha"), "ok")

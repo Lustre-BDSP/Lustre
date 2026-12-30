@@ -11,8 +11,10 @@ ROOT = Path(__file__).resolve().parents[2]
 OURS = ROOT / "Assets/Scripts/_Ours"
 PLAYER = OURS / "Player"
 EDITLAYER = ROOT / "tools/editlayer"
-# UNITY_STANDALONE alone, UNITY_EDITOR, UNITY_ANDROID and UNITY_IOS stay allowed: the phones and the editor compile this code themselves
+# UNITY_STANDALONE alone and UNITY_EDITOR stay allowed. The phones get the same compiled code as the desktops (2026-12-28: Android's multicast lock
+# was never taken, because its code stood under UNITY_ANDROID here).
 SYMBOL = re.compile(r"\b(?:UNITY|PLATFORM)_STANDALONE_(?:WIN|LINUX|OSX)\w*|\bUNITY_EDITOR_(?:WIN|LINUX|OSX)\w*|\bPLATFORM_SUPPORTS_\w+")
+PHONE = re.compile(r"\bUNITY_(?:ANDROID|IOS|IPHONE)\b")
 ALLOWED = {}            # path relative to the repository -> why this file needs a symbol (none does)
 SYSTEMS = {"Linux": "LINUX", "Windows": "WIN", "macOS": "OSX"}
 
@@ -84,7 +86,7 @@ class PlatformSymbolTests(unittest.TestCase):
         for name in ("PcBindings.cs", "PcSwkbd.cs", "PcWwiseOutput.cs", "PcSoundOptions.cs", "PcFsr4.cs", "PcSystem.cs"):
             self.assertIn(name, {f.name for f in files})
         found = ["%s:%d: %s" % (f.relative_to(ROOT).as_posix(), n, e.strip()) for f in files
-                 if f.relative_to(ROOT).as_posix() not in ALLOWED for n, e in conditions(read(f)) if SYMBOL.search(e)]
+                 if f.relative_to(ROOT).as_posix() not in ALLOWED for n, e in conditions(read(f)) if SYMBOL.search(e) or PHONE.search(e)]
         self.assertEqual(found, [], "compiled once for every system: ask PcSystem at run time")
 
     def test_the_player_offers_the_game_side_the_same_everywhere(self):
@@ -112,7 +114,8 @@ class PlatformSymbolTests(unittest.TestCase):
         self.assertEqual(declared(preprocess(text, {"UNITY_STANDALONE_WIN"})), {"OnlyWindows", "Both"})
         self.assertEqual(declared(preprocess(text, {"UNITY_STANDALONE_LINUX"})), {"OnlyLinux", "Both"})
         self.assertEqual(declared(preprocess(text, {"UNITY_STANDALONE_OSX"})), {"Other", "Both"})
-        self.assertFalse(SYMBOL.search("UNITY_STANDALONE && !UNITY_EDITOR || UNITY_ANDROID"))
+        self.assertFalse(SYMBOL.search("UNITY_STANDALONE && !UNITY_EDITOR"))
+        self.assertTrue(PHONE.search("UNITY_ANDROID && !UNITY_EDITOR"))
 
 
 if __name__ == "__main__":

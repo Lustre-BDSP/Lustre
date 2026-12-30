@@ -110,8 +110,9 @@ namespace PcPlatform
             string words = wears && own ? W("\"{0}\" is worn as the game made it.", called) : wears ? W("You are {0} whenever you wear \"{1}\".", NameOf(on), called) : W("Use {0} in place of \"{1}\"?", NameOf(on), called);
             d.Say(new Rect(Box.x + 24f, Box.y + 42f, Box.width - 250f, 50f), note ?? words, 19f, Ink, TMPro.TextAlignmentOptions.TopLeft, true, 0.7f);
             d.Say(new Rect(Box.x + 24f, Box.y + 100f, Box.width - 250f, 24f), W("It shows from the next start of the game on."), 15f, Soft);
-            Button(new Rect(Box.xMax - 206f, Box.y + 45f, 184f, 36f), W("Back to the original"), "original", MenuLayer.Tone.Light, string.Equals(now, slot.Field, StringComparison.OrdinalIgnoreCase) ? null : () => Wear(slot, slot.Field), null, 17f);
-            Button(new Rect(Box.xMax - 206f, Box.y + 91f, 184f, 34f), W(asked == "all" ? "Sure?" : "Reset all"), "all", asked == "all" ? MenuLayer.Tone.Red : MenuLayer.Tone.Light, PcCharacters.Any ? () => { if (Sure("all")) PcCharacters.Reset(); } : (Action)null, null, 17f);
+            bool tall = PcTarget.Phone;                         // (a finger needs more than a pointer)
+            Button(new Rect(Box.xMax - 206f, Box.y + (tall ? 40f : 45f), 184f, tall ? 43f : 36f), W("Back to the original"), "original", MenuLayer.Tone.Light, string.Equals(now, slot.Field, StringComparison.OrdinalIgnoreCase) ? null : () => Wear(slot, slot.Field), null, 17f);
+            Button(new Rect(Box.xMax - 206f, Box.y + (tall ? 90f : 91f), 184f, tall ? 43f : 34f), W(asked == "all" ? "Sure?" : "Reset all"), "all", asked == "all" ? MenuLayer.Tone.Red : MenuLayer.Tone.Light, PcCharacters.Any ? () => { if (Sure("all")) PcCharacters.Reset(); } : (Action)null, null, 17f);
         }
 
         string Lit(List<(string id, string name, string face)> cast) =>

@@ -181,12 +181,11 @@ namespace Lustre.ShaderConvert
 
         /// <summary>The stage's program for a keyword set: the one with the most of the wanted keywords and none other (a stage's
         /// program lists only the keywords that change it); a program with keywords outside the set is never taken.</summary>
-        static SwitchProgram Best(HashSet<string> wanted, List<SwitchProgram> list, Func<string, string> kw)
+        static SwitchProgram Best(HashSet<string> wanted, List<(SwitchProgram Program, HashSet<string> Keywords)> list)
         {
             SwitchProgram best = null; int score = -1;
-            foreach (var p in list)
+            foreach (var (p, have) in list)
             {
-                var have = new HashSet<string>(p.Keywords.Select(kw), StringComparer.Ordinal);
                 if (!have.IsSubsetOf(wanted)) continue;
                 if (have.Count > score) { score = have.Count; best = p; }
             }
@@ -199,22 +198,57 @@ namespace Lustre.ShaderConvert
         /// one stage lists, each in some program, but no program lists together.</summary>
         public static List<HashSet<string>> Unions(List<HashSet<string>> vsets, List<HashSet<string>> fsets)
         {
-            var together = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var k in vsets.Concat(fsets)) foreach (var x in k) foreach (var y in k) together.Add(x + "\n" + y);
-            var vseen = new HashSet<string>(vsets.SelectMany(k => k), StringComparer.Ordinal);
-            var fseen = new HashSet<string>(fsets.SelectMany(k => k), StringComparer.Ordinal);
-            bool Group(string x, string y) => !together.Contains(x + "\n" + y) &&
-                (vseen.Contains(x) && vseen.Contains(y) || fseen.Contains(x) && fseen.Contains(y));
+            // a bit for each keyword, so that every test below is on whole words: the game's particle shader has 3,988 sets in each stage
+            var index = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var k in vsets.Concat(fsets)) foreach (var x in k) if (!index.ContainsKey(x)) index.Add(x, index.Count);
+            int n = index.Count, words = (n + 63) / 64;
+            ulong[] Bits(HashSet<string> k)
+            {
+                var b = new ulong[words];
+                foreach (var x in k) b[index[x] >> 6] |= 1UL << (index[x] & 63);
+                return b;
+            }
+            bool Has(ulong[] b, int i) => (b[i >> 6] >> (i & 63) & 1) != 0;
+            bool Inside(ulong[] a, ulong[] b)
+            {
+                for (int w = 0; w < words; w++) if ((a[w] & ~b[w]) != 0) return false;
+                return true;
+            }
+            var vbits = vsets.Select(Bits).ToArray();
+            var fbits = fsets.Select(Bits).ToArray();
+            ulong[] vseen = new ulong[words], fseen = new ulong[words];
+            foreach (var b in vbits) for (int w = 0; w < words; w++) vseen[w] |= b[w];
+            foreach (var b in fbits) for (int w = 0; w < words; w++) fseen[w] |= b[w];
+            // by keyword: those of the same stage that no program has together with it
+            var group = new ulong[n][];
+            for (int i = 0; i < n; i++)
+            {
+                var together = new ulong[words];
+                foreach (var b in vbits.Concat(fbits)) if (Has(b, i)) for (int w = 0; w < words; w++) together[w] |= b[w];
+                group[i] = new ulong[words];
+                for (int w = 0; w < words; w++) group[i][w] = ((Has(vseen, i) ? vseen[w] : 0) | (Has(fseen, i) ? fseen[w] : 0)) & ~together[w];
+            }
+            bool Allowed(ulong[] u)
+            {
+                for (int i = 0; i < n; i++) if (Has(u, i)) for (int w = 0; w < words; w++) if ((group[i][w] & u[w]) != 0) return false;
+                return true;
+            }
+            bool Larger(List<HashSet<string>> sets, ulong[][] bits, int than, ulong[] u)
+            {
+                for (int i = 0; i < bits.Length; i++) if (sets[i].Count > sets[than].Count && Inside(bits[i], u)) return true;
+                return false;
+            }
             var listed = new HashSet<string>(vsets.Concat(fsets).Select(Key), StringComparer.Ordinal);
             var result = new List<HashSet<string>>();
-            foreach (var v in vsets)
-                foreach (var f in fsets)
+            var both = new ulong[words];
+            for (int v = 0; v < vbits.Length; v++)
+                for (int f = 0; f < fbits.Length; f++)
                 {
-                    var u = new HashSet<string>(v, StringComparer.Ordinal); u.UnionWith(f);
-                    if (u.Count == v.Count || u.Count == f.Count || listed.Contains(Key(u))) continue;
-                    if (u.Any(x => u.Any(y => Group(x, y)))) continue;
-                    if (vsets.Any(x => x.Count > v.Count && x.IsSubsetOf(u)) || fsets.Any(x => x.Count > f.Count && x.IsSubsetOf(u))) continue;
-                    listed.Add(Key(u)); result.Add(u);
+                    if (Inside(fbits[f], vbits[v]) || Inside(vbits[v], fbits[f])) continue;
+                    for (int w = 0; w < words; w++) both[w] = vbits[v][w] | fbits[f][w];
+                    if (!Allowed(both) || Larger(vsets, vbits, v, both) || Larger(fsets, fbits, f, both)) continue;
+                    var u = new HashSet<string>(vsets[v], StringComparer.Ordinal); u.UnionWith(fsets[f]);
+                    if (listed.Add(Key(u))) result.Add(u);
                 }
             return result;
         }
@@ -247,6 +281,8 @@ namespace Lustre.ShaderConvert
             // programs that differ only outside their keywords repeat a set: one of each is enough for the unions
             List<HashSet<string>> Unique(List<SwitchProgram> list) => list.Select(Set).GroupBy(Key, StringComparer.Ordinal).Select(g => g.First()).ToList();
             foreach (var u in Unions(Unique(vs), Unique(fs))) Add(u);
+            List<(SwitchProgram, HashSet<string>)> Keys(List<SwitchProgram> list) => list.Select(p => (p, Set(p))).ToList();
+            var vkeys = Keys(vs); var fkeys = Keys(fs);
             var built = new BuiltProgram[sets.Count];
             var errors = new string[sets.Count];
             Parallel.For(0, sets.Count, new ParallelOptions { MaxDegreeOfParallelism = workers }, i =>
@@ -254,7 +290,7 @@ namespace Lustre.ShaderConvert
                 try
                 {
                     var want = new HashSet<string>(sets[i], StringComparer.Ordinal);
-                    built[i] = builder.Build(Best(want, vs, rules.Keyword), Best(want, fs, rules.Keyword), sets[i]);
+                    built[i] = builder.Build(Best(want, vkeys), Best(want, fkeys), sets[i]);
                 }
                 catch (Exception e) { errors[i] = $"{e.GetType().Name}: {e.Message}"; }
             });

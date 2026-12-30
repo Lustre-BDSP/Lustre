@@ -42,22 +42,37 @@ namespace Udpr.Multiplayer
 
         internal static void Install()
         {
-            if (instance != null) return;
+            if (instance != null) { instance.until = 0f; return; }
             var go = new GameObject("MpChatBox");
             DontDestroyOnLoad(go);
             instance = go.AddComponent<MpChatBox>();
             MpChat.Added += instance.OnAdded;
         }
 
-        internal static void Uninstall()
+        /// <summary>The session is over. last: why, when this player did not end it; the box shows that line, and what else is told now, before it goes.</summary>
+        internal static void Uninstall(string last)
         {
             if (instance == null) return;
-            MpChat.Added -= instance.OnAdded;
-            Destroy(instance.gameObject);
-            instance = null;
+            if (last == null) { instance.Remove(); return; }
+            instance.until = Time.realtimeSinceStartup + FadeAfter + FadeTime;
+            MpChat.Notice(last);
         }
 
-        void OnAdded() { dirty = true; }
+        float until;                                                 // (after the session: when the box goes)
+
+        void Remove()
+        {
+            MpChat.Added -= OnAdded;
+            MpChat.Clear();
+            Destroy(gameObject);
+            if (instance == this) instance = null;
+        }
+
+        void OnAdded()
+        {
+            dirty = true;
+            if (until > 0f) until = Time.realtimeSinceStartup + FadeAfter + FadeTime;
+        }
 
         /// <summary>The chat key: opens the keyboard for a line (also PcTest chatopen).</summary>
         public static bool OpenKeyboard()
@@ -65,9 +80,9 @@ namespace Udpr.Multiplayer
             if (MpSession.Current == null || PcPlatform.PcTextInput.IsOpen) return false;
             var req = new PcPlatform.PcTextRequest
             {
-                Header = "Chat",
-                Guide = "Everyone in the session sees this line.",
-                OkText = "Send",
+                Header = PcPlatform.PcStartMenuWords.W("Chat"),
+                Guide = PcPlatform.PcStartMenuWords.W("Everyone in the session sees this line."),
+                OkText = PcPlatform.PcStartMenuWords.W("Send"),
                 MaxLength = MpChat.MaxChars,
                 Mode = PcPlatform.PcTextMode.Full,
             };
@@ -88,10 +103,11 @@ namespace Udpr.Multiplayer
 
         void Update()
         {
-            if (MpSession.Current == null) { Hide(); return; }
+            bool over = MpSession.Current == null;
+            if (over && Time.realtimeSinceStartup >= until) { if (until > 0f) Remove(); else Hide(); return; }
             try
             {
-                if (Input.GetKeyDown(KeyCode.T) && CanOpen() && !BoundT()) OpenKeyboard();
+                if (!over && Input.GetKeyDown(KeyCode.T) && CanOpen() && !BoundT()) OpenKeyboard();
                 Draw();
             }
             catch (Exception e) { Log("update: " + e.GetType().Name + " " + e.Message); }
@@ -150,6 +166,17 @@ namespace Udpr.Multiplayer
             }
         }
 
+        // (the game's language was changed since the box was built: Korean and Chinese have fonts of their own)
+        void KeepFont()
+        {
+            var fm = Dpr.Message.FontManager.Instance;
+            var font = fm != null ? fm.GetFontAsset() : null;
+            if (font == null || pin.text.font == font) return;
+            pin.text.font = font;
+            foreach (var row in rows) row.text.font = font;
+            dirty = true;
+        }
+
         void Draw()
         {
             var all = MpChat.Lines;
@@ -163,6 +190,7 @@ namespace Udpr.Multiplayer
             string pinned = pinnedText;
             if (!any && pinned == null) { Hide(); return; }
             if (canvasGo == null) Build();
+            KeepFont();
             if (!canvasGo.activeSelf) canvasGo.SetActive(true);
             int off = pinned != null ? 1 : 0;
             float bottom = Bottom;
@@ -203,16 +231,27 @@ namespace Udpr.Multiplayer
             dirty = false;
         }
 
-        static string Format(MpChat.Line l)
+        internal static string Format(MpChat.Line l)
         {
             switch (l.Kind)
             {
-                case MpChat.LineKind.Joined: return l.Name + " joined the session.";
-                case MpChat.LineKind.Left: return l.Name + " left the session.";
-                case MpChat.LineKind.Event: return l.Text.StartsWith("'") ? l.Name + l.Text : l.Name + " " + l.Text;
+                case MpChat.LineKind.Joined: return PcPlatform.PcStartMenuWords.W("{0} joined the session.", l.Name);
+                case MpChat.LineKind.Left: return PcPlatform.PcStartMenuWords.W("{0} left the session.", l.Name);
+                case MpChat.LineKind.Event:                          // (a whole sentence, with the name in it)
                 case MpChat.LineKind.Notice: return l.Text;
                 default: return l.Name + ": " + l.Text;
             }
+        }
+
+        /// <summary>(PcTest) How wide a line would be in the feed, and how wide it may be; no feed there: 0.</summary>
+        internal static float WidthOf(string s, out float room)
+        {
+            room = Width - 16f;
+            if (instance == null) return 0f;
+            if (instance.canvasGo == null) instance.Build();
+            instance.KeepFont();
+            AddGlyphs(s);
+            return instance.pin.text.GetPreferredValues(s, 100000f, 100000f).x;
         }
 
         static Color ColorOf(MpChat.LineKind k)

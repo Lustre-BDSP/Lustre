@@ -51,7 +51,9 @@ namespace PcPlatform
         const uint SeBack = 0xa4eb827e, SeDone = 0x4491b890, SeError = 0x707237c4, SeClear = 0xb7533038, SeOpen = 0x5d95f820;
 
         static PcBindingTable pending;
-        static int speedIndex, keyModeIndex;
+        static int keyModeIndex;
+        static int[] speeds;                                                // offered now (on a phone only those the frame rate has room for)
+        static int speedWanted;
         static SettingMenuItem speedItem, keyModeItem, layoutItem, keyboardItem, padItem;
         static readonly List<SettingMenuItem> keyRows = new List<SettingMenuItem>();
         static readonly List<SettingMenuItem> padRows = new List<SettingMenuItem>();
@@ -121,8 +123,8 @@ namespace PcPlatform
                 if (t != null)
                     t.gameObject.SetActive(false);
             }
-            int[] speeds = PcGameSpeed.AllSpeeds;
-            speedIndex = Math.Max(0, Array.IndexOf(speeds, PcGameSpeed.Speed));
+            speedWanted = PcGameSpeed.Speed;
+            speeds = PcGameSpeed.SpeedsAt(PcDisplayOptions.RateWanted);
             keyModeIndex = PcGameSpeed.ToggleMode ? 1 : 0;
 
             speedItem = PcDisplayOptions.Row(content, MainRowNames[0], cursor);
@@ -137,7 +139,7 @@ namespace PcPlatform
                 UnityEngine.Debug.LogWarning("[PcPlatform] controls options: no row to clone");
                 return;
             }
-            speedItem.SetupPc(SpeedRow, S(0), speeds.Select(s => s + "x").ToArray(), speedIndex, onValueChanged);
+            speedItem.SetupPc(SpeedRow, S(0), SpeedValues(), SpeedIndex, onValueChanged);
             keyModeItem.SetupPc(KeyModeRow, S(1), new[] { S(5), S(6) }, keyModeIndex, onValueChanged);
             layoutItem.SetupPc(LayoutRow, S(2), LayoutValues(), PcBindings.Layout(pending), onValueChanged);
             keyboardItem.SetupPc(KeyboardRow, S(3), new[] { KeysStatus() }, 0, onValueChanged);
@@ -333,6 +335,22 @@ namespace PcPlatform
 
         // ---- row values ------------------------------------------------------------------------------------------------------
 
+        // the value shown: the speed wanted, or the fastest there is room for
+        static int SpeedIndex { get { return Math.Max(0, Array.FindLastIndex(speeds, s => s <= speedWanted)); } }
+        static string[] SpeedValues() { return speeds.Length > 0 ? speeds.Select(s => s + "x").ToArray() : new[] { S(62) }; }
+
+        /// <summary>What to say where fast-forward has no room at the frame rate chosen in the window; null: it has.</summary>
+        public static string NeedsRate => speeds != null && speeds.Length == 0 ? S(63) : null;
+
+        /// <summary>Another frame rate was chosen in the window: on a phone it decides which speeds there are.</summary>
+        public static void RateChanged()
+        {
+            if (!PcTarget.Phone || speedItem == null || speeds == null)
+                return;
+            speeds = PcGameSpeed.SpeedsAt(PcDisplayOptions.RateWanted);
+            speedItem.SetPcValues(SpeedValues(), SpeedIndex);
+        }
+
         static string[] LayoutValues()
         {
             var v = new List<string> { S(7), S(8) };
@@ -376,7 +394,10 @@ namespace PcPlatform
             if (!Owns(item))
                 return false;
             if (item.configId == SpeedRow)
-                speedIndex = item.selectIndex;
+            {
+                if (speeds.Length > 0)
+                    speedWanted = speeds[item.selectIndex];
+            }
             else if (item.configId == KeyModeRow)
                 keyModeIndex = item.selectIndex;
             else if (item.configId == LayoutRow && pending != null && item.selectIndex < 2 && PcBindings.Layout(pending) != item.selectIndex)
@@ -395,8 +416,7 @@ namespace PcPlatform
             {
                 if (pending == null || speedItem == null)
                     return false;
-                int[] speeds = PcGameSpeed.AllSpeeds;
-                return speeds[speedIndex] != PcGameSpeed.Speed || (keyModeIndex == 1) != PcGameSpeed.ToggleMode
+                return speedWanted != PcGameSpeed.Speed || (keyModeIndex == 1) != PcGameSpeed.ToggleMode
                     || !pending.SameKeys(PcBindings.Live) || !pending.SamePad(PcBindings.Live);
             }
         }
@@ -405,9 +425,8 @@ namespace PcPlatform
         {
             if (pending == null || speedItem == null)
                 return;
-            int[] speeds = PcGameSpeed.AllSpeeds;
-            if (speeds[speedIndex] != PcGameSpeed.Speed)
-                PcGameSpeed.SetSpeed(speeds[speedIndex], true);
+            if (speedWanted != PcGameSpeed.Speed)
+                PcGameSpeed.SetSpeed(speedWanted, true);
             if ((keyModeIndex == 1) != PcGameSpeed.ToggleMode)
                 PcGameSpeed.SetToggleMode(keyModeIndex == 1, true);
             if (resetFrame != Time.frameCount)
@@ -425,13 +444,12 @@ namespace PcPlatform
             if (speedItem == null || keyModeItem == null)
                 return;
             resetFrame = Time.frameCount;
-            int[] speeds = PcGameSpeed.AllSpeeds;
-            speedIndex = Math.Max(0, Array.IndexOf(speeds, PcGameSpeed.DefaultSpeed));
+            speedWanted = PcGameSpeed.DefaultSpeed;
             keyModeIndex = 1;
-            speedItem.SetSelectIndex(speedIndex, true, false);
+            speedItem.SetSelectIndex(SpeedIndex, true, false);
             keyModeItem.SetSelectIndex(keyModeIndex, true, false);
-            if (speeds[speedIndex] != PcGameSpeed.Speed)
-                PcGameSpeed.SetSpeed(speeds[speedIndex], true);
+            if (speedWanted != PcGameSpeed.Speed)
+                PcGameSpeed.SetSpeed(speedWanted, true);
             if (!PcGameSpeed.ToggleMode)
                 PcGameSpeed.SetToggleMode(true, true);
         }
@@ -442,7 +460,11 @@ namespace PcPlatform
             if (!Owns(item) || optionFile == null)
                 return null;
             string l1, l2;
-            if (item.configId == SpeedRow) { l1 = S(11); l2 = S(12); }
+            if (item.configId == SpeedRow)
+            {
+                l1 = S(11);
+                l2 = !PcTarget.Phone ? S(12) : NeedsRate ?? Fill(64, speeds[speeds.Length - 1]);
+            }
             else if (item.configId == KeyModeRow) { l1 = S(13); l2 = S(14); }
             else if (item.configId == LayoutRow) { l1 = S(15); l2 = S(16); }
             else if (item.configId == KeyboardRow) { l1 = S(17); l2 = S(18); }
@@ -512,9 +534,12 @@ namespace PcPlatform
             return lang == "en" ? en : PcDisplayOptions.Drawable(string.Format(Raw(lang, i), Raw(lang, action + 32)), en);
         }
 
+        // a text with a number in it
+        static string Fill(int i, int number) { return string.Format(S(i), number); }
+
         static string ActionName(PcAction a) { return S((int)a + 32); }
 
-        // 57 strings per language: 0-31 the rows / values / descriptions / notices, 32-56 the action names (PcAction order).
+        // Per language: 0-31 the rows / values / descriptions / notices, 32-56 the action names (PcAction order), then what the lines say.
         // As in uDPRE 0.5.15 (PcControlsOptions).
         static readonly Dictionary<string, string[]> table = new Dictionary<string, string[]>
         {
@@ -540,6 +565,7 @@ namespace PcPlatform
                 "R Stick Left", "R Stick Right", "Fast-Forward",
                 "Quit Game", "A", "Press A again to quit the game.", "Progress since your last save is lost.",   // 57-60 the quit row (uDPRE issue #10)
                 "Ends the game and closes it.",   // 61 the quit row's description
+                "Needs Frame Rate 60", "Choose a Frame Rate of 60 or more for it.", "Up to {0}x at this Frame Rate.",   // 62-64 fast-forward on a phone
             } },
             { "jp_kanji", new[] {
                 "早送りの速さ", "早送りキー", "ボタン配置",
@@ -563,6 +589,7 @@ namespace PcPlatform
                 "Rスティック左", "Rスティック右", "早送り",
                 "ゲームを終了", "A", "もう一度Aを押すとゲームを終了します。", "前のレポートからの進行は失われます。",   // 57-60 the quit row (uDPRE issue #10)
                 "ゲームを終了して閉じます。",   // 61 the quit row's description
+                "フレームレート60が必要", "フレームレートを　60以上に　してください。", "この　フレームレートでは　{0}倍まで。",   // 62-64 fast-forward on a phone
             } },
             { "jp_kana", new[] {
                 "はやおくりの　はやさ", "はやおくりキー", "ボタンはいち",
@@ -586,6 +613,7 @@ namespace PcPlatform
                 "Rスティックひだり", "Rスティックみぎ", "はやおくり",
                 "ゲームを おわる", "A", "もういちど Aで ゲームを おわります。", "レポートの あとの きろくは きえます。",   // 57-60 the quit row (uDPRE issue #10)
                 "ゲームを おわって とじます。",   // 61 the quit row's description
+                "フレームレート60が　いる", "フレームレートを　60いじょうに　してね。", "この　フレームレートでは　{0}ばいまで。",   // 62-64 fast-forward on a phone
             } },
             { "fr", new[] {
                 "Vitesse d'avance rapide", "Touche d'avance rapide", "Disposition des boutons",
@@ -609,6 +637,7 @@ namespace PcPlatform
                 "Stick R gauche", "Stick R droite", "Avance rapide",
                 "Quitter le jeu", "A", "Appuyez à nouveau sur A pour quitter le jeu.", "Ce qui n'est pas sauvegardé sera perdu.",   // 57-60 the quit row (uDPRE issue #10)
                 "Quitte le jeu et le ferme.",   // 61 the quit row's description
+                "60 FPS requis", "Choisissez 60 images par seconde ou plus.", "Jusqu'à {0}x avec cette fréquence d'images.",   // 62-64 fast-forward on a phone
             } },
             { "it", new[] {
                 "Velocità avanti veloce", "Tasto avanti veloce", "Disposizione pulsanti",
@@ -632,6 +661,7 @@ namespace PcPlatform
                 "Stick R sinistra", "Stick R destra", "Avanti veloce",
                 "Esci dal gioco", "A", "Premi di nuovo A per uscire dal gioco.", "I progressi dall'ultimo salvataggio andranno persi.",   // 57-60 the quit row (uDPRE issue #10)
                 "Termina il gioco e lo chiude.",   // 61 the quit row's description
+                "Servono 60 FPS", "Scegli una frequenza fotogrammi di almeno 60.", "Fino a {0}x con questa frequenza fotogrammi.",   // 62-64 fast-forward on a phone
             } },
             { "de", new[] {
                 "Schnellvorlauf-Tempo", "Schnellvorlauf-Taste", "Tastenbelegung",
@@ -655,6 +685,7 @@ namespace PcPlatform
                 "R-Stick links", "R-Stick rechts", "Schnellvorlauf",
                 "Spiel beenden", "A", "Drücke erneut A, um das Spiel zu beenden.", "Nicht Gespeichertes geht verloren.",   // 57-60 the quit row (uDPRE issue #10)
                 "Beendet das Spiel und schließt es.",   // 61 the quit row's description
+                "Braucht Bildrate 60", "Wähle dafür eine Bildrate von 60 oder mehr.", "Bei dieser Bildrate bis zu {0}x.",   // 62-64 fast-forward on a phone
             } },
             { "es", new[] {
                 "Velocidad de avance rápido", "Tecla de avance rápido", "Disposición de botones",
@@ -678,6 +709,7 @@ namespace PcPlatform
                 "Stick R izquierda", "Stick R derecha", "Avance rápido",
                 "Salir del juego", "A", "Pulsa A otra vez para salir del juego.", "Se perderá lo que no hayas guardado.",   // 57-60 the quit row (uDPRE issue #10)
                 "Sale del juego y lo cierra.",   // 61 the quit row's description
+                "Requiere 60 FPS", "Elige una tasa de fotogramas de 60 o más.", "Hasta {0}x con esta tasa de fotogramas.",   // 62-64 fast-forward on a phone
             } },
             { "ko", new[] {
                 "빨리 감기 속도", "빨리 감기 키", "버튼 배치",
@@ -701,6 +733,7 @@ namespace PcPlatform
                 "R 스틱 왼쪽", "R 스틱 오른쪽", "빨리 감기",
                 "게임 종료", "A", "A를 한 번 더 누르면 게임을 종료합니다.", "저장하지 않은 진행 상황은 사라집니다.",   // 57-60 the quit row (uDPRE issue #10)
                 "게임을 끝내고 닫습니다.",   // 61 the quit row's description
+                "프레임 레이트 60 필요", "프레임 레이트를 60 이상으로 선택하세요.", "이 프레임 레이트에서는 {0}배까지.",   // 62-64 fast-forward on a phone
             } },
             { "sch", new[] {
                 "快进速度", "快进键", "按键布局",
@@ -724,6 +757,7 @@ namespace PcPlatform
                 "R摇杆左", "R摇杆右", "快进",
                 "退出游戏", "A", "再按一次A即可退出游戏。", "上次保存之后的进度将会丢失。",   // 57-60 the quit row (uDPRE issue #10)
                 "结束并关闭游戏。",   // 61 the quit row's description
+                "需要帧率60", "请选择60或更高的帧率。", "此帧率下最高{0}倍。",   // 62-64 fast-forward on a phone
             } },
             { "tch", new[] {
                 "快轉速度", "快轉鍵", "按鍵配置",
@@ -747,6 +781,7 @@ namespace PcPlatform
                 "R搖桿左", "R搖桿右", "快轉",
                 "退出遊戲", "A", "再按一次A即可退出遊戲。", "上次儲存之後的進度將會遺失。",   // 57-60 the quit row (uDPRE issue #10)
                 "結束並關閉遊戲。",   // 61 the quit row's description
+                "需要幀率60", "請選擇60或更高的幀率。", "此幀率下最高{0}倍。",   // 62-64 fast-forward on a phone
             } },
         };
     }

@@ -3,7 +3,8 @@
 //
 // In free field control a left click on the ground walks the player there: the click is cast from the field camera onto the
 // ground at the player's height, the grid cell it hits is the goal, and the game's own route search (FieldObjectRoute, A* over
-// the zone's attribute matrix - as the test walker PcTest.goto) gives the way; the player is steered along it with the left
+// the zone's attribute matrix - as the test walker PcTest.goto) gives the way, led around the people and the obstacle colliders
+// the matrix does not know (signs, letterboxes); the player is steered along it with the left
 // stick, camera-relative as a pad would. Holding the button (or a finger) walks the player on toward the point under the
 // pointer for as long as it is held - straight at it while nothing is in the way, else along the route search - and letting
 // go stops the player (Steer below). A click on the cell right in front of the
@@ -11,7 +12,8 @@
 // covers the ground behind it). A cell that cannot be entered (a person, an object, a sign, water) is walked up to - the nearest
 // enterable neighbour, or (the middle of a pond) the first reachable cell on the line back to the player - then the player turns
 // to it and presses A: talk, read, and the game's own prompts (Surf at water, Cut, Rock Smash, Strength). Surfing, the route
-// search runs on water, and a click on land steers onto it from the nearest water. The walk ends at the goal, when anything takes control (an event, a menu, a
+// search runs on water, and a click on land steers onto it from the nearest water. A click on a door, a doormat or stairs walks to
+// the cell in front and on through it, as the stick would; a door that does not take the player is examined (A). The walk ends at the goal, when anything takes control (an event, a menu, a
 // battle), when the keyboard or a pad moves the player, or when the player is stuck. The right button is B (run) in the field.
 // Not over the Pokétch: there the left button is its touch screen (PcMouseTouch).
 using nn.hid;
@@ -33,6 +35,9 @@ namespace PcPlatform
         static Finish finish;           // what follows facing the clicked cell: A (talk, read, Surf / Cut / Strength prompts), or
                                         // while surfing a step onto the land
         static int finishDelay;         // samples until then (the turn plays first)
+        static FieldEventDoorEntity enterDoor;  // the clicked door: after the walk, the stick is pushed through it (Entering)
+        static Vector3 enterPoint, enterPush;   // the point of its trigger line to go through, and the world direction through it
+        static float enterTime;
         static bool following;          // the left button held since a press in the field
         // Holding: after SteerAfter seconds the press steers the player at the point under the pointer every sample, until it
         // is let go (then the player stops). A press on a person / sign / water held still keeps its walk up + A after release;
@@ -77,6 +82,7 @@ namespace PcPlatform
             steering = false;
             faceCell = new Vector2Int(int.MinValue, 0);
             finish = Finish.None;
+            enterDoor = null;
             finishDelay = 0;
             // (the rest of an A press: its first frame may already have opened the dialogue - this runs while it is up - and the
             // remaining frames, kept until the field came back, opened it again after it was closed)
@@ -138,7 +144,7 @@ namespace PcPlatform
             {
                 // held since a press in the field: steer at the pointer
                 // (an interaction waiting: a walk up to a person / sign / water, or its turn + A)
-                bool interaction = faceCell.x != int.MinValue || finish != Finish.None;
+                bool interaction = faceCell.x != int.MinValue || finish != Finish.None || enterDoor != null;
                 if (!steering && Time.unscaledTime - pressTime >= SteerAfter && (!interaction
                     || (pointer - pressPoint).magnitude > SteerMovePx * Mathf.Max(Screen.height, 1) / 1080f))
                 {
@@ -146,6 +152,7 @@ namespace PcPlatform
                     route = null;
                     faceCell = new Vector2Int(int.MinValue, 0);
                     finish = Finish.None;
+                    enterDoor = null;
                     if (PcInput.Scripted)
                         UnityEngine.Debug.Log("[PcPlatform] click-to-walk: held, steering at the pointer from " + Grid(p.worldPosition));
                 }
@@ -164,6 +171,8 @@ namespace PcPlatform
                 if (Walking && PcTouchControls.RunOn)
                     buttons |= NpadButton.B;
             }
+            else if (enterDoor != null)
+                Entering(p, ref lx, ref ly);
             else if (finish != Finish.None)
                 Finishing(p);
         }
@@ -183,6 +192,13 @@ namespace PcPlatform
             Vector2Int here = Grid(pos);
             Vector2Int front = Grid(pos + Flat(p.transform.forward).normalized);
             bool swim = PlayerWork.IsFormSwim();
+            // a door first: its drawn leaf is picked as an object, and it may be the cell in front or the player's own (a doormat)
+            // (an escalator is drawn beside its door: a part of the building, not a person or a thing to examine)
+            var door = picked as FieldEventDoorEntity;
+            if (door == null && (picked == null || picked is FieldEventEntity))
+                door = Door(cell, obstacle || picked != null);
+            if (click && door != null && WalkIn(p, door, cell))
+                return;
             if (click && cell == front && !swim)
             {
                 // the cell in front: talk / examine
@@ -194,16 +210,16 @@ namespace PcPlatform
             if (cell == here || (!click && cell == goal && Walking))
                 return;
             // The player moves against physics colliders, the route search reads the attribute matrix: a cell with an obstacle
-            // collider (a mailbox, a wall) or a person is walked up to, never into - except a door (a click on it walks in).
-            bool door = picked == null && Door(ref cell, obstacle);
-            bool enterable = picked == null && (door || (!obstacle && !Blocked(cell, pos.y)));
+            // collider (a mailbox, a wall) or a person is walked up to, never into.
+            bool enterable = picked == null && !obstacle && !Blocked(cell, pos.y);
             if (enterable && Plan(pos, cell))
             {
                 goal = cell;
                 faceCell = new Vector2Int(int.MinValue, 0);
                 finish = Finish.None;
+                enterDoor = null;
                 if (click)
-                    Log(here, cell, (door ? "a door, " : "") + "route of " + route.Length);
+                    Log(here, cell, "route of " + route.Length);
                 return;
             }
             if (!click)
@@ -212,16 +228,18 @@ namespace PcPlatform
             Vector2Int best = here;
             float bestLen = float.MaxValue;
             Vector3[] bestRoute = null;
-            foreach (var d in new[] { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right })
+            for (int i = 0; i < 8; i++)     // (the clear ways first, then any)
             {
-                Vector2Int n = cell + d;
+                if (i == 4 && bestRoute != null)
+                    break;
+                Vector2Int n = cell + Beside[i % 4];
                 if (n == here)
                 {
                     best = n;
                     bestRoute = new Vector3[0];
                     break;
                 }
-                if (!Blocked(n, pos.y) && Plan(pos, n) && route.Length < bestLen)
+                if (!Blocked(n, pos.y) && Plan(pos, n, i < 4) && route.Length < bestLen)
                 {
                     bestLen = route.Length;
                     best = n;
@@ -246,11 +264,13 @@ namespace PcPlatform
             next = 0;
             goal = best;
             faceCell = face;
+            enterDoor = null;
             finishKind = swim ? Finish.StepIn : Finish.A;
             if (route == null)
                 Arrive(p);
         }
 
+        static readonly Vector2Int[] Beside = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
         static Finish finishKind;
 
         // the clicked cell can be neither entered nor reached beside it (the middle of a pond): the cells on the straight line from
@@ -289,6 +309,11 @@ namespace PcPlatform
         static Vector2Int finishCell;
         static void Arrive(FieldPlayerEntity p)
         {
+            if (enterDoor != null)
+            {
+                enterTime = 0f;
+                return;
+            }
             if (faceCell.x == int.MinValue)
                 return;
             finishCell = faceCell;
@@ -408,7 +433,7 @@ namespace PcPlatform
             if (cam == null)
                 return false;
             Ray ray = cam.ScreenPointToRay(new Vector3(pointer.x, pointer.y, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, 300f, Layer.Ground | Layer.Obstacle, QueryTriggerInteraction.Ignore))
+            if (Under(ray, out RaycastHit hit))
             {
                 point = hit.point;
                 return true;
@@ -462,6 +487,23 @@ namespace PcPlatform
             return best;
         }
 
+        // The first ground or obstacle collider on the ray. A room's near wall is not drawn, but its collider stands between the camera
+        // and the last row of the floor: a wall hit from outside the room (no ground on the camera's side of it) is looked through.
+        static bool Under(Ray ray, out RaycastHit hit)
+        {
+            float from = 0f;
+            bool room = ZoneWork.IsRoom(PlayerWork.zoneID);
+            for (int i = 0; i < 8 && Physics.Raycast(ray.GetPoint(from), ray.direction, out hit, 300f - from, Layer.Ground | Layer.Obstacle, QueryTriggerInteraction.Ignore); i++)
+            {
+                if (!room || hit.collider.gameObject.layer != Layer.ObstacleLayer
+                    || Physics.Raycast(hit.point + hit.normal * 0.3f + Vector3.up * 0.2f, Vector3.down, 6f, Layer.Ground, QueryTriggerInteraction.Ignore))
+                    return true;
+                from += hit.distance + 0.02f;       // (a ray that starts inside a collider does not hit it)
+            }
+            hit = default;
+            return false;
+        }
+
         // the grid cell the pointer shows: the ground or obstacle collider the field camera's ray hits (an obstacle: the cell just
         // inside its surface), else the plane at the player's height
         static bool GroundCell(FieldPlayerEntity p, Vector2 pointer, out Vector2Int cell, out bool obstacle)
@@ -472,7 +514,7 @@ namespace PcPlatform
             if (cam == null)
                 return false;
             Ray ray = cam.ScreenPointToRay(new Vector3(pointer.x, pointer.y, 0f));
-            if (Physics.Raycast(ray, out RaycastHit hit, 300f, Layer.Ground | Layer.Obstacle, QueryTriggerInteraction.Ignore))
+            if (Under(ray, out RaycastHit hit))
             {
                 obstacle = hit.collider.gameObject.layer == Layer.ObstacleLayer;
                 cell = Grid(obstacle ? hit.point - hit.normal * 0.25f : hit.point);
@@ -492,42 +534,246 @@ namespace PcPlatform
                 Layer.Obstacle, QueryTriggerInteraction.Ignore);
         }
 
-        // a door in the cell, or (a click on a wall) next to it above or below: the door's cell
-        static bool Door(ref Vector2Int cell, bool obstacle)
+        // the door shown at the cell: in it, or (a click on a wall) next to it above or below; beside a door walked through sideways
+        // the staircase or the gate house it leads into (its colliders, up to two cells on); in a room also the step below a doormat
+        static FieldEventDoorEntity Door(Vector2Int cell, bool obstacle)
         {
             var doors = EntityManager.fieldDoorObjects;
             if (doors == null)
-                return false;
+                return null;
+            bool room = ZoneWork.IsRoom(PlayerWork.zoneID);
+            FieldEventDoorEntity near = null;
             foreach (var d in doors)
             {
                 if (d == null || !d.isActiveAndEnabled)
                     continue;
-                Vector2Int g = d.gridPosition;
-                if (g == cell || (obstacle && g.x == cell.x && Mathf.Abs(g.y - cell.y) == 1))
-                {
-                    cell = g;
-                    return true;
-                }
+                Vector2Int off = cell - d.gridPosition;
+                if (off == Vector2Int.zero)
+                    return d;
+                Vector3 push = Through(d);
+                int on = off.x * -(int)push.x + off.y * (int)push.z, side = Mathf.Abs(push.x != 0f ? off.y : off.x);
+                if ((obstacle && off.x == 0 && Mathf.Abs(off.y) == 1)
+                    || (room && push.z > 0f && on == 1 && side == 0)
+                    || (obstacle && push.x != 0f && on >= 1 && on <= 2 && side <= 1))
+                    near = d;
             }
-            return false;
+            return near;
         }
 
-        // the game's route search (A*) in a box big enough for the trip
-        static bool Plan(Vector3 start, Vector2Int to)
+        // the world direction that leads through a door (the way EvDataManager.WarpListCheck wants the stick pushed); zero: standing
+        // on its cell is enough
+        static Vector3 Through(FieldEventDoorEntity d)
+        {
+            switch (d.startVectol)
+            {
+                case global::FieldDoor.StartVectol.Up: return new Vector3(0f, 0f, -1f);
+                case global::FieldDoor.StartVectol.Down: return new Vector3(0f, 0f, 1f);
+                case global::FieldDoor.StartVectol.Left: return new Vector3(1f, 0f, 0f);
+                case global::FieldDoor.StartVectol.Right: return new Vector3(-1f, 0f, 0f);
+                default: return Vector3.zero;
+            }
+        }
+
+        // walks to the cell in front of a door, then through it. The line the game tests (EvDataManager.WarpSegmentHitCheck): the
+        // side of the door's area (position, offset, size) that lies in the direction walked. False: it leads nowhere, or no way there.
+        static bool WalkIn(FieldPlayerEntity p, FieldEventDoorEntity d, Vector2Int clicked)
+        {
+            if (d.transitionZone == ZoneID.UNKNOWN)
+                return false;
+            Vector3 pos = p.worldPosition, push = Through(d);
+            Vector2Int here = Grid(pos), stand = d.gridPosition;
+            if (push != Vector3.zero)
+            {
+                float x = d.worldPosition.x - d.offset.x, z = d.worldPosition.z + d.offset.y;
+                Vector3 mid = new Vector3(push.x > 0f ? x - d.size.x : push.x < 0f ? x : x - d.size.x / 2f, pos.y,
+                    push.z > 0f ? z - d.size.y : push.z < 0f ? z : z - d.size.y / 2f);
+                // (a wide one: where it was clicked, not nearer to its ends than the player is wide)
+                float room = Mathf.Max(0f, (push.x != 0f ? d.size.y : d.size.x) / 2f - 0.4f);
+                if (push.x != 0f)
+                    mid.z += Mathf.Clamp(clicked.y - mid.z, -room, room);
+                else
+                    mid.x += Mathf.Clamp(-clicked.x - mid.x, -room, room);
+                enterPoint = mid;
+                stand = Grid(mid - push * 0.9f);
+            }
+            Vector3[] way = new Vector3[0];
+            if (stand != here)
+            {
+                if (!Plan(pos, stand) && (stand == d.gridPosition || !Plan(pos, stand = d.gridPosition)))
+                    return false;
+                way = route;
+            }
+            else if (push == Vector3.zero)
+                return false;
+            Cancel();
+            following = true;
+            Log(here, clicked, d.name + ", a door to " + d.transitionZone + ": to " + stand + ", route of " + way.Length + (push == Vector3.zero ? "" : ", then through it"));
+            goal = stand;
+            route = way.Length > 0 ? way : null;
+            next = 0;
+            if (push != Vector3.zero)
+            {
+                enterDoor = d;
+                enterPush = push;
+                enterTime = 0f;
+            }
+            return true;
+        }
+
+        // The time a frame counts for when it is told whether the player gets on: one long frame (something loads) is one step the
+        // player could take, not a second of standing still.
+        static float FrameTime => Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+
+        // in front of the door: the stick let go for a moment (held on from the walk, the push often does not take), then pushed
+        // through it until the game takes over (Pause / Cancel). It did not: closed, or its story keeps it shut - examined instead.
+        static void Entering(FieldPlayerEntity p, ref int lx, ref int ly)
+        {
+            enterTime += FrameTime;
+            float t = enterTime;
+            if (t < 0.15f)
+                return;
+            if (t < 1.4f && enterDoor != null && enterDoor.isActiveAndEnabled)
+            {
+                Vector3 to = Flat(enterPoint + enterPush * 0.5f - p.worldPosition);
+                Steer(Vector3.Dot(to, enterPush) > 0.1f ? to : enterPush, ref lx, ref ly);
+                return;
+            }
+            Vector2Int here = Grid(p.worldPosition);
+            UnityEngine.Debug.Log("[PcPlatform] click-to-walk: the door did not open at " + here + ", examined");
+            enterDoor = null;
+            finishCell = here + new Vector2Int(-(int)enterPush.x, (int)enterPush.z);
+            finish = Finish.A;
+            finishDelay = 0;
+        }
+
+        // The game's route search (A*) in a box big enough for the trip. It reads only the attribute matrix, while the player is also
+        // stopped by obstacle colliders and by people: the route is walked through with the player's shape, a cell that cannot be
+        // walked into is given to the search as taken (its AddCantEntryObjectsPositions), and it searches again. When that leaves no
+        // way, the matrix's route is taken as it is: a person may step aside.
+        static bool Plan(Vector3 start, Vector2Int to, bool clearOnly = false)
         {
             Vector2Int s0 = Grid(start);
             int w = Mathf.Clamp(Mathf.Abs(to.x - s0.x) * 2 + 24, 32, 256), h = Mathf.Clamp(Mathf.Abs(to.y - s0.y) * 2 + 24, 32, 256);
             var nd = global::Dpr.RouteSearch.FieldObjectRoute.CreateNodeData(w, h);
             Vector3 goalPos = new Vector3(-to.x, start.y, to.y);
             var type = PlayerWork.IsFormSwim() ? global::Dpr.RouteSearch.ObjectType.WATER : global::Dpr.RouteSearch.ObjectType.LAND;
-            var found = global::Dpr.RouteSearch.FieldObjectRoute.Search(type, start, goalPos,
-                GameManager.GetMapAttributeMattrix(), nd);
-            if (found == null || found.Length == 0)
+            var matrix = GameManager.GetMapAttributeMattrix();
+            var people = People(start);
+            var taken = new System.Collections.Generic.List<Vector2Int>();
+            Vector3[] first = null, found = null;
+            for (int round = 0; round < 24; round++)
+            {
+                nd.AddCantEntryObjectsPositions = taken.ToArray();
+                found = global::Dpr.RouteSearch.FieldObjectRoute.Search(type, start, goalPos, matrix, nd);
+                if (found == null || found.Length == 0)
+                {
+                    found = null;
+                    break;
+                }
+                first ??= found;
+                found = Walkable(start, found, people, matrix, type, out Vector2Int stop, out Vector2Int before);
+                if (found != null)
+                    break;
+                // (the last step: the goal itself stays, it may be open from another side)
+                if (stop == to)
+                    stop = before;
+                if (stop == s0 || taken.Contains(stop))
+                    break;
+                taken.Add(stop);
+            }
+            if (found == null && !clearOnly)
+                found = first;
+            if (found == null)
                 return false;
+            if (PcInput.Scripted && taken.Count > 0)
+                UnityEngine.Debug.Log("[PcPlatform] click-to-walk: around " + string.Join(" ", taken) + (found == first ? ": no way, the plain route" : ""));
             route = found;
             next = 0;
             stuck = 0f;
             lastPos = start;
+            return true;
+        }
+
+        // the people and Pokémon the player bumps into (as FieldPlayerEntity.OnLateUpdate tells them)
+        static System.Collections.Generic.List<Vector3> People(Vector3 near)
+        {
+            var list = new System.Collections.Generic.List<Vector3>();
+            foreach (var all in new FieldObjectEntity[][] { EntityManager.fieldCharacters, EntityManager.fieldPokemons })
+                if (all != null)
+                    foreach (var e in all)
+                        if (e != null && e != Player && e.gameObject.activeInHierarchy && !e.IsIgnorePlayerCollision && !e.EventParams.Sit
+                            && !e.EventParams.isNoPlayerHit && Mathf.Abs(e.worldPosition.y - near.y) <= 1f)
+                            list.Add(Flat(e.worldPosition));
+            return list;
+        }
+
+        // The route as the player can walk it: a slanting step past a corner that is in the way becomes two straight ones. Null: the
+        // step to the cell "stop" (from "before") is shut.
+        static Vector3[] Walkable(Vector3 start, Vector3[] way, System.Collections.Generic.List<Vector3> people, global::XLSXContent.AttributeMatrix matrix,
+            global::Dpr.RouteSearch.ObjectType type, out Vector2Int stop, out Vector2Int before)
+        {
+            var list = new System.Collections.Generic.List<Vector3>();
+            Vector3 at = start;
+            stop = before = Grid(start);
+            foreach (var target in way)
+            {
+                Vector3 to = OnGround(target, at.y);
+                before = Grid(at);
+                stop = Grid(to);
+                if (!Free(at, to, people))
+                {
+                    bool turned = false;
+                    if (before.x != stop.x && before.y != stop.y)
+                        foreach (var c in new[] { new Vector2Int(before.x, stop.y), new Vector2Int(stop.x, before.y) })
+                        {
+                            Vector3 corner = OnGround(new Vector3(-c.x, at.y, c.y), at.y);
+                            if (!Enterable(matrix, c, type) || !Free(at, corner, people) || !Free(corner, to, people))
+                                continue;
+                            list.Add(corner);
+                            turned = true;
+                            break;
+                        }
+                    if (!turned)
+                        return null;
+                }
+                list.Add(to);
+                at = to;
+            }
+            return list.ToArray();
+        }
+
+        // (what the route search asks of a cell)
+        static bool Enterable(global::XLSXContent.AttributeMatrix matrix, Vector2Int cell, global::Dpr.RouteSearch.ObjectType type)
+        {
+            GameManager.GetAttribute(matrix, cell, out int code, out int stop);
+            var table = GameManager.GetAttributeTable(code);
+            return table != null && stop != 128 && (type == global::Dpr.RouteSearch.ObjectType.WATER ? table.Water : table.Entry && !table.Water);
+        }
+
+        static Vector3 OnGround(Vector3 v, float y)
+        {
+            v.y = Physics.Raycast(new Vector3(v.x, y + 1.2f, v.z), Vector3.down, out RaycastHit hit, 3f, Layer.Ground, QueryTriggerInteraction.Ignore) ? hit.point.y : y;
+            return v;
+        }
+
+        // no obstacle collider and no person on the way from one point to the next. (The player is a ball of 0.4 that slides along
+        // what it brushes: 0.3 is what stops it. People keep it 1 m off; standing beside one, walking away is free.)
+        static bool Free(Vector3 from, Vector3 to, System.Collections.Generic.List<Vector3> people)
+        {
+            Vector3 d = to - from;
+            float length = d.magnitude;
+            if (length < 0.01f)
+                return true;
+            if (Physics.SphereCast(from + Vector3.up * 0.4f, 0.3f, d / length, out _, length, Layer.Obstacle, QueryTriggerInteraction.Ignore))
+                return false;
+            Vector3 a = Flat(from), along = Flat(d);
+            foreach (var one in people)
+            {
+                float t = Mathf.Clamp01(Vector3.Dot(one - a, along) / Mathf.Max(along.sqrMagnitude, 1e-4f));
+                float near = (a + along * t - one).magnitude;
+                if (near < 0.9f && near < (a - one).magnitude - 0.05f)
+                    return false;
+            }
             return true;
         }
 
@@ -543,7 +789,7 @@ namespace PcPlatform
                 return;
             }
             if (Flat(pos - lastPos).sqrMagnitude < 0.0001f)
-                stuck += Time.unscaledDeltaTime;
+                stuck += FrameTime;
             else
                 stuck = 0f;
             lastPos = pos;

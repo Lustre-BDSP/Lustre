@@ -92,6 +92,8 @@ namespace PcMusic
                 var tracks = SwitchMusic.List(Sounds, Bank, made, say, p => progress = p, stop.Token);
                 tracks.Sort(InOrder);
                 MusicTable.Write(made, tracks);
+                // (another window may have finished one meanwhile; one without its list is of no use, and would be made anew at every start)
+                if (Directory.Exists(folder) && !File.Exists(Path.Combine(folder, MusicTable.FileName))) Directory.Delete(folder, true);
                 if (!Directory.Exists(folder)) Directory.Move(made, folder);
                 say("the game's own songs: " + tracks.Count + ", listed in " + clock.Elapsed.TotalSeconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture) + " s");
                 Made = folder;

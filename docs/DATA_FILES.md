@@ -14,9 +14,44 @@ the first start ("I have a prepared file..."), which moves it into `data/` or le
 this system and by this version (its facts, and the game's code in it), then puts the code in place and starts; the game's dump is not needed. Other mods stay ordinary folders in `mods/`, laid out
 like the inside of a data file.
 
+A **phone** gets everything as such files from a computer: also each mod and character pack (`<title>.lustre`, kind `mod`) and the music of each game (`Music of <game>.lustre`,
+kind `music`; the phone unpacks it into its music folder and deletes the file). `PcPreparedFile` looks at the facts, not at the name, reads every byte of it first (of the
+game's own big file only the index) and puts each where it belongs; `PcFits` compares the platform and the texture formats a mod's `mod.json` names with this device, for mods in every form and on every system. The computer's list is
+`PcPhoneThings`, the run `PcPhoneRun` (`--prepare --for <system> --data <folder> --for-list <file>`).
+
 A game's file that is damaged in itself (cut off by a copy that broke off, or with a list of contents that cannot be read) is made again: the
 first page says so, and after "Convert and play" has found the player's dump usable the file is called `Brilliant Diamond.damaged` until the new
 one is whole; then it is deleted. A file that cannot be opened just now, or that a newer Lustre made, is left as it is.
+
+A bundle that is missing or damaged in a file that is whole otherwise stops the running game with a page that says so (`PcBrokenGame`; a mod's bundle, or one the
+game's catalog does not name, does not). "Make it again" writes the note `Brilliant Diamond.repair` beside the file; the next start asks for the player's copy. Before anything is changed,
+`PackMend` compares every entry with its checksum, those of the small file beside it too (the page says "Checking your prepared game...", and it can be stopped). What
+fails, what the note names and what is missing is taken out and made again, the rest stays; the game's code counts as one piece. A
+sound or a movie is the player's own file: its bytes go back into the same place (nothing new would find room in the first 4 GB, where Wwise reads). What the small file brought goes into the big one,
+which is the newer of the two afterwards. If more than a third is damaged, by size or by number, and there is room for a second game, it is made from the start like a file that is
+damaged in itself. If nothing is wrong (the disk did not give a file once), the page says so and nothing is changed. A prepared game that lacks bundles the
+catalog names is completed the same way when the player's copy is chosen for an update.
+
+What brings this page, and what does not: an ordinary start checks the file's list of contents, not the 8 GB behind it. While the game runs, a bundle is compared with its
+checksum only when the engine cannot open it at all (its header or its list of blocks is damaged). Damage further inside, in the data of a texture for example, opens all the
+same: the engine writes a line like "unable to read texture data" into the log, the picture is wrong or missing, and no page comes. "Make it again" finds it, but only once
+something else brought the page up; `tools/data_files.py verify <file>` finds it at any time.
+
+## Is the player's copy whole?
+
+Before anything is made, `GameFiles` looks for every file the game needs, and a copy that lacks some is refused with their number (the first names are in the log). What
+belongs to a whole copy comes from the game's own data: the bundles from the records of its catalog (`StreamingAssets/AssetAssistant/Dpr.bin`), the sound banks from
+`Wwise_IDs.h`, the streamed sounds from the banks. Nothing in the data lists the movies and the four files next to `StreamingAssets`: their names are in the code. That makes
+17,603 files. A file that the list of its folder lacks is asked for by its name first (a program that shows a Linux disk on Windows left thousands out): if it opens, it is used.
+A `.nup` file, and a folder chosen with a phone's chooser, have one list only: what is not in it is missing.
+
+The game's lists also name files that no copy has, because the game never loads them (compared with whole copies of both games, v1.3.0):
+
+- 9 of the catalog's 13,660 bundles, the makers' tools. The rule: a name that begins with `debug/` or ends in `viewer`. They are `assetviewer/viewer`, `debug/networktest`,
+  `debug/scenes/debug_battle_boot`, `debug_contest_boot`, `debug_digfossil_boot` and `debug_gms_boot`, `scenes/messageviewer`, `debug/battle/battle_view_text_ui` and
+  `debug/gms_testdatas`.
+- 141 of the 837 sound banks. The rule: sounds of battles this game does not have (names that begin with `EG` or `ET0`, or end in `_G` or `_G_FC`, and `EE326`), and of moves
+  without a sound of their own here (`EW` and the move's number: `GameFiles.NoMoves`).
 
 A file is larger than 4 GB, so the disk cannot be FAT32 (exFAT and NTFS are fine): Lustre says so before it begins, and also when there is too
 little room. A `data/` folder of an early test version, with loose files, is neither used nor changed; Lustre says that too.
@@ -25,7 +60,7 @@ There is one format, one reader and no second mode with loose files.
 
 ## The small file
 
-A Mac or a phone gets its game file from another computer. What changes from one version of Lustre to the next is little: the game's code, the
+A phone gets its game file from another computer, and a Mac can. What changes from one version of Lustre to the next is little: the game's code, the
 shaders, a few bundles the converter makes differently. So a new version for them comes with a small file, `Brilliant Diamond update.lustre`
 (some 70 MB), which lies beside the big one (5.5 GB and more). The big one stays and is never written to.
 
@@ -38,7 +73,16 @@ shaders, a few bundles the converter makes differently. So a new version for the
 - The first page takes both in any order, one after the other, says which one is missing, and checks every byte of the small one first. A small
   file that lies beside the big one chosen comes along. The small file takes the place of an older one in one step (`InPlace.cs`).
 
-Made with `tools/data_files.py split <new whole file> <small file> <older whole file> ...`: it takes the code, the bundles with shaders,
+`--prepare --for mac | ios | android --data <folder>` writes it itself, beside the big one (`PackUpdate.Make`), and so does the menu: Options,
+Prepare for a phone. The first run writes both files and notes in `<folder>/.locks/<game>.entries` what the big one holds, for that is what the
+device gets. A later run brings both up to date there, and its small file has everything that differs from that note: the device needs only the
+small one, however many versions it left out. When a sound differs, or more than a quarter of the game, it says that both have to be copied and
+notes the new one.
+
+Mods and the National Dex get a small file in the same way (`<title> update.lustre`, with the facts `for` = `mod` and the mod's `id`). It holds only what differs. When the
+big one has not changed much since the phone got it, that is under 1 MB.
+
+By hand a game's is made with `tools/data_files.py split <new whole file> <small file> <older whole file> ...`: it takes the code, the bundles with shaders,
 `Lustre/resources.bundle` and all that differs from the older files, so that it fits each of them. Of an older file its list is enough
 (`data_files.py sums`, about 2 MB): keep that of every game file that was handed out.
 
@@ -65,6 +109,8 @@ For real files they do what `System.IO` does. They have what the player needs, n
   it. Readers see nothing of it before the commit. But leaving the commit out takes nothing back: what was put completely is taken over by the
   next one who opens the file for writing, so that a preparation that was stopped goes on where it was. Removals and facts do need the commit.
   One program writes a file at a time (`<file>.lock`).
+- Going on later: a long import puts its work into steps (`ImportSteps.Do`). After a step's files comes an entry `.steps/<name>` with their checksums. The next run keeps what
+  such marks name, removes the rest and passes over those steps. The marks are gone from the finished file.
 - The places are in `PcConvert.DataPlaces` (set by `PcPaths.SetPlaces`).
 
 ## Facts
@@ -73,7 +119,9 @@ Each file carries named texts. The common ones:
 
 | Fact | Meaning |
 |---|---|
-| `kind` | `game`, `edition` (the other edition's movies), `mod` or `update` (the small file of a game) |
+| `kind` | `game`, `edition` (the other edition's movies), `mod`, `music` (one game's, for a phone) or `update` (the small file of a game or mod) |
+| `id` | the mod's or the music's id |
+| `for` | a small file: the kind of the big one, when that is not a game |
 | `title` | the name shown |
 | `ready` | `1` once everything is in it. Without it the file is one still being made, and is not loaded |
 | `source` | format, platform and texture formats the data was made for: a difference means making it again |
@@ -81,7 +129,12 @@ Each file carries named texts. The common ones:
 | `shaders` | the shader converter that made its shaders: a difference means making the bundles in `shader bundles` again |
 | `shader bundles` | the bundles with shaders, one per line |
 | `sound room` | the start of the file is kept for sounds up to this offset |
+| `import from`, `settled` | an unfinished National Dex: what it is made from; it is whole and only has to be installed (nothing put after that commit is taken over) |
 | `home colours`, `clip blobs`, `resources` | versions of the parts that can be brought up to date on their own |
+
+The same mod made by two people need not be the same file byte by byte: `Lustre/mod.json` has the time, and the numbers Unity tells GPU programs apart by depend on
+what the user folder converted before (`cache/shader numbers.bin`). Nothing compares files between players: a session compares the mods' ids and versions, and a small file only has to fit
+the big one of the same computer.
 
 ## For tests and development
 

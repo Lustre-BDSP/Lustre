@@ -260,10 +260,36 @@ class ReleaseNumberTest(unittest.TestCase):
 
     def test_a_number_that_is_out_is_refused(self):
         self.assertIsNone(release.release_problem(1, "aaa", {}))
-        self.assertIsNone(release.release_problem(1, "aaa", {1: "aaa"}))                # (the release itself, packed again)
-        self.assertIsNone(release.release_problem(3, "ccc", {1: "aaa", 2: "bbb"}))
-        self.assertIn("to 2", release.release_problem(1, "bbb", {1: "aaa"}))
-        self.assertIn("to 6", release.release_problem(4, "ccc", {3: "aaa", 5: "bbb"}))
+        self.assertIsNone(release.release_problem(1, "aaa", {1: ["aaa"]}))                # (the release itself, packed again)
+        self.assertIsNone(release.release_problem(3, "ccc", {1: ["aaa"], 2: ["bbb"]}))
+        self.assertIn("to 2", release.release_problem(1, "bbb", {1: ["aaa"]}))
+        self.assertIn("to 6", release.release_problem(4, "ccc", {3: ["aaa"], 5: ["bbb"]}))
+
+    def test_a_fix_of_a_release_keeps_its_number(self):
+        self.assertIsNone(release.release_problem(1, "bbb", {1: ["aaa"]}, 1))
+        self.assertIn("to 3", release.release_problem(1, "ccc", {1: ["aaa"], 2: ["bbb"]}, 1))      # (a newer release is out)
+        self.assertIn("to 3", release.release_problem(2, "ccc", {2: ["bbb"]}, 1))
+
+    def test_every_fix_of_a_release_can_be_packed_again(self):
+        """1.0.9 and 1.0.10 of Lustre 1 have the number 1 both; Git lists .10 first."""
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder, *release.RELEASE_SOURCE.split("/"))
+            source.parent.mkdir(parents=True)
+            git = lambda *a: subprocess.run(["git", "-C", folder, "-c", "user.name=t", "-c", "user.email=t@localhost", *a], check=True, capture_output=True, text=True).stdout.strip()
+            git("init", "-q")
+            commits = []
+            for name in ("1.0.9", "1.0.10"):
+                source.write_text("public const int Release = 1; // %s\n" % name)
+                git("add", ".")
+                git("commit", "-q", "-m", name)
+                git("tag", "release-" + name)
+                commits.append(git("rev-parse", "HEAD"))
+            with mock.patch.object(release.paths, "PROJECT", folder):
+                tags = release.release_tags()
+        self.assertEqual({n: sorted(c) for n, c in tags.items()}, {1: sorted(commits)})
+        for commit in commits:
+            self.assertIsNone(release.release_problem(1, commit, tags))
+        self.assertIn("to 2", release.release_problem(1, "ccc", tags))
 
     def test_the_number_and_the_tags_are_read(self):
         self.assertGreaterEqual(release.release_number(), 1)

@@ -53,6 +53,7 @@
 - `PcMenuGlyphs.cs`: The menus' symbols (PcMenuKit): outlines on a 240 x 240 grid, y down
 - `PcMenuKit.cs`: the pieces Lustre's own menus are drawn from (PcMenuScreen)
 - `PcMenuScreen.cs`: a full page of Lustre's own menus - tabs at the top left, a coloured list below them, a white window at the right, a box under it, the game's key bar - over a window ...
+- `PcMenuTake.cs`: a phone in one of Lustre's own menus (PcMenuScreen): the two ways to a mod, the National Dex or music (PcPhoneWays), and the page that takes the files a computer made ...
 - `PcModsBundles.cs`: The game's side of PcMods: the bundles the data mods in use add (PcMods.AddedBundles) go into the game's asset manifest (Dpr.bin), which the game needs to find a bundle ...
 - `PcMouseButtons.cs`: The physical mouse's buttons for everything that reads them (menus, click-to-walk, the touch-screen games, the camera)
 - `PcMouseCursor.cs`: the mouse cursor. (the Switch game has no pointer)
@@ -107,13 +108,15 @@
 - `PcSpriteAtlasIndex.cs`: the sprite list of one SpriteAtlas. The atlases of this project are the shipped ones rebuilt as editor assets with the sprite packer off: each .spriteatlas lists its ...
 - `PcStartMenu.cs`: the start menu's window and what playing means
 - `PcStartMenuMusic.cs`: the way into the Music menu (PcMusicScreen) from the start menu's Music tab, in its window; and into the Music and Multiplayer menus (PcMultiplayerScreen) in the game, ...
-- `PcStartMenuWords.cs` (200 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcStartMenuWords.cs` (390 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
 - `PcStartScreen.cs`: the start menu - tabs for the games, mods, characters, options, music and updates (a page of PcMenuScreen in the window PcStartMenu borrows)
 - `PcStartScreenCharacters.cs`: the start menu's Characters tab: who wears each of the protagonists' outfits (PcCharacters
 - `PcStartScreenDex.cs`: the start menu's National Dex page (Mods tab): the source games, the folders of this computer, the import
 - `PcStartScreenMods.cs`: the start menu's Mods tab. left: Add a mod, National Dex (PcStartScreenDex.cs), then the installed mods in layer order (game mods, then each game's data mods, the one ...
 - `PcStartScreenOptions.cs`: the start menu's Options tab: a game's options (PcGameOptions) by their groups, what each does below
+- `PcStartScreenPhone.cs`: "Prepare for a phone", the last row of the start menu's Options tab
 - `PcStartScreenRandomizer.cs`: the start menu's Randomizer page: the wild Pokemon randomizer of the game's save, or of its next new game (PcRandomizer; user 2026-11-28 - Pokemon Infinite Fusion's, ...
+- `PcStartScreenSaves.cs`: a phone's saves and wonder cards in the start menu
 - `PcStartScreenUpdates.cs`: the start menu's Updates tab: what this version of Lustre could improve in imported things with the original files
 - `PcSwkbd.cs`: nn::swkbd (the system software keyboard applet) on the PC
 - `PcSystem.cs`: which system the game runs on. The game side of Lustre (everything under _Ours except Player/ and Wwise/, and the edit layer's hooks) is compiled ONCE, into the edit ...
@@ -133,7 +136,7 @@
 - `PcTextureFiltering.cs`: the Texture Filtering option (PcQualityOptions
 - `PcTime.cs`: nn::time ClockSnapshot (208 bytes) for Dpr.NX.ClockSnapshot's game natives
 - `PcTouch.cs`: nn::hid touch screen. The emulated console is docked with a Pro Controller, so nothing touches the screen
-- `PcTouchControls.cs` (70 kB): touch controls for phones (and PC touch screens)
+- `PcTouchControls.cs` (80 kB): touch controls for phones (and PC touch screens)
 - `PcUiCameraScale.cs`: a UI-parented camera's size follows its canvas scale
 - `PcUiGrab.cs`: Lustre, URP: a screen grab for UI/Blur on overlay UI (the Poketch Day-Care Checker / "Egg Monitor")
 - `PcUiOptions.cs`: the UI's two rows of the Options window

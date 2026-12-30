@@ -34,7 +34,7 @@ lies there.
 
 The game's code has to lie among the player's files, and the app must stay as it was downloaded. So the app copies itself to `program/Lustre.app` in
 that folder (a clone: no room on the Mac's own disk), puts the code there and goes on in the copy; a new version of the app makes a new copy
-(`PcMacApp`). **None of this has run on a Mac yet.**
+(`PcMacApp`). It runs so on an M1 with macOS 27.
 
 **Gatekeeper.** The first package was refused as "damaged" after its download (macOS 27.3) and opened only after
 `xattr -dr com.apple.quarantine <app>`. Our own check finds the seal whole; why macOS does not is open.

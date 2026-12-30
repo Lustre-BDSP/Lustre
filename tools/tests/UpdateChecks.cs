@@ -18,6 +18,7 @@ namespace UnityEngine
 namespace PcPlatform
 {
     static class PcPaths { public static string Multiplayer; }
+    static class PcStartMenuWords { public static string W(string english, params object[] args) => args.Length > 0 ? string.Format(english, args) : english; }
     static class PcFrameRate { public static string SettingsPath; }
     static class PcArgs { public static List<string> All(string flag) => new(); }
     static class PcFirstRun { public static Func<string> NewerSave, OtherGamesSave; }
@@ -217,14 +218,14 @@ static class UpdateChecks
 
         File.WriteAllText(path, "udpr-identity-v1 p256 AAAA BBBB CCCC\n");
         MpIdentity.UseFile(path);
-        Expect(MpIdentity.Mine.Id != id && !MpIdentity.EnsureSaved(out why) && why.Contains("identity.key.bad-") && MpIdentity.EnsureSaved(out _),
+        Expect(MpIdentity.Mine.Id != id && !MpIdentity.EnsureSaved(out why) && why.Contains("damaged") && Directory.GetFiles(Path.GetDirectoryName(path), "identity.key.bad-*").Length == 1 && MpIdentity.EnsureSaved(out _),
                "identity: a damaged one is put aside, and the player is told once");
 
         File.WriteAllText(path, mine);
         using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
         {
             MpIdentity.UseFile(path);
-            Expect(!MpIdentity.EnsureSaved(out why) && why.Contains("cannot be opened"), "identity: one that cannot be opened now");
+            Expect(!MpIdentity.EnsureSaved(out why) && why.Contains("cannot be read"), "identity: one that cannot be opened now");
         }
         MpIdentity.UseFile(path);
         Expect(MpIdentity.Mine.Id == id && File.ReadAllText(path) == mine, "identity: is still there");
@@ -352,6 +353,23 @@ static class UpdateChecks
         string first = File.ReadAllText(Ini(root));
         Expect(PcFolder.Open(root) == null && File.ReadAllText(Ini(root)) == first, "folder: and keeps them");
         if (PcFolder.Layout == 1) Expect(first.Contains("layout=1\n"), "folder: the first release");
+
+        // what Lustre 1 had among the program's files goes, and nothing else (a new version is copied over the old one on Windows)
+        string program = Path.Combine(root, "a program"), was = Path.Combine(program, "Resources", "ooz");
+        void Old(params string[] names) { foreach (string n in names) Put(Path.GetRelativePath(root, Path.Combine(was, n)), "old"); }
+        PcFolder.DropOldParts(program);
+        Old("ooz.exe", "build.py", "GPL-3.0.txt", "TOOLCHAIN-windows.txt", "llvm-mingw-notices/LICENSE.llvm.txt");
+        PcFolder.DropOldParts(program);
+        Expect(File.Exists(Path.Combine(was, "ooz.exe")), "folder: files that are not known as Lustre's stay");
+        Old("lustre_ooz.cpp", "mine.txt");
+        PcFolder.DropOldParts(program);
+        Expect(All(program) == "Resources/ooz/mine.txt: old", "folder: the player's own file stays (" + All(program) + ")");
+        File.Delete(Path.Combine(was, "mine.txt"));
+        Old("lustre_ooz.cpp", "ooz.exe");
+        Put("a program/Lustre_Data/x", "new");
+        PcFolder.DropOldParts(program);
+        Expect(All(program) == "Lustre_Data/x: new" && !Directory.Exists(Path.Combine(program, "Resources")), "folder: the old parts are gone (" + All(program) + ")");
+        Directory.Delete(program, true);
 
         // one invented step after another
         Put("settings.ini", "fps=30\nnew_key=1\n");

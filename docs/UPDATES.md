@@ -64,7 +64,9 @@ in a new part of the `.dexex` could settle it.
   can do without).
 - **An import gets better:** raise `NatDexImport.OutputVersion` with a line in `OutputChanges`, or the game's number in `MusicSources.readers` with
   what is better. The start menu's **Updates** page shows these words, so they are written for players.
-- **Every release:** raise `PcFolder.Release`, and tag the released commit `release-<number>`. `release.py` refuses a number that is out.
+- **Every release:** raise `PcFolder.Release`, set the version in `native/windows_launcher/VERSION` (and run `build.sh` there), and tag the released
+  commit `release-<version>`, such as `release-1.1.0`. `release.py` refuses a number that is out.
+  A fix that changes nothing in the folder or the data (1.0.1 and 1.0.2 of Lustre 1) keeps the number: `release.py --fixes 1`, tag `release-1.0.1`.
 
 `tools/tests/test_updates.py` opens a folder as the first release leaves it (`first_release.json`, made-up content). That file is never changed after
 the release: it is what people have. It also checks every line of the table that does not need the game itself.

@@ -46,6 +46,28 @@ namespace HybridCLR
 #endif
 
         /// <summary>
+        /// Lustre: the same, and Assembly.Load, from memory that stays mapped, readable and unchanged as long as the program runs (a file or
+        /// a part of one, mapped read-only). The interpreter reads it in place, so the code takes no memory of the program's own.
+        /// </summary>
+#if UNITY_EDITOR
+        public static LoadImageErrorCode LoadMappedMetadataForAOTAssembly(IntPtr bytes, int length, HomologousImageMode mode)
+        {
+            return LoadImageErrorCode.OK;
+        }
+
+        public static Assembly LoadMappedAssembly(IntPtr bytes, int length)
+        {
+            throw new NotSupportedException();
+        }
+#else
+        [MethodImpl(MethodImplOptions.InternalCall)]
+        public static extern LoadImageErrorCode LoadMappedMetadataForAOTAssembly(IntPtr bytes, int length, HomologousImageMode mode);
+
+        [MethodImpl(MethodImplOptions.InternalCall)]
+        public static extern Assembly LoadMappedAssembly(IntPtr bytes, int length);
+#endif
+
+        /// <summary>
         /// prejit method to avoid the jit cost of first time running
         /// </summary>
         /// <param name="method"></param>

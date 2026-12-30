@@ -176,13 +176,21 @@ namespace PcPlatform
 
         // ---- reading -------------------------------------------------------------------------------------------------------
 
+        // Android's Back, which LustreActivity sends as Backspace and X at once: always the game's B, whatever the player has put on those two keys.
+        static bool Back => Application.platform == RuntimePlatform.Android && Input.GetKey(KeyCode.X) && Input.GetKey(KeyCode.Backspace);
+
         // The keyboard through the bindings: Switch buttons, stick directions, fast-forward.
         public static void ReadKeyboard(ref NpadButton b, ref int lx, ref int ly, ref int rx, ref int ry, ref bool fastForward)
         {
             PcBindingTable t = Live;
+            bool back = Back;
+            if (back)
+                b |= NpadButton.B;
             for (int a = 0; a < PcBindingTable.Actions; a++)
             {
                 KeyCode k0 = t.keys[a, 0], k1 = t.keys[a, 1];
+                if (back && (k0 == KeyCode.X || k0 == KeyCode.Backspace)) k0 = KeyCode.None;
+                if (back && (k1 == KeyCode.X || k1 == KeyCode.Backspace)) k1 = KeyCode.None;
                 if (!((k0 != KeyCode.None && Input.GetKey(k0)) || (k1 != KeyCode.None && Input.GetKey(k1))))
                     continue;
                 if (a < NpadOf.Length)

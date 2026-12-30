@@ -17,6 +17,8 @@
 
 ## lib
 
+- `References.cs`: The assemblies a phone's player builds the game's code against (setup/lib/references.py): the desktop player's own, with their types and signatures but no code
+- `android_app.py`: The Android app from the Gradle project Unity exported (setup/stages/product.py, docs/PORTING_ANDROID.md): finish(project, ...) what Unity does not know about: ...
 - `asset_identity.py`: Plan fresh-export identities from owned path rules, independent of inherited identity tables
 - `assetripper_settings.py`: Read an AssetRipper GUI settings page (GET /Settings/Edit, saved as html) into name=value lines, or compare two of them. py -3.13 -I tools/assetripper_settings.py -> ...
 - `atlas_identity.py`: Build atlases with stable new identities while retaining the identities of existing user assets
@@ -25,25 +27,30 @@
 - `editor_cutover.py`: Source exclusion and plugin installation for the generated-DLL Editor project (rolled back when it fails part way)
 - `export_provenance.py`: Bind a raw export to its checked dump, local exporter, effective settings and exact output bytes
 - `identity_transaction.py`: Crash-resumable publication of a prepared export tree
+- `kraken.py`: The Kraken decoder in players, packages and apps
 - `lustre_editor_profile.py`: Lustre's reviewed Editor scope policy; plugin bytes remain private, supplied by the developer
 - `macsign.py`: Ad-hoc code signature of a macOS app, without a Mac: the last step of a Mac build made on Linux or Windows
+- `native_calls.py`: Every native library and function a phone's app calls by name, against what its project really holds
 - `native_crunch.py`: Build the included all-mip Crunch decoder locally on Linux; use the bundled executable on Windows
 - `normalise_inputs.py`: Freeze the metadata/provider inputs used to plan fresh asset identities, including directory membership
 - `opaque_audit.py`: The native (binary) serialized assets of a project, checked to hold no script reference: the input the generated-DLL Editor cutover needs before it rewrites script ...
 - `osutil.py`: Operating-system helpers for the setup stages: the same answers on Windows (the original code paths) and on Linux. memory_gb() (free physical RAM, free commit) in GB - ...
 - `paths.py`: Paths for every setup stage, from one config file
+- `pe_exports.py`: What a 64-bit Windows program or library exports, with the values of exported data: for comparing Lustre's own Lustre.exe with the one Unity built ...
 - `preload_plugins.py`: Adds native plugins to a built player's BuildSettings.preloadedPlugins (Lustre_Data/globalgamemanagers)
 - `python_deps.py`: Check the exact setup lock and import its direct native dependencies, without installing anything
+- `references.py`: The assemblies a phone's player builds the game's code against: the desktop player's Managed folder without the code, all but our stand-ins for the Switch's types ...
 - `script_bindings.py`: Plan and reversibly retarget source MonoScript references to imported DLL MonoScripts
 - `script_identity.py`: Resolve exported MonoScripts from the builder's installed SDK metadata, without a reference GUID table
 - `script_types.py`: The game's per-type MonoScript table, read from the builder's own export
 - `sdl3.py`: SDL3 in players and packages: the controller library Lustre ships on Windows (and on a Mac, once there is a Mac player)
 - `source_state.py`: The checkout a product player was built from: its commit and a digest of its uncommitted tracked changes, kept beside the player folder (never inside it: a release ...
-- `targets.py`: The desktop systems a product player is built for, and where each keeps its parts (paths relative to the player folder)
+- `targets.py`: The systems a product player is built for, and where each keeps its parts (paths relative to the player folder)
 - `texconv.py`: D7 texture conversion in pure Python - for stage d7
 - `unity.py`: Run one Unity editor method on this project for the setup, under a watchdog (was tools/import_watchdog.py). python -I setup/lib/unity.py --method [--marker ] [--quit] ...
 - `unity_serialized.py`: Read and rewrite the one object of a small Unity serialized file that THIS editor wrote (the d7 texture templates)
 - `wwise_settings.py`: Create fresh settings through the local SDK, retaining existing user configuration and stable owned identities
+- `xcode_fix.py`: xcode_fix.py [--xcode 2730] [--icon ]: what Unity 7000.0.0b2's export leaves for Xcode 27 to complain about
 
 ## runtime_shader_sources/codec
 
@@ -111,7 +118,7 @@
 - `normalise_guids.py`: Stage normalise: prepare deterministic fresh-export asset identities and publish them as one resumable transaction
 - `pin_atlases.py`: Stage atlases: build and check the current spec, preserve existing identities, and give new atlases stable Lustre GUIDs
 - `placeholders.py`: Stage placeholders: point AssetRipper's SpriteAtlas placeholders at the rebuilt atlases (was tools/phase4_settings.py --placeholders)
-- `product.py`: Build step `product`: the player as players get it - no compiled game code and no game data in it (docs/PLAYER_PACKAGING.md)
+- `product.py` (70 kB): Build step `product`: the player as players get it - no compiled game code and no game data in it (docs/PLAYER_PACKAGING.md)
 - `release.py`: Optional stage release: the player packaged as players get it (docs/PLAYER_PACKAGING.md)
 - `shader_convert.py`: Stage shader_convert: install the in-player shader converter into the Unity project
 - `shader_variants_shipped.py`: The SHIPPED shader variant list of the shipped `shaders` bundle

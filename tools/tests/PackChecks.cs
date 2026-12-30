@@ -27,8 +27,116 @@ static class PackChecks
         if (a[0] == "windows") return Windows(a[1]);
         string dir = a[1];
         Basics(Path.Combine(dir, "a.lustre")); Together(Path.Combine(dir, "b.lustre")); Again(Path.Combine(dir, "c.lustre")); Stopped(Path.Combine(dir, "d.lustre")); TwoRuns(Path.Combine(dir, "t.lustre")); Damage(Path.Combine(dir, "e.lustre")); OneWriter(Path.Combine(dir, "w.lustre")); LateSounds(Path.Combine(dir, "l.lustre")); Paths(dir); Sounds(Path.Combine(dir, "s.lustre")); Missing(Path.Combine(dir, "m.lustre")); Held(Path.Combine(dir, "held")); EveryStop(Path.Combine(dir, "stops")); Locks(Path.Combine(dir, "locks")); Disk(dir);
+        Mend(Path.Combine(dir, "mend"));
+        Waiting(Path.Combine(dir, "waiting"));
         Console.WriteLine(failed == 0 ? "OK" : failed + " failed");
         return failed == 0 ? 0 : 1;
+    }
+
+    // ---- "Make it again": what is damaged in a prepared game and the small file beside it, and what is left for the preparation to make
+    // converted bundles that wait for their clips: the next run takes the whole ones of its own making, and no other
+    static void Waiting(string dir)
+    {
+        DataPlaces.Cache = dir;
+        byte[] Data(byte n) { var d = new byte[5000]; Array.Fill(d, n); return d; }
+        KeptBundles Run(string identity = "a") => new KeptBundles(identity);
+        string Left(KeptBundles k) => string.Join(" ", k.Left().Keys.OrderBy(x => x, StringComparer.Ordinal));
+        string folder = Path.Combine(dir, KeptBundles.Folder);
+
+        var first = Run();
+        string one = first.Put("maps/one", 11, 3, true, Data(1)), two = first.Put("maps/two", 22, 1, false, Data(2)), three = first.Put("three", 33, 1, false, Data(3));
+        File.WriteAllBytes(one + ".here", Data(9));                                       // (the copy for this system)
+        KeptBundles.Remove(three);
+        var next = Run();
+        var left = next.Left();
+        Check(Left(next) == "maps/one maps/two" && left["maps/one"].Clips == 3 && left["maps/one"].Shaders && !left["maps/two"].Shaders, "what waits: " + Left(next));
+        Check(Directory.GetFiles(folder).Length == 4, "nothing else stays in the folder");
+        Check(next.Take(left["maps/one"], 11, out var data) && data.SequenceEqual(Data(1)) && File.Exists(one), "a whole one is taken and stays");
+
+        Check(!next.Take(left["maps/two"], 23, out _) && !File.Exists(two), "of another file of the game: deleted");
+        Check(!Run("b").Take(left["maps/one"], 11, out _) && !File.Exists(one) && Left(next) == "", "of another build: deleted");
+
+        one = next.Put("maps/one", 11, 3, false, Data(1));
+        using (var f = File.OpenWrite(one)) f.SetLength(4000);
+        Check(!next.Take(next.Left()["maps/one"], 11, out _), "one cut off is not taken");
+        one = next.Put("maps/one", 11, 3, false, Data(1));
+        File.WriteAllBytes(one, Data(4));                                                 // (stopped before its note was written again)
+        Check(!next.Take(next.Left()["maps/one"], 11, out _), "one under the note of an earlier one is not taken");
+        one = next.Put("maps/one", 11, 3, false, Data(1));
+        File.WriteAllText(one + ".note", "x");
+        Check(Left(next) == "" && !File.Exists(one), "one with a broken note is deleted");
+
+        one = Run(null).Put("maps/one", 11, 3, false, Data(1));
+        Check(File.Exists(one) && Left(Run(null)) == "" && !File.Exists(one), "without a build nothing is taken over");
+    }
+
+    static void Mend(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        string game = Path.Combine(dir, "Brilliant Diamond.lustre");
+        const int Large = 5_000_000;
+        const string Sound = "Audio/GeneratedSoundBanks/Windows/7.wem";
+        byte[] Original(string path) => path == Sound ? Data(7, 5_000) : null;
+        using (var p = PackFile.Write(game))
+        {
+            p.Put(Sound, Data(7, 5_000));
+            for (int i = 0; i < 20; i++) p.Put("AssetAssistant/b" + i, Bundle(i, 40_000));
+            p.Put("AssetAssistant/large", Bundle(99, Large));
+            p.Put("AssetAssistant/old", Bundle(98, 40_000));
+            p.Put("empty", new byte[0]);
+            foreach (string n in new[] { "Assembly-CSharp.dll", "DebugLog.dll", "graft.txt" }) p.Put("code/" + n, Data(n.Length, 3_000));
+            p.SetFact(DataPlaces.Kind, DataPlaces.KindGame); p.SetFact(DataPlaces.Ready, "1"); p.SetFact(PackUpdate.Made, "2026-01-01T00:00:00Z"); p.SetFact("shaders", "one");
+            p.Commit();
+        }
+        void Hurt(string file, string path, long at)
+        {
+            long place;
+            using (var p = PackFile.Read(file)) { p.TryGet(path, out var e); place = e.Offset + at; }
+            using var f = File.OpenHandle(file, FileMode.Open, FileAccess.ReadWrite);
+            var b = new byte[1]; RandomAccess.Read(f, b, place); b[0] ^= 1; RandomAccess.Write(f, b, place);
+        }
+        PackMend Look(double[] share = null) => PackMend.Look(game, Original, s => { if (share != null) { Check(s >= share[0] && s <= 1, "the check only goes forward"); share[0] = s; } }, () => false);
+        string Is(PackMend m) => string.Join(" ", m.Damaged.OrderBy(x => x, StringComparer.Ordinal));
+        byte[] was = File.ReadAllBytes(game);
+        var shown = new double[1];
+        var whole = Look(shown);
+        Check(whole.Damaged.Count == 0 && !whole.TooMuch && whole.Count == 27 && shown[0] == 1 && whole.Has("assetassistant/B3") && !whole.Has("AssetAssistant/b20"), "a whole game");
+        Check(was.AsSpan().SequenceEqual(File.ReadAllBytes(game)) && Directory.GetFiles(dir).Length == 1, "looking changes nothing");
+        int asked = 0;
+        Check(PackMend.Look(game, Original, null, () => ++asked > 12) == null, "stopped in between");
+
+        Hurt(game, "AssetAssistant/large", Large - 1); Hurt(game, "AssetAssistant/b7", 20_000); Hurt(game, "code/DebugLog.dll", 5);
+        var m = Look();
+        Check(Is(m) == "AssetAssistant/b7 AssetAssistant/large code/DebugLog.dll" && m.DamagedBytes == Large + 43_000 && m.TooMuch, "one byte in three entries: " + Is(m));
+        using (var p = PackFile.Write(game)) { p.Put("AssetAssistant/large", Bundle(99, Large)); p.Commit(); }
+        m = Look();
+        Check(Is(m) == "AssetAssistant/b7 code/DebugLog.dll" && !m.TooMuch, "two");
+        // (a small file beside it, one of its entries damaged)
+        string small = PackUpdate.Place(game);
+        using (var big = PackFile.Read(game)) using (var u = PackFile.Write(small))
+        {
+            u.Put("AssetAssistant/b1", Bundle(101, 41_000)); u.Put("AssetAssistant/b2", Bundle(102, 41_000)); u.Put("AssetAssistant/new", Bundle(103, 41_000)); u.Put("AssetAssistant/b7", Bundle(107, 41_000)); u.Put("AssetAssistant/b5", Bundle(5, 40_000));
+            u.SetFact(DataPlaces.Kind, PackUpdate.Kind); u.SetFact(DataPlaces.Ready, "1"); u.SetFact(PackUpdate.Made, "2026-02-01T00:00:00Z"); u.SetFact("shaders", "two"); u.SetFact(PackUpdate.Without, "AssetAssistant/old");
+            u.SetFact(PackUpdate.Base, PackUpdate.BaseOf(big, u));
+            u.Commit();
+        }
+        Hurt(small, "AssetAssistant/b2", 40_000);
+        Hurt(game, Sound, 4_999);
+        Hurt(game, "AssetAssistant/b5", 30_000);                             // (the small file has the same one: the big file's is not looked at)
+        Check(PackMend.Look(game, x => x == Sound ? Data(8, 5_000) : null, null, () => false).SoundLost == Sound && PackMend.Look(game, x => null, null, () => false).SoundLost == Sound, "a sound the copy has not, or another one");
+        m = Look();
+        Check(m.SoundLost == null, "a sound the copy has");
+        long soundAt; using (var p = PackFile.Read(game)) { p.TryGet(Sound, out var e); soundAt = e.Offset; }
+        Check(Is(m) == "AssetAssistant/b2 " + Sound + " code/DebugLog.dll" && m.Has("AssetAssistant/new") && !m.Has("AssetAssistant/old"), "with the small file: " + Is(m));
+        using (var p = PackFile.Write(game)) { m.Prepare(p, new[] { "AssetAssistant/b9" }, Original); p.Commit(); }
+        using (var p = PackFile.Read(game))
+        {
+            bool Same(string path, byte[] data) => p.TryGet(path, out var e) && p.Bytes(e).AsSpan().SequenceEqual(data);
+            Check(p.Verify().Count == 0 && Same("AssetAssistant/b1", Bundle(101, 41_000)) && Same("AssetAssistant/b7", Bundle(107, 41_000)) && Same("AssetAssistant/new", Bundle(103, 41_000)) && Same("AssetAssistant/b3", Bundle(3, 40_000)) && Same("AssetAssistant/b5", Bundle(5, 40_000)), "what is whole stays, and what the small file brought is in the game");
+            Check(Same(Sound, Data(7, 5_000)) && p.TryGet(Sound, out var s) && s.Offset == soundAt, "the sound is whole again, in its old place");
+            Check(new[] { "AssetAssistant/b2", "AssetAssistant/b9", "AssetAssistant/old", "code/Assembly-CSharp.dll", "code/DebugLog.dll", "code/graft.txt" }.All(x => !p.TryGet(x, out _)), "what is to be made again is out, the code all of it");
+            Check(p.Fact("shaders") == "two" && p.Fact(DataPlaces.Kind) == DataPlaces.KindGame && p.Fact(PackUpdate.Made) == "2026-01-01T00:00:00Z" && p.Fact(PackUpdate.Base) == null && p.Fact(PackUpdate.Without) == null, "the small file's facts, but not those about itself");
+        }
     }
 
     // ---- a game file with the small one beside it, as the game sees it
@@ -63,12 +171,25 @@ static class PackChecks
     static int Lying(string place) => Directory.GetFileSystemEntries(Path.GetDirectoryName(place)).Count(f => Path.GetFileName(f) != ".locks");
     static void Open(string place) => HeldFiles.Opened(File.Exists(place) ? place : place + "/what", "Unity");
 
+    // no title takes the place of another one: "X.next" is a newer "X" that waits (InPlace)
+    static void Titles()
+    {
+        foreach (var (title, name) in new[] { ("Brilliant Diamond.next", "Brilliant Diamond-next"), ("shining pearl.NEXT2", "shining pearl-NEXT2"), ("National Dex update.next", "National Dex update-next"), ("A.next.next", "A.next-next"),
+                                               ("Maps.next.lustre", "Maps-next.lustre"), ("What.next1", "What.next1"), ("Next", "Next"), ("v1.2", "v1.2"), ("Maps.nextgen", "Maps.nextgen") })
+        {
+            Check(DataPlaces.PlaceName(title) == name && DataPlaces.PlaceName(name) == name, title + " is " + DataPlaces.PlaceName(title));
+            foreach (string place in new[] { DataPlaces.ModFile("x", title), DataPlaces.DataFile(title), Path.Combine(DataPlaces.Mods, DataPlaces.PlaceName(title)) })
+                Check(InPlace.Place(place, out int n) == Path.GetFullPath(place) && n == 0, place + " is a place of its own");
+        }
+        Check(DataPlaces.ModFile("x", "Brilliant Diamond") == DataPlaces.DataFile("Brilliant Diamond (mod)") && DataPlaces.FileName("A.next") == "A.next", "Lustre's own names, and those of save folders");
+    }
+
     static void Held(string root)
     {
         HeldFiles.Strict = true;
         foreach (bool folder in new[] { false, true })
         {
-            string dir = root + (folder ? "/folders" : "/files"), n = folder ? " (a folder)" : ""; Places(dir); Start();
+            string dir = root + (folder ? "/folders" : "/files"), n = folder ? " (a folder)" : ""; Places(dir); Start(); Titles();
             string place = folder ? DataPlaces.Mods + "/A mod" : DataPlaces.DataFile("A mod");
             Check(InPlace.Put(Finished("one", folder), place) && Here().SequenceEqual(new[] { "one" }) && Lying(place) == 1, "the first import is in place at once" + n);
             Check(InPlace.Put(Finished("two", folder), place) && Here().SequenceEqual(new[] { "two" }) && Lying(place) == 1, "a second one too when nobody has the first open" + n);
@@ -188,10 +309,20 @@ static class PackChecks
         Check(linux == "format 9, platform 24, rgba" && phone == "format 9, platform 13, astc, etc2", "the source as it stands in finished files");
         Check(DataSource.OtherSystem(linux, 24) == null && DataSource.OtherSystem(linux, 19) == "Linux" && DataSource.OtherSystem(DataSource.Of(9, 2, false, true), 24) == "a Mac", "a file of another system");
         Check(!DataSource.ForAnotherCard(linux, false, true) && !DataSource.ForAnotherCard(linux, true, true) && !DataSource.ForAnotherCard(withAstc, true, true), "textures this card shows");
+        string iphone = DataSource.Of(1, 9, true, false);
+        Check(!DataSource.ForAnotherCard(iphone, true, true, true) && !DataSource.ForAnotherCard(iphone, true, false, true) && DataSource.ForAnotherCard(iphone, true, true), "a phone's file on a phone whose card also has BC");
         Check(DataSource.ForAnotherCard(withAstc, false, true) && DataSource.ForAnotherCard(DataSource.Of(9, 24, false, false), false, true) && DataSource.ForAnotherCard(linux, false, false), "and those it does not");
         foreach (var name in new[] { "FAT32", "fat", "msdos", "vfat" }) Check(DataDisk.Small(name), name + " holds no file over 4 GB");
         foreach (var name in new[] { "exFAT", "exfat", "NTFS", "ntfs3", "ext4", "btrfs", "apfs", "fuseblk", null }) Check(!DataDisk.Small(name), name + " does");
         Check(DataDisk.Problem(Path.Combine(dir, "not", "there", "yet"), 1) == null, "a folder that is made later");
+        // (measured imports of all Pokémon: the games by slot, and the finished file in GB)
+        foreach (var (slots, gb) in new[] { ("1", 8.77), ("2", 6.68), ("3", 0.72), ("4", 2.78), ("5", 0.24), ("6", 1.32), ("7", 0.97), ("8", 0.66), ("9", 0.66), ("123456", 14.01), ("123456789", 13.89) })
+        {
+            var games = new string[10];
+            foreach (char slot in slots) games[slot - '0'] = "a game";
+            double asked = DataDisk.NationalDex(games) / 1e9;
+            Check(asked >= gb && asked <= gb * 1.12, "the room asked for a National Dex from the games " + slots + ": " + asked + " GB, it needs " + gb);
+        }
         string full = DataDisk.Problem(dir, long.MaxValue); Check(full != null && full.Contains("GB are free"), "too little room is said");
     }
 

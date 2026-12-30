@@ -64,7 +64,7 @@ static class SourceFileChecks
             Ends(new IOException("IO_DiskFull_Path_AllocationSize, " + made + ", 5"), true, "a full drive (whole size)");
             Ends(new IOException("IO_x", 5), true, "a failing drive");
             Ends(new AggregateException(new InvalidDataException("x"), new IOException("x", full)), true, "a full drive in a thread");
-            Ends(new KrakenHelperException("ooz"), true, "no helper");
+            Ends(new KrakenMissingException(null), true, "no decoder");
             Ends(new OperationCanceledException(), true, "a cancelled import");
             Ends(new DirectoryNotFoundException("IO_PathNotFound_Path, " + made), true, "the import's own folder gone");
             Ends(new UnauthorizedAccessException("UnauthorizedAccess_IODenied_Path, " + made), true, "no right to write");

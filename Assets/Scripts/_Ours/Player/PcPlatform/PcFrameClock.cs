@@ -117,14 +117,17 @@ namespace PcPlatform
                 PcSettingsIni.Set(null, "fps=" + Cap);
         }
 
+        // a phone: 60 until the player chooses otherwise (its screen may do 120, its battery and heat may not)
+        static int FirstCap => PcTarget.Phone ? 60 : 0;
+
         static int ReadCap()
         {
             try
             {
                 if (!File.Exists(SettingsPath))
                 {
-                    File.WriteAllText(SettingsPath, "# PC frame-rate cap: fps=0 uncapped, fps=30 the shipped pace, any other value = that cap\nfps=0\n");
-                    return 0;
+                    File.WriteAllText(SettingsPath, "# PC frame-rate cap: fps=0 uncapped, fps=30 the shipped pace, any other value = that cap\nfps=" + FirstCap + "\n");
+                    return FirstCap;
                 }
                 foreach (var raw in PcSettingsIni.Lines())
                 {
@@ -141,7 +144,7 @@ namespace PcPlatform
             {
                 UnityEngine.Debug.LogWarning("[PcPlatform] settings.ini: " + e.Message);
             }
-            return 0;
+            return FirstCap;
         }
 
         // V-Sync (without it the screen tears, clearly so in the opening video), settings.ini `vsync=1|0`,
@@ -176,7 +179,7 @@ namespace PcPlatform
             return 1;
         }
 
-        static int Refresh()
+        public static int Refresh()
         {
             int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
             return refresh > 0 ? refresh : 60;
@@ -199,7 +202,7 @@ namespace PcPlatform
                 vsync = 0;
                 limit = 0;
             }
-            else if (VSync)
+            else if (VSync && !Application.isMobilePlatform)       // (phones swap with the screen anyway and know no vSyncCount; without a target they run at 30)
             {
                 target = -1;
                 vsync = SyncInterval(Cap, Refresh());
@@ -207,7 +210,7 @@ namespace PcPlatform
             }
             else
             {
-                target = Cap > 0 ? Cap : -1;   // no V-Sync: Unity's own targetFrameRate limiter
+                target = Cap > 0 ? Cap : Application.isMobilePlatform ? Refresh() : -1;   // no V-Sync: Unity's own targetFrameRate limiter
                 vsync = 0;
                 limit = 0;
             }

@@ -21,7 +21,7 @@
 - `CommonStrings.cs`: Unity's built-in type-tree string table: offset -> string (type-tree nodes name these with bit 31 set)
 - `Crunch.cs`: The in-player converter: Unity-crunched DXT1 / DXT5 (Texture2D formats DXT1Crunched 28 / DXT5Crunched 29) -> their plain DXT1 / DXT5 blocks, every mip level concatenated ...
 - `CurlNoise.cs`: The cube of signed-byte vectors FCLN samples (its size is 32 in Violet)
-- `DataDisk.cs`: Whether a disk can take a data file (docs/DATA_FILES.md): one game is one file of about 8 GB, the National Dex one of about 13 GB
+- `DataDisk.cs`: Whether a disk can take a data file (docs/DATA_FILES.md): one game is one file of about 8 GB, the National Dex one of up to about 14 GB
 - `DataPlaces.cs`: Lustre: where the prepared data, the mods and the working files lie
 - `DataSource.cs`: What a prepared game was made for: the data file's fact "source"
 - `Etc.cs`: The in-player converter: ETC1 / ETC2 texture blocks -> RGBA32 (mods only: the game itself uses none)
@@ -34,6 +34,7 @@
 - `GalarRim.cs`: EffFixParamSet* overrides a parameter of every material a battler wears; the moves use it for the rim light (and for OutLineCol, the colour of an outline pass these ...
 - `GalarScale.cs`: read field-scale and camera-scale inputs from the user's Shield resources
 - `GalarScreen.cs`: Shield keeps dispersion and history independent of the scene colour filter
+- `GameFiles.cs`: Lustre: whether a copy of the game is whole, before anything is made from it
 - `GfModel.cs`: adapt a packed model to the shared battle rig
 - `GfPack.cs`: read named model components from a local GFLXPACK
 - `GimmickIcons.cs`: The in-player converter: the symbols of Mega Evolution, Z-Power, Ultra Burst and Terastallization for the battle's move list, as the games show them at their own battle ...
@@ -45,8 +46,11 @@
 - `IShaderBundleSourceCapture.cs`: Optional companion to IShaderRewriter
 - `IShaderRewriter.cs`: An owned converter implementation. It must preserve original Shader path IDs and compatible dependencies, produce the target engine's complete Shader type/tree state, ...
 - `Il2CppSetOption.cs`: The checks that can be switched off.
+- `ImportSteps.cs`: Lustre: an import that can go on after it was stopped or ended, step by step, in the data file it writes
 - `InPlace.cs`: Lustre: a finished import takes its place, and a mod goes, without touching what somebody has open
 - `Json.cs`: Minimal JSON reader for the converter's packs (Unity's JsonUtility cannot read free-form objects)
+- `KeptBundles.cs`: The converted bundles that still wait for their animation clips, kept among the working files
+- `KeptShaders.cs`: The converted shaders of a bundle that is not done yet, kept among the working files
 - `LargeFraming.cs`: how far the battle camera steps back for a large battler
 - `LivelyMotions.cs`: The stance a motion was made for, numbered as in the names of the games' own clips
 - `LumiOriginals.cs`: the files of Luminescent Platinum that the National Dex import reads as the mod has them
@@ -57,20 +61,22 @@
 - `MegaMessages.cs`: Ultra Sun and Let's Go battle messages to Lustre's label and tag layout
 - `MegaSources.cs`: import form rules from the player's own games
 - `MissingParts.cs`: Parts of the game that are not in its data file when a preparation ends
-- `ModImport.cs` (60 kB): The in-player converter: importing a Switch mod
+- `ModImport.cs` (70 kB): The in-player converter: importing a Switch mod
 - `MotionVariants.cs`: compare and retain local animation takes by action
+- `MountedCopy.cs`: A copy of a game that is no ordinary folder, read where it lies: a .nup file (NupFile), or on Android a folder or file chosen with the system's chooser (PcChosenCopy)
 - `MoveBundleUpgrade.cs`: finds shader bundles made by an older converter and builds them again
 - `NatDexBalance.cs`: Luminescent-style balance for the species rows Luminescent does not have
 - `NatDexEncounters.cs`: build a separate encounter pool for the National Dex option
 - `NatDexEvolution.cs`: add trade choices alongside Luminescent's replacements
 - `NatDexFormPeople.cs`: Both are additions of this port; neither is in the source games
 - `NatDexFossilImport.cs`: opt in only fossils whose species were installed
-- `NatDexImport.cs`: optional National Dex overlay from local dumps
+- `NatDexImport.cs` (60 kB): optional National Dex overlay from local dumps
 - `NatDexItems.cs`: local evolution items, shops and icons
 - `NatDexLabels.cs`: extend Luminescent UI and localized national labels
 - `NatDexMoveMedia.cs` (120 kB): prepare local move timelines and their source resources
 - `NatDexMoves.cs`: convert Scarlet/Violet moves with local battle and AI sequences
 - `NatDexNewest.cs`: One species row of an older official title, in BDSP's orders (stats HP Atk Def SpA SpD Spe; types; three abilities; level-up as (level, move))
+- `NatDexProgress.cs`: How far a National Dex import is, game by game: each part of the work with the share it has of the whole, and the row it counts to
 - `NatDexScripts.cs`: The items no shop sells (the shops are NatDexItems.Shops)
 - `NatDexSurface.cs`: The two games have different UV islands
 - `NatDexTables.cs`: build aligned Luminescent species and form tables
@@ -80,6 +86,7 @@
 - `OrderUpMaterials.cs`: Violet's Order Up fish prop materials and eye tracks
 - `PackFile.cs`: Lustre: one file that holds a whole prepared game or import ("Brilliant Diamond.lustre")
 - `PackFiles.cs`: Lustre: files on disk and files inside a Lustre data file, under one kind of path
+- `PackMend.cs`: Lustre: a prepared game that is not whole ("Make it again")
 - `PackUpdate.cs`: Lustre: the small file beside a prepared game ("Brilliant Diamond update.lustre")
 - `Packs.cs`: The two packs a player ships next to its converter, made from that player's own build (converter/udpr_convert): - shader pack: our compiled Shader objects (Unity 7000) ...
 - `ParticleImpulse.cs`: Violet's random velocity field.
@@ -94,6 +101,7 @@
 - `SetupLock.cs`: An exclusive lock file in the data folder (LockFolder), held while a first start converts or installs and while a mod is imported
 - `SevenZip.cs`: The in-player converter: unpacking .7z mod archives
 - `SexLooks.cs`: imported Pokémon whose female has a model of its own
+- `ShaderCount.cs`: The shader writer takes a whole bundle and says nothing before it is through with it, which for the game's largest shader is a minute or more
 - `ShaderRewriteOutputGuard.cs`: custom-writer output isolation until versioned shader caches are implemented
 - `SoundPackage.cs`: Lustre: the Wwise package of a data file or a mod folder
 - `SourceFiles.cs`: which game and which file an import could not read, in words for the player

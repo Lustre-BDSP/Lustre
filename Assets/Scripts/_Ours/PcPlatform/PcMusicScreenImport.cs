@@ -27,9 +27,14 @@ namespace PcPlatform
         (IMusicSource source, string game, string path) ask;        // the copy chosen, not yet imported
         List<(MusicTrack track, long bytes)> found;         // Pick: what it has
         readonly HashSet<int> off = new HashSet<int>();     // ... the kinds that stay out
+        PcFilePicker.Request pick;                          // a phone's own chooser: a game's copy, or songs
+        bool picksSongs;
+        static bool toldEnded;
+        string endedCopy;
+        string importedNote;                                // what the last import that went well said
 
         /// <summary>Where the search for a game copy begins (tests change it).</summary>
-        public static string FirstFolder = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        public static string FirstFolder = Folders.Home;
         static readonly string[] FilesShown = { ".nds", ".3ds", ".cci", ".cxi", ".app" };
 
         static (string id, string name)[] importGames;
@@ -51,24 +56,49 @@ namespace PcPlatform
         // imported by an older reader: it plays all the same
         internal static bool IsOld(MusicLibrary.Game g) => g != null && g.Reader < MusicSources.ReaderOf(g.Id);
 
+        /// <summary>A phone ended the app during an import: said once, on the import's page.</summary>
+        static bool WasEnded => PcTarget.Phone && !toldEnded && PcStageLog.Stopped?.What?.StartsWith("music", StringComparison.Ordinal) == true;
+
+        void TellEnded()
+        {
+            toldEnded = true;
+            endedCopy = PcPickedCopy.Here();
+            string what = PcStageLog.Stopped.What, name = what.Substring(what.IndexOf(": ", StringComparison.Ordinal) + 2);
+            doing = Doing.Note;
+            note = W("The import of {0} was ended before it was done. Your music is as it was before it.", name) + "\n\n" + W(PcPhoneWays.EndedWhy(PcStageLog.Stopped));
+        }
+
         void OpenRow(int row)
         {
             Quiet();
             importRow = row;
+            CloseTake();
             asked = null;
+            // (a chosen copy that is left here cannot be gone back to)
+            if (doing is Doing.Pick or Doing.Note) { endedCopy = null; PcPickedCopy.Forget(); }
             if (doing != Doing.Work) { doing = Doing.Row; note = null; ask = default; }
             if (row == RowBrowse && !files.Read) Browse(FirstFolder);
         }
 
+        // a phone: a computer's file of a game's music came (PcMenuTake)
+        protected override void Took(PcPreparedFile file)
+        {
+            if (file.IsMusic) { LoadSongs(); return; }
+            CameElsewhere = true;                       // (a mod, for the start menu)
+            if (!playing) PcMods.Rescan();
+        }
+        protected override void TakeLeft() => Go(Left.Prefix + importRow);
+
         // B within the tab; false: out of the menu
         bool ImportBack()
         {
+            if (pick != null) { pick.Cancel(); return true; }
             switch (doing)
             {
                 case Doing.Work: import?.Cancel(); return true;
-                case Doing.Pick: case Doing.Note: doing = Doing.Row; note = null; ask = default; Go(Left.Prefix + importRow); return true;
+                case Doing.Pick: case Doing.Note: endedCopy = null; PcPickedCopy.Forget(); doing = Doing.Row; note = null; ask = default; Go(Left.Prefix + importRow); return true;
             }
-            if (importRow == RowBrowse && Here?.Group == 1 && files.Dir != null) { Up(); return true; }
+            if (importRow == RowBrowse && Here?.Group == 1 && files.Dir != null && !AtHome) { Up(); return true; }
             return false;
         }
 
@@ -76,7 +106,8 @@ namespace PcPlatform
         {
             ImportRows();
             d.Sheet(Window);
-            if (doing == Doing.Work) WorkWindow();
+            if (Taking) TakePage();
+            else if (doing == Doing.Work) WorkWindow();
             else if (doing == Doing.Pick) PickWindow();
             else if (doing == Doing.Note) NoteWindow();
             else if (importRow == RowOwn) OwnWindow();
@@ -95,18 +126,18 @@ namespace PcPlatform
                 string name;
                 if (i < RowGames)
                 {
-                    d.Tile(i == RowOwn ? "note" : "down", r.x + 7f, r.y + 4f, 25f, Look.Tile);
+                    d.Tile(i == RowOwn ? "note" : "down", r.x + 7f, r.center.y - 12.5f, 25f, Look.Tile);
                     name = W(i == RowOwn ? "My files" : "Choose a game copy");
                 }
                 else
                 {
-                    d.Cover(PcMenuCovers.Of(ImportGames[i - RowGames].id), r.x + 7f, r.y + 4f, 25f);
+                    d.Cover(PcMenuCovers.Of(ImportGames[i - RowGames].id), r.x + 7f, r.center.y - 12.5f, 25f);
                     name = ImportGames[i - RowGames].name;
                 }
                 var has = Imported(i == RowOwn ? MusicLibrary.OwnId : i >= RowGames ? ImportGames[i - RowGames].id : "");
                 LeftWords(r, name, open, has != null ? 74f : 10f);
-                if (has != null) d.Pill(new Rect(r.xMax - 66f, r.y + 6f, 60f, 21f), IsOld(has) ? W("Again") : has.Tracks.Count.ToString(), IsOld(has) ? Hex(0xDC5348) : Look.Tile);
-                if (!Working) Add(new Spot { Key = Left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (importRow != k || doing != Doing.Row) OpenRow(k); } });
+                if (has != null) d.Pill(new Rect(r.xMax - 66f, r.center.y - 10.5f, 60f, 21f), IsOld(has) ? W("Again") : has.Tracks.Count.ToString(), IsOld(has) ? Hex(0xDC5348) : Look.Tile);
+                if (!Working && !TakeBusy && pick == null) Add(new Spot { Key = Left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (importRow != k || doing != Doing.Row) OpenRow(k); } });
             }
             Listed(Left);
         }
@@ -128,8 +159,57 @@ namespace PcPlatform
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { text = e.Message; }
             Paragraph(text);
             Strip(W("My files"), 24f);
-            BoxWords(W("New files are found when Lustre starts, or with Read again."));
-            BoxButtons((W("Read again"), "again", MenuLayer.Tone.Blue, PcMusicPlayer.Reload));
+            if (picksSongs && pick != null) { Choosing(); return; }
+            BoxWords(songsNote != null ? Told(songsNote) : W("New files are found when Lustre starts, or with Read again."));
+            var again = (W("Read again"), "again", MenuLayer.Tone.Blue, (Action)PcMusicPlayer.Reload);
+            if (PcTarget.Phone && PcFilePicker.ForGames) BoxButtons((W("Choose files"), "songs", MenuLayer.Tone.Blue, PickSongs), again);
+            else BoxButtons(again);
+        }
+
+        // ---- a phone's own chooser
+
+        string songsNote;
+
+        void PickSongs()
+        {
+            songsNote = null;
+            picksSongs = true;
+            pick = PcFilePicker.PickSongs(W("My files"), PcMusicPlayer.MakeOwnFolder());
+        }
+
+        void PickGame(bool folder)
+        {
+            note = null;
+            picksSongs = false;
+            // (the copy and the songs it is for need room together; which game it is shows only then: the largest)
+            pick = folder ? PcFilePicker.PickGameFolder(MusicSources.FolderParts, PcMusicImport.Needs(null, "sv", 0)) : PcFilePicker.PickGame(W("Choose a game copy"));
+        }
+
+        void Choosing()
+        {
+            BoxWords(pick.Copied <= 0 ? W("Choose the file...") : W("Copying the file into Lustre: {0} MB", pick.Copied >> 20));
+            BoxButtons((W("Stop"), "stop", MenuLayer.Tone.Red, pick.Cancel));
+        }
+
+        void Chosen()
+        {
+            var done = pick;
+            pick = null;
+            if (picksSongs)
+            {
+                if (done.Path != null) songsNote = PcMusicImport.TakeSongs(done.Path.Split('\n'), PcMusicPlayer.OwnFolder) ?? done.Problem;
+                else songsNote = done.Problem;
+                if (done.Path != null) PcMusicPlayer.Reload();
+                Go("songs");
+                return;
+            }
+            note = done.Problem;
+            if (done.Path == null) { Go("file"); return; }
+            var (source, game) = MusicSources.Recognise(done.Path);
+            if (game != null) { Look_(source, game, done.Path); return; }
+            PcPickedCopy.Forget();
+            note = W("This is not a game Lustre can read music from.");
+            Go("file");
         }
 
         // ---- a game that is there, or not yet
@@ -143,18 +223,20 @@ namespace PcPlatform
             {
                 Paragraph(W("Not imported yet. Its music takes about {0} MB.", MusicSources.SizeOf(id)) + "\n\n" + W("Lustre reads it from your own copy of the game."));
                 Strip(name, 24f);
-                BoxButtons((W("Choose a game copy"), "browse", MenuLayer.Tone.Blue, () => { OpenRow(RowBrowse); Go("f 0"); }));
+                if (PcTarget.Phone) Ways(W("Convert here reads your copy of the game on this phone."), () => { OpenRow(RowBrowse); Go("f 0"); }, true);
+                else BoxButtons((W("Choose a game copy"), "browse", MenuLayer.Tone.Blue, () => { OpenRow(RowBrowse); Go("f 0"); }));
                 return;
             }
             var many = new int[Kinds.Length];
             foreach (var e in Lib.All) if (e.Of == has) many[KindOf(e)]++;
-            int at = 0;
+            int at = 0, kinds = Array.FindAll(many, n => n > 0).Length;
             for (int i = 0; i < many.Length; i++)
-                if (many[i] > 0 && at < 18)
+                if (many[i] > 0)
                 {
-                    var r = FilePlace(at++);
+                    var r = KindPlace(at++, kinds);
+                    float side = Mathf.Min(26f, r.height - 4f);
                     d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
-                    d.Tile(KindGlyph(i), r.x + 8f, r.y + 6f, 26f, Look.Tile);
+                    d.Tile(KindGlyph(i), r.x + 8f, r.center.y - side / 2f, side, Look.Tile);
                     d.Say(new Rect(r.x + 44f, r.y, r.width - 110f, r.height), W(Kinds[i].label), 18.5f, Ink);
                     d.Say(new Rect(r.xMax - 66f, r.y, 56f, r.height), many[i].ToString(), 17f, Soft, TMPro.TextAlignmentOptions.MidlineRight);
                 }
@@ -190,24 +272,36 @@ namespace PcPlatform
             Go(files.Entries.Count == 0 ? Left.Prefix + importRow : "f " + at);
         }
 
+        // a phone shows an app its own folder only: nothing is above it
+        bool AtHome => PcTarget.Phone && files.Dir == Folders.Home;
+
         void FilesWindow()
         {
             Heading("folder", files.Name, "", 0f);
             if (files.Entries.Count == 0) Paragraph(note ?? (here.game == null ? W("No matching files or folders.") : ""));
             DrawFolders(files, Choose);
             Strip(here.game != null ? MusicSources.NameOf(here.game) : W("Choose a game copy"), 24f);
-            BoxWords(files.Entries.Count > 0 && note != null ? note : here.game != null ? W("This folder is a copy of this game.")
+            if (pick != null) { Choosing(); return; }
+            bool choosers = PcTarget.Phone && PcFilePicker.ForGames;
+            BoxWords((files.Entries.Count > 0 || choosers) && note != null ? Told(note) : here.game != null ? W("This folder is a copy of this game.")
+                : choosers ? W("Your own copy: a .nds or .3ds file, or the folder of a Switch game.")
                 : W("Choose your own copy of a game: a .nds or .3ds file, or the folder of a Switch game's files."));
             var buttons = new List<(string, string, MenuLayer.Tone, Action)>();
             if (here.game != null) buttons.Add((W("Import"), "import", MenuLayer.Tone.Blue, () => Look_(here.source, here.game, files.Dir)));
-            buttons.Add((W("Up one level"), "up", MenuLayer.Tone.Light, files.Dir == null ? null : Up));
-            buttons.Add((W("Home folder"), "home", MenuLayer.Tone.Light, () => { Browse(Folders.Home); Go("f 0"); }));
-            buttons.Add((W("Drives"), "drives", MenuLayer.Tone.Light, () => { Browse(null); Go("f 0"); }));
+            if (choosers)
+            {
+                buttons.Add((W("Choose a file"), "file", MenuLayer.Tone.Blue, () => PickGame(false)));
+                buttons.Add((W("Choose a folder"), "folder", MenuLayer.Tone.Blue, () => PickGame(true)));
+            }
+            if (!choosers || !AtHome) buttons.Add((W("Up one level"), "up", MenuLayer.Tone.Light, files.Dir == null || AtHome ? null : Up));
+            if (!choosers) buttons.Add((W("Home folder"), "home", MenuLayer.Tone.Light, () => { Browse(Folders.Home); Go("f 0"); }));
+            if (!PcTarget.Phone) buttons.Add((W("Drives"), "drives", MenuLayer.Tone.Light, () => { Browse(null); Go("f 0"); }));
             BoxButtons(buttons.ToArray());
         }
 
         void Choose(string item)
         {
+            if (pick != null) return;                           // (a chooser's copy is on its way: it has its own look when it is there)
             if (Directory.Exists(item)) { Browse(item); Go(here.game != null ? "import" : files.Entries.Count > 0 ? "f 0" : "up"); return; }
             var (source, game) = MusicSources.Recognise(item);
             if (game != null) Look_(source, game, item);
@@ -264,20 +358,26 @@ namespace PcPlatform
             return mb <= 0 ? 0 : Math.Max(1, (int)Math.Round(mb));
         }
 
+        // a kind of songs in the window, two beside each other: all of them fit, at most 23
+        static Rect KindPlace(int i, int of)
+        {
+            float high = of > 18 ? 378f / ((of + 1) / 2) : 42f;
+            return new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * high, 364f, high - 3f);
+        }
+
         void PickWindow()
         {
             var kinds = FoundKinds();
             int many = 0;
             string name = MusicSources.NameOf(ask.game);
             Heading("folder", name, "", 0f);
-            float high = kinds.Count > 18 ? 378f / ((kinds.Count + 1) / 2) : 42f;          // (at most 23 kinds)
             for (int i = 0; i < kinds.Count; i++)
             {
                 var (k, songs) = kinds[i];
                 bool on = !off.Contains(k);
                 if (on) many += songs;
-                var r = new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * high, 364f, high - 3f);
-                float side = Mathf.Min(26f, high - 7f);
+                var r = KindPlace(i, kinds.Count);
+                float side = Mathf.Min(26f, r.height - 4f);
                 d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
                 d.Tile(KindGlyph(k), r.x + 8f, r.center.y - side / 2f, side, on ? Look.Tile : Hex(0x9AA3AD));
                 d.Say(new Rect(r.x + 44f, r.y, r.width - 140f, r.height), W(Kinds[k].label), 18.5f, on ? Ink : Soft);
@@ -286,9 +386,10 @@ namespace PcPlatform
                 Add(new Spot { Key = "k " + i, At = r, Group = 1, A = () => { if (!off.Remove(k)) off.Add(k); } });
             }
             Strip(W("What to import"), 24f);
-            BoxWords(many == 0 ? W("{0} songs", 0) : W("{0} songs, about {1} MB", many, FoundSize()));
+            string full = many == 0 ? null : PcMusicImport.NoRoom(ask.source, ask.game, FoundSize() * 1_000_000L);
+            BoxWords(many == 0 ? W("{0} songs", 0) : full != null ? Told(full) : W("{0} songs, about {1} MB", many, FoundSize()) + (PcTarget.Phone ? ". " + W(PcPhoneWays.KeepOpen) : ""));
             void Only(Predicate<int> on) { off.Clear(); foreach (var (k, _) in kinds) if (!on(k)) off.Add(k); }
-            BoxButtons((W("Import"), "import", MenuLayer.Tone.Blue, many == 0 ? null : (Action)Start), (W("All songs"), "all", MenuLayer.Tone.Light, () => Only(_ => true)),
+            BoxButtons((W("Import"), "import", MenuLayer.Tone.Blue, many == 0 || full != null ? null : (Action)Start), (W("All songs"), "all", MenuLayer.Tone.Light, () => Only(_ => true)),
                 (W("Battles only"), "battles", MenuLayer.Tone.Light, kinds.Exists(k => IsBattle(k.kind)) ? () => Only(IsBattle) : (Action)null), (W("None"), "none", MenuLayer.Tone.Light, () => Only(_ => false)));
         }
 
@@ -297,8 +398,9 @@ namespace PcPlatform
         void Start()
         {
             var out_ = new HashSet<int>(off);
-            import = new PcMusicImport(ask.source, ask.game, ask.path, out_.Count == 0 ? null : t => !out_.Contains(KindOf(t)));
+            import = new PcMusicImport(ask.source, ask.game, ask.path, out_.Count == 0 ? null : t => !out_.Contains(KindOf(t)), FoundSize() * 1_000_000L);
             PcMusicPlayer.Replace(import);
+            import.Start();
             ask = default;
             doing = Doing.Work;
         }
@@ -313,13 +415,19 @@ namespace PcPlatform
             d.Gauge(new Rect(Window.center.x - 240f, 336f, 480f, 20f), f, Look.Top, Look.Tile);
             d.Say(new Rect(Window.center.x - 240f, 362f, 480f, 34f), Mathf.RoundToInt(f * 100f) + " %", 22f, Ink, TMPro.TextAlignmentOptions.Center);
             Strip(W(looks ? "Looking for songs" : "Importing"), 24f);
-            if (!looks) BoxWords(W("Please keep the original game files: a later version of Lustre can need them again to improve an import."));
+            if (!looks) BoxWords(PcTarget.Phone ? W(PcPhoneWays.KeepOpen) : W("Please keep the original game files: a later version of Lustre can need them again to improve an import."));
             BoxButtons((W("Stop"), "stop", MenuLayer.Tone.Red, () => import?.Cancel()));
         }
 
         // every frame. True: nothing else happens in it
         bool ImportFrame()
         {
+            if (pick != null)
+            {
+                if (pick.Done) { Chosen(); Draw(); return true; }
+                if ((shownFor += Time.unscaledDeltaTime) > 0.25f) Draw();
+                return false;
+            }
             if (!Working) return false;
             if (import != null && !import.Finished) { if ((shownFor += Time.unscaledDeltaTime) > 0.1f) Draw(); return false; }
             var done = import;
@@ -327,19 +435,22 @@ namespace PcPlatform
             doing = Doing.Row;
             if (done?.Found != null)
             {
+                if (done.Stopped || done.Problem != null) PcPickedCopy.Forget();
                 if (done.Stopped) ask = default;
                 else if (done.Problem == null) Looked(done.Found);
                 else { ask = default; doing = Doing.Note; note = done.Problem; }
             }
             else if (done != null && !done.Stopped)
             {
+                PcPickedCopy.Forget();
                 PcMusicPlayer.Reload();
                 doing = Doing.Note;
                 note = done.Problem ?? W("{0}: {1} songs, {2} MB.", done.Name, done.Tracks, Mathf.RoundToInt(done.Bytes / 1e6f)) + "\n\n" +
                     W("Choose under When it plays: for every moment the original, songs you tick, or any that fit.") + "\n\n" +
                     W("Please keep the original game files: a later version of Lustre can need them again to improve an import.");
+                if (done.Problem == null) importedNote = note;
             }
-            else PcMusicPlayer.Reload();
+            else { PcPickedCopy.Forget(); PcMusicPlayer.Reload(); }
             Draw();
             return true;
         }
@@ -347,8 +458,16 @@ namespace PcPlatform
         void NoteWindow()
         {
             Heading("info", W("Import"), "", 0f);
-            Paragraph(note ?? "");
+            Paragraph(Told(note) ?? "");
             Strip(W("Import"), 24f);
+            // (Android's working copy of a game whose import was ended is still there)
+            if (endedCopy != null)
+            {
+                BoxButtons((W("Import again"), "import", MenuLayer.Tone.Blue, () => { string copy = endedCopy; endedCopy = null; var (source, game) = MusicSources.Recognise(copy); if (game != null) Look_(source, game, copy); else doing = Doing.Row; }),
+                    (W("OK"), "ok", MenuLayer.Tone.Light, () => { endedCopy = null; PcPickedCopy.Forget(); doing = Doing.Row; note = null; }));
+                return;
+            }
+            if (note == null || note != importedNote) { BoxButtons((W("OK"), "ok", MenuLayer.Tone.Blue, () => { doing = Doing.Row; note = null; })); return; }      // (nothing new to choose)
             BoxButtons((W("When it plays"), "when", MenuLayer.Tone.Blue, () => { doing = Doing.Row; note = null; OpenTab(When); }), (W("OK"), "ok", MenuLayer.Tone.Light, () => { doing = Doing.Row; note = null; }));
         }
     }

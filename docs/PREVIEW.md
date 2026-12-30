@@ -1,6 +1,6 @@
 # Pictures and clips
 
-All of them were taken in Lustre, with Luminescent Platinum and a [National Dex](NATIONAL_DEX.md). The pictures themselves are not in the
+All of them were taken in Lustre, with Luminescent Platinum and most with a [National Dex](NATIONAL_DEX.md). The pictures themselves are not in the
 repository; they lie with the [releases](https://github.com/Lustre-BDSP/Lustre/releases/tag/previews).
 
 Inside a distortion rift, the Distortion World hides rare Pokémon such as Koraidon. Distortion rifts open once you are Champion, with the National Dex.
@@ -38,3 +38,11 @@ Pokémon from later generations in Sinnoh. National Dex, option **Visible wild P
 Garchomp, Terastallized: a preview for now. Option **Terastallization preview**, National Dex with Scarlet or Violet.
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/09_terastal_garchomp.jpg"><img alt="Garchomp, Terastallized" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/09_terastal_garchomp.jpg" width="720"></a>
+
+Importing the music of another Pokémon game: all of it, only the battles, or what you tick. Start menu, **Music**, or the Music button in the X menu ([MUSIC.md](MUSIC.md)).
+
+<a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/10_music_import.jpg"><img alt="Music from other games: choose what to import" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/10_music_import.jpg" width="720"></a>
+
+Choosing what plays when: here three songs for Gym Leader battles, from three games.
+
+<a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/11_music_choice.jpg"><img alt="Your own songs for Gym Leader battles" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/11_music_choice.jpg" width="720"></a>

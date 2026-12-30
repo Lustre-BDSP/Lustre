@@ -6,13 +6,13 @@ using PcPlatform;
 
 namespace UnityEngine
 {
-    public enum RuntimePlatform { Android, LinuxPlayer, OSXPlayer }
+    public enum RuntimePlatform { Android, LinuxPlayer, OSXPlayer, IPhonePlayer }
     public enum RuntimeInitializeLoadType { SubsystemRegistration, BeforeSceneLoad }
     public sealed class RuntimeInitializeOnLoadMethodAttribute : Attribute
     { public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType value) { } }
     public static class Application
     {
-        public static RuntimePlatform platform;
+        public static RuntimePlatform platform = RuntimePlatform.LinuxPlayer;
         public static string persistentDataPath, identifier = "org.lustre.authored.environment";
         public static bool isEditor, isMobilePlatform;
         public static void LowMemory() => lowMemory?.Invoke();
@@ -40,6 +40,8 @@ namespace UnityEngine.Profiling
 }
 namespace PcPlatform
 {
+    static class PcStageLog { public static (string What, string Where)? Stopped => null; }
+    static class PcTarget { public static bool Phone => UnityEngine.Application.platform is UnityEngine.RuntimePlatform.Android or UnityEngine.RuntimePlatform.IPhonePlayer; }
     public static class PcMainThread { public static T Run<T>(Func<T> action, T fallback) => action(); public static void Post(Action action) => action(); }
 }
 public static class PlayerEnvironmentChecks
@@ -506,6 +508,7 @@ public static class PlayerEnvironmentChecks
             case "save_after": SaveRecoveryChecks.AfterKill(args[1], int.Parse(args[2])); return;
             case "save_recovery": SaveRecoveryChecks.Run(args[1]); return;
             case "pace": PaceChecks.Run(); Console.Write("ok"); return;
+            case "progress": ProgressChecks.Go(); Console.Write("ok"); return;
             case "alpha": AlphaChecks.Run(); Console.Write("ok"); return;
             case "rifts": Console.Write(RiftChecks.Run()); return;
             case "lively": Console.Write(LivelyChecks.Run(args[1])); return;
@@ -575,7 +578,7 @@ public static class PlayerEnvironmentChecks
                 TrueSizeChecks.Run();
                 SexLooksChecks.Run();
                 MpRuleChecks.Run();
-                KrakenHelperChecks.Run();
+                KrakenChecks.Run();
                 SourceFileChecks.Run();
                 ImportRecoveryChecks.Run();
                 WwiseSoundChecks.Run();

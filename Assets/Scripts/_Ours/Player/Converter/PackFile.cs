@@ -278,10 +278,25 @@ namespace PcConvert
             return bad;
         }
 
-        bool Whole(PackEntry e)
+        /// <summary>Its data is what was written. (Read in pieces: some are 100 MB and more. read: how much of it so far, false stops - the
+        /// answer means nothing then.)</summary>
+        public bool Whole(PackEntry e, Func<int, bool> read = null)
         {
-            try { return HashOf(Bytes(e)).AsSpan().SequenceEqual(e.Hash); }
+            using var sum = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+            byte[] piece = System.Buffers.ArrayPool<byte>.Shared.Rent((int)Math.Min(Math.Max(e.Length, 1), 1 << 20));
+            try
+            {
+                for (long at = 0; at < e.Length;)
+                {
+                    int n = ReadAt(e, at, piece);
+                    sum.AppendData(piece, 0, n);
+                    at += n;
+                    if (read != null && !read(n)) return false;
+                }
+                return sum.GetHashAndReset().AsSpan(0, 16).SequenceEqual(e.Hash);
+            }
             catch (InvalidDataException) { return false; }
+            finally { System.Buffers.ArrayPool<byte>.Shared.Return(piece); }
         }
 
         static byte[] HashOf(ReadOnlySpan<byte> data) => SHA256.HashData(data).AsSpan(0, 16).ToArray();
@@ -290,6 +305,12 @@ namespace PcConvert
 
         /// <summary>What Write took over from a session that stopped before its Commit.</summary>
         public int Recovered { get; private set; }
+
+        /// <summary>The fact of a file whose last Commit is a state of its own: what a stopped session put after it is not taken over.</summary>
+        internal const string Settled = "settled";
+
+        /// <summary>Told each path that was put (with its length) or removed (-1) (ImportSteps).</summary>
+        internal Action<string, long> Written;
 
         /// <summary>A path as the file keeps it: "/" between the parts, no empty, "." or ".." part.</summary>
         public static string Clean(string path)
@@ -347,7 +368,21 @@ namespace PcConvert
                 changed = true;
                 soundsChanged |= sound;
             }
+            Written?.Invoke(path, data.Length);
         }
+
+        /// <summary>The right bytes into the place of an entry whose data was damaged. false: these are not the ones it was written with.</summary>
+        public bool Restore(string path, byte[] data)
+        {
+            NeedWritable();
+            if (!TryGet(path, out var e) || !Is(e, data)) return false;
+            RandomAccess.Write(file, data, e.Offset);
+            lock (gate) changed = true;                          // (the next Commit brings it to the disk)
+            return true;
+        }
+
+        /// <summary>This is the data the entry was written with.</summary>
+        public static bool Is(PackEntry e, byte[] data) => data.Length == e.Length && HashOf(data).AsSpan().SequenceEqual(e.Hash);
 
         static byte[] Concat(ReadOnlySpan<byte> a, ReadOnlySpan<byte> b) { var r = new byte[a.Length + b.Length]; a.CopyTo(r); b.CopyTo(r.AsSpan(a.Length)); return r; }
 
@@ -401,8 +436,9 @@ namespace PcConvert
                 if (!entries.Remove(path, out var e)) return false;
                 changed = true;
                 soundsChanged |= WwiseTable.IsSound(e.Path);
-                return true;
             }
+            Written?.Invoke(path, -1);
+            return true;
         }
 
         /// <summary>Gives an entry another path (over what is there). Its data stays where it is, unless it becomes a sound and does not lie
@@ -424,6 +460,8 @@ namespace PcConvert
                 changed = true;
                 soundsChanged |= WwiseTable.IsSound(e.Path) || WwiseTable.IsSound(to);
             }
+            Written?.Invoke(from, -1);
+            Written?.Invoke(to, 0);
         }
 
         public void SetFact(string name, string value)
@@ -581,6 +619,7 @@ namespace PcConvert
                     at = Up(offset + length, SmallAlign);
                 }
             bool sounds = false;
+            if (Fact(Settled) != null) found.Clear();
             while (found.TryGetValue(Recovered + 1, out var e))          // (of two for one path the later one stays)
             {
                 entries[e.Path] = e;

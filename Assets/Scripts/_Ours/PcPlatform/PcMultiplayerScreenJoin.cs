@@ -1,7 +1,7 @@
 #if !SWITCH
 // PC platform layer: the Multiplayer menu's Join page. NOT shipped code.
 //   left: a join code (typed or pasted), the password, whether to remember it, Join / Leave, and how the session stands.
-//   right: the sessions heard on this network (only while this page is shown and there is no session), and those joined before (MpSavedSessions); below, what can be done with the chosen one.
+//   right: the sessions heard on this network (only while this page is shown and there is no session; not on an iPhone: PcTarget.LanList), and those joined before (MpSavedSessions); below, what can be done with the chosen one.
 using System;
 using System.Collections.Generic;
 using System.Net.Sockets;
@@ -32,7 +32,7 @@ namespace PcPlatform
         // the LAN's port: open only here, and only without a session
         void ListenLan()
         {
-            if (Tab != Join || MpSession.Current != null) { Hush(); return; }
+            if (Tab != Join || MpSession.Current != null || !PcTarget.LanList) { Hush(); return; }
             if (browser != null || lanFailed) return;
             try { browser = new MpBeaconBrowser(); }
             catch (SocketException e) { lanFailed = true; UnityEngine.Debug.LogWarning("[PcMultiplayerScreen] LAN list: " + e.Message); }
@@ -75,7 +75,7 @@ namespace PcPlatform
             Add(new Spot { Key = "field", At = field, Group = 0, Pointer = true, A = TypeCode });
             void Half(int i, string words, string key, Action act)
             {
-                var r = new Rect(field.x + i * 197f, panel.y + 109f, 187f, 37f);
+                var r = PcTarget.Phone ? new Rect(field.x + i * 197f, panel.y + 104f, 187f, 45f) : new Rect(field.x + i * 197f, panel.y + 109f, 187f, 37f);
                 d.Button(r, W(words), MenuLayer.Tone.Light, null, 17f);
                 Add(new Spot { Key = key, At = r, Group = 0, Home = i == 0, A = act });
             }
@@ -107,24 +107,31 @@ namespace PcPlatform
             }
             Heading("door", W("Sessions"), browser != null ? W("{0} on this network, {1} saved", heard.Count, savedOrder.Count) : W("{0} saved", savedOrder.Count));
             float y = 122f;
-            Label(y, W("On this network"));
-            y += 24f;
-            lanLines.Count = heard.Count;
-            lanLines.Rows = Mathf.Clamp(lanLines.Total, 1, savedOrder.Count > 0 ? 2 : 5);
-            lanLines.Bar = new Rect(1234f, y, 7f, lanLines.Rows * 62f);
-            lanLines.Area = new Rect(Window.x, y, Window.width, lanLines.Rows * 62f);
-            lanLines.Clamp();
-            foreach (int i in lanLines.Shown())
+            if (PcTarget.LanList)
             {
-                var h = heard[i];
-                Session(Cell(lanLines, i, y), lanLines.Prefix + i, "lan:" + h.Key, "antenna", Hex(0x1F8388), MpText.Show(h.Beacon.SessionName), Of(h.Beacon.Players, h.Beacon.Max) + " · " + MpJoinCode.Short(h.Beacon.CertSha256), false);
+                Label(y, W("On this network"));
+                y += 24f;
+                lanLines.Count = heard.Count;
+                lanLines.Rows = Mathf.Clamp(lanLines.Total, 1, savedOrder.Count > 0 ? 2 : 5);
+                lanLines.Bar = new Rect(1234f, y, 7f, lanLines.Rows * 62f);
+                lanLines.Area = new Rect(Window.x, y, Window.width, lanLines.Rows * 62f);
+                lanLines.Clamp();
+                foreach (int i in lanLines.Shown())
+                {
+                    var h = heard[i];
+                    Session(Cell(lanLines, i, y), lanLines.Prefix + i, "lan:" + h.Key, "antenna", Hex(0x1F8388), MpText.Show(h.Beacon.SessionName), Of(h.Beacon.Players, h.Beacon.Max) + " · " + MpJoinCode.Short(h.Beacon.CertSha256), false);
+                }
+                Listed(lanLines);
+                bool other = browser != null && browser.OtherVersion;
+                if (heard.Count == 0 || other && heard.Count % 2 == 1)
+                    d.Say(heard.Count == 0 ? new Rect(Bar.x + 12f, y, Bar.width - 24f, 40f) : Cell(lanLines, heard.Count, y), W(other ? "A session of another version of Lustre" : s != null ? "Not searched while you are in a session" : lanFailed ? "Not searched: the port for it is in use" : "None found so far"), 18f, Ink, TMPro.TextAlignmentOptions.MidlineLeft, true);
+                y += heard.Count == 0 ? 48f : lanLines.Rows * 62f + 10f;
             }
-            Listed(lanLines);
-            bool other = browser != null && browser.OtherVersion;
-            if (heard.Count == 0 || other && heard.Count % 2 == 1)
-                d.Say(heard.Count == 0 ? new Rect(Bar.x + 12f, y, Bar.width - 24f, 40f) : Cell(lanLines, heard.Count, y), W(other ? "A session of another version of Lustre" : s != null ? "Not searched while you are in a session" : lanFailed ? "Not searched: the port for it is in use"
-                    : "None found so far"), 18f, Ink, TMPro.TextAlignmentOptions.MidlineLeft, true);
-            y += heard.Count == 0 ? 48f : lanLines.Rows * 62f + 10f;
+            else
+            {
+                d.Say(new Rect(Bar.x + 12f, y, Bar.width - 24f, 54f), W("An iPhone cannot list the sessions on this network. Join with the host's code; a session you joined is then kept here."), 18f, Ink, TMPro.TextAlignmentOptions.TopLeft, true);
+                y += 66f;
+            }
             Label(y, W("Saved"));
             y += 24f;
             savedLines.Count = savedOrder.Count;

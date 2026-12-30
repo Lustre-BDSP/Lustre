@@ -198,7 +198,7 @@ namespace Udpr.Multiplayer
             switch (step)
             {
                 case Step.Joining:
-                    if (failedIn) { Fail("The battle could not be set up."); return; }
+                    if (failedIn) { Fail(MpTalkWords.W("The battle could not be set up.")); return; }
                     if (sessionStarted && NetworkManager.IsConnect && NetworkManager.SessionState == IlcaNetSessionState.SS_Gaming)
                     {
                         Log("in the room as station " + IlcaNetSession.ThisStationIndex());
@@ -206,10 +206,10 @@ namespace Udpr.Multiplayer
                         SetStep(Step.Waiting);
                         return;
                     }
-                    if (waited > JoinWait + (deal.Inviter ? 0f : MpDeal.AnswerWait)) Fail("The battle could not be set up.");
+                    if (waited > JoinWait + (deal.Inviter ? 0f : MpDeal.AnswerWait)) Fail(MpTalkWords.W("The battle could not be set up."));
                     return;
                 case Step.Waiting:
-                    if (failedIn) { Fail("The battle could not be set up."); return; }
+                    if (failedIn) { Fail(MpTalkWords.W("The battle could not be set up.")); return; }
                     if (otherStation >= 0 && NetworkManager.NowGamerNum >= 2)
                     {
                         if (!fadingOut) { fadingOut = true; Fader.FadeOut(0.3f); return; }
@@ -217,9 +217,12 @@ namespace Udpr.Multiplayer
                         BeginMatching();
                         return;
                     }
-                    if (waited > OtherWait) Fail(Other + " did not arrive.");
+                    if (waited > OtherWait) Fail(MpTalkWords.W("{0} did not arrive.", Other));
                     return;
                 case Step.Matching:
+                    // (the field gives the input back when its fade after the battle is over, whoever holds it by then: the player walked
+                    // about behind the matching's messages. Leave gives it back)
+                    if (PlayerWork.isPlayerInputActive) PlayerWork.isPlayerInputActive = false;
                     if (matching != null && matching.IsStateBattle) { SetStep(Step.Battle); goneSince = -1f; Log("the battle starts"); return; }
                     // (a room that ended under the matching - the other game quit or crashed - can leave its screen waiting for
                     // messages that never come: after GoneWait it is closed here)
@@ -236,7 +239,7 @@ namespace Udpr.Multiplayer
                         // (after a finished battle the other leaving is the normal end - their "Stop"; before one it is a lost link)
                         bool battled = Returns > 0;
                         Leave(battled ? "battled" : "link lost");
-                        if (!battled) MpTalk.Tell("The link with " + Other + " was lost.");
+                        if (!battled) MpTalk.Tell(MpTalkWords.W("The link with {0} was lost.", Other));
                     }
                     return;
             }
@@ -270,7 +273,7 @@ namespace Udpr.Multiplayer
                 matching.ReturnBattleError();
                 Audio.AudioManager.Instance.SetBgmEvent(AK.EVENTS.BA_END, false);      // (as UnionRoomManager: no result screen comes to end the battle's music)
                 Leave("link error");
-                MpTalk.Tell("The link with " + Other + " was lost.");
+                MpTalk.Tell(MpTalkWords.W("The link with {0} was lost.", Other));
                 return;
             }
             matching.ReturnBattle();       // (its result screen; OnMatchingFinished when it closes)

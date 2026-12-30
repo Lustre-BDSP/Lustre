@@ -130,8 +130,9 @@ namespace PcPlatform
                 note = yes ? W("Accepted. It starts when you close the menu.") : null;
                 noteOf = null;
             }
-            Button(new Rect(r.xMax - 212f, r.y + 13f, 96f, 33f), W("Accept"), "yes " + invite.Id, MenuLayer.Tone.Blue, () => Reply(true), null, 17f);
-            Button(new Rect(r.xMax - 106f, r.y + 13f, 94f, 33f), W("Decline"), "no " + invite.Id, MenuLayer.Tone.Light, () => Reply(false), null, 17f);
+            float top = PcTarget.Phone ? 5f : 13f;                       // (a finger needs more than a pointer)
+            Button(new Rect(r.xMax - 212f, r.y + top, 96f, 60f - 2f * top), W("Accept"), "yes " + invite.Id, MenuLayer.Tone.Blue, () => Reply(true), null, 17f);
+            Button(new Rect(r.xMax - 106f, r.y + top, 94f, 60f - 2f * top), W("Decline"), "no " + invite.Id, MenuLayer.Tone.Light, () => Reply(false), null, 17f);
         }
 
         void IdWindow()
@@ -175,7 +176,7 @@ namespace PcPlatform
                 if (b != null) Fact(new Rect(Bar.x + 26f + wide, y, wide, 60f), W(b), bv);
             }
             Two(0, "Session name", shows.Name.Length > 0 ? MpText.Show(shows.Name) : W("Your name"), "Port", shows.Port.ToString());
-            Two(1, "Password", W(shows.HasPassword ? "Set" : "Not set"), "On the LAN", W(shows.Lan ? "Visible" : "Hidden"));
+            Two(1, "Password", W(shows.HasPassword ? "Set" : "Not set"), PcTarget.LanList ? "On the LAN" : null, W(shows.Lan ? "Visible" : "Hidden"));
             Two(2, "Players", shows.MaxPlayers.ToString(), "Cheats", W(shows.Cheats ? "Allowed" : "Not allowed"));
             Two(3, "Boosts", W(shows.Boosts ? "Allowed" : "Not allowed"), null, null);
 

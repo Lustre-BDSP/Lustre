@@ -181,11 +181,12 @@ class MacPlayerTests(unittest.TestCase):
         generator.mkdir(parents=True)
         (generator / "profiles.tsv").write_text("# id\tname\nbd130\tBrilliant Diamond 1.3.0\n")
         (self.app / "Contents/PlugIns/libSDL3.0.dylib").write_bytes((SETUP.parent / "Assets/Plugins/macOS" / sdl3.NAMES["macos"]).read_bytes())
+        (self.app / "Contents/PlugIns/liblustre_kraken.dylib").write_bytes((SETUP.parent / "Assets/Plugins/macOS/liblustre_kraken.dylib").read_bytes())
         (self.player / "converter_layouts").mkdir()
-        options = types.SimpleNamespace(without_edition=[], allow_path_leak=[], no_archive=False, custom_converter=False, ooz=None)
+        options = types.SimpleNamespace(without_edition=[], allow_path_leak=[], no_archive=False, custom_converter=False)
         # (the packs come from a development player's bundles, the libraries have tests of their own: test_shader_convert_pinned)
         packs = mock.patch.object(release, "add_packs"), mock.patch.object(release, "converter_files", return_value={}), mock.patch.object(release, "converter_provenance", return_value=[])
-        stage = types.SimpleNamespace(check_player=mock.Mock(), check_profiles=mock.Mock(), check_pads=product.check_pads, seal_mac=product.seal_mac)
+        stage = types.SimpleNamespace(check_player=mock.Mock(), check_profiles=mock.Mock(), check_pads=product.check_pads, check_kraken=product.check_kraken, seal_mac=product.seal_mac)
         with tempfile.TemporaryDirectory() as t, mock.patch.dict(sys.modules, product=stage), contextlib.redirect_stdout(io.StringIO()), packs[0] as added, packs[1], packs[2]:
             out = Path(t) / "Lustre-macos-1"
             self.assertEqual(release.make_mac_package(options, str(self.player), "bundles", str(out), t, out.name), "release")
@@ -203,62 +204,29 @@ class MacPlayerTests(unittest.TestCase):
                 release.make_mac_package(options, str(self.player), "bundles", str(Path(t) / "again"), t, "again")
 
     @unittest.skipIf(os.name == "nt", "a Mac package is not made on Windows (the archive could not say which files are programs)")
-    def test_the_kraken_helper_of_an_app(self):
-        import hashlib, runpy, stat, types, zipfile
-        from unittest import mock
+    def test_the_kraken_decoder_of_an_app(self):
+        import kraken, zipfile
         spec = importlib.util.spec_from_file_location("release_under_mac_test", SETUP / "stages/release.py")
         release = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(release)
-        script = SETUP.parent / "native/ooz/build.py"
-        helper = runpy.run_path(str(script))
-        built, archive = macsign.sign_program(program(b"ooz!" * 5000), "a.out", b"", b""), b"src"      # (as the linker signs it)
-        with tempfile.TemporaryDirectory() as t:
-            source = Path(t, "ooz")
-            source.mkdir()
-            for name in ("GPL-3.0.txt", "SIMDe-MIT.txt", "TOOLCHAIN-macos.txt", "src.tar.gz"):
-                (source / name).write_bytes(archive)
-            for name in ("build.py", helper["FRONT"]):
-                (source / name).write_bytes(script.with_name(name).read_bytes())
-            headers = SETUP.parent / "native/shader_compiler/toolchains/macos_include"
-            for path in headers.rglob("*"):
-                if path.is_file():
-                    to = source / "macos_include" / path.relative_to(headers)
-                    to.parent.mkdir(parents=True, exist_ok=True)
-                    to.write_bytes(path.read_bytes())
-            (source / "ooz").write_bytes(built)
-            helper["stage"].__globals__["PINS"] = {"src": hashlib.sha256(archive).hexdigest()}
-            problem = lambda: release.mac_helper_problem(str(self.app), str(source))
-            with mock.patch.object(release, "TARGET", "macos"), mock.patch.object(release, "ooz_pin", lambda: hashlib.sha256(built).hexdigest()), \
-                    mock.patch.object(runpy, "run_path", return_value=helper):
-                self.assertIn("missing", problem())
-                self.assertIsNone(release.ooz_problem(types.SimpleNamespace(ooz=str(source), without_ooz=False), True))
-                self.assertIn("--without-ooz", release.ooz_problem(types.SimpleNamespace(ooz=None, without_ooz=False), True))
-                release.stage_mac_helper(str(self.app), str(source))
-                inside, texts = self.app / release.MAC_HELPER, self.app / "Contents/Resources/ooz"
-                self.assertTrue((texts / "GPL-3.0.txt").is_file() and (texts / "src.tar.gz").is_file())
-                self.assertFalse((texts / "ooz").exists())                       # (the program is in Contents/Helpers alone)
-                self.assertIsNotNone(problem())                                   # (not signed as a part of the app yet)
-                product.seal_mac(str(self.player))
-                self.assertIsNone(problem())
-                self.assertEqual(macsign.check_app(str(self.app)), [])
-                inside.chmod(0o644)
-                self.assertIn("not marked as a program", problem())
-                with zipfile.ZipFile(Path(t, "plain.zip"), "w") as z:
-                    z.write(inside, "Lustre/Lustre.app/Contents/Helpers/ooz")
-                with self.assertRaisesRegex(SystemExit, "after unpacking"):
-                    release.check_mac_programs(str(Path(t, "plain.zip")))
-                inside.chmod(0o755)
-                self.assertEqual(stat.S_IMODE(inside.stat().st_mode), 0o755)
-                signed = inside.read_bytes()
-                inside.write_bytes(macsign.signed_library(macsign.sign_program(program(b"else" * 5000), "a.out", b"", b""), "ooz"))
-                self.assertIn("not the build", problem())
-                inside.write_bytes(program(b"ooz!" * 5000))
-                self.assertIn("not signed", problem())
-                inside.write_bytes(program(b"ooz!" * 5000, cpu=0x01000007))
-                self.assertIn("Apple silicon", problem())
-                inside.write_bytes(signed)
-                (source / "ooz").write_bytes(b"another build")
-                self.assertIn("another build", problem())
+        inside = self.app / "Contents/PlugIns/liblustre_kraken.dylib"
+        self.assertIn("no liblustre_kraken.dylib", kraken.problem(str(self.player), "macos"))
+        inside.write_bytes((SETUP.parent / "Assets/Plugins/macOS" / inside.name).read_bytes())
+        self.assertIsNone(kraken.problem(str(self.player), "macos"))
+        product.seal_mac(str(self.player))                                    # (which signs it for its place: other bytes)
+        self.assertIsNone(kraken.problem(str(self.player), "macos"))
+        self.assertEqual(macsign.check_app(str(self.app)), [])
+        self.assertEqual(macsign.library_problems(inside.read_bytes()), [])
+        inside.write_bytes(macsign.signed_library(macsign.sign_program(program(b"else" * 5000), "a.out", b"", b""), inside.name))
+        self.assertIn("not the build", kraken.problem(str(self.player), "macos"))
+        with tempfile.TemporaryDirectory() as t:                              # (a program has to stay one in the .zip)
+            plain = Path(t, "plain")
+            plain.write_bytes(b"x")
+            plain.chmod(0o644)
+            with zipfile.ZipFile(Path(t, "plain.zip"), "w") as z:
+                z.write(plain, "Lustre/Lustre.app/Contents/MacOS/Lustre")
+            with self.assertRaisesRegex(SystemExit, "after unpacking"):
+                release.check_mac_programs(str(Path(t, "plain.zip")))
 
     def test_other_steps_say_they_are_not_for_a_mac(self):
         with self.assertRaises(SystemExit) as e:

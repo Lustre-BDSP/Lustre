@@ -1,0 +1,9 @@
+# Start the player with --softreset --relaunched and no save, or a damaged one: the normal start (without a save the choice of language, else opening and title), nothing loaded by itself.
+relaunched
+wait 12
+assert probe soft_reset_into_save 0 0
+shot no_save_a
+wait 20
+shot no_save_b
+where
+quit

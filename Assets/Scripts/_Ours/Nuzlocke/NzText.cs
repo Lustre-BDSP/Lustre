@@ -28,6 +28,8 @@ namespace Nuzlocke
         public const int BattleIdBase = 32000;
         public const int BattleSlots = 16;
 
+        const string NoStart = "，。、！？：；…）」』”’,.!?:;)";      // (Lustre)
+
         // words ending in '.' that do not end a sentence
         static HashSet<string> Abbrev;
         static string[] _battleText;
@@ -118,9 +120,22 @@ namespace Nuzlocke
                         float cw = m.Width(ch);
                         if (cur.Length != 0 && width + cw > m.Limit)
                         {
-                            lines.Add(cur);
-                            cur = "";
-                            width = 0f;
+                            // (no line begins with a comma, a full stop or the like: what stands before it comes along)
+                            int cut = cur.Length;
+                            char first = w[c];
+                            while (cut > 1 && NoStart.IndexOf(first) >= 0 && !char.IsLowSurrogate(cur[cut - 1]))
+                                first = cur[--cut];
+                            float along = 0f;
+                            for (int k = cut; k < cur.Length; k++)
+                                along += m.Width(cur[k].ToString());
+                            if (NoStart.IndexOf(first) >= 0 || along + cw > m.Limit)       // (nothing to bring along, or no room for it)
+                            {
+                                cut = cur.Length;
+                                along = 0f;
+                            }
+                            lines.Add(cur.Substring(0, cut));
+                            cur = cur.Substring(cut);
+                            width = along;
                         }
                         cur += ch;
                         width += cw;
@@ -159,7 +174,7 @@ namespace Nuzlocke
                 for (int i = 0; i < t.Length; i++)
                 {
                     char c = t[i];
-                    if (c != '.' && c != '!' && c != '?')
+                    if (c != '.' && c != '!' && c != '?' && c != '。' && c != '！' && c != '？')
                         continue;
                     int j = i + 1;
                     while (j < t.Length && (t[j] == '"' || t[j] == ')' || t[j] == '”'))

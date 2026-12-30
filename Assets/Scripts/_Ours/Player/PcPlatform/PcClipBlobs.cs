@@ -22,7 +22,24 @@ namespace PcPlatform
         static volatile bool pumped;
 
         /// <summary>Call once on the main thread (PcPrepare / the mod importer do).</summary>
-        public static void Init() { mainId = Thread.CurrentThread.ManagedThreadId; }
+        public static void Init()
+        {
+            mainId = Thread.CurrentThread.ManagedThreadId;
+            if (PcTarget.Phone && watch == null) { watch = new GameObject("Lustre main thread").AddComponent<Watch>(); UnityEngine.Object.DontDestroyOnLoad(watch.gameObject); }
+        }
+
+        // a phone stops the main thread while another app is in front: that time does not count as "nothing pumps"
+        static Watch watch;
+        static volatile bool away;
+        sealed class Watch : MonoBehaviour { void OnApplicationPause(bool gone) => away = gone; }
+
+        // (counted in short waits: an iPhone stops the whole app, and its clock may go on meanwhile)
+        static bool WaitFor(ManualResetEventSlim done, int timeoutMs)
+        {
+            const int Part = 250;
+            for (int waited = 0; waited < timeoutMs; ) { if (done.Wait(Part)) return true; if (!away) waited += Part; }
+            return false;
+        }
 
         public static bool OnMain => Thread.CurrentThread.ManagedThreadId == mainId;
 
@@ -62,7 +79,7 @@ namespace PcPlatform
                     if (Interlocked.CompareExchange(ref state, 1, 0) != 0) return;     // (the caller gave up before it started)
                     try { result = f(); } catch (Exception x) { error = x; } finally { done.Set(); }
                 });
-                if (!done.Wait(timeoutMs))
+                if (!WaitFor(done, timeoutMs))
                 {
                     if (Interlocked.CompareExchange(ref state, 2, 0) == 0) return fallback;   // (nobody pumped: dropped, never runs)
                     done.Wait();                                    // (started meanwhile: its result, not a second guess)

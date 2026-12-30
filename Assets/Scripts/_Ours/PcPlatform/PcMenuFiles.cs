@@ -19,8 +19,12 @@ namespace PcPlatform
             public bool Read;
             public Func<string, bool> Accepts = _ => false; // which files show
             public readonly List<string> Entries = new List<string>();
-            public readonly Lines Lines = new Lines { Prefix = "f ", Columns = 2, Rows = 9, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
-            public static string Home => Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            public readonly Lines Lines = new Lines { Prefix = "f ", Columns = 2, Rows = WindowRows, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
+            /// <summary>Where looking begins; a phone lets an app see only its own folder.</summary>
+            public static string Home => PcTarget.Phone ? PcPaths.UserDir : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+
+            // (what Lustre makes in that folder itself: no copy of a game lies there)
+            static readonly string[] Own = { "cache", "config", "data", "logs", "saves" };
 
             public string Name
             {
@@ -44,7 +48,11 @@ namespace PcPlatform
                     if (folder == null) Entries.AddRange(PcPaths.BrowseDrives());
                     else
                         foreach (string entry in Directory.EnumerateFileSystemEntries(folder))
-                            if (!Path.GetFileName(entry).StartsWith(".", StringComparison.Ordinal) && (Directory.Exists(entry) || Accepts(entry))) Entries.Add(entry);
+                        {
+                            string name = Path.GetFileName(entry);
+                            if (name.StartsWith(".", StringComparison.Ordinal) || PcTarget.Phone && folder == Home && Array.IndexOf(Own, name) >= 0) continue;
+                            if (Directory.Exists(entry) || Accepts(entry)) Entries.Add(entry);
+                        }
                     Entries.Sort(StringComparer.OrdinalIgnoreCase);
                 }
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { Problem = e.Message; }
@@ -61,7 +69,7 @@ namespace PcPlatform
             }
         }
 
-        protected static Rect FilePlace(int i) => new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * 42f, 364f, 39f);
+        protected static Rect FilePlace(int i) => new Rect(Bar.x + i % 2 * 378f, 126f + i / 2 * WindowRow, 364f, WindowRow - 3f);
 
         protected void DrawFolders(Folders f, Action<string> choose)
         {
@@ -73,7 +81,7 @@ namespace PcPlatform
                 bool folder = Directory.Exists(item);
                 var r = FilePlace(i - f.Lines.First * 2);
                 d.Pic(new Rect(r.x, r.yMax + 1f, r.width, 1.5f), null, LineGrey);
-                d.Icon(f.Dir == null ? "disk" : folder ? "folder" : "file", r.x + 10f, r.y + 8f, 23f, folder ? Hex(0xE0A93A) : Look.Tile);
+                d.Icon(f.Dir == null ? "disk" : folder ? "folder" : "file", r.x + 10f, r.center.y - 11.5f, 23f, folder ? Hex(0xE0A93A) : Look.Tile);
                 d.Say(new Rect(r.x + 44f, r.y, r.width - 54f, r.height), string.IsNullOrEmpty(name) ? item : name, 16.5f, Ink, TMPro.TextAlignmentOptions.MidlineLeft, false, 0.95f);
                 Add(new Spot { Key = f.Lines.Prefix + i, At = r, Group = 1, A = () => choose(item) });
             }

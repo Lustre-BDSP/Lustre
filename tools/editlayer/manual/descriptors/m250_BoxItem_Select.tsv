@@ -1,0 +1,3 @@
+# replaces ported 0215_BoxItem_Select_Boolean_Boolean_
+type	Dpr.UI.BoxItem	-	Dpr.UI.patch_BoxItem
+wrap_call	Dpr.UI.BoxItem::Select(Boolean,Boolean)	.ctor:Vector3#0/1	Dpr.UI.patch_BoxItem::Select__m250	^isSelect

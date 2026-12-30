@@ -110,7 +110,7 @@ class NupFiles(unittest.TestCase):
             raise unittest.SkipTest("No installed SDK reference pack or runtime")
         archives = shutil.copy(ROOT / "Assets/Plugins/SharpCompress/SharpCompress.dll", cls.temp.name)
         cls.program = Path(cls.temp.name) / "NupChecks.dll"
-        sources = (Path(__file__).with_name("NupChecks.cs"), ROOT / "Assets/Scripts/_Ours/Player/Converter/NupFile.cs")
+        sources = (Path(__file__).with_name("NupChecks.cs"), *(ROOT / "Assets/Scripts/_Ours/Player/Converter" / f for f in ("NupFile.cs", "MountedCopy.cs")))
         response = Path(cls.temp.name) / "compile.rsp"
         response.write_text("\n".join(["-nologo", "-nostdlib+", "-target:exe", '-out:"%s"' % cls.program] +
                                       ['-r:"%s"' % p for p in [archives, *packs[-1].glob("*.dll")]] + ['"%s"' % p for p in sources]) + "\n")
@@ -120,13 +120,14 @@ class NupFiles(unittest.TestCase):
         cls.program.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
             "framework": {"name": "Microsoft.NETCore.App", "version": runtimes[-1]}}}))
 
-    def read(self, image, *more, name="game.nup"):
+    def read(self, image, name="game.nup"):
         self.place = Path(tempfile.mkdtemp(dir=self.temp.name))
         (self.place / name).write_bytes(image)
-        result = subprocess.run([DOTNET, str(self.program), str(self.place / name), str(self.place / "out"), *more], env=self.env, capture_output=True, text=True, timeout=60)
+        # (a path as nobody writes it, on Windows with both kinds of separators: the copy is found all the same)
+        result = subprocess.run([DOTNET, str(self.program), str(self.place) + "/./" + name], env=self.env, capture_output=True, text=True, timeout=60)
         self.assertEqual(result.stderr, "")
-        out = self.place / "out"
-        self.files = {p.relative_to(out).as_posix(): p.read_bytes() for p in out.rglob("*") if p.is_file()} if out.exists() else {}
+        said = result.stdout.strip("\n").split("\n")
+        self.files = {n: bytes.fromhex(d) for n, d in (line.split("\t") for line in said[1:])} if result.returncode == 0 else {}
         return result.returncode, result.stdout.strip()
 
     def test_the_game_alone(self):
@@ -134,7 +135,7 @@ class NupFiles(unittest.TestCase):
             code, said = self.read(package([(0, 0, GAME)], packed), name="GAME.NUP" if packed else "game.nup")
             want = {n: d for n, d in GAME.items() if not n.startswith("data/")}
             self.assertEqual((code, self.files), (0, want))
-            self.assertEqual(said.splitlines(), ["True %d %d" % (sum(map(len, want.values())), len(want)), *sorted(want)])
+            self.assertEqual(said.splitlines()[0], "exefs romfs")
 
     def test_the_newest_update_goes_over_the_game_and_dlc_is_left_out(self):
         update = lambda text: {"exefs/main": text, "romfs/Data/StreamingAssets/a": text, "romfs/Data/new": text}
@@ -200,9 +201,6 @@ class NupFiles(unittest.TestCase):
                 struct.pack_into("<I", image, at + 8, moved.index(nodes[first]))
         code, said = self.read(again(image))
         self.assertEqual((code, "table of contents is damaged" in said), (2, True), said[:300])
-
-    def test_stopped(self):
-        self.assertEqual(self.read(package([(0, 0, GAME)]), "0"), (0, "False"))
 
 
 if __name__ == "__main__":

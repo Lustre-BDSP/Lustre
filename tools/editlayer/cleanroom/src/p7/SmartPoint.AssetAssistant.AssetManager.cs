@@ -507,6 +507,15 @@ namespace SmartPoint.AssetAssistant
 
                             AssetBundleCache entry = bundleItem.cache;
                             UnityEngine.AssetBundle loaded = createRequest.assetBundle;
+
+                            // Ours: a file of the prepared game that is missing or damaged. What follows would throw in every frame; the
+                            // request waits instead, under the page that says so (PcBrokenGame).
+                            if (loaded == null && global::PcPlatform.PcBrokenGame.Stops(
+                                cachePath.CombinePath(entry.record.projectName + "/").CombinePath(bundleItem.uri)))
+                            {
+                                return false;
+                            }
+
                             entry.assetBundle = loaded;
 
                             // Ours: announce the bundle (atlas index, bundle log) before isLoaded is set.

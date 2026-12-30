@@ -33,6 +33,30 @@ namespace PcPlatform
         // the left button is the touch screen here (a window that reads touch): no A from it
         public static bool LeftIsTouch => false;
 
+        // a scene without windows whose choices the game places by numbers (the starter's three balls): the one under the pointer when
+        // hover is due, else -1. `cursor` is what the game moves to `places`; the choice itself lies `below` it. A click or a tap beside
+        // all of them then does nothing (PcMouseUi)
+        public static int Place(RectTransform cursor, Vector2[] places, float below, float reach)
+        {
+            if (!Due || cursor == null || !(cursor.parent is RectTransform parent))
+                return -1;
+            PlaceFrame = Time.frameCount;
+            var canvas = cursor.GetComponentInParent<Canvas>();
+            var cam = canvas == null || canvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.rootCanvas.worldCamera;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, pos, cam, out var at))
+                return -1;
+            at -= (Vector2)cursor.localPosition - cursor.anchoredPosition;
+            at.y += below;
+            int best = -1;
+            for (int i = 0; i < places.Length; i++)
+                if ((places[i] - at).magnitude < reach && (best < 0 || (places[i] - at).sqrMagnitude < (places[best] - at).sqrMagnitude))
+                    best = i;
+            if (best >= 0)
+                HitFrame = Time.frameCount;
+            return best;
+        }
+        internal static int PlaceFrame { get; private set; } = -10;
+
         // the index of the item under the pointer when hover is due, else -1 (inactive items skipped)
         public static int Index<T>(IList<T> items) where T : Component
         {
@@ -138,6 +162,8 @@ namespace PcPlatform
             { "menu_pl_sub_01_01", nn.hid.NpadButton.R },
             { "menu_pl_sub_01_02", nn.hid.NpadButton.R },
             { "menu_pl_notice_01", nn.hid.NpadButton.Plus },
+            // (the tips page, shown when the player is given the Pokétch: B Close is its only way out)
+            { "fld_key_tips_01", nn.hid.NpadButton.B },
         };
 
         // (a sprite taken from an atlas is a copy: "cmn_ico_txt_keyguide_01_02(Clone)")

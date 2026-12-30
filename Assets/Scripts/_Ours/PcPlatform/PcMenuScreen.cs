@@ -58,6 +58,9 @@ namespace PcPlatform
             Violet = new Theme(0x7390FB, 0xC2CFFD, 0x9FB3FB, 0x6F88EE, 0x4059C8, 0x101D57), Yellow = new Theme(0xF0D23C, 0xFBEAA2, 0xF7DF7C, 0xEEBF3A, 0xB98412, 0x4A3500);
 
         protected static readonly Rect LeftPanel = new Rect(22f, 92f, 414f, 586f), Window = new Rect(452f, 52f, 806f, 470f), Box = new Rect(452f, 536f, 806f, 142f), Bar = new Rect(484f, 70f, 742f, 46f);
+        /// <summary>The window's lists: lines and their height. On a phone fewer and higher ones, for a finger.</summary>
+        protected static readonly int WindowRows = PcTarget.Phone ? 7 : 9;
+        protected static readonly float WindowRow = PcTarget.Phone ? 54f : 42f;
         protected static readonly Color Ink = Hex(0x1C1F24), Soft = Hex(0x647080), LineGrey = Hex(0xD9DFE6), RedInk = Hex(0xD2352A);
 
         protected readonly BackUpReport w;
@@ -185,7 +188,9 @@ namespace PcPlatform
             // the header, wider than the page (a wide screen), with the page's symbol faint in it
             var strip = under.Pic(new Rect(-1000f, 0f, 3280f, 38f), PcMenuKit.Lines, Color.white);
             strip.type = UnityEngine.UI.Image.Type.Tiled;
-            under.Pic(new Rect(-1000f, 38f, 3280f, 3f), null, Hex(0x3F7CC8));
+            PastThePage(strip);
+            PastThePage(under.Pic(new Rect(-1000f, 38f, 3280f, 3f), null, Hex(0x3F7CC8)));
+            Backdrop();
             under.Icon(tabs[Tab].glyph, 14f, -4f, 48f, new Color(1f, 1f, 1f, 0.5f));
             under.Say(new Rect(66f, 2f, 900f, 35f), Title, 22f, Color.white);
             // the tabs: the others behind the panel, the open one in it; more than fit: an arrow at a side that has more
@@ -242,6 +247,44 @@ namespace PcPlatform
                 if (Here?.Group == 0 && spots.Find(x => x.Group == 0 && x.Home) is Spot home) cur = home.Key;
             }
             Place();
+        }
+
+        // out of the clip that the window's holder has at the Switch's screen (PcUiRoot.ClipToSwitchScreen)
+        static void PastThePage(UnityEngine.UI.MaskableGraphic g)
+        {
+            if (!g.maskable) return;
+            g.maskable = false;
+            g.RecalculateClipping();
+        }
+
+        // the window's own backdrop reaches all four edges of the screen: beside a page of 16:9 a phone (or a wide screen) showed black
+        // (found once: the window is kept and used again, by then it has the screen's size)
+        static BackUpReport backsOf;
+        static readonly List<UnityEngine.UI.Image> backs = new List<UnityEngine.UI.Image>();
+
+        void Backdrop()
+        {
+            var canvas = w.GetComponentInParent<Canvas>();
+            if (canvas == null) return;
+            if (backsOf != w)
+            {
+                backsOf = w;
+                backs.Clear();
+                foreach (var i in w.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+                    if (!i.transform.IsChildOf(root) && i.transform.childCount == 0 && Mathf.Abs(i.rectTransform.rect.width - 1280f) < 2f && Mathf.Abs(i.rectTransform.rect.height - 720f) < 2f) backs.Add(i);
+            }
+            var corners = new Vector3[4];
+            ((RectTransform)canvas.rootCanvas.transform).GetWorldCorners(corners);
+            foreach (var i in backs)
+            {
+                if (i == null) continue;
+                PastThePage(i);
+                var t = i.rectTransform;
+                Vector2 a = t.parent.InverseTransformPoint(corners[0]), b = t.parent.InverseTransformPoint(corners[2]);
+                t.anchorMin = t.anchorMax = t.pivot = new Vector2(0.5f, 0.5f);
+                t.localPosition = new Vector3((a.x + b.x) / 2f, (a.y + b.y) / 2f, t.localPosition.z);
+                t.sizeDelta = b - a;
+            }
         }
 
         void TabArrow(bool right, Rect r, bool more)
@@ -482,12 +525,23 @@ namespace PcPlatform
             return there;
         }
 
+        const float Finger = 18f;
+
         // (the smaller things lie on the larger ones, and are added after them)
         Spot Under(Vector2 screen)
         {
             if (!OnPage(screen, out var p)) return null;
             for (int i = spots.Count - 1; i >= 0; i--) if (spots[i].At.Contains(p)) return spots[i];
-            return null;
+            if (!PcTouchControls.PointerActive) return null;
+            // (a finger is wider than a button on a phone: the nearest one within about two millimetres of it)
+            Spot near = null;
+            float least = Finger * Finger;
+            foreach (var s in spots)
+            {
+                float x = Mathf.Max(0f, Mathf.Max(s.At.xMin - p.x, p.x - s.At.xMax)), y = Mathf.Max(0f, Mathf.Max(s.At.yMin - p.y, p.y - s.At.yMax)), far = x * x + y * y;
+                if (far < least) { least = far; near = s; }
+            }
+            return near;
         }
 
         bool Click(Vector2 screen)
@@ -584,6 +638,7 @@ namespace PcPlatform
             d.Arrow(new Rect(r.x + 8f, r.y + 5f, 18f, r.height - 10f), false);
             d.Arrow(new Rect(r.xMax - 26f, r.y + 5f, 18f, r.height - 10f), true);
             d.Say(new Rect(r.x + 30f, r.y, r.width - 60f, r.height), value, 19.5f, RedInk, TMPro.TextAlignmentOptions.Center, false, 0.6f);
+            if (PcTarget.Phone) r = new Rect(r.x, r.y - 6f, r.width, r.height + 12f);
             Add(new Spot { Key = key, At = r, Group = group, Change = change, A = () => change(1), Sided = true, Says = "Change" });
         }
 
@@ -617,7 +672,7 @@ namespace PcPlatform
 
         /// <summary>The box's words: over its buttons, or (all) in all of it.</summary>
         protected void BoxWords(string words, bool all = false) =>
-            d.Say(new Rect(Box.x + 24f, Box.y + 40f, Box.width - 48f, all ? 88f : 46f), words, 17.5f, Ink, all ? TMPro.TextAlignmentOptions.TopLeft : TMPro.TextAlignmentOptions.MidlineLeft, true, 0.7f);
+            d.Say(new Rect(Box.x + 24f, Box.y + 40f, Box.width - 48f, all ? 88f : PcTarget.Phone ? 41f : 46f), words, 17.5f, Ink, all ? TMPro.TextAlignmentOptions.TopLeft : TMPro.TextAlignmentOptions.MidlineLeft, true, 0.7f);
 
         /// <summary>Buttons in the box's lower line, one after the other.</summary>
         protected void BoxButtons(params (string words, string key, MenuLayer.Tone tone, Action act)[] list)
@@ -625,7 +680,7 @@ namespace PcPlatform
             float x = Box.x + 22f, wide = Mathf.Min(196f, (Box.width - 44f - 12f * (list.Length - 1)) / list.Length);
             foreach (var (words, key, tone, act) in list)
             {
-                Button(new Rect(x, Box.y + 91f, wide, 34f), words, key, tone, act, null, 17f);
+                Button(PcTarget.Phone ? new Rect(x, Box.y + 83f, wide, 49f) : new Rect(x, Box.y + 91f, wide, 34f), words, key, tone, act, null, 17f);
                 x += wide + 12f;
             }
         }

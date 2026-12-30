@@ -96,6 +96,28 @@ namespace PcPlatform
             }
         }
 
+        // Lustre 1 unpacked Kraken blocks with a program of its own, in Resources/ooz.
+        static readonly string[] OldParts = { "ooz", "ooz.exe", "lustre_ooz.cpp", "build.py", "GPL-3.0.txt", "SIMDe-MIT.txt", "TOOLCHAIN.txt", "TOOLCHAIN-windows.txt",
+            "ooz-ff5aeb9e45e362e8d6bb1199aa82406285dd2a18.tar.gz", "simde-dd0b662fd8cf4b1617dbbb4d08aa053e512b08e4.tar.gz", "llvm-mingw-notices/COPYING.MinGW-w64-runtime.txt",
+            "llvm-mingw-notices/COPYING.winpthreads.txt", "llvm-mingw-notices/LICENSE.llvm-mingw.txt", "llvm-mingw-notices/LICENSE.llvm.txt" };
+
+        /// <summary>Takes away what an earlier Lustre had among the program's own files and this one has not: a new version copied over the old one (the
+        /// way to update on Windows) leaves it there. Only the files by these names, and their folders when nothing else is in them.</summary>
+        public static void DropOldParts(string program)
+        {
+            string resources = Path.Combine(program, "Resources"), folder = Path.Combine(resources, "ooz");
+            if (!File.Exists(Path.Combine(folder, "lustre_ooz.cpp"))) return;
+            try
+            {
+                // (lustre_ooz.cpp last: it says that there is still something to do)
+                foreach (string file in OldParts.OrderBy(n => n == "lustre_ooz.cpp").Select(n => Path.Combine(folder, n)).Where(File.Exists)) File.Delete(file);
+                foreach (string empty in new[] { Path.Combine(folder, "llvm-mingw-notices"), folder, resources })
+                    if (Directory.Exists(empty) && !Directory.EnumerateFileSystemEntries(empty).Any()) Directory.Delete(empty);
+                Log("the files of an earlier version in " + folder + " were taken away");
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { Log("files of an earlier version stay in " + folder + ": " + e.Message); }
+        }
+
         // One step, whole or not at all: copy (under its last name once it is whole), change, number, and then the copy gets the name it keeps.
         static string Take(string root, string saves, Step step)
         {

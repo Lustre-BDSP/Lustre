@@ -30,7 +30,9 @@ namespace PcPlatform
             { "--dump-pearl", "<folder|.nup>", "with --prepare: your Shining Pearl (skipped when it is prepared already)" },
             { "--progress", "", "with --prepare, for launchers: also print lines like 'progress 0.4 Converting...' (docs/RECOMPLAUNCHER.md)" },
             { "--ready-file", "<file>", "with --prepare, for launchers: written when the game is ready, and removed while it is being prepared" },
-            { "--for", "<system>", "with --prepare: prepare the game for a player of another system (mac); needs --data" },
+            { "--for", "<system>", "with --prepare: prepare the game for a player of another system (mac, ios, android); needs --data" },
+            { "--for-list", "<file>", "with --for: make everything that is listed there for a phone (the menu's Prepare for a phone writes it)" },
+            { "--progress-file", "<file>", "with --prepare: keep writing there how far it is (the menu's Prepare for a phone reads it)" },
             { "--for-app", "<Lustre.app>", "(tests) with --prepare --for mac: also puts the game's code into this app (sign it afterwards)" },
             { "--exefs", "<folder>", "the ExeFS folder when it is not beside the RomFS (the game's code is generated from it)" },
             { "--romfs", "<folder>", "the RomFS's Data folder when it is not under --dump (for --generate-only)" },
@@ -49,7 +51,7 @@ namespace PcPlatform
             { "--work", "<folder>", "(developers) command compilation and scratch folder" },
             { "--refpack", "<folder>", "(developers) the .NET reference pack (its SDK's Roslyn compiles the command and the patch)" },
             { "--sdk", "<folder>", "(developers) with --build-editlayer: the .NET SDK folder (<dotnet>/sdk/<version>) whose C# compiler to use" },
-            { "--generated", "<folder>", "(developers) --build-editlayer on these generated assemblies (no generation)" },
+            { "--generated", "<folder>", "(developers) --build-editlayer or --generate-only --graft on these generated assemblies (no generation)" },
             { "--no-bundle", "", "(developers) --build-editlayer stops after the patch assembly (no bundle written)" },
             { "--mod", "<zip|folder>", "import a Switch mod as downloaded (repeatable); with --prepare without a window" },
             { "--natdex-lumi", "<folder>", "a Luminescent folder for the National Dex import; needed only when the installed Luminescent lacks its original files" },
@@ -114,6 +116,8 @@ namespace PcPlatform
                         }
                 }
                 catch (Exception x) { UnityEngine.Debug.Log("[PcArgs] args.txt not read: " + x.GetType().Name + ": " + x.Message); }
+                again ??= Again();
+                args.AddRange(again);
                 // (a real phone: a file adb's shell put in the app's folder can be unreadable to the app - SELinux labels; the
                 // switches then come with the launch: adb shell am start -n org.udpr.dpr/com.unity3d.player.UnityPlayerActivity
                 // -e unity "LUSTRE_PREPARE_GC=default LUSTRE_PREPARE_GC_PEAKS=1" - Unity hands the "unity" extra over as the command line)
@@ -147,6 +151,31 @@ namespace PcPlatform
                 if (!parsed.TryGetValue(name, out var list))
                     parsed[name] = list = new List<string>();
                 list.Add(value ?? "");
+            }
+        }
+
+        // Android: what the run before this one gave its restart (PcAndroid.StartAnew), for this run only
+        static string[] again;
+        internal static string AgainFile => System.IO.Path.Combine(UnityEngine.Application.persistentDataPath, "again.txt");
+
+        static string[] Again()
+        {
+            try
+            {
+                if (!System.IO.File.Exists(AgainFile))
+                    return new string[0];
+                bool now = Math.Abs((DateTime.UtcNow - System.IO.File.GetLastWriteTimeUtc(AgainFile)).TotalSeconds) < 60;
+                var lines = System.IO.File.ReadAllLines(AgainFile);
+                System.IO.File.Delete(AgainFile);
+                if (!now)
+                    return new string[0];                       // (that restart never came: a start by hand is an ordinary one)
+                UnityEngine.Debug.Log("[PcArgs] started again with " + string.Join(" ", lines));
+                return lines;
+            }
+            catch (Exception x)
+            {
+                UnityEngine.Debug.Log("[PcArgs] again.txt not read: " + x.GetType().Name + ": " + x.Message);
+                return new string[0];
             }
         }
 

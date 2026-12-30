@@ -206,16 +206,33 @@ namespace PcConvert
             }
         }
 
-        internal static int PrepareVariants(Source[] sources,string dir,ISet<int> species,Action<string> say,Func<bool> cancelled)
+        internal static int PrepareVariants(Source[] sources,string dir,ISet<int> species,Action<string> say,Func<bool> cancelled,ImportSteps steps)
         {
             string path=Path.Combine(dir,"Variants");
             Directory.CreateDirectory(path);
             int forms=0,total=0;
             var rested=new SortedDictionary<string,int>(StringComparer.Ordinal);
-            foreach (var key in sources.SelectMany(s=>s.Folders.Keys).Distinct().OrderBy(k=>k))
+            var keys=sources.SelectMany(s=>s.Folders.Keys).Distinct().OrderBy(k=>k).ToList();
+            int at=0;
+            foreach (var key in keys)
             {
+                Progress?.Did("motions",at++,keys.Count);
                 var (s,f)=key;
                 if (s<1 || s>1025 || f>=2*SexLooks.Female || species!=null && !species.Contains(s)) continue;
+                // (how many takes, then those that open in the rest pose)
+                string[] made=steps.Do($"variants {s} {f}",()=>Takes(key)).Split('\t');
+                foreach (string take in made.Skip(1)) rested[take]=rested.GetValueOrDefault(take)+1;
+                int takes=made[0].Length==0 ? 0 : int.Parse(made[0]);
+                if (takes==0) continue;
+                total+=takes;
+                if (++forms%50==0) say($"Collected {total} animation takes for {forms} forms…");
+            }
+
+            Progress?.Did("motions");
+
+            string Takes((int species,int form) key)
+            {
+                var (s,f)=key;
                 var variants=new MotionVariants();
                 var origins=new Dictionary<TrinityMotion,TrinityModel>();
                 foreach (var source in sources)
@@ -229,12 +246,12 @@ namespace PcConvert
                         else SourceFiles.Skipped(say,$"Skipped animation donor {source.Name} {s}/{f}: {SourceFiles.Why(ex)}");
                     }
                 }
-                foreach (string take in variants.Rested) rested[take]=rested.GetValueOrDefault(take)+1;
-                if (origins.Count==0) continue;
-                using var stream=File.Create(Path.Combine(path,$"{s}_{f}.lvariants"));
-                variants.Write(stream,origins);
-                total+=origins.Count;
-                if (++forms%50==0) say($"Collected {total} animation takes for {forms} forms…");
+                if (origins.Count>0)
+                {
+                    using var stream=File.Create(Path.Combine(path,$"{s}_{f}.lvariants"));
+                    variants.Write(stream,origins);
+                }
+                return string.Join('\t',variants.Rested.Prepend(origins.Count.ToString()));
             }
             say($"Collected {total} distinct animation takes for {forms} forms before comparison with installed models.");
             if (rested.Count>0) say("Left out clips that open in the rest pose: "+string.Join(", ",rested.Select(r=>$"{r.Value} {r.Key}"))+".");

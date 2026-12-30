@@ -72,8 +72,12 @@ namespace PcPlatform
 
         static void Watch(long from)
         {
-            // (looked up now: the thread that stands still may hold the loader's lock later)
+#if !ENABLE_IL2CPP || UNITY_EDITOR
+            // (looked up now: the thread that stands still may hold the loader's lock later. Not with IL2CPP: its PrelinkAll reads a
+            // pointer as an object and ends the process with SIGSEGV - so every closing was a crash. iOS links _exit itself; elsewhere
+            // it is looked up when it is called, in the C library that is always loaded)
             try { System.Runtime.InteropServices.Marshal.PrelinkAll(typeof(PcArgs)); } catch (Exception) { }
+#endif
             var watch = new PcClosingWatch(Now);
             var report = new PcCrashReport(from);
             long size = from;

@@ -13,7 +13,7 @@ namespace PcPlatform
     {
         string optGame;                                     // whose options show
         int groupAt;
-        readonly Lines optionLines = new Lines { Prefix = "o ", Rows = 9, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
+        readonly Lines optionLines = new Lines { Prefix = "o ", Rows = WindowRows, Area = Window, Bar = new Rect(1234f, 128f, 7f, 376f) };
 
         static readonly Dictionary<string, string> groupGlyphs = new Dictionary<string, string>
         {
@@ -23,7 +23,7 @@ namespace PcPlatform
 
         void NextGame()
         {
-            if (games.Count < 2) return;
+            if (games.Count < 2 || OnPhone) return;
             Se(AK.EVENTS.UI_COMMON_SELECT);
             OtherGame(1);
         }
@@ -49,21 +49,26 @@ namespace PcPlatform
             if (!games.Exists(g => g.Id == optGame)) optGame = games.Count > 0 ? games[0].Id : PcMods.Game;
             var all = PcGameOptions.For(optGame);
             var groups = Groups();
-            groupAt = Mathf.Clamp(groupAt, 0, Math.Max(0, groups.Count - 1));
-            LeftList(groups.Count, 11);
+            bool files = PhonePossible;                     // (the row after them: Prepare for a phone; on a phone, Add to Lustre)
+            int rows = groups.Count + (files ? 1 : 0);
+            float high = PcTarget.Phone ? Mathf.Clamp(560f / Mathf.Max(1, rows), 47f, 60f) : rows > 11 ? 47f : 50f;
+            groupAt = Mathf.Clamp(groupAt, 0, Math.Max(0, rows - 1));
+            LeftList(rows, rows > 11 ? 12 : 11);
             foreach (int i in left.Shown())
             {
                 int k = i;
                 bool open = i == groupAt;
-                var r = LeftRow(i, open, 50f);
-                d.Tile(groupGlyphs.TryGetValue(groups[i], out string glyph) ? glyph : "gear", r.x + 7f, r.y + 9f, 32f, Look.Tile);
+                if (i == groups.Count) { PhoneRow(i, open, high); continue; }
+                var r = LeftRow(i, open, high);
+                d.Tile(groupGlyphs.TryGetValue(groups[i], out string glyph) ? glyph : "gear", r.x + 7f, r.center.y - 16f, 32f, Look.Tile);
                 int changed = all.Count(o => o.Group == groups[i] && PcGameOptions.Index(optGame, o.Key) != o.Default);
                 d.Say(new Rect(r.x + 49f, r.y, r.width - 150f, r.height), W(groups[i]), 20f, open ? Ink : Look.Ink);
                 if (changed > 0) d.Say(new Rect(r.xMax - 104f, r.y, 96f, r.height), W("{0} changed", changed), 15f, open ? Soft : Look.Ink, TMPro.TextAlignmentOptions.MidlineRight);
-                Add(new Spot { Key = left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (groupAt != k) { groupAt = k; optionLines.First = 0; } }, A = () => Go("o 0") });
+                if (!PhoneBusy && !TakeBusy) Add(new Spot { Key = left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (groupAt != k) { CloseTake(); groupAt = k; optionLines.First = 0; } }, A = () => Go("o 0") });
             }
             Listed(left);
             d.Sheet(Window);
+            if (files && groupAt == groups.Count) { PhonePage(); return; }
             if (groups.Count == 0) return;
             var game = games.Find(g => g.Id == optGame);
             string group = groups[groupAt];
@@ -76,7 +81,7 @@ namespace PcPlatform
             {
                 var o = list[i];
                 int at = PcGameOptions.Index(optGame, o.Key);
-                Setting(new Rect(Bar.x, 124f + (i - optionLines.First) * 42f, Bar.width, 41f), W(o.Label), W(o.Values[at].label), at != o.Default, optionLines.Prefix + i,
+                Setting(new Rect(Bar.x, 124f + (i - optionLines.First) * WindowRow, Bar.width, WindowRow - 1f), W(o.Label), W(o.Values[at].label), at != o.Default, optionLines.Prefix + i,
                     by => PcGameOptions.Set(optGame, o.Key, (at + by + o.Values.Length) % o.Values.Length), at != o.Default ? () => PcGameOptions.Set(optGame, o.Key, o.Default) : (Action)null);
             }
             Listed(optionLines);
@@ -92,7 +97,7 @@ namespace PcPlatform
                 PcGameOptions.MpRule.Match => W("In multiplayer the host decides"), PcGameOptions.MpRule.Cheat => W("In multiplayer only if the host allows cheats"),
                 PcGameOptions.MpRule.Boost => W("In multiplayer only if the host allows boosts"), _ => null,
             };
-            d.Say(new Rect(Box.x + 24f, Box.y + 104f, Box.width - 48f, 24f), W("Original") + ": " + W(on.Values[on.Default].label) + (rule != null ? "   ·   " + rule : ""), 15.5f, Soft);
+            d.Say(new Rect(Box.x + 24f, Box.y + 104f, Box.width - 48f, 24f), W("Original value") + ": " + W(on.Values[on.Default].label) + (rule != null ? "   ·   " + rule : ""), 15.5f, Soft);
         }
 
         string helpOf;                                      // (the spot the box speaks of)

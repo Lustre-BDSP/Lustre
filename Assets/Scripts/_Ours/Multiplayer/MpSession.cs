@@ -85,7 +85,7 @@ namespace Udpr.Multiplayer
 
         public Phase State { get; private set; }
         public bool IsHost { get; private set; }
-        /// <summary>Why the session ended (one of Reasons, or "left", "host left", "certificate", "unreachable", "port",
+        /// <summary>Why the session ended (one of Reasons, or "left", "host left", "away", "certificate", "unreachable", "port",
         /// "password needed", "address", "other host": not the saved session's), null while it runs.</summary>
         public string Ended { get; private set; }
         /// <summary>The host's join code (address = this machine's LAN address; a host behind a router gives out its public
@@ -220,6 +220,7 @@ namespace Udpr.Multiplayer
         public static string Host(MpHostSettings settings)
         {
             if (Current != null) return "busy";
+            LastDetail = new List<string>();
             ushort port = settings.Port;
             bool lan = settings.Lan;
             if (port < 1024 || port > 65533) return "port";
@@ -265,7 +266,7 @@ namespace Udpr.Multiplayer
             s.AssignSlot(s.nm.LocalClientId);
             s.members[s.nm.LocalClientId] = new Member { ClientId = s.nm.LocalClientId, Name = MpText.Clean(PlayerName, MpText.MaxName), Look = PlayerLook, Id = MpIdentity.Mine.Id };
             s.Code = MpJoinCode.Make(LanAddress() ?? "127.0.0.1", port, s.cert.Sha256);
-            if (lan)
+            if (lan && PcPlatform.PcTarget.LanList)
                 s.beacon = new MpBeaconSender(s.certService)
                 {
                     What = () => new MpProtocol.Beacon
@@ -586,7 +587,7 @@ namespace Udpr.Multiplayer
                     if (!(proved = type == expected.KeyType && MpIdentity.Verify(type, expected.PublicKey, MpProtocol.HostSignedPart(askNonce, HashOf(gotCert.Cert), gotCert), signature)))
                     {
                         Log("the host there is not the saved one: not connected");
-                        LastDetail = new List<string> { "Not the host you saved, so you were not connected. A new join code from your friend settles it." };
+                        LastDetail = new List<string> { PcPlatform.PcStartMenuWords.W("You were not connected. Ask your friend for a new join code.") };
                         Finish("other host");
                         return;
                     }
@@ -638,14 +639,14 @@ namespace Udpr.Multiplayer
             if (info.GameId != GameId)
             {
                 LastDetail = MpContent.Differences(info.Content, MpContent.Manifest(), info.ContentCut);
-                Log("the host's game content seems to differ (unauthenticated info): " + string.Join("; ", LastDetail));
+                Log("the host's game content seems to differ (unauthenticated info): " + string.Join("; ", info.Content) + (info.ContentCut ? " ..." : "") + " | here: " + string.Join("; ", MpContent.Manifest()));
                 return false;
             }
             var problems = MpRules.Problems(info.Policy, info.Match, PcPlatform.PcGameOptions.CheatsUsedThisRun, MpRules.Mine(out _));
             if (problems.Count > 0)
             {
                 LastDetail = problems.ConvertAll(k => MpRules.Describe(k, info.Match));
-                Log("outside the host's rules, by its unauthenticated info: " + string.Join("; ", LastDetail));
+                Log("outside the host's rules, by its unauthenticated info: " + string.Join("; ", problems));
                 return false;
             }
             return true;
@@ -653,7 +654,7 @@ namespace Udpr.Multiplayer
 
         void Unreachable()
         {
-            if (expected != null) LastDetail = new List<string> { "Nobody answers at this address. If the host has a new one, choose Change address in its row." };
+            if (expected != null) LastDetail = new List<string> { PcPlatform.PcStartMenuWords.W("If the host has a new address, choose the session and then \"{0}\".", PcPlatform.PcStartMenuWords.W("Change address")) };
             Finish("unreachable");
         }
 
@@ -772,8 +773,57 @@ namespace Udpr.Multiplayer
 
         // ------------------------------------------------------------------ both
 
+        // ------------------------------------------------------------------ this game stood still for a while
+        // A phone's game in the background, a computer asleep, a long load. What the others sent meanwhile arrives in one go: the hosts' limits per
+        // second then count for the time missed as well (Behind). After the transport's own timeout the others have long given this
+        // game up, but its transport would wait that time once more, with nobody there: it ends here at once.
+
+        static double lastFrame, paused;
+        static DateTime pausedAt;
+        static float behind, behindUntil;
+
+        static double Clock => System.Diagnostics.Stopwatch.GetTimestamp() / (double)System.Diagnostics.Stopwatch.Frequency;
+
+        /// <summary>The seconds this game stood still, while it catches up on them; else 0.</summary>
+        internal static float Behind
+        {
+            get
+            {
+                double gap = Math.Max(Clock - lastFrame, paused);                   // (frames are handled before Update)
+                if (gap > 1d) return (float)Math.Min(gap, 60d);
+                return Time.realtimeSinceStartup < behindUntil ? behind : 0f;
+            }
+        }
+
+        // (that clock can stand still with a sleeping phone: the time of day too, but only here, where no change of the clock looks like a pause)
+        void OnApplicationPause(bool now)
+        {
+            if (now) pausedAt = DateTime.UtcNow;
+            else if (pausedAt != default) { paused = Math.Max(0d, (DateTime.UtcNow - pausedAt).TotalSeconds); pausedAt = default; }
+        }
+
+        static void StartClock() { lastFrame = Clock; paused = 0d; pausedAt = default; behindUntil = 0f; }
+
+        /// <summary>True: the session is over.</summary>
+        bool CatchUp()
+        {
+            double gap = Math.Max(Clock - lastFrame, paused);
+            lastFrame = Clock; paused = 0d;
+            if (gap <= 1d) return false;
+            behind = (float)Math.Min(gap, 60d);
+            behindUntil = Time.realtimeSinceStartup + 2f;
+            if (gap * 1000d < utp.DisconnectTimeoutMS) return false;
+            Log("stood still for " + (int)gap + " s: the connections are gone");
+            if (!IsHost) { Finish("away"); return true; }
+            foreach (ulong c in new List<ulong>(nm.ConnectedClientsIds))
+                if (c != NetworkManager.ServerClientId)
+                    try { nm.DisconnectClient(c); } catch (Exception e) { Log("disconnect: " + e.GetType().Name); }
+            return false;
+        }
+
         static MpSession Make()
         {
+            StartClock();
             var go = new GameObject("MpSession");
             DontDestroyOnLoad(go);
             var s = go.AddComponent<MpSession>();
@@ -888,7 +938,7 @@ namespace Udpr.Multiplayer
 
         void Update()
         {
-            if (State == Phase.Ended) return;
+            if (State == Phase.Ended || CatchUp()) return;
             if (IsHost) HostUpdate(); else JoinUpdate();
             MpDeal.Tick();
             MpClock.Tick();
@@ -904,6 +954,7 @@ namespace Udpr.Multiplayer
         {
             if (State == Phase.Ended) return;
             leaving = true;
+            bool told = State == Phase.Joined && why != "left";       // (over without this player's doing: said in the field too)
             Ended = why;
             LastEnded = why;
             State = Phase.Ended;
@@ -917,7 +968,7 @@ namespace Udpr.Multiplayer
             MpHeal.Reset();
             MpRandomizer.Reset();
             MpClock.Reset();
-            MpChatBox.Uninstall();
+            MpChatBox.Uninstall(told ? PcPlatform.PcMultiplayerScreen.Reason(why) : null);
             MpLooks.Reset();
             foreach (var p in prompts) { p.Response.Approved = false; p.Response.Pending = false; p.Response.Reason = "refused"; }
             prompts.Clear();

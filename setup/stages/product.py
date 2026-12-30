@@ -37,8 +37,12 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
 import paths  # noqa: E402
+import references  # noqa: E402
 import sdl3  # noqa: E402
+import kraken  # noqa: E402
+import native_calls  # noqa: E402
 import targets  # noqa: E402
+import pe_exports  # noqa: E402
 
 TARGET = (paths.CFG.get("build_target") or "win64").lower()
 targets.need(TARGET, targets.UNITY, "product")
@@ -368,7 +372,9 @@ PINNED = "the pinned one"
 # writer's registration (without it the player has no shader writer, and a desktop package carries no shaders.pack)
 CONVERTER_NEEDS = ["Lustre.ShaderXlate.dll", "Sources/Registration.cs"] + {
     "win64": ["Windows/x86_64/lustre_shader_compiler.dll"], "linux64": ["Linux/x86_64/liblustre_shader_compiler.so"],
-    "macos": ["macOS/arm64/liblustre_shader_compiler.dylib", "macOS/arm64/liblustre_shader_msl.dylib"]}.get(TARGET, [])
+    "macos": ["macOS/arm64/liblustre_shader_compiler.dylib", "macOS/arm64/liblustre_shader_msl.dylib"],
+    "android": ["Android/arm64-v8a/liblustre_shader_compiler.so"],
+    "ios": ["iOS/arm64/liblustre_shader_compiler.a", "iOS/arm64/liblustre_shader_msl.a"]}.get(TARGET, [])
 
 
 def converter_problems(project, custom=False):
@@ -432,6 +438,187 @@ def mac_sound(root, silent):
     print("product: Mac sound from %s%s" % (silent, "" if len(libraries) > 1 else " (SILENT: no sound)"), flush=True)
 
 
+IOS_SOUND = "Assets/Plugins/iOS/libAkSoundEngine.a"
+IOS_LOG = "Assets/Plugins/iOS/LustrePhone.m"          # (native/ios_app: the log and what a crash leaves in it)
+IOS_CHOOSER = "Assets/Plugins/iOS/LustreChooser.m"    # (native/ios_app: the system's file and folder chooser)
+IOS_SOUND_API = "Assets/Wwise/Deployment/API/Generated/iOS"
+
+
+def phone_kraken(root):
+    """The National Dex import's decoder in a phone's project, with its committed import settings. (Assets/Plugins/iOS and /Android are not on the roster:
+    they also hold what this file writes itself)"""
+    rel = kraken.pin(TARGET)["path"]
+    for name in (rel, rel + ".meta"):
+        to = os.path.join(root, *name.split("/"))
+        os.makedirs(os.path.dirname(to), exist_ok=True)
+        shutil.copyfile(os.path.join(paths.PROJECT, *name.split("/")), to)
+
+
+def ios_sound(root, folder):
+    """An iOS player's sound: the static library and the C# files native/ios_sound/build.py made from the user's own Wwise."""
+    if not folder or not os.path.isfile(os.path.join(folder, "libAkSoundEngine.a")):
+        sys.exit("product: an iOS build needs --ios-sound <folder made by native/ios_sound/build.py>")
+    def own_meta(rel, text):
+        with open(os.path.join(root, rel + ".meta"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text % hashlib.md5(("lustre-product:" + rel + ".meta").encode("utf-8")).hexdigest())
+    os.makedirs(os.path.join(root, os.path.dirname(IOS_SOUND)), exist_ok=True)
+    shutil.copyfile(os.path.join(folder, "libAkSoundEngine.a"), os.path.join(root, IOS_SOUND))
+    with open(os.path.join(folder, "frameworks.txt"), encoding="utf-8") as f:
+        frameworks = "".join(name + ";" for name in f.read().split())
+    own_meta(IOS_SOUND, IOS_PLUGIN_META.replace("FRAMEWORKS", frameworks))
+    shutil.copyfile(os.path.join(paths.PROJECT, "native", "ios_app", "LustrePhone.m"), os.path.join(root, IOS_LOG))
+    own_meta(IOS_LOG, IOS_PLUGIN_META.replace("FRAMEWORKS", ""))
+    shutil.copyfile(os.path.join(paths.PROJECT, "native", "ios_app", "LustreChooser.m"), os.path.join(root, IOS_CHOOSER))
+    own_meta(IOS_CHOOSER, IOS_PLUGIN_META.replace("FRAMEWORKS", "UniformTypeIdentifiers;").replace("CompileFlags: ", "CompileFlags: -fobjc-arc"))
+    shutil.rmtree(os.path.join(root, IOS_SOUND_API), ignore_errors=True)
+    os.makedirs(os.path.join(root, IOS_SOUND_API))
+    for name in sorted(os.listdir(os.path.join(folder, "API", "iOS"))):
+        rel = IOS_SOUND_API + "/" + name
+        shutil.copyfile(os.path.join(folder, "API", "iOS", name), os.path.join(root, rel))
+        own_meta(rel, "fileFormatVersion: 2\nguid: %s\n")
+    print("product: iOS sound from " + folder, flush=True)
+
+
+ANDROID_LIBS = "Assets/Plugins/Android/libs/arm64-v8a"
+
+
+def phone_licences(folder):
+    """The licence texts of what the app contains, into its own files (folder: the Lustre folder of them), as a computer's package has them."""
+    sys.path.insert(0, HERE)
+    import release  # noqa: E402
+    for name in ("LICENSE", "THIRD_PARTY.md"):
+        shutil.copyfile(os.path.join(paths.PROJECT, name), os.path.join(folder, name))
+    release.add_licences(os.path.join(folder, "licenses"), TARGET)
+    if TARGET == "android":                                  # (C++'s runtime in our libraries, from Android's NDK)
+        shutil.copyfile(os.path.join(paths.PROJECT, "native", "shader_compiler", "notices", "llvm-mingw", "LICENSE.llvm.txt"),
+                        os.path.join(folder, "licenses", "LLVM-LICENSE.txt"))
+
+
+def android_sound(root):
+    """An Android player's sound: Wwise's own Android libraries and C# files, from the user's integration (the setup's config "wwise"). Release, never
+    Profile: that one opens a port for Wwise's profiler."""
+    base = os.path.join(paths.CFG.get("wwise") or "", "Assets", "Wwise", "Deployment")
+    libs = [os.path.join(base, "Plugins", "Android", "arm64-v8a", *n) for n in (("Release", "libAkSoundEngine.so"), ("DSP", "libAkFlanger.so"))]
+    if not all(os.path.isfile(p) for p in libs):
+        sys.exit("product: no Wwise libraries for Android in %s: add the platform Android to the integration (Wwise Launcher) and name it as "
+                 "\"wwise\" in the setup's config" % (base or "the config"))
+    def own(rel, text):
+        with open(os.path.join(root, rel + ".meta"), "w", encoding="utf-8", newline="\n") as f:
+            f.write(text % hashlib.md5(("lustre-product:" + rel + ".meta").encode("utf-8")).hexdigest())
+    os.makedirs(os.path.join(root, ANDROID_LIBS), exist_ok=True)
+    for p in libs:
+        rel = ANDROID_LIBS + "/" + os.path.basename(p)
+        shutil.copyfile(p, os.path.join(root, rel))
+        own(rel, ANDROID_PLUGIN_META)
+    for part in ("Generated", "Handwritten"):
+        to = "Assets/Wwise/Deployment/API/%s/Android" % part
+        shutil.rmtree(os.path.join(root, to), ignore_errors=True)
+        os.makedirs(os.path.join(root, to))
+        for name in sorted(os.listdir(os.path.join(base, "API", part, "Android"))):
+            if name.endswith(".cs"):
+                shutil.copyfile(os.path.join(base, "API", part, "Android", name), os.path.join(root, to, name))
+                own(to + "/" + name, "fileFormatVersion: 2\nguid: %s\n")
+    print("product: Android sound from " + base, flush=True)
+
+
+def finish_android(project, linux, package, apk, key, debuggable, password_file=None):
+    import android_app  # noqa: E402
+    phone_converter(os.path.join(targets.data(project), "Lustre"), linux, package)
+    phone_licences(os.path.join(targets.data(project), "Lustre"))
+    android_app.finish(project, paths.unity(), "org.lustre.lustre", debuggable)
+    check_native_calls(project)
+    if not apk:
+        return
+    android_app.build(project, paths.unity(), apk, key or paths.work("android", "test.keystore"), password_file)
+    import release  # noqa: E402
+    problems = android_app.check(apk, paths.unity(), debuggable)
+    if problems:
+        sys.exit("product: %s:\n  %s" % (apk, "\n  ".join(problems[:40])))
+    print("product: %s, sha256 %s" % (apk, android_app.sha256(apk)), flush=True)
+
+
+def phone_converter(folder, linux, package):
+    """What a phone's player converts the game with. From the Linux product player of the same commit: the edit layer, and that
+    player's assemblies without their code (setup/lib/references.py; a phone's own are compiled away). From the package made of it
+    (release.py): the script layouts. folder: the Lustre folder of the phone player's shipped files."""
+    source = os.path.join(targets.data(linux), "StreamingAssets", "Lustre", "editlayer")
+    if not os.path.isfile(os.path.join(source, "manifest.tsv")):
+        sys.exit("product: %s has no edit layer" % linux)
+    packs = os.path.join(targets.data(package), "StreamingAssets", "Lustre", "converter")
+    if not os.path.isfile(os.path.join(packs, "scripts.pack")):
+        sys.exit("product: %s has no converter/scripts.pack: it must be a finished Linux package" % package)
+    mirror(packs, os.path.join(folder, "converter"))
+    mirror(source, os.path.join(folder, "editlayer"))
+    references.make(managed_dir(linux), os.path.join(folder, "references"))
+
+
+def check_native_calls(project):
+    """Every native library and function the app calls is in its project (setup/lib/native_calls.py): on Android a missing one would show only when it is called."""
+    problems = native_calls.problems(project, TARGET)
+    if problems:
+        sys.exit("product: %s calls what it does not hold:\n  %s" % (project, "\n  ".join(problems[:40])))
+
+
+def finish_ios(project, linux, package, more_memory=False):
+    """The exported Xcode project's last steps: what it converts the game with, and what Xcode would complain about."""
+    phone_converter(os.path.join(targets.data(project), "Raw", "Lustre"), linux, package)
+    phone_licences(os.path.join(targets.data(project), "Raw", "Lustre"))
+    check_kraken(project, "ios")
+    check_native_calls(project)
+    if subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "lib", "xcode_fix.py"), project, "--icon",
+                       os.path.join(paths.PROJECT, "native", "ios_app", "icon_1024.png")] + (["--more-memory"] if more_memory else [])).returncode:
+        sys.exit("product: the Xcode project could not be finished")
+    shutil.copy(os.path.join(paths.PROJECT, "native", "ios_app", "make_ipa.command"), project)      # (copies its mode too: it is started with a double-click)
+
+
+IOS_PLUGIN_META = """fileFormatVersion: 2
+guid: %s
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 3
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+    Any:
+      enabled: 0
+      settings: {}
+    Editor:
+      enabled: 0
+      settings:
+        DefaultValueInitialized: true
+    iOS:
+      enabled: 1
+      settings:
+        AddToEmbeddedBinaries: false
+        CPU: ARM64
+        CompileFlags: 
+        FrameworkDependencies: FRAMEWORKS
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+"""
+
+
+ANDROID_PLUGIN_META = IOS_PLUGIN_META.replace("""    iOS:
+      enabled: 1
+      settings:
+        AddToEmbeddedBinaries: false
+        CPU: ARM64
+        CompileFlags: 
+        FrameworkDependencies: FRAMEWORKS
+""", """    Android:
+      enabled: 1
+      settings:
+        AndroidSharedLibraryType: Executable
+        CPU: ARM64
+""")
+
+
 MAC_PLUGIN_META = """fileFormatVersion: 2
 guid: %s
 PluginImporter:
@@ -462,7 +649,7 @@ PluginImporter:
 """
 
 
-def make_project(installed, custom_converter=False, silent_sound=None):
+def make_project(installed, custom_converter=False, silent_sound=None, phone_sound=None):
     root = product_root()
     conv_base = pick_converter(installed, custom_converter)
     os.makedirs(root, exist_ok=True)
@@ -567,6 +754,12 @@ def make_project(installed, custom_converter=False, silent_sound=None):
               open(os.path.join(root, MARKER), "w", encoding="utf-8"), indent=1)
     if TARGET == "macos":
         mac_sound(root, silent_sound)
+    if TARGET == "ios":
+        ios_sound(root, phone_sound)
+    if TARGET == "android":
+        android_sound(root)
+    if TARGET in ("ios", "android"):
+        phone_kraken(root)
     write_pathmap(root)
     print("product: project %s (%d files copied, %d removed)" % (root, total_c, total_r), flush=True)
     return root
@@ -617,7 +810,9 @@ def build_player(root):
     log = paths.work("logs", "unity_product_%s.log" % stamp)
     cmd = [paths.unity(), "-projectPath", root, "-logFile", log, "-buildTarget", UNITY_TARGET,
            "-executeMethod", "LustreProduct.LustreProductBuild.Build", "-batchmode", "-nographics"]
-    env = dict(os.environ, LUSTRE_PRODUCT_OUT=out)
+    with open(os.path.join(os.path.dirname(WINDOWS_LAUNCHER), "VERSION"), encoding="utf-8") as f:
+        version = re.search(r"^version=(\d+\.\d+\.\d+)$", f.read(), re.M).group(1)
+    env = dict(os.environ, LUSTRE_PRODUCT_OUT=out, LUSTRE_PRODUCT_VERSION=version)
     print(">> " + " ".join(cmd), flush=True)
     t0 = time.time()
     rc = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL).returncode
@@ -656,16 +851,48 @@ def launcher_sha256():
     sys.exit("product: native/windows_launcher/bin/SHA256SUMS names no Lustre.exe")
 
 
+def launcher_exports(path):
+    try:
+        return pe_exports.exports(path)
+    except (OSError, ValueError) as e:
+        sys.exit("product: %s cannot be read: %s" % (path, e))
+
+
+def check_launcher_exports(exe, unitys):
+    """Our Lustre.exe exports all that the one Unity built for this player does, with the same values. They change with the Unity
+    version, and nothing says so when one is wrong: Lustre 1 named the Direct3D 12 of an older Unity (619 for 620), and on an AMD
+    card under Windows no Vulkan swapchain could be made: a black or white window, without an error."""
+    ours, theirs = launcher_exports(exe), launcher_exports(unitys)
+    if not theirs:
+        sys.exit("product: %s exports nothing - not the executable Unity builds" % unitys)
+    wrong = ["%s is %r there, %s here" % (name, value, repr(ours[name]) if name in ours else "missing")
+             for name, value in sorted(theirs.items()) if name not in ours or ours[name] != value]
+    if wrong:
+        sys.exit("product: native/windows_launcher does not export what this Unity's own executable does: %s - correct launcher.c "
+                 "and rebuild it with build.sh" % "; ".join(wrong))
+
+
+def check_direct3d(player):
+    """The Direct3D 12 a Windows player brings (D3D12/D3D12Core.dll) is the one its Lustre.exe names."""
+    core = os.path.join(player, "D3D12", "D3D12Core.dll")
+    named = launcher_exports(os.path.join(player, "Lustre.exe")).get("D3D12SDKVersion")
+    brought = launcher_exports(core).get("D3D12SDKVersion")
+    if named is None or named != brought:
+        sys.exit("product: Lustre.exe names Direct3D 12 version %s, but %s is %s" % (named, core, brought))
+
+
 def install_windows_launcher(player):
     """Windows players: Lustre's own Lustre.exe (native/windows_launcher: Unity's executable plus the user folder for Unity's log,
-    temporary cache and crash reports, and no engine prefs left in the registry) in place of the one Unity built."""
+    temporary cache and crash reports, and no engine prefs left in the registry) in place of the one Unity built, which it is
+    compared with first."""
     src = os.path.join(WINDOWS_LAUNCHER, "Lustre.exe")
     if sha256_file(src) != launcher_sha256():
         sys.exit("product: native/windows_launcher/bin/Lustre.exe does not match its SHA256SUMS (rebuild it with build.sh)")
     dst = os.path.join(player, "Lustre.exe")
-    if os.path.exists(dst):
-        os.unlink(dst)
+    check_launcher_exports(src, dst)
+    os.unlink(dst)
     shutil.copy2(src, dst)
+    check_direct3d(player)
     print("product: our Lustre.exe installed (native/windows_launcher)", flush=True)
 
 
@@ -698,6 +925,7 @@ def check_launcher(player):
         if sha256_file(exe) != launcher_sha256():
             sys.exit("product: %s is not our Lustre.exe (native/windows_launcher) - Unity's own would keep its log, cache and "
                      "prefs in the user's profile" % exe)
+        check_direct3d(player)
         return
     sh = os.path.join(player, "Lustre.sh")
     text = ""
@@ -712,6 +940,13 @@ def check_pads(player, licence=False):
     """The controller library (setup/lib/sdl3.py): a Windows player without the pinned SDL3 is refused - its controllers would fall
     back to XInput, and PlayStation and Nintendo ones would not work at all."""
     problem = sdl3.problem(player, player_target(player), licence)
+    if problem:
+        sys.exit("product: %s" % problem)
+
+
+def check_kraken(player, target=None):
+    """The decoder the National Dex import calls (setup/lib/kraken.py): exactly the committed build."""
+    problem = kraken.problem(player, target or player_target(player))
     if problem:
         sys.exit("product: %s" % problem)
 
@@ -810,6 +1045,32 @@ def editlayer_from(player, linux):
 DEFAULT_PROFILE = "bd130"     # EditLayer.Bundle.DefaultProfile: the edition the edit layer bundle is built from
 
 
+# The upscaler libraries a player may hold: those PcUpscaling offers there. Unity's render pipeline starts every upscaler whose module is in
+# the project, whatever the graphics card and the settings. Unity's AMD module (com.unity.modules.amd: AMDUnityPlugin.dll and FSR for
+# Direct3D 12) was in Lustre 1 without being used - Lustre's FSR is lustre_fsr4 - and closed the game at the first garbage collection on
+# Windows: its plugin does not start on Lustre's Vulkan 1.3 instance, and the finalizer of the device that was not made calls a function it
+# never found. (Managed/UnityEngine.<name>Module.dll says nothing: Unity puts its modules' managed halves into every player, used or not.)
+UPSCALER_WORDS = ("amdunityplugin", "fidelityfx", "ffx_", "fsr", "nvunityplugin", "nvngx", "dlss", "xess", "metalfx")
+UPSCALERS = {
+    "win64": {"nvunityplugin.dll", "nvngx_dlss.dll", "xessunityplugin.dll", "libxess.dll", "libxess_dx11.dll", "lustre_fsr4.dll",
+              "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll"},
+    "linux64": {"liblustre_fsr4.so", "libffx_vk_linux.so", "amd_fidelityfx_loader_vk.dll", "amd_fidelityfx_upscaler_vk.dll",
+                "liblustre_dlss.so"},
+    "macos": set(),
+}
+LIBRARIES = (".dll", ".so", ".dylib", ".bundle")
+
+
+def unused_upscalers(player):
+    """The upscaler libraries in a player that Lustre does not use there (see UPSCALERS), as paths in the player."""
+    allowed = UPSCALERS.get(player_target(player))
+    if allowed is None:
+        return []                                                # (a system without a list)
+    return sorted(os.path.relpath(os.path.join(root, f), player) for root, _, files in os.walk(player) for f in files
+                  if f.lower().endswith(LIBRARIES) and any(w in f.lower() for w in UPSCALER_WORDS) and f.lower() not in allowed
+                  and not f.startswith("UnityEngine."))
+
+
 def check_player(player):
     """No compiled game code, no game start-up, no game Resources: refuse the player otherwise."""
     data = targets.data(player)
@@ -838,6 +1099,10 @@ def check_player(player):
         print("PROBLEM product player: " + p, flush=True)
     if problems:
         sys.exit("product: the player is not game-free")
+    unused = unused_upscalers(player)
+    if unused:
+        sys.exit("product: the player has upscaler libraries Lustre does not use (take their module out of Packages/manifest.json): "
+                 + ", ".join(unused))
     print("product: %s is game-free (%d script assemblies, %d start-up callbacks)" %
           (player, len(index.get("names", [])), len(registry.get("root", []))), flush=True)
 
@@ -907,21 +1172,51 @@ def main():
     ap.add_argument("--record", action="append", default=[], metavar="PROFILE=DUMP",
                     help="after the edit layer: record another edition's game assembly (e.g. sp130=<Shining Pearl dump>)")
     ap.add_argument("--only-record", action="store_true", help="with --player: only the --record steps")
+    ap.add_argument("--converter-from", metavar="LINUX_PACKAGE",
+                    help="phones: the program folder of the Linux package made of that player, for the converter's script layouts")
     ap.add_argument("--editlayer-from", metavar="LINUX_PLAYER",
                     help="Windows and Mac: the edit layer (and the Managed/ facades its step adds) from this Linux product "
                          "player of the same commit - such a player cannot run its own edit layer step here")
     ap.add_argument("--mac-sound", "--silent-sound", dest="mac_sound", metavar="FOLDER",
                     help="a Mac player's sound: the folder native/ios_sound_on_mac/build.py made (or a silent library)")
+    ap.add_argument("--ios-sound", metavar="FOLDER", help="an iOS player's sound: the folder native/ios_sound/build.py made")
+    ap.add_argument("--apk", metavar="FILE", help="Android: make this APK of the exported project (else only the Gradle project)")
+    ap.add_argument("--android-key", metavar="KEYSTORE", help="Android: the test key that signs it (made when it is not there; default: in the work folder)")
+    ap.add_argument("--android-key-password", metavar="FILE", help="Android: --android-key is a release key and this file holds its password (only the file's name is passed on)")
+    ap.add_argument("--ios-more-memory", action="store_true", help="iOS: the project asks for the entitlement increased-memory-limit (docs/PORTING_IOS.md; not every Apple ID may sign it)")
+    ap.add_argument("--debuggable", action="store_true", help="Android: a test build whose folder and log adb can read (run-as); never for a release")
     a = ap.parse_args()
+    # (a new project can be left at its first two stops without them; one that is there already is only finished)
+    if TARGET in ("ios", "android") and (a.player or a.until not in ("project", "player")) and not (a.editlayer_from and a.converter_from):
+        sys.exit("product: a phone's player takes its edit layer and its reference assemblies from a Linux product player and the script layouts from "
+                 "the package made of it: --editlayer-from <Builds/product_linux64_...> --converter-from <Builds/release/Lustre-linux64-.../program>")
+    if a.android_key_password and (a.debuggable or not a.android_key):
+        sys.exit("product: --android-key-password goes with --android-key, and a release key never signs a --debuggable build")
     installed = os.path.abspath(a.installed_from)
     if a.player:
         player = os.path.abspath(a.player)
         root = paths.product_project()
+        if TARGET == "android":
+            finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password)
+            return
+        if TARGET == "ios":
+            finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory)
+            return
     else:
-        root = make_project(installed, a.custom_converter, a.mac_sound)
+        root = make_project(installed, a.custom_converter, a.mac_sound, a.ios_sound)
         if a.until == "project":
             return
         player = build_player(root)
+        if TARGET == "android":      # (a Gradle project)
+            if a.until != "player":
+                finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password)
+            print("product OK: %s" % player, flush=True)
+            return
+        if TARGET == "ios":          # (an Xcode project: the desktop steps below are about players that run here)
+            if a.until != "player":
+                finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory)
+            print("product OK: %s" % player, flush=True)
+            return
         if TARGET == "win64":
             install_windows_launcher(player)
     if not a.only_record:
@@ -931,6 +1226,7 @@ def main():
             build.preload_plugins(player, root)
         check_player(player)
         check_pads(player)
+        check_kraken(player)
         check_sound(player)
         if a.until == "player":
             seal_mac(player)

@@ -10,8 +10,8 @@
        (BuildPlayerOptions.assetBundleManifestPath, engine code stripping off) in Assets/Editor/BdspWinBuild/BdspWinBuild.cs. -->
   <assembly fullname="Assembly-CSharp" preserve="all"/>
   <!-- mod archives (.7z, .rar, .tar.*: PcConvert.ModSource); SharpCompress picks its readers and code pages by reflection -->
-  <assembly fullname="SharpCompress" preserve="all"/>
-  <assembly fullname="System.Text.Encoding.CodePages" preserve="all"/>
+  <assembly fullname="SharpCompress" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="System.Text.Encoding.CodePages" preserve="all" ignoreIfMissing="1"/>
   <!-- SharpCompress names System.Net.Mime.MediaTypeNames, which netstandard forwards to System.Net.Mail: kept, or the linker
        drops it as unused and IL2CPP stops with "Missing References for netstandard: System.Net.Mail" -->
   <assembly fullname="System.Net.Mail">

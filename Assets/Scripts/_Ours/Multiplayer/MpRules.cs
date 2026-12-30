@@ -90,10 +90,10 @@ namespace Udpr.Multiplayer
             {
                 var h = hostMatch.Find(v => v.Key == key);
                 int i = h.Key != null ? h.Index : d.Default;
-                return PcStartMenuWords.W(d.Label) + ": " + PcStartMenuWords.W("the host has") + " " + PcStartMenuWords.W(d.Values[Math.Min(i, d.Values.Length - 1)].label);
+                return PcStartMenuWords.W("{0}: the host has {1}", PcStartMenuWords.W(d.Label), PcStartMenuWords.W(d.Values[Math.Min(i, d.Values.Length - 1)].label));
             }
-            return PcStartMenuWords.W(d.Label) + ": " + (d.Mp == PcGameOptions.MpRule.Cheat ? PcStartMenuWords.W("the host does not allow cheats")
-                                                                                               : PcStartMenuWords.W("the host does not allow it"));
+            return d.Mp == PcGameOptions.MpRule.Cheat ? PcStartMenuWords.W("{0}: the host does not allow cheats", PcStartMenuWords.W(d.Label))
+                                                      : PcStartMenuWords.W("{0}: the host does not allow it", PcStartMenuWords.W(d.Label));
         }
 
         // ------------------------------------------------------------------ wire: u8 flags (1 = cheats used), u8 n, n x (key, u8 index)

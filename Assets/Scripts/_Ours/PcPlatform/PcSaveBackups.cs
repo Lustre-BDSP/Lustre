@@ -21,11 +21,7 @@ namespace PcPlatform
     {
         public const string FolderName = "backups";
         const int Days = 7;
-#if UNITY_ANDROID || UNITY_IOS
-        const int Keep = 3;             // (phones: less storage)
-#else
         const int Keep = 5;
-#endif
         static readonly object gate = new object();
         static readonly System.Globalization.CultureInfo Inv = System.Globalization.CultureInfo.InvariantCulture;
         const string StampFormat = "yyyy-MM-dd HH.mm.ss";

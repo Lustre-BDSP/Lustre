@@ -1,4 +1,4 @@
-// Whether a disk can take a data file (docs/DATA_FILES.md): one game is one file of about 8 GB, the National Dex one of about 13 GB.
+// Whether a disk can take a data file (docs/DATA_FILES.md): one game is one file of about 8 GB, the National Dex one of up to about 14 GB.
 using System;
 using System.IO;
 
@@ -12,14 +12,24 @@ namespace PcConvert
         /// <summary>The same for a Mac or a phone, whose textures stay as they are (measured: 5.6 to 6.0 GB with the small file).</summary>
         public const long GameAstc = 6_300_000_000;
 
-        /// <summary>What a National Dex import from these sources writes, about (measured: 8.7 GB with Scarlet/Violet alone, 14.0 GB with five
-        /// more; what those share is taken as equal), and what lies beside it while the import works (measured with Legends Arceus alone:
-        /// 2.6 GB at the peak, 0.74 GB at the end). An earlier import stays until the new one is in place.</summary>
+        /// <summary>What a phone needs beside that while it converts: the textures it has encoded, for their copies in other bundles (1.5 GB, gone at the
+        /// end). Measured with a game folder and with a .nup file: at most 6.65 GB on the disk at once; this and GameAstc are a tenth more.</summary>
+        public const long PhoneWork = 1_000_000_000;
+
+        // What each game gives a National Dex of all Pokémon, in MB, by slot (PcNatDexSources): alone (measured, one import each), and beside Scarlet/Violet or
+        // Sword/Shield, which have most of the others' Pokémon already (the files of both, those with the same name counted once).
+        static readonly int[] Alone = { 0, 8690, 6680, 720, 2780, 240, 1320, 970, 660, 660 },
+            BesideViolet = { 0, 0, 3910, 320, 790, 40, 640, 300, 180, 180 }, BesideShield = { 0, 0, 0, 370, 1320, 50, 580, 260, 190, 190 };
+
+        /// <summary>What a National Dex import from these sources writes: its one file, which is the finished one in the end; nothing else of size lies beside it on the
+        /// way. The parts the games share are counted low, and 3 % are added. An earlier import stays until the new one is in place.</summary>
         public static long NationalDex(string[] sources)
         {
-            long bytes = 1_600_000_000;
-            for (int i = 1; i < sources.Length; i++) if (!string.IsNullOrEmpty(sources[i])) bytes += i == 1 ? 8_400_000_000 : 1_060_000_000;
-            return bytes;
+            bool Has(int slot) => slot < sources.Length && !string.IsNullOrEmpty(sources[slot]);
+            int most = Has(1) ? 1 : Has(2) ? 2 : 0;
+            long mb = 0;
+            for (int i = 1; i < Alone.Length; i++) if (Has(i)) mb += i == most || most == 0 ? Alone[i] : (most == 1 ? BesideViolet : BesideShield)[i];
+            return mb * 1_030_000;
         }
 
         /// <summary>What a mod with this many bytes of files becomes, at most (measured: Luminescent Platinum, 1.48 GB of files,
@@ -43,6 +53,18 @@ namespace PcConvert
             }
             catch (Exception) { }
             return null;
+        }
+
+        /// <summary>What is free where `folder` is or will be; -1 when the disk does not tell.</summary>
+        public static long Free(string folder)
+        {
+            try
+            {
+                folder = Path.GetFullPath(folder);
+                while (!Directory.Exists(folder)) folder = Path.GetDirectoryName(folder);
+                return new DriveInfo(Path.DirectorySeparatorChar == '\\' ? Path.GetPathRoot(folder) : folder).AvailableFreeSpace;
+            }
+            catch (Exception) { return -1; }
         }
 
         /// <summary>A file system without files over 4 GB, by the name the system gives it (Linux and macOS: msdos, vfat; Windows: FAT, FAT32).</summary>

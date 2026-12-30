@@ -14,7 +14,7 @@ namespace PcPlatform
 {
     public sealed partial class PcStartScreen
     {
-        enum DexView { Sources, Files, Review, Help }
+        enum DexView { Sources, Files, Review, Help, Kept }
 
         DexView dexView;
         readonly string[] dexPaths = new string[PcNatDexJob.Titles.Length];
@@ -24,6 +24,20 @@ namespace PcPlatform
         bool dexFilled, dexKept;                            // (kept: "Forget" could not change the settings file, the page says so)
         int dexFirst;                                       // the first slot with a row: 1 when the import takes Luminescent from the installed mod, else 0
         int dexSlot;
+        bool dexGiven;                                      // the kept import was looked at: the page is on its games
+        bool dexHere;                                       // a phone: it converts by itself (the first page asks: PcMenuTake)
+
+        PcNatDexKept dexLeft;                               // an import that was stopped or ended and can go on
+        bool dexLooked;
+        string dexAnew;                                     // why the one that was stopped cannot go on
+
+        void LookKept()
+        {
+            if (dexLooked) return;
+            dexLooked = true;
+            dexLeft = PcNatDexKept.Here();
+            dexAnew = PcNatDexKept.Dropped;
+        }
 
         void OpenDex()
         {
@@ -34,10 +48,13 @@ namespace PcPlatform
                 for (int i = 0; i < dexPaths.Length; i++) dexPaths[i] = saved[i];
             }
             string lumi = PcNatDexJob.Luminescent();
+            if (PcTarget.Phone)                             // (what Android's chooser copied is there still, after a restart too)
+                for (int i = 1; i < dexPaths.Length; i++) dexPaths[i] ??= PcNatDexSources.Usable(i, PcPickedCopy.GameHere(PcNatDexSources.Keys[i]));
             if (lumi != null) dexPaths[0] = lumi;
             else if (dexFirst > 0) dexPaths[0] = null;      // (the installed mod changed meanwhile)
             dexFirst = lumi != null ? 1 : 0;
-            dexView = DexView.Sources;
+            LookKept();
+            dexView = dexLeft != null && !dexGiven ? DexView.Kept : DexView.Sources;
             dexKept = false;
         }
 
@@ -59,7 +76,15 @@ namespace PcPlatform
 
         bool DexBack()
         {
-            if (dexView == DexView.Sources) return false;
+            if (dexView == DexView.Sources)
+            {
+                if (!dexHere || Here?.Group != 1 && Here?.Group != 2) return false;
+                dexHere = false;
+                Go("take");
+                return true;
+            }
+            if (dexView == DexView.Kept) return false;
+            if (dexPick != null) { dexPick.Cancel(); return true; }
             if (dexView == DexView.Files && Here?.Group == 1 && dexFiles.Dir != null) { Go("f " + dexFiles.Up()); return true; }
             bool files = dexView == DexView.Files;
             OpenDex();
@@ -69,6 +94,7 @@ namespace PcPlatform
 
         void DexPage()
         {
+            if (PcTarget.Phone && !dexHere) { DexWays(); return; }
             if (!PcMods.Games.Exists(g => g.Id == "luminescent"))
             {
                 Heading("dna", "National Dex", "", 0f);
@@ -81,8 +107,55 @@ namespace PcPlatform
                 case DexView.Files: DexFiles(); break;
                 case DexView.Review: DexReview(); break;
                 case DexView.Help: DexHelp(); break;
+                case DexView.Kept: DexKept(); break;
                 default: DexSources(); break;
             }
+        }
+
+        static bool DexInstalled => PcMods.Installed.Exists(m => m.Id == PcConvert.DataPlaces.NationalId);
+
+        void DexWays()
+        {
+            Heading("dna", "National Dex", DexInstalled ? W("installed") : "", 0f);
+            Paragraph(W("Pokémon, forms and animations of the newer games, out of your own copies of them.") + "\n\n" +
+                (PcPhoneWays.CanConvert ? W("There are two ways, and both give the same.") + "\n\n" + W("Convert here: this phone reads your copies of the games. That takes long and needs much room.") + "\n\n" : "") +
+                W("Take files from a computer: Lustre there makes one file of it, and you copy that to this phone."));
+            Strip("National Dex", 24f);
+            // (it goes on Luminescent Platinum: its file can come before that one's, converting it here cannot)
+            bool lumi = PcMods.Games.Exists(g => g.Id == "luminescent");
+            Ways(lumi ? "" : W("Enable Luminescent Platinum in Mods first."), PcPhoneWays.CanConvert && lumi ? () => { dexHere = true; OpenDex(); Go("x 0"); } : (Action)null, true);       // (its own need of memory: DexReview)
+        }
+
+        // an import that was stopped, or that a phone ended: on with it, or away with it
+        void DexKept()
+        {
+            Heading("dna", "National Dex", "", 0f);
+            var ended = PcTarget.Phone && PcStageLog.Stopped?.What == PcNatDexJob.StageName ? PcStageLog.Stopped : null;
+            string games = "";
+            foreach (int slot in dexLeft.Slots) games += (games == "" ? "" : ", ") + PcNatDexJob.Titles[slot] + (dexLeft.Paths[slot] == null ? "  " + W("(choose it again)") : "");
+            Paragraph(W("An import of the National Dex was stopped before it was done. What is finished of it is kept: {0} GB.",
+                (dexLeft.Bytes / 1e9).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) + (DexInstalled ? "\n" + W("The National Dex you have is as it was.") : "") + (ended != null ? "\n\n" + W(PcPhoneWays.EndedWhy(ended)) : "") + "\n\n" + games);
+            Strip("National Dex", 24f);
+            BoxWords(asked == "away" ? W("Press again to throw it away.") : dexLeft.Ready ? W("Go on makes the rest from the same games.") : W("Choose the same games again, and the import goes on from there."));
+            BoxButtons((W(dexLeft.Ready ? "Go on" : "Choose the games"), "on", MenuLayer.Tone.Blue, () =>
+                {
+                    for (int i = 1; i < dexPaths.Length; i++) dexPaths[i] = dexLeft.Paths[i];
+                    dexGiven = true;
+                    OpenDex();
+                    if (!dexLeft.Ready || dexPaths[0] == null) { Go("x 0"); return; }
+                    dexView = DexView.Review;
+                    Go("go");
+                }),
+                (W(asked == "away" ? "Sure?" : "Throw away"), "away", MenuLayer.Tone.Red, () =>
+                {
+                    if (!Sure("away")) return;
+                    PcNatDexKept.Forget();
+                    PcPickedCopy.ForgetGames();
+                    Array.Clear(dexPaths, 0, dexPaths.Length);
+                    dexLeft = null;
+                    OpenDex();
+                    Go("x 0");
+                }));
         }
 
         void DexSources()
@@ -105,7 +178,7 @@ namespace PcPlatform
             }
             Strip("National Dex", 24f);
             BoxWords(dexKept ? W("The saved dump folders could not be removed: Lustre cannot write its settings file (settings.ini). They are still saved on this computer.")
-                : W("Pokémon, forms and animations of the newer games, out of your own copies of them. Choose at least one."));
+                : Told(dexAnew) ?? W("Pokémon, forms and animations of the newer games, out of your own copies of them. Choose at least one."));
             bool any = PcNatDexJob.AnySaved();
             BoxButtons((W("Import"), "review", MenuLayer.Tone.Blue, selected > 0 && dexPaths[0] != null ? () => { dexView = DexView.Review; Go("go"); } : (Action)null),
                 (W("Remember folders") + ": " + W(PcNatDexJob.RememberOn ? "On" : "Off"), "remember", MenuLayer.Tone.Light, () =>
@@ -124,11 +197,52 @@ namespace PcPlatform
             dexFiles.Accepts = p => PcNatDexJob.Image(slot) && PcNatDexJob.Accepts(p);
             dexFiles.Open(path == null ? dexFiles.Read ? dexFiles.Dir : Folders.Home : File.Exists(path) ? Path.GetDirectoryName(path) : path);
             dexView = DexView.Files;
-            Go("f 0");
+            dexNote = null;
+            Go(dexFiles.Entries.Count == 0 && PcTarget.Phone && PcFilePicker.ForGames ? "choose" : "f 0");
+        }
+
+        // ---- a phone's own chooser: one game after the other
+
+        PcFilePicker.Request dexPick;
+        string dexNote;
+
+        void DexPick()
+        {
+            dexNote = null;
+            string into = PcPickedCopy.Game(PcNatDexSources.Keys[dexSlot]);
+            // (what the import needs of these games and this one has to stay free beside the copy)
+            var with = (string[])dexPaths.Clone();
+            with[dexSlot] ??= "-";
+            dexPick = PcNatDexJob.Image(dexSlot) ? PcFilePicker.PickGame(PcNatDexJob.Titles[dexSlot], into)
+                : PcFilePicker.PickGameFolder(PcNatDexSources.Parts(dexSlot), PcConvert.DataDisk.NationalDex(with) - (dexLeft?.Bytes ?? 0), into);
+            Go("stop");
+        }
+
+        // every frame while it is open
+        bool DexPicking()
+        {
+            if (!dexPick.Done) { if (Time.unscaledTime - drawnAt > 0.25f) Draw(); return false; }
+            var done = dexPick;
+            dexPick = null;
+            dexNote = done.Problem;
+            string usable = done.Path == null ? null : PcNatDexSources.Usable(dexSlot, done.Path);
+            if (usable != null) DexChoose(usable);
+            else
+            {
+                if (done.Path != null)
+                {
+                    dexNote = "This is not the folder of a game Lustre can read.";
+                    if (PcPickedCopy.IsCopy(done.Path)) PcPickedCopy.ForgetGame(PcNatDexSources.Keys[dexSlot]);
+                }
+                Go("choose");
+            }
+            Draw();
+            return true;
         }
 
         void DexChoose(string path)
         {
+            if (path == null && PcTarget.Phone) PcPickedCopy.ForgetGame(PcNatDexSources.Keys[dexSlot]);
             dexPaths[dexSlot] = path;
             OpenDex();
             Go("x " + (dexSlot - dexFirst));
@@ -146,12 +260,25 @@ namespace PcPlatform
                 Go(PcNatDexJob.Folder(dexSlot, item) != null ? "use" : dexFiles.Entries.Count > 0 ? "f 0" : "up");
             });
             Strip(PcNatDexJob.Titles[dexSlot], 24f);
-            BoxWords(dexFiles.Problem ?? (valid != null ? W("This folder is a copy of this game.") : W("Open the folder of your own copy of this game.")));
+            if (dexPick != null)
+            {
+                drawnAt = Time.unscaledTime;
+                BoxWords(dexPick.Copied <= 0 ? W("Choose the file...") : W("Copying the file into Lustre: {0} MB", dexPick.Copied >> 20));
+                BoxButtons((W("Stop"), "stop", MenuLayer.Tone.Red, dexPick.Cancel));
+                return;
+            }
+            bool choosers = PcTarget.Phone && PcFilePicker.ForGames, home = PcTarget.Phone && dexFiles.Dir == Folders.Home;
+            BoxWords(dexNote != null ? Told(dexNote) : dexFiles.Problem ?? (valid != null ? W("This folder is a copy of this game.") : W("Open the folder of your own copy of this game.")));
             var buttons = new List<(string, string, MenuLayer.Tone, Action)>();
             if (valid != null) buttons.Add((W("Use folder"), "use", MenuLayer.Tone.Blue, () => DexChoose(valid)));
-            buttons.Add((W("Up one level"), "up", MenuLayer.Tone.Light, dexFiles.Dir == null ? null : () => Go("f " + dexFiles.Up())));
-            buttons.Add((W("Home folder"), "home", MenuLayer.Tone.Light, () => { dexFiles.Open(Folders.Home); Go("f 0"); }));
-            buttons.Add((W("Drives"), "drives", MenuLayer.Tone.Light, () => { dexFiles.Open(null); Go("f 0"); }));
+            if (choosers) buttons.Add((W(PcNatDexJob.Image(dexSlot) ? "Choose a file" : "Choose a folder"), "choose", MenuLayer.Tone.Blue, DexPick));
+            // (a phone shows an app its own folder only)
+            if (!home) buttons.Add((W("Up one level"), "up", MenuLayer.Tone.Light, dexFiles.Dir == null ? null : () => Go("f " + dexFiles.Up())));
+            if (!PcTarget.Phone)
+            {
+                buttons.Add((W("Home folder"), "home", MenuLayer.Tone.Light, () => { dexFiles.Open(Folders.Home); Go("f 0"); }));
+                buttons.Add((W("Drives"), "drives", MenuLayer.Tone.Light, () => { dexFiles.Open(null); Go("f 0"); }));
+            }
             if (dexPaths[dexSlot] != null) buttons.Add((W("Clear source"), "clear", MenuLayer.Tone.Red, () => DexChoose(null)));
             BoxButtons(buttons.ToArray());
         }
@@ -159,22 +286,86 @@ namespace PcPlatform
         void DexReview()
         {
             Heading("dna", "National Dex", dexPaths[5] != null ? W("With Mega Evolution") : "", 0f);
-            string summary = W("This replaces the previous National Dex selection. It needs up to {0} GB of free room.",
-                (PcConvert.DataDisk.NationalDex(dexPaths) / 1e9).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)) + "\n";
-            for (int i = dexFirst; i < dexPaths.Length; i++) if (dexPaths[i] != null) summary += "\n" + PcNatDexJob.Titles[i] + ":  " + Path.GetFileName(dexPaths[i].TrimEnd('/', '\\'));
-            Paragraph(summary);
+            long needed = PcConvert.DataDisk.NationalDex(dexPaths);
+            string summary = W(DexInstalled ? "This replaces the previous National Dex selection. It needs up to {0} GB of free room." : "It needs up to {0} GB of free room.",
+                (needed / 1e9).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture));
+            int selected = 0;
+            string chosen = "";
+            for (int i = dexFirst; i < dexPaths.Length; i++)
+            {
+                if (dexPaths[i] == null) continue;
+                selected++;
+                chosen += "\n" + PcNatDexJob.Titles[i] + ":  " + Path.GetFileName(dexPaths[i].TrimEnd('/', '\\'));
+            }
+            Paragraph(summary + (selected > 6 ? "" : "\n") + chosen, 132f, selected > 6 ? 17f : 20f);         // (all nine games have to fit)
             Strip(W("Import"), 24f);
-            BoxWords(W("Please keep these games afterwards: a later version of Lustre can need them again to improve the National Dex."));
-            BoxButtons((W("Import"), "go", MenuLayer.Tone.Blue, StartDex), (W("Back"), "back", MenuLayer.Tone.Light, () => { OpenDex(); Go("review"); }));
+            string full = PcPhoneWays.NoRoom(PcConvert.DataPlaces.Cache, needed - (dexLeft?.Bytes ?? 0));
+            string little = PcTarget.Phone ? PcPhoneWays.TooLittleMemory(PcPhoneWays.DexMemory) : null;
+            BoxWords(full != null ? Told(full) : W(little ?? (PcTarget.Phone ? PcPhoneWays.KeepOpen : "Please keep these games afterwards: a later version of Lustre can need them again to improve the National Dex.")));
+            BoxButtons((W(little != null ? PcPhoneWays.Anyway : "Import"), "go", MenuLayer.Tone.Blue, full != null ? null : (Action)StartDex), (W("Back"), "back", MenuLayer.Tone.Light, () => { OpenDex(); Go("review"); }));
         }
 
         void DexHelp()
         {
             Heading("info", "National Dex", W("Help"), 0f);
-            Paragraph((dexFirst > 0 ? "Select at least one source game. Luminescent comes from the installed mod." :
-                "Select the original Luminescent folder, then at least one source game. After importing Luminescent once more in Mods, its folder is no longer needed.") + " For Switch choose the folder containing romfs. For 3DS choose a decrypted image or RomFS folder.\n\nImport first shows your choices once more. Let's Go adds Mega rules. Choose Legends Z-A for additional forms and Ultra Sun for Primal effects. All selections install together.\n\nRemember folders (a Lustre extension, on by default) keeps the folders of a finished import in this computer's settings only, so that a newer Lustre can update the National Dex by itself at start. Forget saved folders removes them.", 132f, 18.5f);
+            var t = PcNatDexJob.Titles;
+            Paragraph(W("Choose at least one game. Of a Switch game take the folder that contains romfs, of a 3DS game the decrypted image or its RomFS folder.") + "\n\n" +
+                (dexFirst > 0 ? "" : W("Luminescent Platinum's original files are needed as well: choose their folder, or import the mod once more under Mods.") + "\n\n") +
+                W("{0} is needed for Mega Evolution. {1} adds more forms, {2} the effects of Primal Reversion.", t[5], t[4], t[6]) + "\n\n" +
+                W("All chosen games are imported together. A new import replaces the one before.") + "\n\n" +
+                W("{0}: the folders of a finished import stay noted in Lustre's settings, so that a newer Lustre can improve the National Dex by itself when it starts. {1} removes them.",
+                    W("Remember folders"), W("Forget saved folders")), 132f, 17f);
             Strip(W("Help"), 24f);
             BoxButtons((W("Back"), "back", MenuLayer.Tone.Light, () => { OpenDex(); Go("help"); }));
+        }
+
+        /// <summary>The import at work: everything as one bar, and a row for each game and for what is made out of all of them. False: it is a finished file that is only installed.</summary>
+        bool DexWork()
+        {
+            var rows = dexJob.Parts.Rows();
+            if (rows.Count == 0 && dexJob.Installing) return false;
+            if (dexJob.Installing && import.Total > 0 && import.Now == PcConvert.ModImport.Phase.Converting) dexJob.Parts.Did("installing", import.Done, import.Total);
+            float all = dexJob.Parts.All, y = 126f;
+            Heading("dna", "National Dex", rows.Count > 0 ? Percent(all) : "", 0f);
+            if (dexJob.Anew != null)
+            {
+                d.Say(new Rect(Bar.x + 14f, y, Bar.width - 28f, 44f), Told(dexJob.Anew), 17f, Ink, TMPro.TextAlignmentOptions.TopLeft, true, 0.6f);
+                y += 48f;
+            }
+            if (rows.Count == 0) { d.Say(new Rect(Bar.x + 14f, y, Bar.width - 28f, 40f), W("Reading the game data"), 20f, Ink); return true; }
+            d.Gauge(new Rect(Bar.x + 12f, y + 4f, Bar.width - 24f, 20f), all, Look.Top, Look.Tile);
+            y += 34f;
+            float high = Mathf.Min(34f, (506f - y) / rows.Count);
+            foreach (var (row, done) in rows)
+            {
+                var r = new Rect(Bar.x, y, Bar.width, high - 2f);
+                string name = row == PcConvert.NatDexProgress.Motions ? W("Animations") : row == PcConvert.NatDexProgress.Mega ? W("Mega Evolution")
+                    : row == PcConvert.NatDexProgress.Rest ? W("Putting it into its file") : PcNatDexJob.Titles[row];
+                d.Pic(new Rect(r.x, r.yMax, r.width, 1.5f), null, LineGrey);
+                d.Say(new Rect(r.x + 12f, r.y, 330f, r.height), name, 18f, Ink, TMPro.TextAlignmentOptions.MidlineLeft, false, 0.6f);
+                d.Gauge(new Rect(r.x + 354f, r.center.y - 6f, r.width - 354f - 92f, 12f), done, Look.Top, Look.Tile);
+                if (done >= 1f) d.Tick(r.xMax - 36f, r.center.y - 11f, 22f, true);
+                else d.Say(new Rect(r.xMax - 84f, r.y, 72f, r.height), Percent(done), 16f, Soft, TMPro.TextAlignmentOptions.MidlineRight);
+                y += high;
+            }
+            return true;
+        }
+
+        // (never 100 before it is all there)
+        static string Percent(float part) => Mathf.Min(part >= 1f ? 100 : 99, Mathf.FloorToInt(part * 100f)) + " %";
+
+        // what the import says at its end, in the game's language as far as it has a word for it (all of it is in the log)
+        string DexSaid(string summary)
+        {
+            var said = new List<string>();
+            foreach (string line in (summary ?? "").Split('\n'))
+            {
+                var m = System.Text.RegularExpressions.Regex.Match(line, @"^National Dex added (\d+) species and (\d+) forms\.");
+                if (m.Success) said.Add(W("{0} Pokémon and {1} forms were added.", m.Groups[1].Value, m.Groups[2].Value));
+                else if (line == PcConvert.ModImport.AfterRestart) said.Add(W(line));
+                else if (line.Length > 0 && !line.StartsWith("Prepared ", StringComparison.Ordinal) && !line.StartsWith("Full source and coverage", StringComparison.Ordinal)) said.Add(line);
+            }
+            return string.Join("\n", said);
         }
 
         void StartDex()
@@ -191,6 +382,9 @@ namespace PcPlatform
                 return;
             }
             dexJob = new PcNatDexJob(dexPaths, import);
+            dexLeft = null;
+            dexAnew = null;
+            dexGiven = dexLooked = false;                   // (what is kept is looked at anew after it)
             askedBase = false;
             importThread = new Thread(dexJob.Run) { IsBackground = true, Name = "National Dex import" };
             importThread.Start();

@@ -45,7 +45,7 @@ namespace PcPlatform
                 return;
             int code = 1;                                                       // (without an exit code the player would go on as if nobody waited for it)
             try { code = RunHeadless(); }
-            catch (Exception e) { UnityEngine.Debug.LogException(e); PcArgs.ToTerminal("The preparation stopped: " + e.Message + "\n"); }
+            catch (Exception e) { UnityEngine.Debug.LogException(e); PcArgs.ToTerminal("The preparation stopped: " + e.Message + "\n"); PcForPhone.ReportFailed("The preparation stopped: " + e.Message); }
             PcArgs.Exit(code);
         }
 
@@ -53,15 +53,17 @@ namespace PcPlatform
         {
             void Say(string s) { PcArgs.ToTerminal(s + "\n"); UnityEngine.Debug.Log("[PcFirstRun] " + s); }
             string stop = Refusal(true);
-            if (stop != null) { Say(stop); return 4; }
+            if (stop != null) { Say(stop); PcForPhone.ReportFailed(stop); return 4; }
             stop = PcTarget.Problem();
-            if (stop != null) { Say(stop); return 2; }
+            if (stop != null) { Say(stop); PcForPhone.ReportFailed(stop); return 2; }
             var mods = PcArgs.All("--mod");
+            string list = PcArgs.Get("--for-list");
             string ready = PcArgs.Get("--ready-file");
             // the converted Resources first: this runs in SubsystemRegistration like PcResources.Install, in no set order, and
             // without them NeedsInstall holds, so converted data with --mod and no --dump never reached ImportMods
             PcResources.Install();
             PcMods.PlugIn();                                                    // (the same: where a mod came from was not kept)
+            if (!string.IsNullOrEmpty(list)) return PcPhoneRun.Run(list, Say);
             bool there = PcData.ReadyNow(), code = PcGameAssembly.NeedsInstall;
             // (a new download of this version, or the program's files put back: the code in the data file only has to be put in place, as at a start)
             if (there && code && !PcTarget.Other && PcResources.Installed && PcGenerate.Fits(PcGameAssembly.CodeDir) && PutCodeInPlace(out _)) code = false;
@@ -123,7 +125,7 @@ namespace PcPlatform
         }
 
         // one copy of the game (its input's name in the launcher: "diamond", "pearl" or none): 0, or the exit code
-        static int Prepare(string dump, string id, int number, int count, Action<string> Say)
+        internal static int Prepare(string dump, string id, int number, int count, Action<string> Say)
         {
             Say(dump == null ? "Bringing " + PcData.Root + " up to date" : "Preparing " + dump + " as " + PcData.Root);
             // for another device: what its big file holds is written down before this run changes the one here (PackUpdate)
@@ -139,6 +141,8 @@ namespace PcPlatform
             while (!p.Finished)
             {
                 for (int i = 0; i < 500 && !p.Finished; i++) { PcMainThread.Pump(); Thread.Sleep(1); }   // (the clip upgrade's Unity work)
+                PcForPhone.Report(p);
+                if (PcForPhone.Asked) p.Cancel();
                 int pct = Math.Max(0, p.Percent);
                 string phase = p.Now.ToString();
                 if (phase != last || pct / 5 != lastPct / 5)
@@ -164,12 +168,17 @@ namespace PcPlatform
                     string small = PcConvert.PackUpdate.Place(PcData.Root), big = Path.GetFileName(PcData.Root);
                     PcConvert.PackFiles.Close(PcData.Root);
                     bool enough = PcConvert.PackUpdate.Make(PcData.Root, Had());
+                    PcForPhone.ReportMade(enough, PcData.Root, small);
                     Say("Made: " + small);
                     Say(enough ? "A device that has " + big + " from here already needs only " + Path.GetFileName(small) + "." : "Copy both files to the device: " + big + " and " + Path.GetFileName(small) + ".");
                 }
                 return 0;
             }
-            lock (p.Errors) foreach (var e in p.Errors) Say("  " + e);
+            lock (p.Errors)
+            {
+                foreach (var e in p.Errors) Say("  " + e);
+                if (p.Now != PcPrepare.Phase.Cancelled && p.Errors.Count > 0) PcForPhone.ReportFailed(p.Errors[0]);
+            }
             if (p.WrongCopy && id != null && PcArgs.Has("--progress"))
                 lock (p.Errors) PcArgs.ToTerminal("wrong-input " + id + " " + p.Errors[p.Errors.Count - 1].Replace('\n', ' ') + "\n");
             if (p.Now == PcPrepare.Phase.Cancelled) return 3;
@@ -223,32 +232,44 @@ namespace PcPlatform
                 say("The installed Luminescent lacks the original files the National Dex needs. Import Luminescent once more, or name its folder with --natdex-lumi.");
                 return 2;
             }
-            string work = PcNatDexJob.WorkFolder();
+            string work = null;
+            bool done = false;
             try
             {
-                Directory.CreateDirectory(work);
-                string output = Path.Combine(work,PcNatDexJob.Output);
                 using var registry = PcConvert.GpuProgramIds.Hold();
-                using var decoder = new PcConvert.DesktopKraken(PcPaths.Helpers);
-                if (new[]{sv,legends,la}.Any(d => !string.IsNullOrEmpty(d))) decoder.Require();   // (stops: the helper is named)
+                var decoder = new PcConvert.Kraken();
+                if (new[]{sv,legends,la}.Any(d => !string.IsNullOrEmpty(d))) decoder.Require();   // (stops, naming the file)
                 if (!PcNatDexSources.TrySpecies(PcArgs.Get("--natdex-species"), out var selected))
                 {
                     say("Expected national numbers from 1 through 1025.");
                     return 2;
                 }
+                // (one that was ended before it was done goes on: PcNatDexKept)
+                var games = new[]{lumi,sv,swsh,la,legends,kanto,usum,sm,xy,oras};
+                string from = PcNatDexKept.Of(games, selected), output;
+                work = PcNatDexKept.Take(from);
+                Directory.CreateDirectory(work);
+                output = Path.Combine(work,PcNatDexKept.Output);
                 // (what a few species need is not known beforehand)
-                string space = selected == null ? PcConvert.DataDisk.Problem(work, PcConvert.DataDisk.NationalDex(new[]{lumi,sv,swsh,la,legends,kanto,usum,sm,xy,oras}), "The National Dex") : null;
+                string space = selected == null ? PcConvert.DataDisk.Problem(work, PcConvert.DataDisk.NationalDex(games) - (File.Exists(output) ? new FileInfo(output).Length : 0), "The National Dex") : null;
                 if (space != null) { say(space); return 1; }
-                if (PcConvert.NatDexImport.Build(lumi,sv,legends,output,decoder,say,selected,swsh,la,kanto,PcArgs.Get("--dump"),sm,usum,xy,oras,
-                    homeBlueprints:PcArgs.Get("--natdex-home-blueprints"),vanilla:PcData.Root)==0)
+                PcNatDexKept.Note(work, games, from);
+                bool whole = PcNatDexKept.Whole(output) != null;       // (it was ended while it was installed)
+                if (!whole && PcConvert.NatDexImport.Build(lumi,sv,legends,output,decoder,say,selected,swsh,la,kanto,PcArgs.Get("--dump"),sm,usum,xy,oras,
+                    homeBlueprints:PcArgs.Get("--natdex-home-blueprints"),vanilla:PcData.Root,from:from)==0)
                 {
+                    done = true;
                     say("No usable National Dex models. No layer installed.");
                     return 2;
                 }
-                PcConvert.NatDexImport.ValidateReplacement(PcNatDexJob.LayerDir(), output);
+                if (!whole)
+                {
+                    PcConvert.NatDexImport.ValidateReplacement(PcNatDexJob.LayerDir(), output);
+                    PcConvert.ImportSteps.Settle(PcConvert.PackFiles.Mount(output), "");
+                }
                 int installed = ImportLayers(new[]{output},"luminescent",say,requireBase:true,ours:true);
                 // (the slots in PcNatDexSources order: the folders of a finished import are remembered, unless that is off)
-                if (installed == 0) PcNatDexJob.Remember(new[]{lumi,sv,swsh,la,legends,kanto,usum,sm,xy,oras});
+                if (installed == 0) { done = true; PcNatDexJob.Remember(games); }
                 return installed == 0 && kept ? 6 : installed;
             }
             catch (Exception e)
@@ -256,7 +277,11 @@ namespace PcPlatform
                 say("National Dex import failed. " + PcConvert.SourceFiles.Sentence(e));
                 return 1;
             }
-            finally { PcConvert.PackFiles.Close(Path.Combine(work,PcNatDexJob.Output)); if (Directory.Exists(work)) Directory.Delete(work,true); }
+            finally
+            {
+                if (work != null && done) PcNatDexKept.Throw(work);
+                else if (work != null && PcNatDexKept.Keep(work)) say("What is finished of the National Dex is kept: the same import goes on from there.");
+            }
         }
 
         /// <summary>--prepare without National Dex sources: a stale National Dex layer is imported again from the remembered dump
@@ -391,6 +416,7 @@ namespace PcPlatform
             }
             if (!PcData.NeedsFirstRun && !PcGameAssembly.NeedsInstall)
             {
+                if (HoldForFiles(resume)) return true;
                 if (PcMods.Games.Count > 0)
                     PcMods.Choose(PcMods.Game, false);      // (logs the game this run loads; the start menu may start another)
                 return HoldForMods(resume);
@@ -415,6 +441,7 @@ namespace PcPlatform
         sealed class Question
         {
             public string Title, Text, Small;
+            public bool Translated;                                // (no English words around it)
             public (string label, Action act)[] Answers;          // at most three: A, Y and B press them
         }
 
@@ -429,6 +456,25 @@ namespace PcPlatform
             screen.question = q;
             UnityEngine.Debug.Log("[PcFirstRun] " + q.Title + ": " + q.Text.Replace('\n', ' '));
             return true;
+        }
+
+        /// <summary>The running game cannot go on: a file of the prepared game is missing or damaged (PcBrokenGame).</summary>
+        internal static void GameIsBroken(string name)
+        {
+            int language = PcCopyWords.Index(Application.systemLanguage.ToString());
+            string W(string english) => PcCopyWords.In(language, english);
+            var answers = new List<(string, Action)>
+            {
+                (W(PcCopyWords.MakeAgain), () =>
+                {
+                    bool noted = true;
+                    try { PcBrokenGame.Write(); }
+                    catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) { noted = false; UnityEngine.Debug.LogException(e); }
+                    Restart(noted);
+                }),
+            };
+            if (Application.platform != RuntimePlatform.IPhonePlayer) answers.Add((W(PcCopyWords.Quit), Application.Quit));      // (an iPhone app does not end itself)
+            Say(null, new Question { Title = W(PcCopyWords.Damaged), Text = W(PcCopyWords.Cannot) + "\n" + name, Small = W(PcCopyWords.Again), Translated = true, Answers = answers.ToArray() });
         }
 
         static readonly int[] AnswerBits = { ConfirmBit, MenuBit, BackBit };
@@ -452,7 +498,7 @@ namespace PcPlatform
             EndTexts();
             string keys = "";
             for (int i = 0; i < question.Answers.Length; i++) keys += (i > 0 ? ", " : "") + AnswerKeys[i] + ": " + question.Answers[i].label;
-            GUILayout.Label("On a pad or the keyboard  " + keys + ".", small);
+            GUILayout.Label(question.Translated ? keys : "On a pad or the keyboard  " + keys + ".", small);
             GUILayout.Space(10);
             int pressed = -1;
             for (int i = 0; i < question.Answers.Length; i++)
@@ -472,6 +518,29 @@ namespace PcPlatform
             if (next(r)) return;
             Resumed = true;
             r?.Invoke();
+        }
+
+        /// <summary>A phone: files from a computer that were put into the app's folder since the last start (mods, music, a new game file) go to their
+        /// place before anything looks for mods.</summary>
+        static bool HoldForFiles(Action resume)
+        {
+            if (!Phone) return false;
+            PcPhoneTaking.Clean();
+            if (PcPreparedFile.InFolder(PcPreparedFile.PhoneFolder, PcPreparedFile.WasRefused) == null) return false;
+            var go = new GameObject("Lustre files from a computer");
+            DontDestroyOnLoad(go);
+            var screen = go.AddComponent<PcFirstRun>();
+            screen.resume = resume;
+            screen.taking = true;
+            UnityEngine.Debug.Log("[PcFirstRun] there are new files in " + PcPreparedFile.PhoneFolder);
+            return true;
+        }
+
+        void FilesTaken()
+        {
+            PcMods.Rescan();
+            if (PcMods.Games.Count > 0) PcMods.Choose(PcMods.Wanted, false);
+            GoOn(this, HoldForMods);
         }
 
         /// <summary>Mods that are installed and cannot be used (PcMods.Unused): without a word their game would be missing from the menu, and its
@@ -605,7 +674,7 @@ namespace PcPlatform
         bool pointerDown;
 
         // Bits of ScreenButtons and of the screen's own buttons
-        const int ConfirmBit = 1, BackBit = 2, MenuBit = 4;
+        const int ConfirmBit = 1, BackBit = 2, MenuBit = 4, FileBit = 8;       // (FileBit: on the screen only)
 
         /// <summary>The game side's buttons for the National Dex screens, read once a frame (PcHid: keyboard, pads, the touch
         /// controls' buttons and a test script's steps - not the mouse): bit 0 A (Continue), bit 1 B (Stop), bit 2 Y (Open the start
@@ -648,6 +717,7 @@ namespace PcPlatform
             catch (Exception e) { UnityEngine.Debug.LogException(e); ScreenButtons = null; ScreenPointer = null; }
             int pressed = now & ~dexButtons;
             dexButtons = now;
+            if (Phone && question == null && dexJob == null && Input.GetKeyDown(KeyCode.Escape)) pressed |= BackBit;     // (Android's Back)
             if (p.HasValue && !pointerDown)
             {
                 var at = new Vector2(p.Value.x, Screen.height - p.Value.y);
@@ -734,8 +804,8 @@ namespace PcPlatform
         string browseDir;
         Vector2 browseScroll;
         Texture2D bg, panel, barBack, barFill;
-        GUIStyle title, text, small, warn, keep, field, button;
-        const string LastDump = "last_dump";          // settings.ini
+        GUIStyle title, text, rich, small, warn, keep, field, button;
+        internal const string LastDump = "last_dump";          // settings.ini
 
         void Start()
         {
@@ -743,21 +813,24 @@ namespace PcPlatform
             panel = Solid(new Color(0.11f, 0.14f, 0.2f));
             barBack = Solid(new Color(0.2f, 0.24f, 0.32f));
             barFill = Solid(new Color(0.35f, 0.62f, 0.95f));
-            if (refusal != null || question != null || dexJob != null || dexNotice != null || backupInfo != null) return;
+            if (refusal != null || question != null || taking || dexJob != null || dexNotice != null || backupInfo != null) return;
             dumpPath = PcSettingsIni.Get(LastDump) ?? "";
             damaged = PcData.DamagedGame;
-            PcPreparedFile.Brought = Mac || PreparedOnly == "1";
-            if (PcPreparedFile.Brought && damaged == null && !PcPreparedFile.Complete) wanted = PcPreparedFile.Wanted();
-            if (wanted != null) UnityEngine.Debug.Log("[PcFirstRun] " + wanted);
+            PcPreparedFile.Brought = Phone || Mac || PreparedOnly == "1";
             anew = File.Exists(PcData.Root) && PcConvert.DataPlaces.Fact(PcData.Root, PcConvert.DataPlaces.Ready) != null;
+            unfinished = damaged == null && !anew && new[] { PcData.GameFile(false), PcData.GameFile(true) }.Any(f => File.Exists(f) && PcConvert.DataPlaces.Fact(f, PcPrepare.Mending) != null);
+            wouldKeep = !Phone && anew && damaged == null && PcPrepare.WouldKeep(PcData.Root);
             // tests: LUSTRE_FIRSTRUN_DUMP=<folder> fills the field and presses "Convert and play" (the first start end to end, headless)
             string auto = PcEnvironment.Get("FIRSTRUN_DUMP");
             if (string.IsNullOrEmpty(auto)) auto = PcArgs.Get("--firstrun-dump");
             problem = PcData.OldLayout;
             if (PcData.Away != null) problem = "Your prepared game is in " + PcData.Away + ", which is not there now. Connect its disk and start Lustre again.";
-            if (anew && damaged == null && wanted == null && problem == null && CanPrepare && string.IsNullOrEmpty(auto)) Renew();
+            if (anew && damaged == null && problem == null && (CanPrepare || PcPhoneWays.CanConvert && PcPhoneWays.TooLittleMemory() == null) && string.IsNullOrEmpty(auto)) Renew();
+            // (only then: a Mac's prepared game that holds what the update needs wants no file from another computer)
+            if (PcPreparedFile.Brought && damaged == null && !renewing && renewal == null && !PcPreparedFile.Complete) wanted = PcPreparedFile.Wanted();
+            if (wanted != null) UnityEngine.Debug.Log("[PcFirstRun] " + wanted);
             string file = PcEnvironment.Get("FIRSTRUN_FILE");                 // (the same for a prepared file: chosen and moved into Lustre)
-            if (!string.IsNullOrEmpty(file) && (problem = PcPreparedFile.Check(file, out _)) == null) moving = PcPreparedFile.Move(file);
+            if (!Phone && !string.IsNullOrEmpty(file) && (problem = PcPreparedFile.Check(file, out _)) == null) moving = PcPreparedFile.Move(file);
             if (problem != null) UnityEngine.Debug.Log("[PcFirstRun] " + problem);
             if (!string.IsNullOrEmpty(auto))
             {
@@ -805,6 +878,7 @@ namespace PcPlatform
             title.normal.textColor = Color.white;
             text = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true };
             text.normal.textColor = new Color(0.86f, 0.89f, 0.94f);
+            rich = new GUIStyle(text) { richText = true };
             small = new GUIStyle(text) { fontSize = 14 };
             small.normal.textColor = new Color(0.65f, 0.7f, 0.78f);
             warn = new GUIStyle(text);
@@ -856,6 +930,11 @@ namespace PcPlatform
                 }
                 return;
             }
+            if (Phone && refusal == null)
+            {
+                UpdatePhone();
+                if (this == null || shown != this || resume == null && taking) return;
+            }
             UpdatePrepared();
             if (prepare == null || !prepare.Finished) return;
             if (renewing && prepare.Now != PcPrepare.Phase.Done)             // (stopped or failed: it can go on without the player's copy)
@@ -864,7 +943,7 @@ namespace PcPlatform
                 var again = new PcPrepare(PcData.Root);
                 if (again.CanRenew) renewal = again;
             }
-            if (prepare.Now == PcPrepare.Phase.Done && prepare.Notice != null)       // (read first, then the game)
+            if (Telling)                        // (read first, then the game)
             {
                 if ((PressedButtons() & ConfirmBit) != 0) prepare.Notice = null;
                 return;
@@ -898,6 +977,8 @@ namespace PcPlatform
         }
 
         void OnApplicationQuit() { prepare?.Cancel(); dexJob?.Cancel(); }
+
+        void OnDestroy() => copy?.Dispose();
 
         /// <summary>The update is over without an installed layer (failed or stopped): the game starts with the layer it has.</summary>
         void ContinueWithoutUpdate()
@@ -1028,7 +1109,19 @@ namespace PcPlatform
         // file from another computer in any case. (tests on a computer: LUSTRE_PREPARED_ONLY=1, a player that cannot; 2, one that can do both)
         static string PreparedOnly => PcEnvironment.Get("PREPARED_ONLY");
         static bool Mac => Application.platform == RuntimePlatform.OSXPlayer || PreparedOnly == "2";
-        static bool CanPrepare => PreparedOnly != "1" && !(Mac && PcPrepare.CannotHere != null);
+        bool CanPrepare => (!Phone || here) && PreparedOnly != "1" && !(Mac && PcPrepare.CannotHere != null);
+
+        // a phone: no restart of our own. The files are put into the app's folder, Lustre finds them there.
+        static bool Phone => PcTarget.Phone;
+        // It takes files from a computer, or converts by itself where it can (PcPhoneWays): the first page has a button for each.
+        bool openAgain;                         // everything is in place; the code is read when the app starts
+        bool mends;                             // (or nothing is: the next start mends a damaged game)
+        bool taking;                            // the game is there: only what lies in the folder is taken
+        bool here, fromComputer;                // the way that was chosen
+        string little;                          // too little memory for it: told before it begins
+        List<string> inside = new List<string>(), missing = new List<string>();        // what is in Lustre, and what that still needs
+        bool counted;
+        PcPhoneTaking files;                    // a phone: what comes into the app's folder
 
         PcFilePicker.Request picking;
         string prepared;                        // a file that fits, waiting for where it shall stay
@@ -1036,6 +1129,11 @@ namespace PcPlatform
 
         void UpdatePrepared()
         {
+            if (Phone)
+            {
+                if (refusal == null && question == null && !(prepare != null && !prepare.Finished)) UpdateFiles();
+                return;
+            }
             if (picking != null && picking.Done)
             {
                 problem = picking.Problem;
@@ -1056,21 +1154,358 @@ namespace PcPlatform
             }
         }
 
+        void UpdateFiles()
+        {
+            if (!counted) Count();
+            files ??= new PcPhoneTaking(!taking);
+            var done = files.Look();
+            if (done != null)
+            {
+                counted = false;
+                problem = null;
+                if (done.Problem == null && done.IsGame) PreparedReady();      // (whatever is wrong with another one that was chosen with it)
+            }
+            else if (taking && !openAgain && !files.Busy && files.Idle && files.Problem == null && missing.Count == 0) FilesTaken();
+        }
+
+        void Count()
+        {
+            counted = true;
+            inside = PcPreparedFile.Here();
+            missing = PcPreparedFile.Missing();
+            foreach (string line in missing) UnityEngine.Debug.Log("[PcFirstRun] " + line);
+        }
+
         void PreparedReady()
         {
             PcData.Invalidate();
             if (!PcPreparedFile.Complete)
             {
                 wanted = PcPreparedFile.Wanted();                       // (the other one of the two files)
+                taking = false;                                         // (the game itself is not whole now)
                 if (wanted == null) problem = "The file is in place, but Lustre does not find it in " + PcData.Folder + ".";
                 else UnityEngine.Debug.Log("[PcFirstRun] " + wanted);
+                return;
+            }
+            if (Phone)                                                  // (the code stays in the data file: PcGameAssembly)
+            {
+                PcPreparedFile.InPlaceOnPhone(PcData.Root);
+                if (PcConvert.PackUpdate.Of(PcData.Root) is string small) PcPreparedFile.InPlaceOnPhone(small);
+                openAgain = true;
                 return;
             }
             if (PutCodeInPlace(out problem)) Restart();
         }
 
+        // what is coming, or what is wrong with it
+        void Arriving()
+        {
+            string why = files?.Problem ?? problem;
+            if (why != null) GUILayout.Label(why, warn);
+            if (files?.Picking is PcFilePicker.Request pick)
+                GUILayout.Label(pick.Copied == 0 ? "Choose the file..." : "Copying the file into Lustre: " + (pick.Copied >> 20) + (pick.Size > 0 ? " of " + (pick.Size >> 20) : "") + " MB", text);
+            else if (files?.Coming != null)
+                GUILayout.Label(files.Coming + " is coming in: " + (files.Size >> 20) + " MB so far" +
+                                (files.Waits ? ". It has not grown for a while. If it is still being copied, just leave Lustre open; else please copy it again." : ""), text);
+            else if (why == null && !openAgain && !taking && !ChoosingWay) GUILayout.Label("Waiting for the files...", text);
+        }
+
+        void WhatIsHere()
+        {
+            if (inside.Count > 0) GUILayout.Label("In Lustre: " + string.Join(", ", inside) + ".", text);
+            foreach (string line in missing) GUILayout.Label(line, warn);
+            if (files != null && files.Copied) GUILayout.Label("Lustre has its own copy of what you chose. You can delete the chosen files on this phone now.", text);
+        }
+
+        void PreparedOnPhone()
+        {
+            if (openAgain && mends)
+            {
+                int language = PcCopyWords.Index(Application.systemLanguage.ToString());
+                GUILayout.Label(PcCopyWords.In(language, PcCopyWords.OpenAgain), title);
+                BeginTexts();
+                GUILayout.Label(PcCopyWords.In(language, PcCopyWords.ThenMade), text);
+                EndTexts();
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if (ScreenButton(PcCopyWords.In(language, PcCopyWords.OpenAgain), 380, ConfirmBit)) PcAndroid.StartAnew();
+#endif
+                return;
+            }
+            GUILayout.Label(openAgain ? "Your game is ready" : taking ? "Files from your computer" : "Welcome to Lustre", title);
+            GUILayout.Space(8);
+            if (openAgain)
+            {
+                BeginTexts();
+                GUILayout.Label("Now close Lustre once and open it again: swipe it away in the app switcher, then tap its icon.", text);
+                GUILayout.Space(8);
+                WhatIsHere();
+                Arriving();
+                EndTexts();
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if (ScreenButton("Start the game", 300, ConfirmBit)) PcAndroid.StartAnew();
+#endif
+                return;
+            }
+            if (taking)
+            {
+                BeginTexts();
+                WhatIsHere();
+                GUILayout.Space(8);
+                Arriving();
+                EndTexts();
+                if (!(files != null && files.Busy) && ScreenButton("Go on", 300, ConfirmBit)) { files?.Leave(); goOn = true; }
+                return;
+            }
+            BeginTexts();
+            if (wanted != null)
+            {
+                GUILayout.Label(wanted, text);
+                GUILayout.Space(6);
+                GUILayout.Label("Put it into Lustre's folder:", text);
+            }
+            else if (damaged != null || anew)
+            {
+                GUILayout.Label(damaged != null ? "Your game file " + Path.GetFileName(damaged) + " cannot be read. Please copy it to the phone again. Your saves and settings stay as they are."
+                    : "This version of Lustre needs a new game file, prepared with the same version. Your saves and settings stay as they are.", text);
+                GUILayout.Space(6);
+            }
+            if (wanted == null)
+                GUILayout.Label("Put the files that Lustre made for this phone on your computer into Lustre's folder, all of them and in any order: your game (" + PcData.BrilliantDiamond + " or " + PcData.ShiningPearl +
+                                ", and the small file with \"update\" in its name), and your mods, the National Dex and music if you made them.", text);
+            GUILayout.Space(8);
+            GUILayout.Label(PcPreparedFile.PhoneFolderWords, text);
+            GUILayout.Space(8);
+            WhatIsHere();
+            GUILayout.Space(6);
+            Arriving();
+            EndTexts();
+            GUILayout.Label("You make these files from your own games, with Lustre on a computer: Options, Prepare for a phone. " +
+#if UNITY_ANDROID && !UNITY_EDITOR
+                            "Lustre copies a file you choose; the chosen one can be deleted afterwards. A file in Lustre's folder is moved into its place.", small);
+#else
+                            "Lustre moves them into their place, they are not kept twice.", small);
+#endif
+            GUILayout.Space(8);
+            GUILayout.BeginHorizontal();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (!(files != null && files.Busy) && ScreenButton("Choose a file...", 300, ConfirmBit)) files?.Pick();
+            GUILayout.Space(16);
+#endif
+            if (PcPhoneWays.CanConvert && !(files != null && files.Busy) && ScreenButton("Back", 160, BackBit)) fromComputer = false;
+            GUILayout.EndHorizontal();
+        }
+
+        // the first page of a phone that can convert by itself: the two ways, side by side
+        void Ways()
+        {
+            GUILayout.Label(little != null ? "Not enough memory" : Repairs ? "Lustre - repair" : anew ? "Lustre - update" : "Welcome to Lustre", title);
+            BeginTexts();
+            if (little != null) GUILayout.Label(little, text);
+            else
+            {
+                if (PcPhoneCopy.StoppedWords(PcStageLog.Stopped) is string stopped)
+                {
+                    GUILayout.Label(stopped, warn);
+                    GUILayout.Space(8);
+                }
+                GUILayout.Label((damaged != null ? "Your prepared game cannot be read and has to be made again. Your saves and settings stay as they are. "
+                                    : unfinished ? Unfinished
+                                    : "Lustre plays your own copy of Pokemon " + (editions ??= PcGenerate.Editions) + ". The game's files have to be converted once. ") + "There are two ways, and both give the same game:", text);
+                GUILayout.Space(10);
+                GUILayout.Label(PcPhoneWays.Here + ": this phone converts your copy of the game. That takes a while, and the phone should be on its charger.", text);
+                GUILayout.Space(6);
+                GUILayout.Label(PcPhoneWays.FromComputer + ": Lustre on a computer makes the files, and you copy them to this phone.", text);
+                GUILayout.Space(8);
+                WhatIsHere();
+                Arriving();
+            }
+            EndTexts();
+            GUILayout.BeginHorizontal();
+            bool a = ScreenButton(little != null ? PcPhoneWays.Anyway : PcPhoneWays.Here, 380, little != null ? MenuBit : ConfirmBit);
+            GUILayout.FlexibleSpace();
+            bool b = ScreenButton(PcPhoneWays.FromComputer, 380, little != null ? ConfirmBit : MenuBit);
+            GUILayout.EndHorizontal();
+            if (a) Way(true);
+            else if (b) Way(false);
+        }
+
+        void Way(bool convert)
+        {
+            little = convert && little == null ? PcPhoneWays.TooLittleMemory() : null;          // (the second time it is "Try anyway")
+            here = convert;
+            fromComputer = !convert;
+            UnityEngine.Debug.Log("[PcFirstRun] " + (convert ? "convert here" + (little == null ? "" : ": too little memory") : "files from a computer"));
+        }
+
+        // (OnGUI draws the page anew for every press, layout and paint alike: which one it is, is decided before)
+        bool ChoosingWay => PcPhoneWays.CanConvert && !openAgain && !taking && !fromComputer && !(here && little == null);
+        bool goOn;
+
+        PcPhoneCopy copy;                        // the player's copy of the game in the app's folder
+        PcChosenCopy chosen;                     // the one chosen with the phone's chooser; it comes first
+        string room;                             // (asked every two seconds: a disk is slow to tell)
+        bool roomShort;
+        float roomAt = float.NegativeInfinity;
+        string CopyHere => chosen?.Busy == true ? null : chosen?.Path ?? (copy != null && copy.Whole ? copy.Path : null);
+
+        // a phone converts by itself: what it needs, and whether that is there
+        void ConvertHere()
+        {
+            bool whole = CopyHere != null, choose = PcChosenCopy.Possible;
+            GUILayout.Label(Repairs ? "Lustre - repair" : anew ? "Lustre - update" : PcPhoneWays.Here, title);
+            BeginTexts();
+            if (prepare == null && PcPhoneCopy.StoppedWords(PcStageLog.Stopped) is string stopped)
+            {
+                GUILayout.Label(stopped, warn);
+                GUILayout.Space(8);
+            }
+            if (prepare != null && prepare.Now == PcPrepare.Phase.Failed)
+                lock (prepare.Errors)
+                    for (int i = 0; i < Math.Min(4, prepare.Errors.Count); i++) GUILayout.Label(prepare.Errors[i], warn);
+            else if (prepare != null && prepare.Now == PcPrepare.Phase.Cancelled) GUILayout.Label(prepare.Status, warn);
+            else if ((problem ?? chosen?.Problem) is string wrong) GUILayout.Label(wrong, warn);
+            GUILayout.Label((renewal != null ? (renewal.Improves == null ? "Your prepared game is not up to date yet. Lustre has everything it needs for that: press Go on updating. "
+                                                                         : "This version of Lustre improves " + renewal.Improves + ". For that it needs your own copy of the game once more. You can also continue without it. ")
+                             : damaged != null ? "Your prepared game cannot be read. Lustre makes it again from your own copy of the game. " : unfinished ? Unfinished : "") +
+                            (choose ? "Choose your own copy of Pokemon " + (editions ??= PcGenerate.Editions) + " on this phone: the folder that holds exefs and romfs"
+                                    : "Put your own copy of Pokemon " + (editions ??= PcGenerate.Editions) + " into Lustre's folder: the folder that holds exefs and romfs") +
+                            ", decrypted and with the v1.3.0 update applied, or a .nup file with both. It is only read, where it lies" + (choose ? "." : ":") +
+                            (choose && Application.platform == RuntimePlatform.Android ? " Android does not let apps read Download itself: a folder in it works." : ""), text);
+            GUILayout.Space(6);
+            if (!choose) GUILayout.Label(PcPhoneWays.CopyWords, text);
+            GUILayout.Space(8);
+            GUILayout.Label(chosen?.Busy == true ? "Looking at your copy of the game..."
+                : chosen?.Path != null ? chosen.Name + " is chosen" + (chosen.Bytes > 0 ? ": " + (chosen.Bytes >> 20) + " MB." : ".")
+                : copy?.Path == null ? "Waiting for your copy of the game..."
+                : Path.GetFileName(copy.Path == PcPreparedFile.PhoneFolder ? "exefs and romfs" : copy.Path) + (whole ? " is there: " : " is coming in: ") + (copy.Bytes >> 20) + " MB" + (whole ? "." : " so far."), whole ? rich : text);
+            GUILayout.Space(8);
+            if (room != null) GUILayout.Label(room, roomShort ? warn : small);
+            if (choose) GUILayout.Label("You can also put your copy into Lustre's folder:\n" + PcPhoneWays.CopyWords, small);
+            GUILayout.Label("Converting takes a while. Put the phone on its charger, close other apps and leave Lustre open and in front until it is done. If it is ended before, it goes on from there. " +
+                            "Afterwards you can delete your copy from the phone. Please keep the original on your computer.", small);
+            EndTexts();
+            if (choose)
+            {
+                GUILayout.BeginHorizontal();
+                GUI.enabled = chosen?.Busy != true;
+                bool folder = ScreenButton("Choose the folder...", 280, MenuBit);
+                GUILayout.Space(12);
+                bool file = ScreenButton("Choose a .nup file...", 280, FileBit);
+                GUI.enabled = true;
+                GUILayout.EndHorizontal();
+                GUILayout.Space(8);
+                if (folder || file) Choose(file);
+            }
+            bool without = false;
+            GUILayout.BeginHorizontal();
+            GUI.enabled = whole;
+            bool go = ScreenButton(Repairs ? "Make it again" : anew ? "Update and play" : "Convert and play", 240, ConfirmBit);
+            GUI.enabled = true;
+            GUILayout.Space(12);
+            if (renewal != null) without = GUILayout.Button(renewal.Improves == null ? "Go on updating" : "Continue without it", button, GUILayout.Width(220));
+            else if (GUILayout.Button(PcPhoneWays.FromComputer, button, GUILayout.Width(300))) Way(false);
+            GUILayout.FlexibleSpace();
+            bool back = ScreenButton("Back", 110, BackBit);
+            GUILayout.EndHorizontal();
+            if (go && whole) ConvertCopy();
+            else if (without) Renew(true);
+            else if (back) LeaveHere();
+        }
+
+        void LeaveHere() => here = false;
+
+        // it is looked for while its page is shown
+        void LookForCopy()
+        {
+            if (here && little == null && (prepare == null || prepare.Finished && prepare.Now != PcPrepare.Phase.Done))
+            {
+                copy ??= new PcPhoneCopy(PcPreparedFile.PhoneFolder);
+                if (chosen == null && PcChosenCopy.Possible) (chosen = new PcChosenCopy()).Again();
+                chosen?.Update();
+                if (Time.realtimeSinceStartup - roomAt >= 2) { roomAt = Time.realtimeSinceStartup; room = PcPhoneWays.Room(out roomShort); }
+            }
+            else if (copy != null) { copy.Dispose(); copy = null; }
+        }
+
+        void Choose(bool file)
+        {
+            problem = null;
+            chosen?.Choose(file);
+        }
+
+        void ConvertCopy()
+        {
+            string from = CopyHere;
+            // (a chosen one was looked at when it was chosen, and the run does it again: here it could keep the page waiting)
+            if (chosen?.Path != from && !PcPrepare.Accepts(from, out problem)) return;
+            problem = null;
+            renewing = false;
+            UnityEngine.Debug.Log("[PcFirstRun] converting " + from);
+            try
+            {
+                prepare = new PcPrepare(PcData.Root);
+                prepare.Start(from);
+            }
+            catch (Exception x)
+            {
+                // (nothing runs then: the page and the log a player sends say it)
+                prepare = null;
+                problem = "Converting could not begin: " + x.GetType().Name + ": " + x.Message;
+                PcStageLog.NotBegun("Converting the game", x);
+            }
+        }
+
+        // this phone cannot convert by itself: that, and the other way
+        void AskForComputer()
+        {
+            int language = PcCopyWords.Index(Application.systemLanguage.ToString());
+            string W(string english) => PcCopyWords.In(language, english);
+            prepare = null;
+            question = new Question
+            {
+                Title = W(PcCopyWords.NoThread), Text = W(PcCopyWords.UseComputer), Translated = true,
+                Answers = new (string, Action)[] { (W(PcCopyWords.FromComputer), () => Way(false)), (W(PcCopyWords.GoBack), LeaveHere) },
+            };
+        }
+
+        // the pages of a phone, by the buttons of a pad and the touch pointer
+        void UpdatePhone()
+        {
+            if (goOn) { goOn = false; FilesTaken(); return; }
+            if (prepare != null && prepare.Finished && prepare.NeedsComputer) { AskForComputer(); return; }
+            LookForCopy();
+            if (Telling) return;                // (its button is read in Update: a press is told once, and none of the buttons below is on that page)
+            int pressed = PressedButtons();
+            if (pressed == 0 || files != null && files.Busy || prepare != null && !prepare.Finished) return;
+            if (ChoosingWay)
+            {
+                if ((pressed & (little != null ? MenuBit : ConfirmBit)) != 0) Way(true);
+                else if ((pressed & (little != null ? ConfirmBit : MenuBit)) != 0) Way(false);
+                else if (little != null && (pressed & BackBit) != 0) { here = false; little = null; }
+            }
+            else if (openAgain)
+            {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                if ((pressed & ConfirmBit) != 0) PcAndroid.StartAnew();
+#endif
+            }
+            else if (taking) { if ((pressed & ConfirmBit) != 0) { files?.Leave(); FilesTaken(); } }
+            else if (here && copy != null)
+            {
+                if ((pressed & ConfirmBit) != 0 && CopyHere != null) ConvertCopy();
+                else if ((pressed & (MenuBit | FileBit)) != 0) Choose((pressed & FileBit) != 0);
+                else if ((pressed & BackBit) != 0) LeaveHere();
+            }
+            else if (fromComputer && PcPhoneWays.CanConvert && (pressed & BackBit) != 0) fromComputer = false;
+#if UNITY_ANDROID && !UNITY_EDITOR
+            else if (!here && (pressed & ConfirmBit) != 0) files?.Pick();
+#endif
+        }
+
         void Prepared()
         {
+            if (Phone && files?.Moving == null) { PreparedOnPhone(); return; }
+            var moving = this.moving ?? files?.Moving;
             if (moving != null)
             {
                 GUILayout.Label("Moving " + moving.Title + " into Lustre", title);
@@ -1079,7 +1514,7 @@ namespace PcPlatform
                 GUI.DrawTexture(bar, barBack);
                 GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * Mathf.Clamp01(moving.Progress), bar.height), barFill);
                 GUILayout.Space(10);
-                GUILayout.Label("From another disk this takes a few minutes. The game starts by itself.", small);
+                GUILayout.Label(Phone ? "This can take a few minutes." : "From another disk this takes a few minutes. The game starts by itself.", small);
                 return;
             }
             if (prepared != null)
@@ -1131,8 +1566,17 @@ namespace PcPlatform
         // first). Linux / macOS: in this process (PcProgram.Relaunch's execv), so Lustre.sh's watcher keeps waiting for the game and
         // the engine prefs stay in place for it. Windows: a new process, then this one ends; our Lustre.exe in the new one waits
         // for this one's clean-up before it starts the player.
-        static void Restart()
+        static void Restart(bool mends = false)
         {
+            if (Phone)                                          // (an app does not start itself again; Android's can, from a button)
+            {
+                if (shown == null) { var go = new GameObject("Lustre again"); DontDestroyOnLoad(go); go.AddComponent<PcFirstRun>(); }
+                shown.question = null; shown.backupInfo = null; shown.dexNotice = null; shown.dexJob = null; shown.prepare = null;
+                shown.openAgain = true;
+                shown.mends = mends;
+                UnityEngine.Debug.Log("[PcFirstRun] ready: Lustre has to be closed and opened again now");
+                return;
+            }
             UnityEngine.Debug.Log("[PcFirstRun] restarting into the generated game code");
             // the same arguments, the log renamed (<log>.relaunch.log) so that this first start's log stays; with no -logFile
             // (Windows: the launcher's own is not in the managed command line) logs/Lustre.relaunch.log, which the launcher keeps
@@ -1190,17 +1634,25 @@ namespace PcPlatform
             else if (backupInfo != null) BackupAsk();
             else if (dexNotice != null) NatDexNotice();
             else if (dexJob != null) NatDexProgress();
+            else if (openAgain) Prepared();
+            else if (Phone && prepare != null && !prepare.Finished) Progress();
+            else if (Phone && files?.Moving != null) Prepared();
+            else if (ChoosingWay) Ways();
             else if (!CanPrepare || picking != null || prepared != null || moving != null) Prepared();
             else if (browsing) Browser();
+            else if (Phone && prepare?.Now != PcPrepare.Phase.Done) ConvertHere();
             else if (prepare != null && !prepare.Finished) Progress();
-            else if (prepare != null && prepare.Now == PcPrepare.Phase.Done && prepare.Notice != null) Incomplete();
+            else if (Telling) Incomplete();
             else Ask();
             GUILayout.EndArea();
         }
 
+        /// <summary>The game is made, and there is something to read about it before it starts (Incomplete).</summary>
+        bool Telling => prepare != null && prepare.Now == PcPrepare.Phase.Done && prepare.Notice != null;
+
         void Incomplete()
         {
-            GUILayout.Label("Your game is ready, but not complete", title);
+            GUILayout.Label(prepare.Fine ? "Your game is ready" : "Your game is ready, but not complete", title);
             BeginTexts();
             GUILayout.Label(prepare.Notice, text);
             EndTexts();
@@ -1225,32 +1677,38 @@ namespace PcPlatform
         }
 
         string editions;
+        bool wouldKeep;                  // (... and most of it stays as it is)
+        const string Unfinished = "Your prepared game was damaged, and making it again is not finished yet. Your saves and settings stay as they are. ";
         bool anew;                       // (a game that an earlier version prepared is there: this is no first start)
         string damaged;                  // (its file, when it is damaged)
+        bool unfinished;                 // (it was damaged, and making it again failed or was ended)
+        bool Repairs => damaged != null || unfinished;
         string wanted;                   // (which of a game's two files is missing or does not fit: PcPreparedFile.Wanted)
         void Ask()
         {
             editions ??= PcGenerate.Editions;                                  // (OnGUI: read the profiles once)
-            GUILayout.Label(damaged != null ? "Lustre - repair" : anew ? "Lustre - update" : "Lustre - first start", title);
+            bool update = anew && damaged == null && renewal == null;           // (the player's copy is all that is missing)
+            GUILayout.Label(Repairs ? "Lustre - repair" : anew ? "Lustre - update" : "Lustre - first start", title);
             BeginTexts();
             GUILayout.Label(damaged != null ? "Your prepared game is damaged: " + Path.GetFileName(damaged) + " cannot be read, perhaps because copying it broke off. Lustre " +
                                               "makes it again from your own copy of the game. Your saves and settings stay as they are."
+                                 : unfinished ? Unfinished + "Lustre goes on with it from your own copy of the game."
                                  : anew && renewal != null && renewal.Improves == null ? "Your prepared game is not up to date yet. Lustre has everything it needs for that: press Go on updating. " +
                                    "Or choose your own copy of the game here. Your saves and settings stay as they are."
                                  : anew && renewal != null ? "This version of Lustre improves " + renewal.Improves + ". For that it needs your own copy of the game once more. You can also " +
                                    "continue without it: the game then plays as before, only without this improvement. Your saves and settings stay as they are."
-                                 : anew ? "This version of Lustre fixes or improves things in your prepared game, and for that it needs your own copy of the game once more. " +
-                                   "Your saves and settings stay as they are.\n\nYou no longer have the files? Nothing is lost: until you have them again, you can play on with the " +
-                                   "version of Lustre you had before."
-                                 : "Lustre plays your own copy of Pokemon " + editions + ". It converts your game data once, on this " +
-                            "computer, and then starts the game; later starts go straight in.", text);
-            if (wanted != null)                                               // (a Mac: a file from another computer does it too)
+                                 : update ? "To bring your prepared game up to date, this version of Lustre needs your own copy of the game once more. " +
+                                   (wouldKeep ? "<b>Your game is not converted from the beginning: only what changed is made again.</b> " : "") +
+                                   "From then on Lustre keeps what most updates need. Your saves and settings stay as they are."
+                                 : "Lustre plays your own copy of Pokemon " + editions + ". It converts your game data once, on this computer, and then starts the game; later starts go straight in.", rich);
+            if (wanted != null && !update)                                    // (a Mac: a file from another computer does it too)
             {
                 GUILayout.Space(8);
                 GUILayout.Label("Or take a file that was made on another computer, with \"I have a prepared file...\": " + wanted, text);
             }
             GUILayout.Space(14);
-            GUILayout.Label("Your game as two decrypted folders, ExeFS (its code) and RomFS (its data) - " + editions +
+            GUILayout.Label(update ? "Pick the folder that holds exefs and romfs, or a .nup file with both:" :
+                            "Your game as two decrypted folders, ExeFS (its code) and RomFS (its data) - " + editions +
                             " with the v1.3.0 update applied. Lustre decrypts nothing and needs no keys. " +
                             "Pick the folder that holds exefs and romfs, or a .nup file with both:", text);
             GUILayout.Space(6);
@@ -1270,10 +1728,16 @@ namespace PcPlatform
             }
             else if (prepare != null && prepare.Now == PcPrepare.Phase.Cancelled) GUILayout.Label(prepare.Status, warn);
             else if (problem != null) GUILayout.Label(problem, warn);
+            if (update)
+            {
+                GUILayout.Space(8);
+                GUILayout.Label("You no longer have the files? Until you have them again, you can play on with the version of Lustre you had before.", small);
+                if (wanted != null) GUILayout.Label("If you prepared the game on another computer: " + wanted, small);
+            }
             EndTexts();
             GUILayout.Label(KeepFiles, keep);
             GUILayout.Space(4);
-            GUILayout.Label("Your game becomes one file in " + PcData.Folder + " (about " + (PcPrepare.Needs + 500_000_000) / 1_000_000_000 + " GB). The files you pick are only read.", small);
+            if (!update || !wouldKeep) GUILayout.Label("Your game becomes one file in " + PcData.Folder + " (about " + (PcPrepare.Needs + 500_000_000) / 1_000_000_000 + " GB). The files you pick are only read.", small);
             GUILayout.Space(10);
             bool without = false;
             if (renewal != null)
@@ -1282,7 +1746,7 @@ namespace PcPlatform
                 GUILayout.Space(8);
             }
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Convert and play", button, GUILayout.Width(240)))
+            if (GUILayout.Button(update ? "Update and play" : "Convert and play", button, GUILayout.Width(240)))
             {
                 if (PcPrepare.Accepts(dumpPath, out problem))
                 {
@@ -1301,9 +1765,27 @@ namespace PcPlatform
             if (without) Renew(true);
         }
 
+        /// <summary>What a preparation does now, in words.</summary>
+        public static string PhaseWords(PcPrepare.Phase phase)
+        {
+            switch (phase)
+            {
+                case PcPrepare.Phase.Checking: return "Checking the game data";
+                case PcPrepare.Phase.Generating: return "Generating the game's code";
+                case PcPrepare.Phase.Indexing: return "Reading the game data";
+                case PcPrepare.Phase.Converting: return "Converting the game's files";
+                case PcPrepare.Phase.Copying: return "Copying the sound and the movies";
+                default: return "";
+            }
+        }
+
+        bool updating;                   // (the player's copy brings a game that is there up to date)
+
         void Progress()
         {
-            GUILayout.Label(renewing ? "Updating your game" : "Converting your game data", title);
+            // (the other thread changes these: the page is laid out and drawn with the same answer)
+            if (Event.current.type == EventType.Layout) updating = !renewing && anew && damaged == null && (prepare.Now == PcPrepare.Phase.Checking || prepare.Keeps);
+            GUILayout.Label(renewing || updating ? "Updating your game" : "Converting your game data", title);
             BeginTexts();
             if (renewing)
             {
@@ -1311,17 +1793,12 @@ namespace PcPlatform
                                 "Your saves and settings stay as they are.", text);
                 GUILayout.Space(12);
             }
-            string phase;
-            switch (prepare.Now)
+            else if (updating)
             {
-                case PcPrepare.Phase.Checking: phase = "Checking the game data"; break;
-                case PcPrepare.Phase.Generating: phase = "Generating the game's code"; break;
-                case PcPrepare.Phase.Indexing: phase = "Reading the game data"; break;
-                case PcPrepare.Phase.Converting: phase = "Converting the game's files"; break;
-                case PcPrepare.Phase.Copying: phase = "Copying the sound and the movies"; break;
-                default: phase = ""; break;
+                GUILayout.Label("Your prepared game stays: only what this version of Lustre changes is made again, not the whole game. Your saves and settings stay as they are.", text);
+                GUILayout.Space(12);
             }
-            GUILayout.Label(phase, text);
+            GUILayout.Label(PhaseWords(prepare.Now), text);
             GUILayout.Space(10);
             int percent = prepare.Percent;
             float f = Mathf.Clamp01(percent / 100f);
@@ -1329,17 +1806,17 @@ namespace PcPlatform
             GUI.DrawTexture(bar, barBack);
             GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), barFill);
             GUILayout.Space(6);
-            GUILayout.Label((percent >= 0 ? percent + " %" : "") + (prepare.Total > 0 ? $"  -  {prepare.Done} of {prepare.Total} files" : ""), small);
+            GUILayout.Label((percent >= 0 ? percent + " %" : "") + (prepare.Total > 0 ? $"  -  {prepare.Done} of {prepare.Total} files" : "") + (prepare.ShadersTotal > 0 ? $"  -  {prepare.ShadersDone} of {prepare.ShadersTotal} shaders" : ""), small);
             GUILayout.Label(prepare.StoppingAtEnd ? "Stopping once this step is done. To quit at once, close Lustre: this step then starts over next time."
                             : prepare.Stopping ? "Stopping once the files being converted are done. This can take a minute."
-                            : prepare.LastAreShaders ? "Converting the game's shaders. These last files take the longest." : prepare.Status ?? "", small);
+                            : prepare.LastAreShaders ? "Converting the game's shaders. The last ones take the longest." : prepare.Status ?? "", small);
             if (!renewing)
             {
                 GUILayout.Space(22);
                 GUILayout.Label(KeepFiles, keep);
             }
             EndTexts();
-            GUILayout.Label("You can stop and quit at any time: the next start continues where it stopped.", small);
+            GUILayout.Label((PcTarget.Phone ? PcPhoneWays.KeepOpen + " " : "") + "You can stop and quit at any time: the next start continues where it stopped.", small);
             GUILayout.Space(10);
             GUI.enabled = !prepare.Stopping;
             if (GUILayout.Button(prepare.Stopping ? "Stopping..." : "Stop", button, GUILayout.Width(150))) prepare.Cancel();

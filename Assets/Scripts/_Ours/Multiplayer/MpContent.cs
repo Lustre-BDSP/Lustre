@@ -71,11 +71,11 @@ namespace Udpr.Multiplayer
             foreach (var p in mine) m[p.Id] = p.Version ?? "";
             foreach (var p in host)
             {
-                if (!m.TryGetValue(p.Id, out var v)) r.Add(PcStartMenuWords.W("Only the host has") + " " + p);
-                else if (v != (p.Version ?? "")) r.Add(PcStartMenuWords.W("The host has") + " " + p + ", " + PcStartMenuWords.W("you have") + " " + new Part { Id = p.Id, Version = v });
+                if (!m.TryGetValue(p.Id, out var v)) r.Add(PcStartMenuWords.W("Only the host has {0}", p));
+                else if (v != (p.Version ?? "")) r.Add(PcStartMenuWords.W("The host has {0}, you have {1}", p, new Part { Id = p.Id, Version = v }));
             }
             // (a host list the wire cut short cannot say what the host lacks)
-            if (!hostCut) foreach (var p in mine) if (!h.ContainsKey(p.Id)) r.Add(PcStartMenuWords.W("Only you have") + " " + p);
+            if (!hostCut) foreach (var p in mine) if (!h.ContainsKey(p.Id)) r.Add(PcStartMenuWords.W("Only you have {0}", p));
             if (hostCut) r.Add(PcStartMenuWords.W("The host's list is too long to show all of it"));
             else if (r.Count == 0)
             {

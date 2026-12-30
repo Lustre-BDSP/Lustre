@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 7c49ddf9697255919f7d3c3069a13d6f
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 3
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+    Any:
+      enabled: 0
+      settings: {}
+    Android:
+      enabled: 1
+      settings:
+        CPU: X86_64
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

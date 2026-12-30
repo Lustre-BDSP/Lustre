@@ -118,7 +118,6 @@ Go, hold the Option key, Library.) The prepared game is made from your own copy 
 Licences and credits: inside the app (right-click, Show Package Contents), Contents/Resources: LICENSE, THIRD_PARTY.md and licenses/.
 """
 
-MAC_HELPER = os.path.join("Contents", "Helpers", "ooz")           # (DesktopKraken looks for it there)
 CONVERTER_LIBS = ("lustre_shader_compiler.dll", "liblustre_shader_compiler.so", "liblustre_shader_compiler.dylib")
 TARGET_LIB = {"win64": CONVERTER_LIBS[0], "linux64": CONVERTER_LIBS[1], "macos": CONVERTER_LIBS[2]}       # (the one the target's player loads)
 
@@ -552,7 +551,7 @@ def check_mac_programs(archive):
     """The Finder makes a program only of a file whose mark says so in the .zip."""
     with zipfile.ZipFile(archive) as z:
         for i in z.infolist():
-            if "/Contents/MacOS/" in i.filename or "/Contents/Helpers/" in i.filename:
+            if "/Contents/MacOS/" in i.filename:
                 if i.create_system != 3 or i.external_attr >> 16 & 0o111 != 0o111:
                     sys.exit("release: %s would not be a program after unpacking" % i.filename)
 
@@ -590,27 +589,38 @@ def publish(release_dir, name, kind, tree, archive=None):
     return final, published
 
 
+RELEASE_SOURCE = "Assets/Scripts/_Ours/Player/PcPlatform/PcFolder.cs"
+RELEASE_LINE = r"public const int Release = (\d+);"
+
+
 def release_number():
     """PcFolder.Release: the number in every folder and data file, by which an older Lustre knows that a newer one was there."""
-    source = os.path.join(paths.PROJECT, "Assets", "Scripts", "_Ours", "Player", "PcPlatform", "PcFolder.cs")
-    with open(source, encoding="utf-8") as f:
-        return int(re.search(r"public const int Release = (\d+);", f.read()).group(1))
+    with open(os.path.join(paths.PROJECT, *RELEASE_SOURCE.split("/")), encoding="utf-8") as f:
+        return int(re.search(RELEASE_LINE, f.read()).group(1))
 
 
 def release_tags():
-    """{release number: commit} of the releases that are out: each has the tag release-<number>."""
+    """{release number: [commit, ...]} of the releases that are out: each has a tag release-<version>; its number is the one its own source has, which a release shares with its fixes."""
     r = subprocess.run(["git", "-C", paths.PROJECT, "for-each-ref", "refs/tags/release-*", "--format=%(refname:strip=2) %(if)%(*objectname)%(then)%(*objectname)%(else)%(objectname)%(end)"],
                        capture_output=True, text=True)
-    tags = (line.split() for line in r.stdout.splitlines())
-    return {int(name[8:]): commit for name, commit in tags if name[8:].isdigit()}
+    out = {}
+    for name, commit in (line.split() for line in r.stdout.splitlines()):
+        source = subprocess.run(["git", "-C", paths.PROJECT, "show", commit + ":" + RELEASE_SOURCE], capture_output=True, text=True)
+        number = re.search(RELEASE_LINE, source.stdout)
+        if number:
+            out.setdefault(int(number.group(1)), []).append(commit)
+        elif name[8:].isdigit():
+            out.setdefault(int(name[8:]), []).append(commit)
+    return out
 
 
-def release_problem(number, commit, tags):
-    """Why a package with this release number must not be made, or None: a number stands for one release only."""
-    taken = [n for n, c in tags.items() if n >= number and c != commit]
+def release_problem(number, commit, tags, fixes=None):
+    """Why a package with this release number must not be made, or None: a number stands for one release only. A fix of a release (1.0.1 of
+    Lustre 1) keeps its number, as its folder and data are the same: fixes names it."""
+    taken = [n for n, commits in tags.items() if n >= number and commit not in commits and not n == number == fixes]
     if taken:
-        return ("release %d is out already (tag release-%d): raise PcFolder.Release to %d. An older Lustre knows a newer folder and newer data "
-                "files by it." % (max(taken), max(taken), max(taken) + 1))
+        return ("release %d is out already (%s): raise PcFolder.Release to %d. An older Lustre knows a newer folder and newer data "
+                "files by it." % (max(taken), tags[max(taken)][-1][:12], max(taken) + 1))
     return None
 
 
@@ -618,11 +628,6 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--player", help="the player folder (default: the newest product player; --dev: development)")
     ap.add_argument("--packs-from", help="the development player whose bundles make the converter's packs (default: the newest)")
-    ap.add_argument("--ooz", metavar="FOLDER", help="offline desktop helper built with native/ooz/build.py (Resources/ooz of a "
-                    "build made outside the checkout); a product package needs it or --without-ooz")
-    ap.add_argument("--without-ooz", action="store_true",
-                    help="a product package without the desktop Kraken helper: its National Dex import then stops at once for "
-                         "Scarlet/Violet, Sword/Shield and the Legends dumps, naming the missing helper")
     ap.add_argument("--no-archive", action="store_true")
     ap.add_argument("--dev", action="store_true", help="development package (contains compiled base game code; keep local)")
     ap.add_argument("--without-edition", action="append", default=[], metavar="ID",
@@ -636,6 +641,8 @@ def main():
     ap.add_argument("--managed-like", metavar="PLAYER",
                     help="the other platform's product player or package: Managed/ must hold the same files, besides each "
                          "platform's own Unity modules (so no facade is missing). Required for a Windows product package")
+    ap.add_argument("--fixes", type=int, metavar="N", help="this is a fix of release N, with the same folder and data files (1.0.1 of "
+                    "Lustre 1): it keeps the release number")
     ap.add_argument("--program-folder", action=argparse.BooleanOptionalAction, default=TARGET == "linux64",
                     help="the program's own files in program/, only Lustre and the read-me beside it (default on Linux; on Windows "
                          "off until it has passed a test on Windows)")
@@ -644,16 +651,13 @@ def main():
     mac = TARGET == "macos"
     if mac and not product:
         sys.exit("release: --dev is not for a Mac")
-    problem = ooz_problem(a, product)
-    if problem:
-        sys.exit("release: " + problem)
     number = release_number()
     if product:
         head = subprocess.run(["git", "-C", paths.PROJECT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
-        problem = release_problem(number, head, release_tags())
+        problem = release_problem(number, head, release_tags(), a.fixes)
         if problem:
             sys.exit("release: " + problem)
-        print("release: number %d; when this package goes out, tag its commit release-%d" % (number, number), flush=True)
+        print("release: number %d; when this package goes out, its commit gets the tag release-<version>" % number, flush=True)
         player = os.path.abspath(a.player) if a.player else newest_player("product_" + TARGET + "_", "product")
         sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
         import product as product_stage  # noqa: E402
@@ -701,85 +705,6 @@ def main():
         print("release: %s (%s, no archive)" % (final, "NOT FOR RELEASE" if kind == "test" else "--no-archive"), flush=True)
 
 
-def ooz_pin():
-    """The SHA-256 of the Kraken helper a package for this target may carry (None: no build of it is approved yet)."""
-    with open(os.path.join(paths.PROJECT, "setup", "data", "ooz_helper.json"), encoding="utf-8") as f:
-        return json.load(f)["sha256"].get(TARGET)
-
-
-def ooz_digest(folder):
-    """The SHA-256 of the helper's executable in this folder; None without one."""
-    program = os.path.join(folder, "ooz.exe" if TARGET == "win64" else "ooz")
-    if not os.path.isfile(program):
-        return None
-    with open(program, "rb") as f:
-        return hashlib.sha256(f.read()).hexdigest()
-
-
-def check_helper(out):
-    """The copy that ships, not only the folder it came from: that one can change in between."""
-    digest = ooz_digest(os.path.join(out, "Resources", "ooz"))
-    if digest is None or digest != ooz_pin():
-        sys.exit("release: the Kraken helper in the package is not the build setup/data/ooz_helper.json names")
-
-
-def stage_mac_helper(app, source):
-    """The Kraken helper in an app: the program in Contents/Helpers, where macOS expects a program inside an app (signed with the app), its
-    sources and licences in Contents/Resources/ooz."""
-    import runpy
-    texts = os.path.join(app, "Contents", "Resources", "ooz")
-    runpy.run_path(os.path.join(paths.PROJECT, "native", "ooz", "build.py"))["stage"](source, texts, False, True)
-    if ooz_digest(texts) != ooz_pin():
-        sys.exit("release: the Kraken helper in the package is not the build setup/data/ooz_helper.json names")
-    os.makedirs(os.path.join(app, "Contents", "Helpers"))
-    program = os.path.join(app, MAC_HELPER)
-    copy_file(os.path.join(texts, "ooz"), program)
-    os.remove(os.path.join(texts, "ooz"))
-    os.chmod(program, 0o755)
-
-
-def mac_helper_problem(app, source):
-    """What is wrong with the Kraken helper of a finished, signed app; None when nothing is. Apple silicon ends an unsigned program at once,
-    and one that may not run cannot be started: both would only show on a Mac, in the middle of an import."""
-    program = os.path.join(app, MAC_HELPER)
-    if not os.path.isfile(program):
-        return "it is missing"
-    if os.name != "nt" and os.stat(program).st_mode & 0o111 != 0o111:
-        return "it is not marked as a program"
-    with open(program, "rb") as f:
-        data = f.read()
-    if data[:4] != macsign.MACHO or macsign.arm64_slice(data) is None:
-        return "it is no program for Apple silicon"
-    wrong = macsign.library_problems(data)
-    if wrong:
-        return "; ".join(wrong)
-    if ooz_digest(source) != ooz_pin():
-        return "the folder it came from holds another build now"
-    with open(os.path.join(source, "ooz"), "rb") as f:
-        if data != macsign.signed_library(f.read(), "ooz"):
-            return "it is not the build setup/data/ooz_helper.json names"
-    return None
-
-
-def ooz_problem(a, product):
-    """A product package carries the desktop Kraken helper (Resources/ooz, in a Mac's app Contents/Helpers/ooz, staged from --ooz) unless
-    --without-ooz says it is left out on purpose: never left out by forgetting the option. None when the options are consistent."""
-    if a.ooz and a.without_ooz:
-        return "--ooz and --without-ooz together"
-    if a.ooz:
-        digest = ooz_digest(a.ooz)
-        if digest is None:
-            return "--ooz %s holds no helper executable (a Resources/ooz folder made with native/ooz/build.py)" % a.ooz
-        # (stage() checks the archives and the build script beside it; neither says what this program was built from)
-        if digest != ooz_pin():
-            return ("--ooz %s: its executable (sha256 %s) is not the build setup/data/ooz_helper.json names for %s; after a build of "
-                    "your own with native/ooz/build.py, put its hash there" % (a.ooz, digest, TARGET))
-    if product and not a.ooz and not a.without_ooz:
-        return ("a product package carries the desktop Kraken helper: --ooz <Resources/ooz built with native/ooz/build.py>, or "
-                "--without-ooz to leave it out (the National Dex import then stops for the Switch dumps that need it)")
-    return None
-
-
 def add_packs(aa, packs, data, player, product):
     """The converter's packs into a package's data folder, made in packs (this attempt's own) from the development build's own bundles (aa)."""
     make_packs(aa, packs)
@@ -818,8 +743,6 @@ def make_mac_package(a, player, aa, out, staging, name):
         copy_replacing(os.path.join(paths.PROJECT, f), os.path.join(resources, f))
     add_licences(os.path.join(resources, "licenses"))
     write_launcher_file(out, a.without_edition)                   # (beside the app: outside its seal)
-    if a.ooz:
-        stage_mac_helper(app, a.ooz)
     generator = os.path.join(targets.data(out), "StreamingAssets", "Lustre", "generator")
     if a.without_edition:
         leave_out_editions(generator, a.without_edition)
@@ -829,10 +752,8 @@ def make_mac_package(a, player, aa, out, staging, name):
     product_stage.check_player(out)
     product_stage.check_profiles(out)
     product_stage.check_pads(out, licence=True)
+    product_stage.check_kraken(out)
     product_stage.seal_mac(out)                                   # (last: the seal lists every file)
-    problem = mac_helper_problem(app, a.ooz) if a.ooz else None
-    if problem:
-        sys.exit("release: the Kraken helper in the app: " + problem)
     not_for_release = ["the shader converter is not this checkout's pinned build (accepted with --custom-converter):\n" + "".join("  %s\n" % p for p in waived)] if waived else []
     not_for_release += refuse_private_paths(a, out)
     mark_test(out, not_for_release, name)
@@ -882,8 +803,6 @@ def make_package(a, product, player, aa, out, staging, name):
         parts = [] if rel == "." else rel.split(os.sep)
         if len(parts) == 0:
             dirs[:] = [d for d in dirs if d not in SKIP_TOP]
-        if parts == ["Resources"] and "ooz" in dirs:
-            dirs.remove("ooz")  # never pick up a stale helper without its matching sources
         if parts == ["Lustre_Data", "StreamingAssets"]:
             dirs[:] = [d for d in dirs if d not in SKIP_SA]
         banks = len(parts) >= 4 and parts[:4] == ["Lustre_Data", "StreamingAssets", "Audio", "GeneratedSoundBanks"]
@@ -895,11 +814,6 @@ def make_package(a, product, player, aa, out, staging, name):
                 continue
             copy_file(os.path.join(root, f), os.path.join(out, rel, f))
             n += 1
-    if a.ooz:
-        import runpy
-        helper = runpy.run_path(os.path.join(paths.PROJECT, "native", "ooz", "build.py"))
-        helper["stage"](a.ooz, os.path.join(out, "Resources", "ooz"), TARGET == "win64")
-        check_helper(out)
     add_packs(aa, os.path.join(staging, "packs"), os.path.join(out, "Lustre_Data"), player, product)
     if product:
         if a.without_edition:
@@ -916,6 +830,7 @@ def make_package(a, product, player, aa, out, staging, name):
     if product:
         write_launcher_file(out, a.without_edition)
         product_stage.check_pads(out, licence=True)
+        product_stage.check_kraken(out)
         product_stage.check_sound(out)
     readme = os.path.join(out, README_NAME)
     if os.path.lexists(readme):

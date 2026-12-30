@@ -15,15 +15,18 @@
 //    two-finger tap twice resets it (PcFieldOrbit).
 //    The game's own touch readers (the Pokétch, the fossil dig, the badge case - PcMouseTouch) see only the pointer finger.
 // A short tap in the stick's area (no drag) is a pointer tap, so the field can be tapped anywhere.
-// Only the FIELD has on-screen controls: stick (left), A / B / X / Y (bottom right), ZL L (top left), ZR R
+// The FIELD has on-screen controls: stick (left), A / B / X / Y (bottom right), ZL L (top left), ZR R
 // (right edge, under the small Pokétch), - + (top centre; any control over the shown Pokétch is hidden and gives way to it), all
-// see-through. Menus, messages and battles have none: everything there is tapped as the mouse clicks it. Sizes follow the
+// see-through. Menus and messages have none: everything there is tapped as the mouse clicks it. Sizes follow the
 // window height (designed at 1080p).
-// MINIMAL field mode (settings.ini touch_field=minimal; the see-through ☰ key of the gamepad switches to it, the drop-down's
+// The ☰ key, in the field and in battles, drops down what a computer has on keys: fast-forward, the next song, photo mode (battles, its
+// option on), the soft reset (its option on; asked twice, it loses what is not saved) - a session's actions have their place there too.
+// PHOTO MODE (PcPhotoMode): one finger turns, two zoom and raise or lower, a shutter key and a way out; neither is in the picture.
+// MINIMAL field mode (settings.ini touch_field=minimal; the drop-down's "Tap Controls" switches to it, its
 // "Gamepad" back): no stick and no A B X Y in the field - a tap walks / talks / reads / surfs (PcMouseWalk), a drag anywhere is an
 // invisible stick, and two keys in the game's own style sit at the top left: ☰ drops down a small menu in the game's window style
 // (Menu = X, Pokétch = R, Run on / off, Stick on / off - the floating stick as in the gamepad, saved as touch_min_stick - Y, L,
-// ZL, ZR, −, Gamepad) and a star key presses + (the registered items). Like the gamepad, they show only in free field control:
+// ZL, ZR, −, what is above, Gamepad) and a star key presses + (the registered items). Like the gamepad, they show only in free field control:
 // not in a dialogue, a cutscene (any script), a fade between areas, a window or a battle - where a tap is A (it moves dialogue on).
 // The controls show from the first touch and hide on pad / keyboard / mouse input. settings.ini touch_controls=auto (default)
 // / on (always shown) / off. Scripted test runs drive virtual fingers: `touch <id> down|move|up [x y]`, `tap <x> <y>` (PcInput).
@@ -39,7 +42,9 @@ namespace PcPlatform
         enum Mode { Auto, On, Off }
         static Mode mode;
         static bool minimalField;       // settings.ini touch_field=minimal
-        static bool panelOpen;          // minimal: the ☰ drop-down is open
+        static bool panelOpen;          // the ☰ drop-down is open
+        static int panelCtx;            // over the field (0) or a battle (2)
+        static bool resetAsked;         // its soft reset was tapped once
         static int panelOpening;        // counts its openings: a finger acts only on the opening it went down on
         static bool runToggle;          // minimal: walks and drags run (B held)
         static bool minimalStick;       // minimal: the floating stick too (settings.ini touch_min_stick=1; the drop-down's Stick)
@@ -60,8 +65,8 @@ namespace PcPlatform
         /// <summary>Touch drives the menus: a finger was the last input - or, on a phone / tablet, nothing else has been used
         /// yet. The start menu hides its selection cursor then (not on touch; the mouse, pads and keyboards
         /// keep it).</summary>
-        public static bool TouchDriven => Enabled && (touchInUse || Application.isMobilePlatform && !otherInputSeen);
-        static bool Shown => Enabled && (mode == Mode.On || touchInUse);
+        public static bool TouchDriven => Enabled && (touchInUse || PcTarget.Phone && !otherInputSeen);
+        internal static bool Shown => Enabled && (mode == Mode.On || touchInUse) && !PcPhotoMode.Capturing;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -82,7 +87,7 @@ namespace PcPlatform
         }
 
         // ================================================================== fingers
-        enum Owner { None, Button, Stick, Pointer, Panel, Camera }
+        enum Owner { None, Button, Stick, Pointer, Panel, Camera, Photo }
 
         class Finger
         {
@@ -96,7 +101,7 @@ namespace PcPlatform
             public Owner owner;
             public int button = -1;         // Owner.Button: the index in the layout
             public bool field;              // went down in free field control
-            public int ctx;                 // the controls it went down on: 0 the field, 1 menus, 2 battles
+            public int ctx;                 // the controls it went down on: 0 the field, 1 menus, 2 battles, 3 photo mode
             public bool overPoketch;
             public bool gesture;            // a swipe (menus): no A when lifted
             public bool holding;            // the field: held long enough to follow
@@ -122,12 +127,49 @@ namespace PcPlatform
             {
                 case "down":
                 case "move":
+                    if (!scriptFingers.ContainsKey(id)) { scriptPut = p; scriptPutFrame = Time.frameCount; }
                     scriptFingers[id] = p;
                     break;
                 case "up":
                     scriptFingers.Remove(id);
                     break;
             }
+        }
+
+        static Vector2 scriptPut;
+        static int scriptPutFrame = -9;
+
+        /// <summary>For a page that reads the fingers itself (PcTextInput): one was put down just now (the system's, or a test script's).</summary>
+        internal static bool PutDown(out Vector2 at)
+        {
+            at = default;
+            if (PcInput.Scripted)
+            {
+                if (Time.frameCount - scriptPutFrame > 1) return false;      // (the script's step may run before or after the page in a frame: told once)
+                scriptPutFrame = -9;
+                at = scriptPut;
+                return true;
+            }
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                var t = Input.GetTouch(i);
+                if (t.phase != TouchPhase.Began) continue;
+                at = t.position;
+                return true;
+            }
+            return false;
+        }
+
+        /// <summary>A finger rests on it.</summary>
+        internal static bool RestsOn(System.Func<Vector2, bool> here)
+        {
+            if (PcInput.Scripted)
+            {
+                foreach (var at in scriptFingers.Values) if (here(at)) return true;
+                return false;
+            }
+            for (int i = 0; i < Input.touchCount; i++) if (here(Input.GetTouch(i).position)) return true;
+            return false;
         }
 
         // (PcMouseUi.ScriptMove / a physical mouse) the mouse is the pointer again
@@ -255,14 +297,16 @@ namespace PcPlatform
         }
 
         static bool FieldNow => PcMouseUi.FieldControl;
-        // 0 the field, 1 menus / messages, 2 the battle's own screens (no controls: its buttons are tapped; a swipe is B) - its
-        // bag and party are menus (a window is open)
+        // 0 the field, 1 menus / messages, 2 the battle's own screens (its buttons are tapped; a swipe is B) - its
+        // bag and party are menus (a window is open) - 3 photo mode
         static int CtxNow
         {
             get
             {
                 int ctx = 1;
-                if (FieldNow)
+                if (PcPhotoMode.Active)
+                    ctx = 3;
+                else if (FieldNow)
                     ctx = 0;
                 else if (PlayerWork.isBattling)
                 {
@@ -274,7 +318,7 @@ namespace PcPlatform
                 {
                     loggedCtx = ctx;
                     var w = PcMouseUi.CurrentWindow;
-                    UnityEngine.Debug.Log("[PcPlatform] touch controls: " + (ctx == 0 ? "field" : ctx == 2 ? "battle" : "menu") + " (window " + (w != null ? w.GetType().Name : "none") + ")");
+                    UnityEngine.Debug.Log("[PcPlatform] touch controls: " + (ctx == 0 ? "field" : ctx == 2 ? "battle" : ctx == 3 ? "photo" : "menu") + " (window " + (w != null ? w.GetType().Name : "none") + ")");
                 }
                 return ctx;
             }
@@ -287,7 +331,7 @@ namespace PcPlatform
             f.field = f.ctx == 0;
             if (panelOpen)
             {
-                if (f.field)
+                if (f.ctx == panelCtx)
                 {
                     // the open drop-down takes every finger: a row, or (outside) closing it
                     f.owner = Owner.Panel;
@@ -311,6 +355,11 @@ namespace PcPlatform
             {
                 f.owner = Owner.Button;
                 f.button = best;
+                return;
+            }
+            if (f.ctx == 3)
+            {
+                f.owner = Owner.Photo;
                 return;
             }
             // the Field Camera option's free camera (PcFieldOrbit): two fingers that go down together (the second within 0.3 s
@@ -352,7 +401,7 @@ namespace PcPlatform
 
         // (the field) the Pokétch is shown there: its controls give way to it
         static Rect loggedPoketch;
-        static bool OverPoketch(Vector2 p)
+        internal static bool OverPoketch(Vector2 p)
         {
             var w = global::Dpr.UI.PoketchWindow.Instance;
             if (w == null)
@@ -433,6 +482,28 @@ namespace PcPlatform
             camMid = mid;
             camSpread = spread;
             camPairSet = true;
+        }
+
+        // photo mode: one finger turns the view, two bring it closer or farther (pinch) and raise or lower it (drag)
+        static void PhotoFingers()
+        {
+            Finger a = null, b = null;
+            foreach (var f in fingers.Values)
+                if (f.owner == Owner.Photo && f.phase != TouchPhase.Ended)
+                {
+                    if (a == null) a = f; else if (b == null) b = f;
+                }
+            if (a == null)
+                return;
+            if (b == null)
+            {
+                Vector2 d = a.pos - a.last;
+                PcPhotoMode.Orbit(d.x * PhotoTurn / S, -d.y * PhotoTurn / S, 1f);
+                return;
+            }
+            float before = Mathf.Max((a.last - b.last).magnitude, 1f), now = Mathf.Max((a.pos - b.pos).magnitude, 1f);
+            PcPhotoMode.Orbit(0f, 0f, before / now);
+            PcPhotoMode.Raise(-((a.pos.y + b.pos.y) - (a.last.y + b.last.y)) * 0.5f / Screen.height);
         }
 
         static void CameraFingerUp(Finger f)
@@ -683,6 +754,7 @@ namespace PcPlatform
 
             float s = S;
             CameraFingers();
+            PhotoFingers();
             bool fieldNow = FieldNow;
             foreach (var f in fingers.Values)
             {
@@ -827,8 +899,8 @@ namespace PcPlatform
             }
         }
 
-        // ================================================================== the minimal field's drop-down
-        enum RowKind { Key, Run, Stick, Gamepad }
+        // ================================================================== the drop-down
+        enum RowKind { Key, Run, Stick, Gamepad, Simple, FastForward, NextSong, Photo, SoftReset }
 
         struct PanelRow
         {
@@ -838,7 +910,7 @@ namespace PcPlatform
             public string key;              // the key mark drawn beside it
         }
 
-        static readonly PanelRow[] Rows =
+        static readonly PanelRow[] MinimalRows =
         {
             new PanelRow { label = "Menu", kind = RowKind.Key, bit = NpadButton.X, key = "X" },
             new PanelRow { label = "Pok\u00e9tch", kind = RowKind.Key, bit = NpadButton.R, key = "R" },
@@ -849,26 +921,46 @@ namespace PcPlatform
             new PanelRow { label = "ZL Button", kind = RowKind.Key, bit = NpadButton.ZL, key = "ZL" },
             new PanelRow { label = "ZR Button", kind = RowKind.Key, bit = NpadButton.ZR, key = "ZR" },
             new PanelRow { label = "\u2212 Button", kind = RowKind.Key, bit = NpadButton.Minus, key = "\u2212" },
-            new PanelRow { label = "Gamepad", kind = RowKind.Gamepad, key = "" },
         };
+
+        static readonly List<PanelRow> rows = new List<PanelRow>();     // of the open drop-down
+
+        // What it offers now. Two columns of eight fit (MakePanel): a session's actions go before the fast-forward.
+        static void MakeRows()
+        {
+            void Add(RowKind kind, string label) => rows.Add(new PanelRow { kind = kind, label = label, key = "" });
+            rows.Clear();
+            bool field = panelCtx == 0;
+            if (field && minimalField)
+                rows.AddRange(MinimalRows);
+            if (!field && PcPhotoMode.Enabled)
+                Add(RowKind.Photo, "Photo Mode");
+            Add(RowKind.FastForward, "Fast-Forward");
+            if (PcMusicPlayer.CanNext)
+                Add(RowKind.NextSong, "Next Song");
+            if (PcQolOptions.SoftReset)
+                Add(RowKind.SoftReset, "Soft Reset");
+            if (field)
+                Add(minimalField ? RowKind.Gamepad : RowKind.Simple, minimalField ? "Gamepad" : "Tap Controls");
+        }
 
         // ---- the drop-down's words in the game's language (MessageManager.UserLanguageID). Menu and the Pokétch's name are the
         // game's own (its adventure notebook's chapter titles DLP_adventure_note_003_00 / 007_00: Pokémontre, PokéKron, Poké Reloj,
         // 宝可表 ...); the rest are this port's.
-        enum Word { Menu, Poketch, Run, Stick, Button, Gamepad, On, Off }
+        enum Word { Menu, Poketch, Run, Stick, Button, Gamepad, On, Off, Simple, FastForward, NextSong, Photo, SoftReset, Sure, Needs60 }
 
         static readonly Dictionary<int, string[]> Words = new Dictionary<int, string[]>
         {
-            // Menu, Pokétch, Run, Stick, "{0} Button", Gamepad, On, Off
-            { 1, new[] { "メニュー", "ポケッチ", "ダッシュ", "スティック", "{0}ボタン", "ゲームパッド", "オン", "オフ" } },
-            { 2, new[] { "Menu", "Pokétch", "Run", "Stick", "{0} Button", "Gamepad", "On", "Off" } },
-            { 3, new[] { "Menu", "Pokémontre", "Courir", "Stick", "Bouton {0}", "Manette", "Oui", "Non" } },
-            { 4, new[] { "Menu", "PokéKron", "Corsa", "Levetta", "Pulsante {0}", "Controller", "Sì", "No" } },
-            { 5, new[] { "Menü", "Pokétch", "Rennen", "Stick", "{0}-Knopf", "Controller", "An", "Aus" } },
-            { 7, new[] { "Menú", "Poké Reloj", "Correr", "Palanca", "Botón {0}", "Mando", "Sí", "No" } },
-            { 8, new[] { "메뉴", "포켓치", "달리기", "스틱", "{0} 버튼", "게임패드", "켜기", "끄기" } },
-            { 9, new[] { "菜单", "宝可表", "奔跑", "摇杆", "{0}键", "手柄", "开", "关" } },
-            { 10, new[] { "選單", "寶可錶", "奔跑", "搖桿", "{0}鍵", "手把", "開", "關" } },
+            // Menu, Pokétch, Run, Stick, "{0} Button", Gamepad, On, Off, Tap Controls, Fast-Forward, Next Song, Photo Mode, Soft Reset, Sure?, needs 60 FPS (the row Frame Rate's own words)
+            { 1, new[] { "メニュー", "ポケッチ", "ダッシュ", "スティック", "{0}ボタン", "ゲームパッド", "オン", "オフ", "タップ操作", "早送り", "次の曲", "フォトモード", "ソフトリセット", "リセットする？", "60 FPSが必要" } },
+            { 2, new[] { "Menu", "Pokétch", "Run", "Stick", "{0} Button", "Gamepad", "On", "Off", "Tap Controls", "Fast-Forward", "Next Song", "Photo Mode", "Soft Reset", "Reset now?", "needs 60 FPS" } },
+            { 3, new[] { "Menu", "Pokémontre", "Courir", "Stick", "Bouton {0}", "Manette", "Oui", "Non", "Contrôle tactile", "Avance rapide", "Morceau suivant", "Mode photo", "Réinitialiser", "Réinitialiser ?", "60 FPS requis" } },
+            { 4, new[] { "Menu", "PokéKron", "Corsa", "Levetta", "Pulsante {0}", "Controller", "Sì", "No", "Comandi a tocco", "Avanti veloce", "Brano successivo", "Modalità foto", "Reset rapido", "Resettare?", "servono 60 FPS" } },
+            { 5, new[] { "Menü", "Pokétch", "Rennen", "Stick", "{0}-Knopf", "Controller", "An", "Aus", "Tippsteuerung", "Schnelllauf", "Nächstes Lied", "Fotomodus", "Soft-Reset", "Neu starten?", "braucht 60 FPS" } },
+            { 7, new[] { "Menú", "Poké Reloj", "Correr", "Palanca", "Botón {0}", "Mando", "Sí", "No", "Control táctil", "Avance rápido", "Canción siguiente", "Modo foto", "Reinicio rápido", "¿Reiniciar?", "requiere 60 FPS" } },
+            { 8, new[] { "메뉴", "포켓치", "달리기", "스틱", "{0} 버튼", "게임패드", "켜기", "끄기", "탭 조작", "빨리 감기", "다음 곡", "포토 모드", "소프트 리셋", "리셋할까요?", "60 FPS 필요" } },
+            { 9, new[] { "菜单", "宝可表", "奔跑", "摇杆", "{0}键", "手柄", "开", "关", "点触操作", "快进", "下一首", "拍照模式", "软重置", "确定重置？", "需要60 FPS" } },
+            { 10, new[] { "選單", "寶可錶", "奔跑", "搖桿", "{0}鍵", "手把", "開", "關", "點觸操作", "快轉", "下一首", "拍照模式", "軟重置", "確定重置？", "需要60 FPS" } },
         };
 
         static int Lang
@@ -894,6 +986,11 @@ namespace PcPlatform
                 case RowKind.Run: return W(Word.Run) + ": " + W(runToggle ? Word.On : Word.Off);
                 case RowKind.Stick: return W(Word.Stick) + ": " + W(minimalStick ? Word.On : Word.Off);
                 case RowKind.Gamepad: return W(Word.Gamepad);
+                case RowKind.Simple: return W(Word.Simple);
+                case RowKind.FastForward: return W(Word.FastForward) + ": " + (PcGameSpeed.HasRoom ? W(PcGameSpeed.On ? Word.On : Word.Off) : W(Word.Needs60));
+                case RowKind.NextSong: return W(Word.NextSong);
+                case RowKind.Photo: return W(Word.Photo);
+                case RowKind.SoftReset: return W(resetAsked ? Word.Sure : Word.SoftReset);
             }
             if (row.bit == NpadButton.X)
                 return W(Word.Menu);
@@ -916,21 +1013,38 @@ namespace PcPlatform
 
         static void Act(int action)
         {
-            if (action == 1)
-                SetMinimal(true);
-            else if (action == 2)
+            if (action == 2)
             {
                 panelOpen = !panelOpen;
+                resetAsked = false;
                 if (panelOpen)
+                {
                     panelOpening++;
+                    panelCtx = CtxNow;
+                    MakePanel();
+                    if (instance != null)
+                        instance.DropPanel();     // drawn anew
+                }
                 Log("drop-down " + (panelOpen ? "opened" : "closed"));
             }
+            else if (action == 3)
+            {
+                if (PcPhotoMode.Active)                  // (another finger can have left photo mode meanwhile)
+                    PcPhotoMode.Capture(null);
+            }
+            else if (action == 4)
+                PcPhotoMode.Exit();
         }
 
         static void Row(int row)
         {
-            var r = Rows[row];
+            var r = rows[row];
             Log("drop-down: " + r.label);
+            if (r.kind == RowKind.SoftReset && !resetAsked)
+            {
+                resetAsked = true;                       // (the row asks: what is not saved would be lost)
+                return;
+            }
             ClosePanel();
             switch (r.kind)
             {
@@ -951,12 +1065,29 @@ namespace PcPlatform
                 case RowKind.Gamepad:
                     SetMinimal(false);
                     break;
+                case RowKind.Simple:
+                    SetMinimal(true);
+                    break;
+                case RowKind.FastForward:
+                    if (PcGameSpeed.HasRoom || PcGameSpeed.On)
+                        PcGameSpeed.Toggle();
+                    break;
+                case RowKind.NextSong:
+                    PcMusicPlayer.Next();
+                    break;
+                case RowKind.Photo:
+                    PcPhotoMode.Enter();
+                    break;
+                case RowKind.SoftReset:
+                    PcSoftReset.Request();
+                    break;
             }
         }
 
         static void ClosePanel()
         {
             panelOpen = false;
+            resetAsked = false;
         }
 
         // the field mode, saved to settings.ini
@@ -983,20 +1114,23 @@ namespace PcPlatform
             public NpadButton bit;
             public Vector2 center;          // Unity pixels
             public Vector2 size;            // pixels; a circle when x == y
-            public int action;              // 0 a pad button (bit), 1 switch to the minimal field, 2 the drop-down (minimal)
+            public int action;              // 0 a pad button (bit), 2 the drop-down, 3 / 4 photo mode: a photo / the way out
         }
 
         const float StickRadius = 120f, SwipeStart = 36f, SwipeStep = 90f, DragStart = 30f;
+        const float PhotoTurn = 0.22f;      // degrees a pixel of a 1080p screen
 
         static List<Control> fieldLayout = new List<Control>(), uiLayout = new List<Control>();
         static Rect layoutFor;
 
         static List<Control> battleLayout = new List<Control>();
         static List<Control> minimalLayout = new List<Control>();
+        static List<Control> photoLayout = new List<Control>();
         static List<Control> FieldLayout { get { Layout(); return minimalField ? minimalLayout : fieldLayout; } }
         static List<Control> UiLayout { get { Layout(); return uiLayout; } }
         static List<Control> BattleLayout { get { Layout(); return battleLayout; } }
-        static List<Control> LayoutOf(int ctx) { return ctx == 0 ? FieldLayout : ctx == 2 ? BattleLayout : UiLayout; }
+        static List<Control> PhotoLayout { get { Layout(); return photoLayout; } }
+        static List<Control> LayoutOf(int ctx) { return ctx == 0 ? FieldLayout : ctx == 2 ? BattleLayout : ctx == 3 ? PhotoLayout : UiLayout; }
 
         static void Layout()
         {
@@ -1010,6 +1144,7 @@ namespace PcPlatform
             uiLayout.Clear();
             battleLayout.Clear();
             minimalLayout.Clear();
+            photoLayout.Clear();
             // the field: A / B / X / Y around a centre at the bottom right
             Vector2 c = new Vector2(w - 250f * s, 270f * s);
             float o = 108f * s, r = 124f * s;
@@ -1031,33 +1166,55 @@ namespace PcPlatform
             Vector2 small = new Vector2(78f * st, 78f * st);
             fieldLayout.Add(new Control { label = "−", bit = NpadButton.Minus, center = new Vector2(w * 0.5f - 70f * st, top), size = small });
             fieldLayout.Add(new Control { label = "+", bit = NpadButton.Plus, center = new Vector2(w * 0.5f + 70f * st, top), size = small });
-            // the switch to the minimal field (see-through like the rest of the gamepad)
-            fieldLayout.Add(new Control { label = "\u2630", center = new Vector2(w * 0.5f - 170f * st, top), size = small, action = 1 });
+            // the drop-down (see-through like the rest of the gamepad)
+            fieldLayout.Add(new Control { label = "\u2630", center = new Vector2(w * 0.5f - 170f * st, top), size = small, action = 2 });
 
             // the minimal field: the drop-down key and the + key (the registered items), in the game's own style, at the top left
             Vector2 key = new Vector2(96f * s, 96f * s);
             minimalLayout.Add(new Control { label = "\u2630", center = new Vector2(78f * s, h - 74f * s), size = key, action = 2 });
             minimalLayout.Add(new Control { label = "+", bit = NpadButton.Plus, center = new Vector2(190f * s, h - 74f * s), size = key });
-            // the drop-down below them: rows of the game's context-menu height
-            float rowH = 76f * s, padTop = 26f * s, padSide = 24f * s, pw = 470f * s;
-            panelRect = new Rect(24f * s, h - 136f * s - (padTop * 2f + rowH * Rows.Length), pw, padTop * 2f + rowH * Rows.Length);
-            rowRects.Clear();
-            for (int i = 0; i < Rows.Length; i++)
-                rowRects.Add(new Rect(panelRect.x + padSide, panelRect.yMax - padTop - rowH * (i + 1), pw - padSide * 2f, rowH));
 
-            // menus / battles / messages: no controls (taps act directly, the key guide's items press their buttons)
+            // battles: only the drop-down's key (the game's own buttons are tapped)
+            battleLayout.Add(new Control { label = "\u2630", center = new Vector2(62f * s, h - 62f * s), size = new Vector2(88f * s, 88f * s), action = 2 });
+
+            // photo mode: the shutter under the right thumb, the way out at the top left
+            photoLayout.Add(new Control { label = "", center = new Vector2(w - 130f * s, h * 0.5f), size = new Vector2(168f * s, 168f * s), action = 3 });
+            photoLayout.Add(new Control { label = "\u00d7", center = new Vector2(78f * s, h - 74f * s), size = new Vector2(108f * s, 108f * s), action = 4 });
+
+            // menus / messages: no controls (taps act directly, the key guide's items press their buttons)
 
             Vector2 o0 = safe.min;
-            foreach (var list in new[] { fieldLayout, uiLayout, battleLayout, minimalLayout })
+            foreach (var list in new[] { fieldLayout, uiLayout, battleLayout, minimalLayout, photoLayout })
                 for (int i = 0; i < list.Count; i++)
                 {
                     var c0 = list[i];
                     c0.center += o0;
                     list[i] = c0;
                 }
-            panelRect.position += o0;
-            for (int i = 0; i < rowRects.Count; i++)
-                rowRects[i] = new Rect(rowRects[i].position + o0, rowRects[i].size);
+            if (panelOpen)
+                MakePanel();
+        }
+
+        // the drop-down under its key: up to five rows below each other, more in two columns; a row is as high as a finger needs where it fits
+        static void MakePanel()
+        {
+            MakeRows();
+            var safe = PcSafeArea.SafeRect;
+            float s = S, padTop = 26f * s, padSide = 24f * s, edge = 24f * s, top = safe.yMax - (panelCtx == 2 ? 118f : 136f) * s;
+            int columns = rows.Count > 5 ? 2 : 1, deep = (rows.Count + columns - 1) / columns;
+            float rowH = Mathf.Min(108f * s, (top - safe.yMin - edge - padTop * 2f) / deep);
+            float rowW = Mathf.Min(470f * s, (safe.width - edge * 2f - padSide * 2f) / columns);
+            var size = new Vector2(rowW * columns + padSide * 2f, rowH * deep + padTop * 2f);
+            float x = safe.xMin + edge;
+            if (panelCtx == 0 && !minimalField)            // (the gamepad's key is at the top centre)
+                x = Mathf.Clamp(safe.center.x - size.x * 0.5f, x, safe.xMax - edge - size.x);
+            panelRect = new Rect(x, top - size.y, size.x, size.y);
+            rowRects.Clear();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                rowRects.Add(new Rect(panelRect.x + padSide + rowW * (i / deep), panelRect.yMax - padTop - rowH * (i % deep + 1), rowW, rowH));
+                Log("row " + rows[i].label + " at " + rowRects[i].center);
+            }
         }
 
         static bool Hit(Control c, Vector2 p)
@@ -1071,12 +1228,12 @@ namespace PcPlatform
 
         // ================================================================== drawing
         GameObject root;
-        readonly List<RawImage> fieldImages = new List<RawImage>(), uiImages = new List<RawImage>(), battleImages = new List<RawImage>();
+        readonly List<RawImage> fieldImages = new List<RawImage>(), uiImages = new List<RawImage>(), battleImages = new List<RawImage>(), photoImages = new List<RawImage>();
         RawImage stickBase, stickKnob;
-        Texture2D circleTex, pillTex, ringTex, knobTex, menuSeeTex, gameMenuTex, gamePlusTex, gameKeyTex, gameWideKeyTex;
+        Texture2D circleTex, pillTex, ringTex, knobTex, menuSeeTex, shutterTex, gameMenuTex, gamePlusTex, gameKeyTex, gameWideKeyTex;
         GameObject panelRoot;
         readonly List<UnityEngine.UI.Image> rowHighlights = new List<UnityEngine.UI.Image>();
-        TMPro.TextMeshProUGUI runLabel, stickLabel;
+        readonly List<TMPro.TextMeshProUGUI> rowLabels = new List<TMPro.TextMeshProUGUI>();
         bool panelBuilt;
         int builtLang;
         Font font;
@@ -1105,6 +1262,7 @@ namespace PcPlatform
             Show(fieldImages, FieldLayout, ctx == 0, 0);
             Show(uiImages, UiLayout, ctx == 1, 1);
             Show(battleImages, BattleLayout, ctx == 2, 2);
+            Show(photoImages, PhotoLayout, ctx == 3, 3);
             // the stick: where a finger holds it, else a faint hint where it usually is
             Finger stick = null;
             foreach (var f in fingers.Values)
@@ -1123,17 +1281,12 @@ namespace PcPlatform
                 stickBase.color = new Color(1f, 1f, 1f, stick != null ? 0.85f : 0.4f);
                 stickKnob.color = new Color(1f, 1f, 1f, stick != null ? 0.9f : 0.45f);
             }
-            // the minimal field's drop-down
-            bool panelShown = field && minimalField && panelOpen;
+            // the drop-down
+            if (panelOpen && ctx != panelCtx)
+                ClosePanel();
+            bool panelShown = panelOpen;
             if (panelShown && panelBuilt && builtLang != Lang)
-            {
-                // (the language changed: the words again)
-                Destroy(panelRoot);
-                panelRoot = null;
-                rowHighlights.Clear();
-                runLabel = stickLabel = null;
-                panelBuilt = false;
-            }
+                DropPanel();                          // (the language changed: the words again)
             if (panelShown && !panelBuilt)
                 BuildPanel();
             if (panelRoot != null)
@@ -1150,15 +1303,24 @@ namespace PcPlatform
                                 down = true;
                         rowHighlights[i].enabled = down;
                     }
-                    if (runLabel != null)
-                        runLabel.text = RowText(Rows[2]);
-                    if (stickLabel != null)
-                        stickLabel.text = RowText(Rows[3]);
+                    for (int i = 0; i < rowLabels.Count && i < rows.Count; i++)
+                        rowLabels[i].text = RowText(rows[i]);
                 }
             }
-            else if (!field || !minimalField)
-                panelOpen = false;
         }
+
+        void DropPanel()
+        {
+            if (panelRoot != null)
+                Destroy(panelRoot);
+            panelRoot = null;
+            rowHighlights.Clear();
+            rowLabels.Clear();
+            panelBuilt = false;
+        }
+
+        /// <summary>The canvas of these controls (photo mode hides every other one).</summary>
+        internal static bool Owns(Canvas canvas) => instance != null && instance.root != null && canvas.gameObject == instance.root;
 
         void Show(List<RawImage> images, List<Control> layout, bool active, int ctx)
         {
@@ -1174,8 +1336,8 @@ namespace PcPlatform
                 foreach (var f in fingers.Values)
                     if (f.owner == Owner.Button && f.button == i && f.ctx == ctx && f.phase != TouchPhase.Ended)
                         pressed = true;
-                // (the menu bar is fainter: it lies over the screens' titles)
-                img.color = field && minimalField ? (pressed ? GamePressed : Color.white) : pressed ? Pressed : field ? Idle : IdleBar;
+                // (fainter in a battle)
+                img.color = field && minimalField ? (pressed ? GamePressed : Color.white) : pressed ? Pressed : field || ctx == 3 ? Idle : IdleBar;
             }
         }
 
@@ -1195,6 +1357,7 @@ namespace PcPlatform
             fieldImages.Clear();
             uiImages.Clear();
             battleImages.Clear();
+            photoImages.Clear();
             if (circleTex == null)
             {
                 circleTex = MakeShape(128, 128, 0.5f, 0.07f, 0.34f);
@@ -1202,16 +1365,13 @@ namespace PcPlatform
                 ringTex = MakeShape(192, 192, 0.5f, 0.035f, 0.14f);
                 knobTex = MakeShape(96, 96, 0.5f, 0.0f, 0.62f, true);
                 menuSeeTex = MakeShape(128, 128, 0.5f, 0.07f, 0.34f, false, Glyph.Menu);
+                shutterTex = MakeShutter(192);
                 gameMenuTex = MakeKey(160, 160, 0.5f, Glyph.Menu);
                 gamePlusTex = MakeKey(160, 160, 0.5f, Glyph.Star);     // (+ = the registered items: a star, as the drop-down's menu is bars)
                 gameKeyTex = MakeKey(96, 96, 0.5f, Glyph.None);
                 gameWideKeyTex = MakeKey(144, 96, 0.3f, Glyph.None);
             }
-            panelBuilt = false;
-            panelRoot = null;
-            rowHighlights.Clear();
-            runLabel = null;
-            stickLabel = null;
+            DropPanel();
             if (font == null)
             {
                 try { font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf"); } catch { font = null; }
@@ -1232,16 +1392,18 @@ namespace PcPlatform
                 uiImages.Add(Button(c));
             foreach (var c in BattleLayout)
                 battleImages.Add(Button(c));
+            foreach (var c in PhotoLayout)
+                photoImages.Add(Button(c));
         }
 
         RawImage Button(Control c)
         {
             bool circle = Mathf.Approximately(c.size.x, c.size.y);
             bool minimalKey = minimalLayout.Contains(c);
-            Texture tex = minimalKey ? (c.action == 2 ? gameMenuTex : gamePlusTex) : c.action == 1 ? menuSeeTex : circle ? circleTex : pillTex;
+            Texture tex = minimalKey ? (c.action == 2 ? gameMenuTex : gamePlusTex) : c.action == 2 ? menuSeeTex : c.action == 3 ? shutterTex : circle ? circleTex : pillTex;
             var img = Image(root.transform, "Button " + c.label, tex);
             Place(img, c.center, c.size);
-            if (minimalKey || c.action == 1)
+            if (minimalKey || c.action == 2 || c.action == 3)
                 return img;                     // (the symbol is drawn in the key)
             var go = new GameObject("Label");
             go.transform.SetParent(img.transform, false);
@@ -1276,6 +1438,25 @@ namespace PcPlatform
             rt.anchorMin = rt.anchorMax = Vector2.zero;
             rt.pivot = new Vector2(0.5f, 0.5f);
             return img;
+        }
+
+        // a camera's shutter: a white ring around a white disc
+        static Texture2D MakeShutter(int n)
+        {
+            var tex = new Texture2D(n, n, TextureFormat.RGBA32, false, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+            var px = new Color32[n * n];
+            float half = n * 0.5f;
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = new Vector2(x + 0.5f - half, y + 0.5f - half).magnitude;
+                    float whole = Mathf.Clamp01(half - 0.5f - d), ring = whole * Mathf.Clamp01(d - half * 0.88f), disc = Mathf.Clamp01(half * 0.76f - d);
+                    float white = Mathf.Max(ring, disc);
+                    px[y * n + x] = Color.Lerp(new Color(0.07f, 0.09f, 0.16f, 0.4f * whole), new Color(1f, 1f, 1f, 0.95f), white);
+                }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            return tex;
         }
 
         // a rounded shape (a circle when w == h, else a pill): a dark translucent body (fillAlpha) inside a white rim (rim: its
@@ -1468,7 +1649,7 @@ namespace PcPlatform
                     if (t == (Words.TryGetValue(Lang, out var cur) ? cur : Words[2]))
                         foreach (var w in t)
                             all.Append(w);
-                all.Append("0123456789XYLRBZ\u2212:");
+                all.Append("0123456789XYLRBZ\u2212: ");
                 fmInfo.AddCharacters(all.ToString());
             }
             Layout();
@@ -1492,9 +1673,9 @@ namespace PcPlatform
             }
             else
                 bg.color = new Color32(0xFA, 0xFA, 0xFA, 0xFF);
-            for (int i = 0; i < Rows.Length; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                var row = Rows[i];
+                var row = rows[i];
                 Rect rr = rowRects[i];
                 var hl = At(whole, "Highlight", rr).gameObject.AddComponent<UnityEngine.UI.Image>();
                 hl.raycastTarget = false;
@@ -1536,12 +1717,13 @@ namespace PcPlatform
                     GameText(key.transform, new Rect(0f, kr.height * 0.05f, kr.width, kr.height), row.key, kr.height * 0.5f, Symbol,
                         TMPro.TextAlignmentOptions.Center).fontStyle = TMPro.FontStyles.Bold;
                 }
-                var label = GameText(whole, new Rect(rr.x + 80f * s, rr.y, rr.width - 90f * s, rr.height), RowText(row), 40f * s, MenuText,
+                float text = row.key.Length > 0 || rows.Exists(o => o.key.Length > 0) ? 80f * s : 24f * s;
+                var label = GameText(whole, new Rect(rr.x + text, rr.y, rr.width - text - 10f * s, rr.height), RowText(row), 40f * s, MenuText,
                     TMPro.TextAlignmentOptions.Left);
-                if (row.kind == RowKind.Run)
-                    runLabel = label;
-                else if (row.kind == RowKind.Stick)
-                    stickLabel = label;
+                label.enableAutoSizing = true;              // (a long word gets smaller)
+                label.fontSizeMax = 40f * s;
+                label.fontSizeMin = 24f * s;
+                rowLabels.Add(label);
             }
         }
     }

@@ -17,51 +17,39 @@ namespace PcPlatform
         public static readonly string[] Titles = PcNatDexSources.Titles;
         public volatile string Progress = "Opening local sources…";
         public string Summary, Problem;
+        /// <summary>How far it is, game by game.</summary>
+        public readonly NatDexProgress Parts = new NatDexProgress();
         public volatile bool Finished, Installing;
         /// <summary>The import finished and the layer is installed.</summary>
         public volatile bool Installed;
         volatile bool cancelled;
         readonly string[] paths;
-        readonly string work, helpers;
+        readonly string work, from;
+        /// <summary>It was stopped or failed, and what was finished is kept: an import of the same games goes on from there.</summary>
+        public bool Kept { get; private set; }
+        /// <summary>Why it does not go on from the one that was stopped before (PcNatDexKept.Dropped), or null.</summary>
+        public readonly string Anew;
         readonly ModImport importer;
         readonly ISet<int> species;
         readonly bool automatic;
 
         public static bool Image(int slot) => PcNatDexSources.Image(slot);
+        /// <summary>Tests: only these species (--natdex-species), else null.</summary>
+        internal static ISet<int> Few => PcNatDexSources.TrySpecies(PcArgs.Get("--natdex-species"),out var some) ? some : null;
         public static bool Accepts(string path) => PcNatDexSources.Accepts(path);
         public static string Folder(int slot,string path) => PcNatDexSources.Folder(slot,path);
 
         public PcNatDexJob(string[] sources,ModImport target,ISet<int> species=null,bool automatic=false)
         {
+            species??=Few;
             paths=(string[])sources.Clone();
             importer=target;
             this.species=species;
             this.automatic=automatic;
-            work=WorkFolder();
-            helpers=PcPaths.Helpers;
+            from=PcNatDexKept.Of(paths,species);
+            work=PcNatDexKept.Take(from);
+            Anew=PcNatDexKept.Dropped;
         }
-
-        /// <summary>A folder of an import's own among the working files; what stopped imports left there goes.</summary>
-        internal static string WorkFolder()
-        {
-            string all=DataPlaces.Work("national dex import");
-            foreach (string old in Directory.GetDirectories(all))
-            {
-                // (another window's import holds its data file's lock; one that has not come so far is minutes old)
-                string held=Path.Combine(old,Output)+".lock";
-                try
-                {
-                    if (File.Exists(held)) using (new FileStream(held,FileMode.Open,FileAccess.ReadWrite,FileShare.None)) { }
-                    else if (Directory.GetLastWriteTimeUtc(old)>DateTime.UtcNow.AddHours(-1)) continue;
-                    Directory.Delete(old,true);
-                }
-                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-            }
-            return Path.Combine(all,Guid.NewGuid().ToString("N"));
-        }
-
-        /// <summary>What the import builds, straight as the data file that becomes data/National Dex.lustre (its name makes the id).</summary>
-        internal const string Output="Lustre National Dex"+PackFile.Extension;
 
         /// <summary>The importer this job installs with (its phase and progress while Installing).</summary>
         public ModImport Importer => importer;
@@ -86,6 +74,7 @@ namespace PcPlatform
         public void Run()
         {
             IDisposable held=null, registry=null;
+            PcStageLog.Begin(StageName,importer.Workers);
             try
             {
                 // (the whole job, not the installing alone: the build gives out shader numbers too, and another window's import would not know them)
@@ -97,21 +86,25 @@ namespace PcPlatform
                 if (automatic && !PcNatDexSources.BeginUpdate())
                     throw new IOException("Cannot record the pending update in settings.ini. Check that the settings folder is writable.");
                 Directory.CreateDirectory(work);
-                string space=species==null || species.Count==0 ? DataDisk.Problem(work,DataDisk.NationalDex(paths),"The National Dex") : null;
+                string output=Path.Combine(work,PcNatDexKept.Output);
+                long there=File.Exists(output) ? new FileInfo(output).Length : 0;
+                string space=species==null || species.Count==0 ? PcPhoneWays.NoRoom(work,DataDisk.NationalDex(paths)-there) : null;
                 if (space!=null) throw new IOException(space);
-                string output=Path.Combine(work,Output);
-                using var decoder=new DesktopKraken(helpers);
+                PcNatDexKept.Note(work,paths,from);
+                NatDexImport.Stage=name=>PcStageLog.Next("National Dex: "+name);
+                NatDexImport.Progress=Parts;
+                var decoder=new Kraken();
                 if (!string.IsNullOrEmpty(paths[1]) || !string.IsNullOrEmpty(paths[3]) || !string.IsNullOrEmpty(paths[4]))
-                    decoder.Require();   // (Scarlet/Violet, Legends: Arceus, Z-A: stops, naming the helper)
-                int count=NatDexImport.Build(paths[0],paths[1],paths[4],output,decoder,Report,species,paths[2],paths[3],
-                    paths[5],null,paths[7],paths[6],paths[8],paths[9],()=>cancelled,PcArgs.Get("--natdex-home-blueprints"),PcData.Root,complete:automatic);
-                if (count==0) throw new InvalidDataException("No usable models. Check your source selections. "+Progress);
-                NatDexImport.ValidateReplacement(LayerDir(),output,automatic);
-                // (what could not be read of the games: told at the end as well, the lines on the way pass quickly)
-                var losses=SourceFiles.Losses(5);
-                foreach (string line in losses.Take(4)) Summary+="\n"+PcNatDexSources.Redact(line,paths);
-                if (losses.Count>4) Summary+=$"\n{losses.Count-4} more files could not be read.";
-                Summary+="\nFull source and coverage report in NatDex/report.txt inside the installed mod.";
+                    decoder.Require();   // (Scarlet/Violet, Legends: Arceus, Z-A: stops, naming the file)
+                string whole=PcNatDexKept.Whole(output);      // (it was ended while it was installed)
+                if (whole!=null)
+                {
+                    Summary=whole;
+                    // (what is installed can be another one now than when it was made. Without the fact its installing had begun: it was looked at then, and lies differently)
+                    if (DataPlaces.Fact(output,ImportSteps.Whole)!=null) NatDexImport.ValidateReplacement(LayerDir(),output,automatic);
+                    PackFiles.Close(output);
+                }
+                else Build(output,decoder);
                 Report("Installing National Dex…");
                 Installing=true;
                 importer.Run(output,ours:true);
@@ -122,18 +115,43 @@ namespace PcPlatform
                     Remember(paths);
                 }
             }
-            catch (OperationCanceledException) { Problem="Import cancelled."; }
-            catch (Exception e) { Problem=PcNatDexSources.Redact(SourceFiles.Sentence(e),paths); }
+            catch (OperationCanceledException) { Problem=Cancelled; }
+            catch (Exception e)
+            {
+                Problem=PcNatDexSources.Redact(SourceFiles.Sentence(e),paths);
+                PcStageLog.Failure(e.GetType().Name+": "+PcNatDexSources.Redact(e.Message,paths),e.StackTrace);
+            }
             finally
             {
-                try { PackFiles.Close(Path.Combine(work,Output)); if (Directory.Exists(work)) Directory.Delete(work,true); }
-                catch (Exception e) { UnityEngine.Debug.LogWarning("[National Dex] "+e.Message); }
-                if (automatic && !Installed && (Problem=="Import cancelled." || importer.Now==ModImport.Phase.Cancelled))
+                if (Installed || useless) PcNatDexKept.Throw(work); else Kept=PcNatDexKept.Keep(work);
+                if (automatic && !Installed && (Problem==Cancelled || importer.Now==ModImport.Phase.Cancelled))
                     PcSettingsIni.Remove(PcNatDexSources.FailedKey);
                 registry?.Dispose();
                 held?.Dispose();
+                NatDexImport.Stage=null;
+                NatDexImport.Progress=null;
+                PcStageLog.End(Installed ? "done" : Problem==Cancelled ? "stopped by the player" : "FAILED: "+(Problem ?? importer.Status));
                 Finished=true;
             }
+        }
+
+        /// <summary>The import's name in the memory log.</summary>
+        public const string StageName="the National Dex";
+        const string Cancelled="Import cancelled.";
+        bool useless;                                           // (these games give nothing: nothing to go on from)
+
+        void Build(string output,Kraken decoder)
+        {
+            int count=NatDexImport.Build(paths[0],paths[1],paths[4],output,decoder,Report,species,paths[2],paths[3],
+                paths[5],null,paths[7],paths[6],paths[8],paths[9],()=>cancelled,PcArgs.Get("--natdex-home-blueprints"),PcData.Root,complete:automatic,from:from);
+            if (useless=count==0) throw new InvalidDataException("No usable models. Check your source selections. "+Progress);
+            NatDexImport.ValidateReplacement(LayerDir(),output,automatic);
+            // (what could not be read of the games: told at the end as well, the lines on the way pass quickly)
+            var losses=SourceFiles.Losses(5);
+            foreach (string line in losses.Take(4)) Summary+="\n"+PcNatDexSources.Redact(line,paths);
+            if (losses.Count>4) Summary+=$"\n{losses.Count-4} more files could not be read.";
+            Summary+="\nFull source and coverage report in NatDex/report.txt inside the installed mod.";
+            ImportSteps.Settle(PackFiles.Mount(output),Summary);
         }
 
         // ------------------------------------------------------------------ the remembered dump folders (Lustre extension)
@@ -163,11 +181,13 @@ namespace PcPlatform
         /// unless remembering is off.</summary>
         public static void Remember(string[] sources)
         {
-            if (!RememberOn) return;
+            if (!RememberOn || PcTarget.Other) return;
             var set=new List<string>();
             int kept=0;
             for (int i=Luminescent()==null ? 0 : 1;i<PcNatDexSources.Titles.Length;i++)
             {
+                // (a phone's chooser: Android's copy goes when the import is done, and an iPhone forgets the right to read it)
+                if (PcTarget.Phone && i<sources.Length && sources[i]!=null && (PcPickedCopy.IsCopy(sources[i]) || !(sources[i]+"/").StartsWith(PcPaths.UserDir+"/",StringComparison.Ordinal))) continue;
                 string usable=PcNatDexSources.Usable(i,i<sources.Length ? sources[i] : null);
                 string entry=usable==null ? null : PcNatDexSources.Encode(PcNatDexSources.Identity(i,usable),usable);
                 if (entry!=null) { set.Add(PcNatDexSources.SettingKey(i)+"="+entry); kept++; }

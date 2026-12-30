@@ -177,7 +177,7 @@ On the Options window's Game and Controls pages, all off by default:
 | Instant text | text appears a whole line at a time; contests and timed scenes keep their pace |
 | Auto-advance text | messages move on by themselves after a pause (Fast / Normal / Slow); a press still moves on at once |
 | Running | Hold B (default) or Always: run without holding B, hold B to walk; the bike, surfing and ice work as before |
-| Soft reset | L + R + − + + (keyboard Ctrl + R) restarts the game and loads your save, without the opening |
+| Soft reset | L + R + − + + (keyboard Ctrl + R) restarts the game straight into your last save, without start menu, opening or title screen; what was not saved is lost |
 | Save backups | see [Start menu and saves](#start-menu-and-saves) |
 | Battle camera fix | the camera no longer cuts back to its default view after each move (Luminescent Platinum's fix) |
 | Luminescent buttons | Pokétch on +, registered items on Y; Y no longer opens the Union Room question |

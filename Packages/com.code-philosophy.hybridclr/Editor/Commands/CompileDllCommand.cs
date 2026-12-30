@@ -44,6 +44,12 @@ namespace HybridCLR.Commands
 #endif
             Directory.CreateDirectory(buildDir);
             ScriptCompilationResult scriptCompilationResult = PlayerBuildInterface.CompilePlayerScripts(scriptCompilationSettings, buildDir);
+#if UNITY_7000_0_OR_NEWER
+            // Lustre: since 7000.0.0b2 the scripts are compiled by MSBuild into Library/PlayerScriptAssemblies, and what its project
+            // cache has already is neither copied into buildDir nor listed in the result
+            foreach (string built in Directory.GetFiles("Library/PlayerScriptAssemblies", "*.dll"))
+                File.Copy(built, Path.Combine(buildDir, Path.GetFileName(built)), true);
+#endif
 #if UNITY_2022
             UnityEditor.EditorUtility.ClearProgressBar();
 #endif

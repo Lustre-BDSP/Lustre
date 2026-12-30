@@ -24,6 +24,8 @@ namespace PcConvert
         public ScriptPack Scripts;
         /// <summary>Switch shader names of the shader containers: CAB name -> path ID -> name.</summary>
         public Dictionary<string, Dictionary<long, string>> ShaderNames = new Dictionary<string, Dictionary<long, string>>();
+        /// <summary>The game's shaders, counted while they are converted; null: nobody asks.</summary>
+        public ShaderCount ShaderCount;
         /// <summary>MonoScripts of other bundles: (CAB name, path ID) -> (script key, class).</summary>
         public Dictionary<(string, long), (string key, string cls)> ScriptIndex = new Dictionary<(string, long), (string, string)>();
         /// <summary>Or on demand: the MonoScripts of the file with this CAB name (null when unknown). Must be thread-safe.</summary>
@@ -345,7 +347,13 @@ namespace PcConvert
                 IShaderRewriter shaderWriter = ctx.ShaderRewriter ?? ctx.Shaders;
                 if (shaderWriter == null) throw new ConvertException($"{container}: holds Shader objects and no shader pack was given");
                 if (sourceRewrite != null) ShaderRewriters.OnScheduler(() => sourceRewrite.Apply(sf, sourceMemberOrdinal, stats));
-                else ShaderRewriters.Apply(shaderWriter, sf, container, stats);   // (on the first start's shader threads)
+                else
+                {
+                    ctx.ShaderCount?.Begin(container, sf);
+                    try { ShaderRewriters.Apply(shaderWriter, sf, container, stats); }   // (on the first start's shader threads)
+                    catch { ctx.ShaderCount?.Failed(container); throw; }
+                    ctx.ShaderCount?.Finished(container);
+                }
             }
             Spent(5, ts);
             int clips = ClipUpgrade.OldClips(sf);

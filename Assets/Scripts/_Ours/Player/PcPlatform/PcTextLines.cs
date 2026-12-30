@@ -8,6 +8,9 @@ namespace PcPlatform
 {
     public static class PcTextLines
     {
+        // (Japanese and Chinese write no spaces: a line can end after these)
+        const string Stops = "。、，；：！？";
+
         /// <summary>text on at most two lines no wider than max (width: a line's width in the box's font). After a sentence where that
         /// leaves both lines fitting, else as late as it fits; never one short word alone on the second line. False when it does not
         /// fit at all (first and second are then the best there is).</summary>
@@ -21,14 +24,14 @@ namespace PcPlatform
             int late = -1, sentence = -1;
             for (int i = 1; i < text.Length - 1; i++)
             {
-                if (text[i] != ' ' && text[i] != '\u3000')
+                if (text[i] != ' ' && text[i] != '\u3000' && Stops.IndexOf(text[i - 1]) < 0)
                     continue;
                 if (width(text.Substring(0, i).TrimEnd()) > max)
                     break;
-                if (late >= 0 && width(text.Substring(i).Trim()) < max * 0.2f)
-                    break;                          // (a word alone below: break before this one)
+                if (late >= 0 && width(text.Substring(i).Trim()) < max * 0.2f && width(text.Substring(late).Trim()) <= max)
+                    break;                          // (a word alone below: break before this one, if the rest fits then)
                 late = i;
-                if (".!?;".IndexOf(text[i - 1]) >= 0 && width(text.Substring(i).Trim()) <= max)
+                if (".!?;。！？；".IndexOf(text[i - 1]) >= 0 && width(text.Substring(i).Trim()) <= max)
                     sentence = i;
             }
             int at = sentence >= 0 ? sentence : late;

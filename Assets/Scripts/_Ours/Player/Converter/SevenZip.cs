@@ -563,98 +563,117 @@ namespace PcConvert
 
         // ------------------------------------------------------------------ the archive
 
+        /// <summary>What the archive holds: its files, and the blocks they are compressed in (null: none).</summary>
+        static Streams Header(FileStream f, List<Entry> entries, Func<bool> cancelled)
+        {
+            var head = new byte[32];
+            if (f.Read(head, 0, 32) != 32) throw new InvalidDataException("7z: too short");
+            long nextOffset = BitConverter.ToInt64(head, 12), nextSize = BitConverter.ToInt64(head, 20);
+            f.Position = 32 + nextOffset;
+            var hb = new byte[checked((int)nextSize)];
+            if (f.Read(hb, 0, hb.Length) != hb.Length) throw new InvalidDataException("7z: header past the end");
+            var r = new Reader(hb);
+            int id = r.Byte();
+            if (id == kEncodedHeader)
+            {
+                // the header itself compressed: its streams info, then the real header (one level only, as 7-Zip reads it)
+                var hs = ReadStreams(r);
+                if (hs.Folders.Count == 0) throw new InvalidDataException("7z: encoded header without a block");
+                var ms = new MemoryStream();
+                DecodeFolder(f, 32 + hs.PackPos, hs, 0, (b, o, n) => ms.Write(b, o, n), cancelled);
+                var hb2 = ms.ToArray();
+                if (hb2.LongLength != hs.Folders[0].UnpackSize) throw new InvalidDataException("7z: encoded header size");
+                if (hs.HasFolderCrc(0) && ~CrcUpdate(0xFFFFFFFF, hb2, 0, hb2.Length) != hs.FolderCrc[0])
+                    throw new InvalidDataException("7z: encoded header CRC mismatch");
+                r = new Reader(hb2);
+                id = r.Byte();
+                if (id == kEncodedHeader) throw new InvalidDataException("7z: nested encoded header");
+            }
+            if (id != kHeader) throw new InvalidDataException("7z: header expected");
+            Streams s = null;
+            for (id = r.Byte(); id != kEnd; id = r.Byte())
+            {
+                if (id == kArchiveProperties) { for (int p = r.Byte(); p != 0; p = r.Byte()) r.Skip(r.Long()); }
+                else if (id == kAdditionalStreamsInfo) throw new NotSupportedException("7z: additional streams");
+                else if (id == kMainStreamsInfo) s = ReadStreams(r);
+                else if (id == kFilesInfo)
+                {
+                    int n = r.Int();
+                    for (int i = 0; i < n; i++) entries.Add(new Entry());
+                    bool[] empty = null, emptyFile = null;
+                    for (int p = r.Byte(); p != kEnd; p = r.Byte())
+                    {
+                        long size = r.Long();
+                        int start = r.P;
+                        switch (p)
+                        {
+                            case kEmptyStream:
+                                empty = r.Bits(n);
+                                for (int i = 0; i < n; i++) entries[i].HasStream = !empty[i];
+                                break;
+                            case kEmptyFile:
+                            {
+                                int ne = 0; foreach (var e in empty) if (e) ne++;
+                                emptyFile = r.Bits(ne);
+                                break;
+                            }
+                            case kName:
+                            {
+                                if (r.Byte() != 0) throw new NotSupportedException("7z: external names");
+                                var bytes = r.Bytes((int)size - 1);
+                                int at = 0;
+                                for (int i = 0; i < n; i++)
+                                {
+                                    int e = at;
+                                    while (bytes[e] != 0 || bytes[e + 1] != 0) e += 2;
+                                    entries[i].Name = Encoding.Unicode.GetString(bytes, at, e - at);
+                                    at = e + 2;
+                                }
+                                break;
+                            }
+                            case kWinAttributes:
+                            {
+                                var def = r.OptionalBits(n);
+                                if (r.Byte() != 0) throw new NotSupportedException("7z: external attributes");
+                                for (int i = 0; i < n; i++) if (def[i]) { uint a = r.U32(); if ((a & 0x10) != 0) entries[i].IsDir = true; }
+                                break;
+                            }
+                        }
+                        r.P = start;
+                        r.Skip(size);
+                    }
+                    if (empty != null)
+                    {
+                        int k = 0;
+                        for (int i = 0; i < n; i++)
+                            if (empty[i]) { if (emptyFile == null || !emptyFile[k]) entries[i].IsDir = true; k++; }
+                    }
+                }
+                else throw new NotSupportedException("7z header " + id);
+            }
+            return s;
+        }
+
+        /// <summary>The bytes its files have unpacked. (Its table of contents can be packed too: that takes a while when it is large.)</summary>
+        public static long Unpacked(string path, Func<bool> cancelled)
+        {
+            using (var f = File.OpenRead(path))
+            {
+                var s = Header(f, new List<Entry>(), cancelled);
+                long all = 0;
+                if (s != null) foreach (var folder in s.Folders) all += folder.UnpackSize;
+                return all;
+            }
+        }
+
         /// <summary>Unpacks the 7z archive at `path` into `dir` (made beforehand), reporting (files done, files). NotSupportedException:
         /// a method this reader does not decode (the caller uses SharpCompress then).</summary>
         public static void Extract(string path, string dir, Action<int, int> progress, Func<bool> cancelled)
         {
             using (var f = File.OpenRead(path))
             {
-                var head = new byte[32];
-                if (f.Read(head, 0, 32) != 32) throw new InvalidDataException("7z: too short");
-                long nextOffset = BitConverter.ToInt64(head, 12), nextSize = BitConverter.ToInt64(head, 20);
-                f.Position = 32 + nextOffset;
-                var hb = new byte[checked((int)nextSize)];
-                if (f.Read(hb, 0, hb.Length) != hb.Length) throw new InvalidDataException("7z: header past the end");
-                var r = new Reader(hb);
-                int id = r.Byte();
-                if (id == kEncodedHeader)
-                {
-                    // the header itself compressed: its streams info, then the real header (one level only, as 7-Zip reads it)
-                    var hs = ReadStreams(r);
-                    if (hs.Folders.Count == 0) throw new InvalidDataException("7z: encoded header without a block");
-                    var ms = new MemoryStream();
-                    DecodeFolder(f, 32 + hs.PackPos, hs, 0, (b, o, n) => ms.Write(b, o, n), cancelled);
-                    var hb2 = ms.ToArray();
-                    if (hb2.LongLength != hs.Folders[0].UnpackSize) throw new InvalidDataException("7z: encoded header size");
-                    if (hs.HasFolderCrc(0) && ~CrcUpdate(0xFFFFFFFF, hb2, 0, hb2.Length) != hs.FolderCrc[0])
-                        throw new InvalidDataException("7z: encoded header CRC mismatch");
-                    r = new Reader(hb2);
-                    id = r.Byte();
-                    if (id == kEncodedHeader) throw new InvalidDataException("7z: nested encoded header");
-                }
-                if (id != kHeader) throw new InvalidDataException("7z: header expected");
-                Streams s = null;
                 var entries = new List<Entry>();
-                for (id = r.Byte(); id != kEnd; id = r.Byte())
-                {
-                    if (id == kArchiveProperties) { for (int p = r.Byte(); p != 0; p = r.Byte()) r.Skip(r.Long()); }
-                    else if (id == kAdditionalStreamsInfo) throw new NotSupportedException("7z: additional streams");
-                    else if (id == kMainStreamsInfo) s = ReadStreams(r);
-                    else if (id == kFilesInfo)
-                    {
-                        int n = r.Int();
-                        for (int i = 0; i < n; i++) entries.Add(new Entry());
-                        bool[] empty = null, emptyFile = null;
-                        for (int p = r.Byte(); p != kEnd; p = r.Byte())
-                        {
-                            long size = r.Long();
-                            int start = r.P;
-                            switch (p)
-                            {
-                                case kEmptyStream:
-                                    empty = r.Bits(n);
-                                    for (int i = 0; i < n; i++) entries[i].HasStream = !empty[i];
-                                    break;
-                                case kEmptyFile:
-                                {
-                                    int ne = 0; foreach (var e in empty) if (e) ne++;
-                                    emptyFile = r.Bits(ne);
-                                    break;
-                                }
-                                case kName:
-                                {
-                                    if (r.Byte() != 0) throw new NotSupportedException("7z: external names");
-                                    var bytes = r.Bytes((int)size - 1);
-                                    int at = 0;
-                                    for (int i = 0; i < n; i++)
-                                    {
-                                        int e = at;
-                                        while (bytes[e] != 0 || bytes[e + 1] != 0) e += 2;
-                                        entries[i].Name = Encoding.Unicode.GetString(bytes, at, e - at);
-                                        at = e + 2;
-                                    }
-                                    break;
-                                }
-                                case kWinAttributes:
-                                {
-                                    var def = r.OptionalBits(n);
-                                    if (r.Byte() != 0) throw new NotSupportedException("7z: external attributes");
-                                    for (int i = 0; i < n; i++) if (def[i]) { uint a = r.U32(); if ((a & 0x10) != 0) entries[i].IsDir = true; }
-                                    break;
-                                }
-                            }
-                            r.P = start;
-                            r.Skip(size);
-                        }
-                        if (empty != null)
-                        {
-                            int k = 0;
-                            for (int i = 0; i < n; i++)
-                                if (empty[i]) { if (emptyFile == null || !emptyFile[k]) entries[i].IsDir = true; k++; }
-                        }
-                    }
-                    else throw new NotSupportedException("7z header " + id);
-                }
+                var s = Header(f, entries, cancelled);
                 int total = 0;
                 foreach (var e in entries) if (!e.IsDir) total++;
                 int done = 0;

@@ -200,11 +200,14 @@ Other b_con_title Contest: title; b_con_easy Contest: easy; b_con_difficult Cont
         /// <summary>Its bank has all sounds of the game, and all music a second time in the sound of the first version: only what has a name is music.</summary>
         internal bool Two { get; }
 
+        /// <summary>Sword / Shield and Legends: Arceus: the names of their places, for the titles.</summary>
+        internal const string Places = "bin/message/English/script/place_name";
+
         internal SwitchNames(string game, string root)
         {
             Add(game switch { "swsh" => SwordShield + Jingles, "lgpe" => LetsGo, "pla" => Arceus + ArceusJingles, "sv" => ScarletViolet + VioletJingles, "plza" => LegendsZa + ZaJingles, OwnMusic.Id => DiamondPearl, _ => "" });
             Two = game == OwnMusic.Id;
-            places = game is "swsh" or "pla" ? ReadTexts(Path.Combine(root, "bin", "message", "English", "script", "place_name")) : new Dictionary<string, string>();
+            places = game is "swsh" or "pla" ? ReadTexts(Path.Combine(root, Places)) : new Dictionary<string, string>();
         }
 
         void Add(string table)

@@ -13,7 +13,8 @@ namespace PcPlatform
     ///     memory.max / memory.current / memory.stat, v1 memory.limit_in_bytes / memory.usage_in_bytes / memory.stat). The
     ///     page cache is left out because the kernel reclaims it under the limit: the conversion reads and writes gigabytes,
     ///     and memory.current alone would soon say the cgroup is full.
-    /// Elsewhere (iOS) the runtime's own view, which knows container limits too.</summary>
+    ///   - what iOS still allows this app before it ends it (os_proc_available_memory, native/ios_app).
+    /// Elsewhere the runtime's own view, which knows container limits too.</summary>
     public static class PcMemory
     {
         /// <summary>Bytes still available to this process; -1 when nothing tells.</summary>
@@ -34,6 +35,9 @@ namespace PcPlatform
                 try { Take(WindowsAvailable()); } catch (Exception) { }
             else if (IsMac)
                 try { Take(MacAvailable()); } catch (Exception) { }
+#if UNITY_IOS && !UNITY_EDITOR
+            Take(lustre_phone_memory(1));
+#endif
             if (best < 0 && !liveOnly)
                 try
                 {
@@ -46,7 +50,91 @@ namespace PcPlatform
 
         /// <summary>Whether Available() reads the system's own current figure (Linux, Android, Windows, macOS) rather than the
         /// runtime's view as of its last collection, which is too stale to watch.</summary>
+#if UNITY_IOS && !UNITY_EDITOR
+        public static bool FromSystem => true;
+        [DllImport("__Internal")] static extern long lustre_phone_memory(int what);
+#else
         public static bool FromSystem => HasMemInfo || IsWindows || IsMac;
+#endif
+
+        /// <summary>What this process holds, in bytes; -1 where the system does not tell.</summary>
+        public struct Use
+        {
+            /// <summary>Its own memory, which nobody can take back: what iOS counts against the app (phys_footprint); on Linux and Android the
+            /// anonymous and shared memory with what lies in swap. Files that are only mapped are not in it.</summary>
+            public long Used;
+            /// <summary>The most of Used in the process's whole life, as the system noted it (iOS only).</summary>
+            public long Most;
+            /// <summary>Linux and Android: everything in RAM (RSS) | of that anonymous | of that files | in swap (Android's zram).</summary>
+            public long Resident, Anonymous, Files, Swap;
+        }
+
+        /// <summary>What this process holds now. Quick enough to ask many times a second.</summary>
+        public static Use Now()
+        {
+            var u = new Use { Used = -1, Most = -1, Resident = -1, Anonymous = -1, Files = -1, Swap = -1 };
+#if UNITY_IOS && !UNITY_EDITOR
+            u.Used = lustre_phone_memory(0); u.Most = lustre_phone_memory(2);
+#else
+            if (!HasMemInfo) return u;
+            lock (statusText)
+            {
+                int n;
+                try
+                {
+                    status ??= new FileStream("/proc/self/status", FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1);
+                    status.Position = 0;
+                    n = status.Read(statusText, 0, statusText.Length);
+                }
+                catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { return u; }
+                u.Resident = Field(n, "VmRSS:"); u.Anonymous = Field(n, "RssAnon:"); u.Files = Field(n, "RssFile:"); u.Swap = Field(n, "VmSwap:");
+                if (u.Anonymous >= 0) u.Used = u.Anonymous + Math.Max(0, Field(n, "RssShmem:")) + Math.Max(0, u.Swap);
+            }
+#endif
+            return u;
+        }
+
+        /// <summary>This process's share of the memory it has together with others (PSS), or -1. Linux and Android; it looks at every page, so
+        /// not many times a second.</summary>
+        public static long Share()
+        {
+            if (!HasMemInfo) return -1;
+            try
+            {
+                foreach (var l in File.ReadLines("/proc/self/smaps_rollup"))
+                    if (l.StartsWith("Pss:", StringComparison.Ordinal)) return long.Parse(l.Substring(4).Trim().Split(' ')[0]) * 1024;
+            }
+            catch (Exception x) when (x is IOException || x is UnauthorizedAccessException) { }
+            return -1;
+        }
+
+        /// <summary>All swap of the system and what is free of it, or -1.</summary>
+        public static (long all, long free) Swap()
+        {
+            if (!HasMemInfo) return (-1, -1);
+            try { return (MemInfo("SwapTotal:"), MemInfo("SwapFree:")); } catch (Exception) { return (-1, -1); }
+        }
+
+        static FileStream status;                                        // (kept open: it is read many times a second while converting)
+        static readonly byte[] statusText = new byte[8192];
+
+        // a "Name:   123 kB" line of statusText in bytes, or -1
+        static long Field(int length, string name)
+        {
+            for (int at = 0; at + name.Length < length; at++)
+            {
+                int i = 0;
+                while (i < name.Length && statusText[at + i] == name[i]) i++;
+                if (i == name.Length)
+                {
+                    long v = 0;
+                    for (at += i; at < length && statusText[at] != '\n'; at++) if (statusText[at] >= '0' && statusText[at] <= '9') v = v * 10 + statusText[at] - '0';
+                    return v * 1024;
+                }
+                while (at < length && statusText[at] != '\n') at++;
+            }
+            return -1;
+        }
 
         static readonly bool HasMemInfo = File.Exists("/proc/meminfo");
         static readonly bool IsWindows = RuntimeInformation.IsOSPlatform(OSPlatform.Windows);

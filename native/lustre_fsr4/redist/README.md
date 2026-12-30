@@ -20,7 +20,7 @@ natively (no bridge; they need the Microsoft Visual C++ 2015-2022 runtime, x64).
   Authenticode signature intact). File version 1.0.2.4555, product "AMD FidelityFX" 1.0.2.0.
 - `amd_fidelityfx_upscaler_vk.dll` - the same SDK, unmodified. File version 4.1.2.4555, product "AMD FidelityFX Upscaler"
   4.1.2.0: FSR Upscaling 4.1.2 (and FSR 4 Lite), 3.1.6 and 2.3.4 for Vulkan.
-- `libffx_vk_linux.so` - ffx-vk-linux (github.com/DuIslingr/ffx-vk-linux) branch `portable`, commit **d9926ef**, built with
+- `libffx_vk_linux.so` - ffx-vk-linux (github.com/DuIslingr/ffx-vk-linux) branch `portable`, commit **a09f2fa**, built with
   `cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-ffile-prefix-map=<src>=. -DCMAKE_CXX_FLAGS=-ffile-prefix-map=<src>=.` (the
   default `FFXVK_PORTABLE` build; the prefix map keeps the build machine's paths out of the library). It loads AMD's Windows DLLs natively on Linux (PE
   loader, Windows API stand-ins, Vulkan thunks).

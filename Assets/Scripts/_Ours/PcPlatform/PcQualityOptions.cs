@@ -13,8 +13,7 @@
 //   Texture Filtering   Original / Trilinear / 4x / 8x / 16x   PcTextureFiltering: the game's textures are bilinear with
 //                                                   anisotropy 1 (mip bands on slanted ground); Trilinear blends the mip levels, 4x-16x
 //                                                   add anisotropic filtering (with trilinear). Cost ~0 on a desktop GPU
-// Original everywhere is the game as made (the default). Phones and the IL2CPP / HybridCLR players keep Original: no rows, the
-// settings.ini values are not read there.
+// Original everywhere is the game as made (the default). Phones have the same rows, all but the two of the HDR output, which no phone has yet.
 // settings.ini: shadow_quality=original|high|ultra, shadow_distance=1|1.5|2, mirror_quality=original|high,
 // texture_filtering=original|trilinear|4x|8x|16x (`--set` for one run);
 // applied with the window's "save these settings?" yes, from the next frame on.
@@ -34,19 +33,6 @@ namespace PcPlatform
         public const int FirstRow = 180, DisplayFirstRow = 260;
         public const int MirrorMaxSize = 2048;
 
-        /// <summary>Whether this player offers the rows: desktops on CoreCLR / Mono (phones and IL2CPP players keep Original).</summary>
-        public static bool Supported
-        {
-            get
-            {
-#if ENABLE_IL2CPP && !UNITY_EDITOR
-                return false;
-#else
-                return !Application.isMobilePlatform;
-#endif
-            }
-        }
-
         // one row: its settings.ini key and values (index 0 = Original, the default), the shown values, its page
         sealed class Opt
         {
@@ -55,7 +41,8 @@ namespace PcPlatform
             public Key Title, Desc;                 // Desc and Desc + 1: the two description lines
             public Func<string[]> Labels;
             public bool DisplayPage;                // Display page (else Graphics)
-            public bool Hdr;                        // greyed out without HDR output (the HDR row's own rule, PcHdr.RowEnabled)
+            public bool Hdr;                        // greyed out without HDR output (the HDR row's own rule, PcHdr.RowEnabled); no row on phones
+            public bool Offered => !Hdr || !PcTarget.Phone;
             public int Id;                          // ConfigID (set in the static constructor)
             public int Default;                     // the original value's index (the game / the port as before)
             public int Current, Chosen;
@@ -122,10 +109,8 @@ namespace PcPlatform
             if (loaded)
                 return;
             loaded = true;
-            if (!Supported)
-                return;
             foreach (var o in Opts)
-                o.Current = Parse(o, PcSettingsIni.Get(o.Ini));
+                o.Current = o.Offered ? Parse(o, PcSettingsIni.Get(o.Ini)) : o.Default;
             Apply();
         }
 
@@ -162,14 +147,12 @@ namespace PcPlatform
         static void Install() => Load();
 
         /// <summary>Sets one row's value by its settings.ini key (PcTest's `gfx` steps; the Options rows go through Accept).
-        /// False: no such key / not supported.</summary>
+        /// False: no such key here.</summary>
         public static bool Set(string ini, string value)
         {
             Load();
-            if (!Supported)
-                return false;
             foreach (var o in Opts)
-                if (o.Ini == ini)
+                if (o.Ini == ini && o.Offered)
                 {
                     o.Current = Parse(o, value);
                     Apply();
@@ -182,8 +165,6 @@ namespace PcPlatform
         public static void Set(int shadows, float distance, bool mirrorHigh)
         {
             Load();
-            if (!Supported)
-                return;
             Opts[ShadowOpt].Current = Mathf.Clamp(shadows, 0, 2);
             Opts[DistanceOpt].Current = Parse(Opts[DistanceOpt], distance.ToString(CultureInfo.InvariantCulture));
             Opts[MirrorOpt].Current = mirrorHigh ? 1 : 0;
@@ -264,25 +245,17 @@ namespace PcPlatform
         }
 
         // the rows at list position insertAt (after the upscaling rows; PcOptionsPages sorts them onto their pages); returns how many
-        // were put in (0 where unsupported)
+        // were put in
         public static int Open(Transform content, List<SettingMenuItem> activeItems, UnityAction<SettingMenuItem> onValueChanged, Transform cursor,
             int insertAt)
         {
             Load();
-            if (!Supported)
-            {
-                foreach (var o in Opts)
-                {
-                    var t = content.Find(o.Name);
-                    if (t != null)
-                        t.gameObject.SetActive(false);
-                }
-                return 0;
-            }
             int n = 0;
             for (int i = 0; i < Opts.Length; i++)
             {
                 var o = Opts[i];
+                if (!o.Offered)
+                    continue;
                 var item = PcDisplayOptions.Row(content, o.Name, cursor);
                 if (item == null)
                 {
@@ -341,7 +314,7 @@ namespace PcPlatform
         {
             get
             {
-                if (!loaded || !Supported)
+                if (!loaded)
                     return false;
                 foreach (var o in Opts)
                     if (o.Item != null && o.Chosen != o.Current)
@@ -439,7 +412,8 @@ namespace PcPlatform
             if (!Owns(item) || optionFile == null)
                 return null;
             var o = OptOf(item.configId);
-            return PcDisplayOptions.TextModel(item, optionFile, S(o.Desc), S(o.Desc + 1));
+            var desc = o == Opts[PhotoOpt] && PcTouchControls.TouchDriven ? Key.DescPhotoTouch1 : o.Desc;
+            return PcDisplayOptions.TextModel(item, optionFile, S(desc), S(desc + 1));
         }
 
         // ---- the row texts in the game's nine languages (+ Japanese kana mode); English where the font cannot draw one -------------
@@ -451,7 +425,7 @@ namespace PcPlatform
             TitleTextures, Trilinear, DescTextures1, DescTextures2,
             TitlePaperWhite, TitlePeak, Off, DescPaperWhite1, DescPaperWhite2, DescPeak1, DescPeak2,
             TitleBrightness, TitleFlashing, On, DescBrightness1, DescBrightness2, DescFlashing1, DescFlashing2,
-            TitlePhoto, DescPhoto1, DescPhoto2,
+            TitlePhoto, DescPhoto1, DescPhoto2, DescPhotoTouch1, DescPhotoTouch2,
         }
 
         static string S(Key k)
@@ -474,7 +448,8 @@ namespace PcPlatform
                             "Texture Filtering", "Trilinear", "Sharper ground and floors in the distance.", "16x is the sharpest.",
                             "HDR Paper White", "HDR Highlights", "Off", "How bright white menus and text are in HDR.", "203 suits most displays.", "How bright the brightest colors get in HDR.", "Off keeps them at paper white.",
                             "Brightness", "Reduce Flashing", "On", "Makes the 3D scenes darker or brighter.", "0 is the original. Menus stay the same.", "Holds back sudden bright flashes on screen", "(some move animations). Fades are unchanged.",
-                            "Photo Mode", "In battles: F8 or hold the right stick. Sticks", "move the camera, A takes a photo, B goes back." } },
+                            "Photo Mode", "In battles: F8 or hold the right stick. Sticks", "move the camera, A takes a photo, B goes back.",
+                            "In battles: the menu key at the top left. Drag", "to turn, pinch to zoom, round button: photo." } },
             { "jp_kanji", new[] { "影の品質", "影の描画距離", "鏡面反射",
                             "オリジナル", "高", "最高",
                             "高：影が　くっきり　なめらかです。", "最高：影の　ふちも　やわらかです。",
@@ -483,7 +458,8 @@ namespace PcPlatform
                             "テクスチャフィルタリング", "トライリニア", "遠くの　地面や　床を　くっきりさせます。", "16xが　いちばん　くっきりです。",
                             "HDR　ペーパーホワイト", "HDR　ハイライト", "オフ", "HDRでの　白い　メニューの　明るさです。", "多くの　画面では　203が　合います。", "HDRの　いちばん　明るい　色です。", "オフ：ペーパーホワイトの　ままです。",
                             "明るさ", "フラッシュを　おさえる", "オン", "3D画面の　明るさを　変えます。", "0が　オリジナル。メニューは　そのままです。", "急に　明るくなる　画面を　おさえます", "（一部の　技の　演出など）。",
-                            "フォトモード", "バトル中に　F8か　右スティック長押し。", "スティック：カメラ　A：撮影　B：戻る" } },
+                            "フォトモード", "バトル中に　F8か　右スティック長押し。", "スティック：カメラ　A：撮影　B：戻る",
+                            "バトル中に　左上の　メニューから。", "1本指：回転　2本指：ズーム　丸ボタン：撮影" } },
             { "jp_kana", new[] { "かげの　ひんしつ", "かげの　きょり", "かがみの　はんしゃ",
                             "オリジナル", "ハイ", "ウルトラ",
                             "ハイ：かげが　くっきり　なめらかです。", "ウルトラ：かげの　ふちも　やわらかです。",
@@ -492,7 +468,8 @@ namespace PcPlatform
                             "テクスチャフィルタリング", "トライリニア", "とおくの　じめんを　くっきりさせます。", "16xが　いちばん　くっきりです。",
                             "HDR　ペーパーホワイト", "HDR　ハイライト", "オフ", "HDRでの　しろい　メニューや　もじの　あかるさです。", "ディスプレイに　あわせます。", "HDRの　あかるい　いろの　つよさです。", "オフ：ペーパーホワイトの　ままです。",
                             "あかるさ", "フラッシュを　おさえる", "オン", "3Dがめんの　あかるさを　かえます。", "0が　オリジナルです。", "きゅうな　フラッシュを　おさえます。", "（いちぶの　わざの　えんしゅつ）",
-                            "フォトモード", "バトルちゅう：F8か　みぎスティック　ながおし。", "Aで　さつえい、Bで　もどります。" } },
+                            "フォトモード", "バトルちゅう：F8か　みぎスティック　ながおし。", "Aで　さつえい、Bで　もどります。",
+                            "バトルちゅうに　ひだりうえの　メニューから。", "ゆび1ぽん：まわす　2ほん：ズーム　まる：さつえい" } },
             { "fr", new[] { "Qualité des ombres", "Distance des ombres", "Reflets miroir",
                             "Originale", "Élevée", "Ultra",
                             "Élevée : ombres plus nettes et plus lisses.", "Ultra : bords plus doux loin des objets.",
@@ -501,7 +478,8 @@ namespace PcPlatform
                             "Filtrage des textures", "Trilinéaire", "Textures plus nettes sur les sols en biais.", "4x-16x : filtrage anisotrope (avec trilinéaire).",
                             "Blanc de référence HDR", "Hautes lumières HDR", "Désactivé", "Luminosité des menus et textes blancs en HDR.", "203 convient à la plupart des écrans.", "Luminosité des couleurs les plus vives en HDR.", "Désactivé : au niveau du blanc de référence.",
                             "Luminosité", "Réduire les flashs", "Activé", "Éclaircit ou assombrit les tons moyens de la 3D.", "0 = le jeu d'origine. Les menus ne changent pas.", "Atténue les flashs lumineux soudains", "(certaines attaques). Les fondus ne changent pas.",
-                            "Mode photo", "En combat : F8 ou stick droit maintenu.", "Sticks : caméra. A : photo. B : retour." } },
+                            "Mode photo", "En combat : F8 ou stick droit maintenu.", "Sticks : caméra. A : photo. B : retour.",
+                            "En combat : menu en haut à gauche. Un doigt :", "tourner ; deux : zoom ; bouton rond : photo." } },
             { "it", new[] { "Qualità ombre", "Distanza ombre", "Riflessi a specchio",
                             "Originale", "Alta", "Ultra",
                             "Alta: ombre più nitide e uniformi.", "Ultra: bordi più morbidi lontano dagli oggetti.",
@@ -510,7 +488,8 @@ namespace PcPlatform
                             "Filtro texture", "Trilineare", "Texture più nitide su terreni e pavimenti obliqui.", "4x-16x: filtro anisotropico (con trilineare).",
                             "Bianco carta HDR", "Luci HDR", "Disattivo", "Luminosità di menu e testo bianchi in HDR.", "Regolala sul tuo schermo (203 nit lo standard).", "Luminosità dei colori più brillanti in HDR.", "Disattivo: al livello del bianco carta.",
                             "Luminosità", "Riduci i lampi", "Attivo", "Schiarisce o scurisce i toni medi delle scene 3D.", "0 = il gioco originale. I menu non cambiano.", "Attenua i lampi improvvisi sullo schermo", "(alcune mosse). Le dissolvenze non cambiano.",
-                            "Modalità foto", "In lotta: F8 o tieni premuto lo stick destro.", "Stick: camera. A: foto. B: indietro." } },
+                            "Modalità foto", "In lotta: F8 o tieni premuto lo stick destro.", "Stick: camera. A: foto. B: indietro.",
+                            "In lotta: menu in alto a sinistra. Un dito gira,", "due fanno zoom, pulsante rotondo: foto." } },
             { "de", new[] { "Schattenqualität", "Schattendistanz", "Spiegelungen",
                             "Original", "Hoch", "Ultra",
                             "Hoch: schärfere, glattere Schatten.", "Ultra: dazu weichere Ränder fern von Objekten.",
@@ -519,7 +498,8 @@ namespace PcPlatform
                             "Texturfilterung", "Trilinear", "Schärfere Texturen auf schrägen Böden.", "4x-16x: anisotrope Filterung (mit trilinear).",
                             "HDR-Papierweiß", "HDR-Spitzlichter", "Aus", "Wie hell weiße Menüs und Texte in HDR sind.", "Passend zum Bildschirm (Standard 203 Nits).", "Wie hell die hellsten Farben in HDR werden.", "Aus: auf Papierweiß.",
                             "Helligkeit", "Blitze abschwächen", "An", "Hellt die Mitteltöne der 3D-Szenen auf oder ab.", "0 = das Original. Menüs bleiben unverändert.", "Schwächt plötzliche helle Blitze ab", "(manche Attacken). Überblendungen bleiben.",
-                            "Fotomodus", "Im Kampf: F8 oder rechten Stick halten.", "Sticks: Kamera. A: Foto. B: zurück." } },
+                            "Fotomodus", "Im Kampf: F8 oder rechten Stick halten.", "Sticks: Kamera. A: Foto. B: zurück.",
+                            "Im Kampf: Menü oben links. Ein Finger dreht,", "zwei zoomen, runder Knopf: Foto." } },
             { "es", new[] { "Calidad de sombras", "Distancia de sombras", "Reflejos de espejo",
                             "Original", "Alta", "Ultra",
                             "Alta: sombras más nítidas y suaves.", "Ultra: bordes más suaves lejos de los objetos.",
@@ -528,7 +508,8 @@ namespace PcPlatform
                             "Filtrado de texturas", "Trilineal", "Texturas más nítidas en suelos inclinados.", "4x-16x: filtrado anisotrópico (con trilineal).",
                             "Blanco de papel HDR", "Luces HDR", "Desactivado", "Brillo de los menús y textos blancos en HDR.", "Ajústalo a tu pantalla (203 nits es el estándar).", "Brillo de los colores más brillantes en HDR.", "Desactivado: al nivel del blanco de papel.",
                             "Brillo", "Reducir destellos", "Activado", "Aclara u oscurece los tonos medios del 3D.", "0 es el juego original. Los menús no cambian.", "Atenúa los destellos brillantes repentinos", "(algunos movimientos). Los fundidos no cambian.",
-                            "Modo foto", "En combate: F8 o mantén el stick derecho.", "Sticks: cámara. A: foto. B: volver." } },
+                            "Modo foto", "En combate: F8 o mantén el stick derecho.", "Sticks: cámara. A: foto. B: volver.",
+                            "En combate: menú arriba a la izquierda. Un dedo", "gira, dos hacen zoom, botón redondo: foto." } },
             { "ko", new[] { "그림자 품질", "그림자 거리", "거울 반사",
                             "원본", "높음", "최고",
                             "높음: 더 선명하고 매끄러운 그림자.", "최고: 물체에서 먼 그림자 가장자리도 부드럽게.",
@@ -537,7 +518,8 @@ namespace PcPlatform
                             "텍스처 필터링", "트라이리니어", "멀리 있는 땅과 바닥을 선명하게 합니다.", "16x가 가장 선명합니다.",
                             "HDR 페이퍼 화이트", "HDR 하이라이트", "끄기", "HDR에서 흰 메뉴와 글자의 밝기입니다.", "디스플레이에 맞춥니다 (표준 203니트).", "HDR에서 가장 밝은 색의 밝기입니다.", "끄기: 페이퍼 화이트 그대로.",
                             "밝기", "번쩍임 줄이기", "켜기", "3D 화면을 밝게 또는 어둡게 합니다.", "0이 원본입니다. 메뉴는 그대로입니다.", "화면의 갑작스러운 밝은 번쩍임을 줄입니다", "(일부 기술 연출). 페이드는 그대로입니다.",
-                            "포토 모드", "배틀 중: F8 또는 오른쪽 스틱 길게 누르기.", "스틱: 카메라, A: 촬영, B: 돌아가기." } },
+                            "포토 모드", "배틀 중: F8 또는 오른쪽 스틱 길게 누르기.", "스틱: 카메라, A: 촬영, B: 돌아가기.",
+                            "배틀 중 왼쪽 위 메뉴에서. 한 손가락: 회전,", "두 손가락: 확대. 둥근 버튼: 촬영." } },
             { "sch", new[] { "阴影质量", "阴影距离", "镜面反射",
                             "原版", "高", "极高",
                             "高：阴影更清晰、更平滑。", "极高：远离物体的阴影边缘也更柔和。",
@@ -546,7 +528,8 @@ namespace PcPlatform
                             "纹理过滤", "三线性", "使倾斜的地面与地板纹理更清晰。", "4x-16x：各向异性过滤（含三线性）。",
                             "HDR纸白", "HDR高光", "关", "HDR下白色菜单与文字的亮度。", "请配合显示器调整（标准为203尼特）。", "HDR下最亮色彩的亮度。", "关：保持纸白亮度。",
                             "亮度", "减少闪烁", "开", "调亮或调暗3D画面的中间调。", "0为原版。菜单不变。", "减弱画面上突然的强烈闪光", "（部分招式演出）。淡入淡出不变。",
-                            "拍照模式", "对战中：按F8或长按右摇杆。", "摇杆移动镜头，A拍照，B返回。" } },
+                            "拍照模式", "对战中：按F8或长按右摇杆。", "摇杆移动镜头，A拍照，B返回。",
+                            "对战中从左上角菜单进入。单指旋转视角，", "双指缩放，圆形按钮拍照。" } },
             { "tch", new[] { "陰影品質", "陰影距離", "鏡面反射",
                             "原版", "高", "極高",
                             "高：陰影更清晰、更平滑。", "極高：遠離物體的陰影邊緣也更柔和。",
@@ -555,7 +538,8 @@ namespace PcPlatform
                             "紋理過濾", "三線性", "使傾斜的地面與地板紋理更清晰。", "4x-16x：各向異性過濾（含三線性）。",
                             "HDR紙白", "HDR高光", "關", "HDR下白色選單與文字的亮度。", "請配合顯示器調整（標準為203尼特）。", "HDR下最亮色彩的亮度。", "關：保持紙白亮度。",
                             "亮度", "減少閃爍", "開", "調亮或調暗3D畫面的中間調。", "0為原版。選單不變。", "減弱畫面上突然的強烈閃光", "（部分招式演出）。淡入淡出不變。",
-                            "拍照模式", "對戰中：按F8或長按右搖桿。", "搖桿移動鏡頭，A拍照，B返回。" } },
+                            "拍照模式", "對戰中：按F8或長按右搖桿。", "搖桿移動鏡頭，A拍照，B返回。",
+                            "對戰中從左上角選單進入。單指旋轉視角，", "雙指縮放，圓形按鈕拍照。" } },
         };
     }
 }

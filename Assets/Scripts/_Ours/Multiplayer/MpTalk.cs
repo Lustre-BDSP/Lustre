@@ -174,19 +174,19 @@ namespace Udpr.Multiplayer
             window = Nuzlocke.NzText.Show(text, () => { window = null; Release(); }, null, true);
         }
 
-        static void Talk(byte slot)
+        static void Talk(byte slot, string name = null)
         {
-            string name = NameOf(slot);
+            name ??= NameOf(slot);
             Log("talking to #" + slot);
             var kinds = new List<MpDeal.Kind>();
             var labels = new List<string>();
             foreach (MpDeal.Kind k in Enum.GetValues(typeof(MpDeal.Kind)))
-                if (MpDeal.Supported(k)) { kinds.Add(k); labels.Add(k == MpDeal.Kind.Trade ? "Trade" : "Battle"); }
-            labels.Add("Cancel");
+                if (MpDeal.Supported(k)) { kinds.Add(k); labels.Add(MpTalkWords.Kind(k)); }
+            labels.Add(MpTalkWords.W("Cancel"));
             menuOpen = true;
             PlayerWork.isPlayerInputActive = false;
             bool picked = false;
-            window = Nuzlocke.NzText.Show(name + ". What would you like to do?",
+            window = Nuzlocke.NzText.Show(MpTalkWords.W("{0}. What would you like to do?", name),
                 () => { window = null; if (!picked) { menuOpen = false; Release(); } },
                 () => MsgWindowManager.OpenCustomMenu(labels.ToArray(), index =>
                 {
@@ -205,9 +205,9 @@ namespace Udpr.Multiplayer
         {
             menuOpen = true;
             bool picked = false;
-            window = Nuzlocke.NzText.Show("Which kind of battle?",
+            window = Nuzlocke.NzText.Show(MpTalkWords.WhichBattle,
                 () => { window = null; if (!picked) { menuOpen = false; Release(); } },
-                () => MsgWindowManager.OpenCustomMenu(new[] { "Single Battle", "Double Battle", "Cancel" }, index =>
+                () => MsgWindowManager.OpenCustomMenu(new[] { MpTalkWords.Rule(MpDeal.Mode.Single), MpTalkWords.Rule(MpDeal.Mode.Double), MpTalkWords.W("Cancel") }, index =>
                 {
                     picked = true;
                     var w = window; window = null;
@@ -226,7 +226,7 @@ namespace Udpr.Multiplayer
             if (!MpDeal.Invite(kind, slot, mode)) { Release(); return false; }
             waiting = true;
             PlayerWork.isPlayerInputActive = false;
-            window = Nuzlocke.NzText.Show("Waiting for " + NameOf(slot) + " to answer...", () =>
+            window = Nuzlocke.NzText.Show(MpTalkWords.Waiting(NameOf(slot)), () =>
             {
                 window = null;
                 Release();
@@ -245,6 +245,9 @@ namespace Udpr.Multiplayer
 
         /// <summary>Answers the waiting invite as the Players page's row does (Choose).</summary>
         public static bool TestAnswer(bool yes) => Choose(Pending, yes);
+
+        /// <summary>Opens the talk box (with this name) or the question for the battle's rule, with nobody there.</summary>
+        public static void TestBox(string name) { if (name != null) Talk(255, name); else PickRule(255); }
 
         public static string Describe() => (Pending != null ? "invited " + Pending.Id : "") + (accepted != null ? " accepted " + accepted.Id : "")
             + (waiting ? " waiting" : "") + (menuOpen ? " menu" : "")

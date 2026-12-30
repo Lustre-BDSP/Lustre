@@ -33,7 +33,7 @@ class BuildCheckpointTests(unittest.TestCase):
                 raise RuntimeError("authored failed step")
 
         with mock.patch.object(build.paths, "work", return_value=str(self.state)), \
-             mock.patch.object(build.paths, "CFG", cfg if cfg is not None else {"release_after_build": True, "ooz_helper": False}), \
+             mock.patch.object(build.paths, "CFG", cfg if cfg is not None else {"release_after_build": True}), \
              mock.patch.object(build, "step", side_effect=step), \
              mock.patch.object(build.glob, "glob", return_value=players or []), \
              mock.patch.object(build, "TARGET", target), \
@@ -46,21 +46,6 @@ class BuildCheckpointTests(unittest.TestCase):
             build.main()
             self.release_args = package.call_args[0][0] if package.call_count else None
             return calls, output.getvalue(), prune.call_count, package.call_count
-
-    def test_a_product_release_names_the_kraken_helper(self):
-        # (2026-12-19: setup config "ooz_helper" is release.py's --ooz; false = --without-ooz; unset refuses before building)
-        with self.assertRaises(SystemExit) as e:
-            self.run_build(cfg={"release_after_build": True})
-        self.assertIn("ooz_helper", str(e.exception))
-        player = Path(self.temp.name) / "linux64_x" / "Lustre.x86_64"
-        player.parent.mkdir()
-        player.write_bytes(b"")
-        self.run_build(players=[str(player)], target="linux64")
-        self.assertEqual(self.release_args[-1], "--without-ooz")
-        self.state.unlink()
-        helper = os.path.join(self.temp.name, "ooz")
-        self.run_build(players=[str(player)], target="linux64", cfg={"release_after_build": True, "ooz_helper": helper})
-        self.assertEqual(self.release_args[-2:], ["--ooz", os.path.abspath(helper)])
 
     def test_bundles_checkpoint_resumes_without_rebuilding_assets(self):
         first, output, prune, package = self.run_build("--until", "bundles")

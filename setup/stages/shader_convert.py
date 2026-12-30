@@ -13,13 +13,14 @@ Assets/Plugins/LustreShaderConvert:
   Windows/x86_64/lustre_shader_compiler.dll    the same for Windows x64
   macOS/arm64/liblustre_shader_compiler.dylib  the same for Macs with Apple silicon
   .../lustre_shader_msl                        SPIRV-Cross behind an owned C ABI, for the three: Metal shaders for a Mac or an iPhone
+  Android/arm64-v8a, iOS/arm64                 the compiler for phones, and for iPhones both (native/phones; on iOS a part of the app itself)
   Notices/                                     the licences of the above
 
 Metas get stable GUIDs (uuid5 of the path), so re-running changes nothing. Nothing is downloaded or built here.
 
 Setup stage `converter` runs it with no binary arguments: it installs the builds this checkout pins in
 setup/data/shader_converter.json (committed under tools/shader_xlate/prebuilt and native/shader_compiler/prebuilt; each SHA-256
-is checked), for Linux and Windows. --check only says whether the installed converter is the one this checkout would install.
+is checked), for the computers and the phones. --check only says whether the installed converter is the one this checkout would install.
 To try a new build, name it (--translator / --linux-lib / --windows-lib); to ship it, commit it under
 prebuilt/ and update the pin.
 
@@ -30,6 +31,7 @@ prebuilt/ and update the pin.
 import argparse
 import hashlib
 import json
+import re
 import os
 import shutil
 import sys
@@ -65,8 +67,9 @@ namespace Lustre.ShaderConvert
             TrinityPresentation.CompileParticles = ParticleShaderWriter.Prepare;
             TrinityPresentation.CompilePanels = ParticleShaderWriter.PreparePanels;
             TrinityPresentation.CompileMove = ParticleShaderWriter.PrepareMove;
-            ShaderTarget.Metal = PcPlatform.PcTarget.Mac;
+            ShaderTarget.Metal = PcPlatform.PcTarget.Metal;
             ShaderRewriters.DefaultIdentity = "Lustre.ShaderConvert:@IDENTITY@" + (ShaderTarget.Metal ? ":metal:@METAL@" : "");
+            ShaderRewriters.SameOutput = new string[] { @SAME@ };
             ShaderRewriters.Check = Check;
         }
 
@@ -124,13 +127,25 @@ def write(path, data):
         path.write_bytes(data)
 
 
-# The translator and the native compiler exist for desktop Linux and Windows only. Lustre.Player is also built for phones
-# (HybridCLR), where these sources would not compile; there no rewriter is registered and prepare reads shaders.pack.
-PLATFORMS = b'UNITY_EDITOR_LINUX || UNITY_EDITOR_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_WIN || UNITY_EDITOR_OSX || UNITY_STANDALONE_OSX'
+# Where Lustre.Player has the converter: the computers and the phones.
+PLATFORMS = b' || '.join(b'UNITY_EDITOR_' + p for p in (b'LINUX', b'WIN', b'OSX')) + b' || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_WIN || UNITY_STANDALONE_OSX || UNITY_IOS || UNITY_ANDROID'
+LIBRARY = re.compile(rb'\n([ \t]*)const string Library ?= ?"lustre_\w+";')
 
 
 def guard(source):
+    # (the compiler reads lines that begin with # even in a part that is switched off, and a shader's "#define name(...)" inside a text is one it does
+    # not know: the text is split there, which changes nothing in it)
+    source = re.sub(rb'\n(#define \w+\()', rb'\n"+"\1', source)
     return b'#if ' + PLATFORMS + b'\n' + source.rstrip(b'\n') + b'\n#endif\n'
+
+
+def in_the_app(name, source):
+    """GlslCompiler.cs and MetalTranslator.cs as they are installed: on iOS their library is a part of the app itself. The checkout's files, which the
+    identity is made of, stay as they are."""
+    source, n = LIBRARY.subn(lambda m: b'\n#if UNITY_IOS && !UNITY_EDITOR\n' + m[1] + b'const string Library = "__Internal";\n#else' + m[0] + b'\n#endif', source)
+    if n != (name in ('GlslCompiler.cs', 'MetalTranslator.cs')):
+        sys.exit('shader_convert: %s names its native library %d times' % (name, n))
+    return source
 
 
 def build_paths(data):
@@ -155,7 +170,9 @@ def build_paths(data):
 
 # the pinned builds beside the three that decide what Linux and Windows players write: pin key -> place under TARGET
 MORE = {'mac_lib': 'macOS/arm64/liblustre_shader_compiler.dylib', 'mac_metal': 'macOS/arm64/liblustre_shader_msl.dylib',
-        'linux_metal': 'Linux/x86_64/liblustre_shader_msl.so', 'windows_metal': 'Windows/x86_64/lustre_shader_msl.dll'}
+        'linux_metal': 'Linux/x86_64/liblustre_shader_msl.so', 'windows_metal': 'Windows/x86_64/lustre_shader_msl.dll',
+        'android_lib': 'Android/arm64-v8a/liblustre_shader_compiler.so', 'ios_lib': 'iOS/arm64/liblustre_shader_compiler.a',
+        'ios_metal': 'iOS/arm64/liblustre_shader_msl.a'}
 
 
 def pinned(pin=PIN, repo=REPO, keys=('translator', 'linux_lib', 'windows_lib')):
@@ -203,6 +220,18 @@ def metal_identity():
     return hashlib.sha256(b''.join(hashlib.sha256(f.read_bytes()).digest() for f in METAL)).hexdigest()[:8]
 
 
+def same_output(identity, pin=PIN):
+    """The identities of earlier converters that were proven to give this one's output byte for byte (shader_converter.json, same_output): data they made
+    is not converted again. The list belongs to the converter it was proven for: with any other one it is empty."""
+    listed = json.loads(Path(pin).read_text(encoding='utf-8')).get('same_output')
+    if not listed or listed['identity'] != identity:
+        return []
+    for entry in listed['as']:
+        if not re.fullmatch('[0-9a-f]{32}', entry['identity']) or not entry.get('date') or not entry.get('compared'):
+            sys.exit('shader_convert: an entry of same_output needs an identity, a date and what was compared')
+    return [entry['identity'] for entry in listed['as']]
+
+
 def plan(project, translator, linux_lib, windows_lib=None):
     """{path under TARGET: (bytes, importer)} - everything the converter install holds, besides the folder metas."""
     if not (project / PLAYER_ASMDEF).is_file():
@@ -213,26 +242,31 @@ def plan(project, translator, linux_lib, windows_lib=None):
     files = {}                                                     # relative path -> (bytes, meta)
 
     for s in sources() + METAL:
-        files['Sources/' + s.name] = (guard(s.read_bytes()), 'MonoImporter')
+        files['Sources/' + s.name] = (guard(in_the_app(s.name, s.read_bytes())), 'MonoImporter')
     identity = converter_identity(translator, linux_lib, windows_lib)
     files['Sources/Lustre.Player.asmref'] = (b'{\n    "reference": "Lustre.Player"\n}\n', 'AssemblyDefinitionReferenceImporter')
     hook = project / HOOK_FILE
     if hook.is_file() and b'class ShaderRewriters' in hook.read_bytes():
-        files[REGISTRATION_FILE] = (guard(REGISTRATION.replace('@IDENTITY@', identity).replace('@METAL@', metal_identity()).encode()), 'MonoImporter')
+        same = ', '.join('"Lustre.ShaderConvert:%s" + (ShaderTarget.Metal ? ":metal:@METAL@" : "")' % s for s in same_output(identity))
+        named = REGISTRATION.replace('@IDENTITY@', identity).replace('@SAME@', same).replace('@METAL@', metal_identity()).encode()
+        files[REGISTRATION_FILE] = (guard(named), 'MonoImporter')
     if hook.is_file() and b'interface IShaderRewriterFallback' in hook.read_bytes():
         files['Sources/Fallback.cs'] = (guard(FALLBACK.encode()), 'MonoImporter')
     files['Lustre.ShaderXlate.dll'] = (translator.read_bytes(),
-                                       ('PluginImporter', [('Editor', []), ('Linux64', []), ('Win64', []), ('OSXUniversal', [])]))
+                                       ('PluginImporter', [('Editor', []), ('Linux64', []), ('Win64', []), ('OSXUniversal', []),
+                                                           ('Android', []), ('iOS', [])]))
     linux = ('PluginImporter', [('Editor', [('CPU', 'x86_64'), ('OS', 'Linux')]), ('Linux64', [('CPU', 'x86_64')])])
     windows = ('PluginImporter', [('Editor', [('CPU', 'x86_64'), ('OS', 'Windows')]), ('Win64', [('CPU', 'x86_64')])])
     mac = ('PluginImporter', [('Editor', [('CPU', 'ARM64'), ('OS', 'OSX')]), ('OSXUniversal', [('CPU', 'ARM64')])])
+    android = ('PluginImporter', [('Android', [('CPU', 'ARM64')])])
+    ios = ('PluginImporter', [('iOS', [('AddToEmbeddedBinaries', 'false'), ('CPU', 'ARM64'), ('CompileFlags', ''), ('FrameworkDependencies', '')])])
     files['Linux/x86_64/liblustre_shader_compiler.so'] = (linux_lib.read_bytes(), linux)
     if windows_lib:
         files['Windows/x86_64/lustre_shader_compiler.dll'] = (windows_lib.read_bytes(), windows)
     more = pinned(keys=tuple(MORE))
     checked_binaries(more)
     for place, f in zip(MORE.values(), more):
-        files[place] = (f.read_bytes(), {'L': linux, 'W': windows, 'm': mac}[place[0]])
+        files[place] = (f.read_bytes(), {'L': linux, 'W': windows, 'm': mac, 'A': android, 'i': ios}[place[0]])
     for name, f in notices(bool(windows_lib)).items():
         files['Notices/' + name] = (f.read_bytes(), 'DefaultImporter')
     return files

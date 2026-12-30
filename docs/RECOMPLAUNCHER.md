@@ -30,8 +30,7 @@ Lustre -batchmode -nographics --prepare --progress --ready-file=<file> --dump-di
 - Exit codes as for every `--prepare` ([PLAYER_PACKAGING.md](PLAYER_PACKAGING.md)); with `--progress`, 0 in place of 5: the game is ready, and only
   the National Dex could not be brought up to date.
 
-A run that was stopped goes on where it stopped. A `.nup` file is unpacked into `cache/` first, which takes as much room as the game itself until the
-run ends.
+A run that was stopped goes on where it stopped. A `.nup` file is read where it lies and is not unpacked.
 
 ## Starting
 
