@@ -1,3 +1,10 @@
+# Lustre 1.0.3
+
+For Windows and Linux. Fixes the Pokémon in the PC boxes and the party beside them being drawn too far right when the screen is larger than
+1280 x 720 (at 1920 x 1080, half their distance from the left edge). Only the picture was wrong: every Pokémon always was in its own slot. Unpack
+it over your Lustre folder, whether it is Lustre 1, 1.0.1 or 1.0.2: saves, settings and mods stay. The first start asks for the
+game folder once and brings the prepared game up to date (about 5 minutes on a 12-core PC). The Windows version has the fixes of 1.0.1 and 1.0.2 as well.
+
 # Lustre 1.0.2 (Windows)
 
 Fixes a window that stays black or white after Lustre starts on Windows with an AMD graphics card (seen on a Radeon RX 9070 XT; with this version
