@@ -64,7 +64,8 @@ namespace PcPlatform
         /// <summary>Why the phone ended the app during a conversion, as far as its last sign of life tells (PcStageLog).</summary>
         public static string EndedWhy(PcStageLog.Ended e) => e.Away ? "Lustre was not in front then, and the phone may end what is not in front. Please leave Lustre open until it is done."
             : e.OwnFault ? "Lustre ended by an error of its own. If it happens again, please report it with the log."
-            : "The phone ended Lustre, most likely for its memory. Close other apps before you try again, or let a computer make the files.";
+            : e.ShortOfMemory ? "The phone ended Lustre, most likely for its memory. Close other apps before you try again, or let a computer make the files."
+            : "Lustre was closed from outside: by hand, by the phone or because it switched off. Please leave Lustre open until it is done.";
 
         /// <summary>Why something that needs so many bytes cannot start, in words the menus have in every language; null when there is room.</summary>
         public static string NoRoom(string folder, long needed)

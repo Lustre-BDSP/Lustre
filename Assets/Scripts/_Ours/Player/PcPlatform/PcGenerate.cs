@@ -648,6 +648,9 @@ namespace PcPlatform
         static void GenerateOnlyHook()
         {
             if (Application.isEditor || !PcArgs.Has("--generate-only")) return;
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            PcMacLog.Begin();
+#endif
             // this early in start-up Unity's log may not be open yet: also the terminal, and a result file beside the output
             void Log(string s) { UnityEngine.Debug.Log("[PcGenerate] " + s); PcArgs.ToTerminal("[PcGenerate] " + s + "\n"); }
             string dump = PcArgs.Get("--dump"), outDir = PcArgs.Get("--out");

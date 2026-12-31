@@ -14,9 +14,8 @@ namespace Dpr.DigFossil
                 if (global::PcPlatform.PcMouseTouch.touchCount < 1)
                     return Vector2.zero;
                 Touch touch = global::PcPlatform.PcMouseTouch.GetTouch(0);
-                Vector2 position = touch.position;
-                position.y -= Screen.height;
-                return position;
+                // Ours: in the units of the page's picture, whatever the screen's size.
+                return global::PcPlatform.PcDigPage.Point(touch.position);
             }
         }
     }

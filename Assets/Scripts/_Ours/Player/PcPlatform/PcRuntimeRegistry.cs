@@ -117,8 +117,8 @@ namespace PcPlatform
         internal static string RegistryPath(string managedDir)
         {
             // the running player's own data folder (Application.dataPath), not a guess among the folders beside Managed/
-            string running = PcGameAssembly.ManagedDir();
-            string own = running != null && System.IO.Path.GetFullPath(managedDir) == System.IO.Path.GetFullPath(running) ? PcShipped.PlayerDataDir : null;      // (else another app: --for-app, PcMacApp)
+            string own = PcShipped.PlayerDataDir, running = own != null ? PcGameAssembly.ManagedDir() : null;
+            if (running == null || System.IO.Path.GetFullPath(managedDir) != System.IO.Path.GetFullPath(running)) own = null;      // (else another app: --for-app, PcMacApp)
             if (own != null)
             {
                 string registry = System.IO.Path.Combine(own, "RuntimeInitializeOnLoads.json");

@@ -43,9 +43,10 @@ namespace PcConvert
         }
 
         internal NatDexTables(Dictionary<string,Row> data, Dictionary<(int,int),TrinityTable> sv,
-            Dictionary<(int,int),TrinityTable> legends, bool gen9 = false, NatDexItems extra = null)
+            Dictionary<(int,int),TrinityTable> legends, HashSet<int> gen9 = null, HashSet<int> gen9Abilities = null, NatDexItems extra = null)
         {
-            if (gen9) { maxMove = 919; maxAbility = 310; }
+            newMoves = gen9;
+            newAbilities = gen9Abilities;
             Violet = sv;
             za = legends;
             tables = MegaImport.Aligned.Select(t => (List<object>)data[t.table][t.rows]).ToArray();
@@ -208,9 +209,10 @@ namespace PcConvert
         };
 
         // The destination move and ability tables are Luminescent's until the
-        // corresponding Gen 9 rows and messages have also been installed.
-        readonly int maxMove = 826, maxAbility = 267;
-        bool Available(int ability) => ability>0 && ability<=maxAbility;
+        // corresponding Gen 9 rows and messages have also been installed: these.
+        readonly HashSet<int> newMoves, newAbilities;
+        bool Learnable(int move) => move<NatDexMoves.First || newMoves!=null && newMoves.Contains(move);
+        bool Available(int ability) => ability>0 && (ability<=267 || newAbilities!=null && newAbilities.Contains(ability));
         void SetStats(Row r, TrinityTable v, int type)
         {
             for (int j=0; j<6; j++) r[Stats[j]] = v.U8(type+17,j);
@@ -265,16 +267,16 @@ namespace PcConvert
             r["egg_formno"] = root.form;
             var bits = new uint[4];
             foreach (int move in Words(v,24))
-                if (move <= maxMove && machines.TryGetValue(move,out int bit)) bits[bit/32] |= 1u << (bit%32);
+                if (Learnable(move) && machines.TryGetValue(move,out int bit)) bits[bit/32] |= 1u << (bit%32);
             for (int j=0; j<4; j++) r["machine"+(j+1)] = bits[j];
             r["hiden_machine"] = 0;
             var moves = new List<(int level,int move)>();
             var w = Words(v,27,4).ToArray();
             for (int j=0; j<w.Length; j+=2)
-                if (w[j] <= maxMove) moves.Add((w[j+1]>=250 ? 0 : w[j+1],w[j]));
+                if (Learnable(w[j])) moves.Add((w[j+1]>=250 ? 0 : w[j+1],w[j]));
             moves.Sort();
             ((Row)tables[2][i])["ar"] = moves.SelectMany(x=>new object[]{x.level,x.move}).ToList();
-            ((Row)tables[3][i])["wazaNo"] = Words(v,25).Where(x=>x<=maxMove).Cast<object>().ToList();
+            ((Row)tables[3][i])["wazaNo"] = Words(v,25).Where(Learnable).Cast<object>().ToList();
         }
 
         static bool IsItem(int method) => method is 8 or 25 or 26 or 27;
@@ -294,7 +296,7 @@ namespace PcConvert
             {
                 int dest = Index(target,form);
                 if (dest < 0 || N(Personal(dest),"valid_flag")==0 || method is 44 or 45 ||
-                    (method>47 && method is not (50 or 52 or 53 or 57 or 58) && !(method==54 && coins)) || (method==21 && raw>maxMove)) continue;
+                    (method>47 && method is not (50 or 52 or 53 or 57 or 58) && !(method==54 && coins)) || (method==21 && !Learnable(raw))) continue;
                 // The National Dex coin option uses 100.
                 int arg = method==54 ? 100 : raw;
                 if (IsItem(method) && !items.TryGetValue(raw,out arg)) continue;

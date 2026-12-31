@@ -1,0 +1,4 @@
+exit	AzukariyaWork::IsExistEgg()	all	patch_AzukariyaWork_m259::Egg__m259
+wrap_call	Dpr.EvScript.EvDataManager::CheckPartyEggHatching()	GetOriginalFriendship#0/1	Dpr.EvScript.patch_EvDataManager_m259::Steps__m259
+wrap_call	Dpr.EvScript.EvDataManager::CheckPartyEggHatchingCount()	GetOriginalFriendship#0/1	Dpr.EvScript.patch_EvDataManager_m259::Steps__m259
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdTamagoDemo()	GetOriginalFriendship#0/1	Dpr.EvScript.patch_EvDataManager_m259::Steps__m259

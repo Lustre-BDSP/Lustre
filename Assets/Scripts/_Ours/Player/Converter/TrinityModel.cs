@@ -27,6 +27,9 @@ namespace PcConvert
         internal Dictionary<string,UltraWeather.WaterProgram> Programs;
         public readonly List<Bone> Bones = new List<Bone>();
         public readonly List<Part> Parts = new List<Part>();
+        /// <summary>BDSP's own models: the shapes their clips show and hide (Starly's folded wings), and what another game calls
+        /// each where that is no spelling of its name (ShapeSwitches).</summary>
+        internal readonly Dictionary<string,string> Switches = new(StringComparer.Ordinal);
         readonly Dictionary<int,int> joints = new Dictionary<int,int>();
         internal enum Address { Repeat, Mirror, Clamp }
         internal sealed class Surface

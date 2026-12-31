@@ -248,6 +248,9 @@ namespace Nuzlocke
                 return exp;
             if (exp == 0)
                 return 0;
+            // a Pokemon the National Dex import lacks gains none (nor effort values: they come with the experience)
+            if (global::NatDex.Missing.Keeps(bpp.GetSrcDataConst()))
+                return 0;
             // PcTeamBattle.IsPartnerPoke (a LAN partner's Pokemon, capped at the partner's cap) left out
             if (!NzRun.Active || !NzConfig.LevelCap)
                 return exp;

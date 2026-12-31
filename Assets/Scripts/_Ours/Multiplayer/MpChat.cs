@@ -318,7 +318,7 @@ namespace Udpr.Multiplayer
             try
             {
                 var s = global::Pml.Personal.PersonalSystem.GetMonsName((global::Pml.MonsNo)species);
-                if (!string.IsNullOrEmpty(s)) return MpText.Clean(s, 24);
+                if (NatDex.Missing.Named(s)) return MpText.Clean(s, 24);
             }
             catch (Exception) { }
             return "#" + species;

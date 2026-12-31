@@ -66,6 +66,7 @@
 - `MountedCopy.cs`: A copy of a game that is no ordinary folder, read where it lies: a .nup file (NupFile), or on Android a folder or file chosen with the system's chooser (PcChosenCopy)
 - `MoveBundleUpgrade.cs`: finds shader bundles made by an older converter and builds them again
 - `NatDexBalance.cs`: Luminescent-style balance for the species rows Luminescent does not have
+- `NatDexContents.cs`: what a chosen copy of a Switch game lacks because it is not updated (a Lustre extension)
 - `NatDexEncounters.cs`: build a separate encounter pool for the National Dex option
 - `NatDexEvolution.cs`: add trade choices alongside Luminescent's replacements
 - `NatDexFormPeople.cs`: Both are additions of this port; neither is in the source games

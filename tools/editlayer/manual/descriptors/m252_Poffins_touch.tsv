@@ -1,0 +1,2 @@
+entry	Dpr.UI.UIPofinCase::OnUpdate(Single)	-	Dpr.UI.patch_Poffins_m252::Case__m252
+entry	Dpr.UI.UIPofinKinomiSelect::OnUpdateDefault()	-	Dpr.UI.patch_Poffins_m252::Berries__m252

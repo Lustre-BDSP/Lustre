@@ -1,0 +1,1 @@
+exit	Dpr.UI.UIWindow::OpPlayOpenWindowAnimation(UIWindowID,UnityAction)	all	Dpr.UI.patch_UIWindow_m264::Open__m264

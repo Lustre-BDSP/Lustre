@@ -3,9 +3,13 @@
 namespace Pml.PokePara {
 internal static class patch_CoreParam_m223
 {
-	public static void Moves__m223(global::Pml.PokePara.CoreParam self, ushort nextFormno, global::Pml.PokePara.CoreParam.FormChangeResult pResult)
+	/// <summary>True: no change. A Pokemon the import lacks stays as it is, and no other takes a form it lacks (NatDex.Missing).</summary>
+	public static bool Moves__m223(global::Pml.PokePara.CoreParam self, ushort nextFormno, global::Pml.PokePara.CoreParam.FormChangeResult pResult)
 	{
-		if (self.GetFormNo() != nextFormno) global::NatDex.Fusion.FormMoves(self, nextFormno);
+		if (self.GetFormNo() == nextFormno) return false;
+		if (global::NatDex.Missing.Keeps(self) || global::NatDex.Missing.Is((int)self.GetMonsNo(), nextFormno)) return true;
+		global::NatDex.Fusion.FormMoves(self, nextFormno);
+		return false;
 	}
 }
 }

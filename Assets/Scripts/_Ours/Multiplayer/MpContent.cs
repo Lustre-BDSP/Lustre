@@ -20,7 +20,11 @@ namespace Udpr.Multiplayer
         public struct Part
         {
             public string Id, Version;
-            public override string ToString() => string.IsNullOrEmpty(Version) ? Id : Id + " " + Version;
+            public override string ToString()
+            {
+                string name = NameOf(Id);
+                return string.IsNullOrEmpty(Version) || name.EndsWith(Version, System.StringComparison.Ordinal) ? name : name + " " + Version;
+            }
         }
 
         /// <summary>The game, its code mod and its data mods, in load order.</summary>
@@ -84,6 +88,16 @@ namespace Udpr.Multiplayer
                 r.Add(PcStartMenuWords.W(same ? "A mod's name or version is too long to compare here" : "The same mods, in another order"));
             }
             return r;
+        }
+
+        // a game or mod as the menus call it (the ids are Lustre's own); the id of a mod only the other player has
+        static string NameOf(string id)
+        {
+            if (id == PcMods.Vanilla) return PcStartMenuWords.W("Brilliant Diamond") + " / " + PcStartMenuWords.W("Shining Pearl");
+            if (id == PcConvert.DataPlaces.NationalId) return PcConvert.DataPlaces.National;
+            if (id == "luminescent") return "Luminescent Platinum";
+            string title = PcMods.Installed.Find(m => m.Id == id)?.Title;
+            return string.IsNullOrEmpty(title) ? id : title;
         }
 
         static string VersionOf(string id) => id == PcMods.Vanilla ? "" : PcMods.Installed.Find(m => m.Id == id)?.Version ?? "";

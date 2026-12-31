@@ -102,7 +102,7 @@ namespace PcConvert
             string itemFile = Path.Combine(pml,"item","item.dat");
             int[] machineMoves = File.Exists(itemFile) ? ShieldMachines(File.ReadAllBytes(itemFile)) : null;
             int count = p.Length/0xB0;
-            if (count<899 || w.Length%count!=0) throw new InvalidDataException("Unexpected Sword/Shield personal data");
+            if (count<811 || w.Length%count!=0) throw new InvalidDataException("Unexpected Sword/Shield personal data");
             int size = w.Length/count;
             OfficialRow Make(int i)
             {
@@ -127,7 +127,9 @@ namespace PcConvert
                 };
             }
             bool Present(int i) => ((p[i*0xB0+0x21]>>6)&1)!=0 && p[i*0xB0]!=0;
-            for (int s=1; s<=898; s++)
+            // The rows of forms follow the last species. A game before the expansion can end before 898: its rows there are forms of others.
+            int last = Math.Min(898,Enumerable.Range(1,898).Select(s=>(int)BitConverter.ToUInt16(p,s*0xB0+0x1E)).Where(i=>i>0).DefaultIfEmpty(count).Min()-1);
+            for (int s=1; s<=last; s++)
             {
                 if (Present(s)) result[(s,0)] = Make(s);
                 int forms = p[s*0xB0+0x20], start = BitConverter.ToUInt16(p,s*0xB0+0x1E);
@@ -450,7 +452,7 @@ namespace PcConvert
             var moves = new List<(int level,int move)>();
             var w = Words(v,27,4).ToArray();
             for (int j=0; j+1<w.Length; j+=2)
-                if (w[j] <= maxMove) moves.Add((w[j+1]>=250 ? 0 : w[j+1],w[j]));
+                if (Learnable(w[j])) moves.Add((w[j+1]>=250 ? 0 : w[j+1],w[j]));
             moves.Sort();
             return moves;
         }

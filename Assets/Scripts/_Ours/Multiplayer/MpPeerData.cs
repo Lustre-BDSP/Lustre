@@ -57,7 +57,7 @@ namespace Udpr.Multiplayer
                 if (mons == MonsNo.NULL) { why = "no species"; return null; }
                 if ((int)mons < 0 || (int)mons > AnySpecies || form > AnyForm) { why = "species " + (int)mons + " form " + form; return null; }
                 if (!Pml.Personal.PersonalSystem.CheckPokeExist(mons, 0)) Lacks(MpLack.Species, "species " + (int)mons, ref lack, ref why);
-                else if (!Pml.Personal.PersonalSystem.CheckPokeExist(mons, form)) Lacks(MpLack.Form, "species " + (int)mons + " form " + form, ref lack, ref why);
+                else if (!Pml.Personal.PersonalSystem.CheckPokeExist(mons, form) || NatDex.Missing.Is((int)mons, form)) Lacks(MpLack.Form, "species " + (int)mons + " form " + form, ref lack, ref why);
                 // (of a species or form this game lacks there is no table: its level and what its form can be are not known here. All the rest
                 // is checked all the same - another game may have the species and takes the data as it is passed on)
                 bool known = lack == MpLack.None;
@@ -130,7 +130,7 @@ namespace Udpr.Multiplayer
         static bool AbilityKnown(int ability)
         {
             var texts = Dpr.Message.MessageManager.Instance;
-            return ability == 0 || texts == null || string.IsNullOrEmpty(texts.GetSimpleMessage("ss_tokusei", 1)) || !string.IsNullOrEmpty(texts.GetSimpleMessage("ss_tokusei", ability));
+            return ability == 0 || texts == null || string.IsNullOrEmpty(texts.GetSimpleMessage("ss_tokusei", 1)) || NatDex.Missing.Named(texts.GetSimpleMessage("ss_tokusei", ability));
         }
 
         /// <summary>As Pokemon with the lack, for one that changes hands.</summary>

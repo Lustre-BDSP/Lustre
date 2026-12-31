@@ -5,6 +5,9 @@ namespace Dpr.DigFossil
         /// <summary>Drives the digging minigame: called once per frame, does the work of the current state.</summary>
         public void OnUpdate(float deltaTime)
         {
+            // Ours: the pointer, and the picture beyond the Switch's screen edge.
+            global::PcPlatform.PcDigPage.Keep(this);
+
             switch (gameState)
             {
                 // Some part of the scene is running and only gets its frame.

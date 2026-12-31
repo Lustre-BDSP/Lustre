@@ -47,7 +47,7 @@ namespace NatDex
         public static int ZygardeOtherAbility(CoreParam pp) =>
             (int)pp.GetMonsNo() == ZYGARDE && pp.GetFormNo() < 4 && Exists(ZYGARDE, 3 - pp.GetFormNo()) ? 3 - pp.GetFormNo() : -1;
 
-        static bool Exists(int species, int form) => global::Pml.Personal.PersonalSystem.CheckPokeExist((MonsNo)species, (ushort)form);
+        static bool Exists(int species, int form) => global::Pml.Personal.PersonalSystem.CheckPokeExist((MonsNo)species, (ushort)form) && !Missing.Is(species, form);
 
         /// <summary>(CalcTool.DecideFormNoFromHoldItem) The form a held item gives; false = not a species of this list.</summary>
         public static bool Held(int species, int item, ref ushort form)

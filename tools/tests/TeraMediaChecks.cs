@@ -117,6 +117,9 @@ static class TeraMediaChecks
         row.ReplaceText(0,TeraMedia.NationalGemKey(row.Text(0),numbers));
         if (row.Text(0)!="0405_0_07" || TeraMedia.NationalGemKey("_defult",numbers)!="_defult")
             throw new Exception("Gem key conversion must retain sex, form, and the default row");
+        // (a table can name Pokemon this copy of the game lacks: two of them must not end as one row)
+        if (TeraMedia.NationalGemKey("1011_0_00",numbers)!="B011_0_00" || TeraMedia.NationalGemKey("0011_0_00",numbers)!="A011_0_00")
+            throw new Exception("A placement key without its Pokemon must stay distinct and match none");
         var (ordinary,parts)=TeraMedia.GemPlacement(data,405,1,7,0);
         var (stellar,_)=TeraMedia.GemPlacement(TeraMedia.IndexGems(data),405,0,7,19);
         if (ordinary.Node!="ordinary" || ordinary.Scale!=.5f || stellar.Node!="stellar" || stellar.Scale!=.25f ||
@@ -400,6 +403,14 @@ static class TeraMediaChecks
         try { star.StarRamp(intensity,1,3,0,null,float.NaN); throw new Exception("Invalid star key accepted"); }
         catch (System.IO.InvalidDataException) { }
         var paths = TeraMedia.Resources().ToArray();
+        // A copy from before the expansion keeps the 18 types: what came later is told apart by its files.
+        var parts = paths.GroupBy(TeraMedia.PartOf).ToDictionary(g=>g.Key,g=>g.ToArray());
+        if (parts.Count!=4 || Enumerable.Range(0,18).Any(t=>TeraMedia.PartOf(TeraMedia.Crown(t))!=TeraMedia.Part.Common || TeraMedia.PartOf(TeraMedia.Jewel(t))!=TeraMedia.Part.Common) ||
+            TeraMedia.PartOf(TeraMedia.Crown(19))!=TeraMedia.Part.Stellar || TeraMedia.PartOf(TeraMedia.Jewel(19))!=TeraMedia.Part.Stellar ||
+            TeraMedia.PartOf(TeraMedia.Crown(5,true))!=TeraMedia.Part.Mask || TeraMedia.PartOf(TeraMedia.MaskTimeline)!=TeraMedia.Part.Mask ||
+            TeraMedia.PartOf(TeraMedia.TurtleTimeline)!=TeraMedia.Part.Turtle || TeraMedia.PartOf(TeraMedia.Vanish(19,true))!=TeraMedia.Part.Turtle ||
+            TeraMedia.PartOf(TeraMedia.FaintTimeline)!=TeraMedia.Part.Common || TeraMedia.PartOf(TeraMedia.GemTable)!=TeraMedia.Part.Common)
+            throw new Exception("The expansion's Tera files must be told from those every copy has");
         // Double Shock selects the shared Electric hit only on the matching
         // attacker. Stellar overrides the selector with the move type.
         bool Hit(int tera,int attack)

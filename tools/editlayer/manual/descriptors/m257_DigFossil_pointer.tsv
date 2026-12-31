@@ -1,0 +1,3 @@
+wrap_call	Dpr.DigFossil.DigCursor::OnUpdate()	GetMouseButtonDown#0/1	Dpr.DigFossil.patch_DigFossil_m257::Pressed__m257
+wrap_call	Dpr.DigFossil.DigInput::get_Dig	GetMouseButtonDown#0/1	Dpr.DigFossil.patch_DigFossil_m257::Pressed__m257
+wrap_call	Dpr.DigFossil.DigInput::get_Touch	GetMouseButtonDown#0/1	Dpr.DigFossil.patch_DigFossil_m257::Pressed__m257

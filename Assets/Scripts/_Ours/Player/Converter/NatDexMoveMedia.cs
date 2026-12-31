@@ -2054,10 +2054,9 @@ namespace PcConvert
             }
         }
 
-        internal static bool VioletMove(int id,bool gen9) =>
-            GalarMove(id) || gen9 && id is >=NatDexMoves.First and <=NatDexMoves.Last;
+        internal static bool VioletMove(int id,HashSet<int> gen9) => GalarMove(id) || gen9.Contains(id);
 
-        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,bool gen9,ImportSteps steps)
+        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,HashSet<int> gen9,ImportSteps steps)
         {
             string folder=Path.Combine(dir,"Moves");
             Directory.CreateDirectory(folder);
@@ -2085,10 +2084,10 @@ namespace PcConvert
         }
 
         // The files of the moves' scenes. The moves that have one, then (behind tabs) the sound events they ask for.
-        static string WriteScenes(TrinityArchive archive,string root,string folder,Action<string> say,Func<bool> cancelled,bool gen9)
+        static string WriteScenes(TrinityArchive archive,string root,string folder,Action<string> say,Func<bool> cancelled,HashSet<int> gen9)
         {
             say($"SV battle locator skeletons: {WriteLocators(archive,folder,cancelled,say:say)}");
-            if (gen9 && archive.Has("chara/model_ob/ob0009_dbase/ob0009_00.trmdl"))
+            if (gen9.Count>0 && archive.Has("chara/model_ob/ob0009_dbase/ob0009_00.trmdl"))
             {
                 try { WriteStarmobile(archive,folder,cancelled); }
                 catch (Exception ex) when (!SourceFiles.Stops(ex) && (ex is IOException or InvalidDataException or ArgumentException or OverflowException or KeyNotFoundException))
@@ -2163,10 +2162,9 @@ namespace PcConvert
                     writer.Write(Resolve(binding.resource,assets));
                 }
             }
-            if (gen9)
-                for (int id=NatDexMoves.First;id<=NatDexMoves.Last;id++)
-                    if (!timelines.Contains(id) && damaged.Add(id))
-                        SourceFiles.Left(say,$"the scene of move {id}",SourceFiles.Absent($"the timeline of move {id} in {SourceFiles.Place(Path.Combine(root,"romfs/arc/data.trpfs"))}"));
+            foreach (int id in gen9.OrderBy(i=>i))
+                if (!timelines.Contains(id) && damaged.Add(id))
+                    SourceFiles.Left(say,$"the scene of move {id}",SourceFiles.Absent($"the timeline of move {id} in {SourceFiles.Place(Path.Combine(root,"romfs/arc/data.trpfs"))}"));
             // (the game plays no scene of a move without its files)
             timelines.ExceptWith(damaged);
             foreach (int id in damaged)

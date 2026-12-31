@@ -27,6 +27,9 @@ namespace PcPlatform
         {
             bool source = PcArgs.Has("--source-workspace");
             if (Application.isEditor || PcArgs.Has("--help") || (!PcArgs.Has("--build-editlayer") && !source)) return;
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            PcMacLog.Begin();
+#endif
             int code;
             try { code = source ? RunSourceWorkspace() : RunTool(Path.Combine("tools", "editlayer", "devtools"), "Lustre.DevTools.EditLayerBuild"); }
             catch (Exception e) { Say("FAILED: " + e); code = 1; }

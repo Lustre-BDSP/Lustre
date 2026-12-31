@@ -405,6 +405,7 @@ namespace Dpr.UI
                         if (pokemon != null
                             && !pokemon.IsEgg(global::Pml.PokePara.EggCheckType.BOTH_EGG)
                             && !pokemon.IsHpZero()
+                            && !global::NatDex.Missing.SitsOut(pokemon, global::PlayerWork.playerParty)
                             && global::PlayerWork.playerParty.GetMemberCountEx(global::Pml.PokeParty.CountType.BATTLE_ENABLE) < 2)
                         {
                             refusalId = global::PcPlatform.PcGameText.Lit(3421);

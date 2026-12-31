@@ -14,7 +14,9 @@ namespace Pml
             for (int slot = 0; slot < m_memberCount; slot++)
             {
                 bool leftOut = slot < maskedSlots && (pass_idx_bit & (1 << slot)) != 0;
-                if (!leftOut && IsMemberOfKind(m_member[slot], type))
+                if (!leftOut && IsMemberOfKind(m_member[slot], type)
+                    // Ours, National Dex: one the import lacks is no battler beside others (NatDex.Missing)
+                    && !(type == global::Pml.PokeParty.CountType.BATTLE_ENABLE && global::NatDex.Missing.SitsOut(m_member[slot], this)))
                 {
                     count++;
                 }

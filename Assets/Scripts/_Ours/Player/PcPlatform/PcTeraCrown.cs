@@ -1161,11 +1161,13 @@ namespace PcPlatform
                     facing*q*Quaternion.Euler(0,180,0));
                 shot.Fov.Sample(tick,sample);
                 camera.fieldOfView=sample[0]*Mathf.Rad2Deg;
-                // A host rig can be taller than its Violet size class. Keep the
+                // A host rig can be taller than its Violet size class: the
+                // closing shot cut the jewel off above the small ones. Keep the
                 // authored lens and rotations, fitting the current silhouette
-                // plus the jewel along the source viewing axis. The dedicated
-                // GemSRT orbit only needs the jewel in view.
-                if (frame>=scene.Cameras.Last().Start && PcTeraCrown.CameraFit)
+                // plus the jewel along the source viewing axis (nothing moves
+                // when both are in view). The dedicated GemSRT orbit only needs
+                // the jewel in view, and keeps Violet's eye without the option.
+                if (frame>=scene.Cameras.Last().Start)
                 {
                     if (frame>=orbit.Start && frame<orbit.End)
                         camera.transform.position-=camera.transform.forward*crown.ReleaseFit(camera);

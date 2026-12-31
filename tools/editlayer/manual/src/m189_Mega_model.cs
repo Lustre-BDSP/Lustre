@@ -7,6 +7,7 @@ namespace Dpr.Battle.View.Objects
         {
             global::PcPlatform.PcBattleModel.Detach(self.gameObject);
             if (self.Param == null) return;
+            global::NatDex.patch_Missing_m263.Model__m263(self);
             var core = global::Dpr.Battle.View.BattleViewCore.Instance;
             if (global::Mega.MegaOptions.On && core != null)
                 global::PcPlatform.PcPrimalWeather.Watch(core.gameObject, () =>

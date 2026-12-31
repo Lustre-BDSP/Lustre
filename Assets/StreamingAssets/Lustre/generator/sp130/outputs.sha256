@@ -1,9 +1,10 @@
 # Shining Pearl 1.3.0, generator 184f0edefb20b664c9513a5728f3e2d2555b7909 (fork bdsp, build263+stageclock+gap-g1+sp-gaps+mem-release+genfix)
 # genfix (2026-12-25): Assembly-CSharp.dll and DOTween.dll changed, five methods (return lanes read after the register was written again); the other 43 DLLs as before.
 # Multiplayer menu (2026-12-26): one inline-lift target less (SettingWindow::OpClose, whose hook is gone). Of all methods only SettingWindow::Close differs; the rest is one member reference less.
+# 1.1.1 (2026-12-31, generator 1613248): Assembly-CSharp.dll changed, 31 methods: a call where the binary has a small method inlined that is hooked now (IsDead, IsFightEnable, CheckCanBattlePokemonParam, LoadPokeAsset, four of CoreParam). The other 44 DLLs as before.
 # Assembly-CSharp.dll canonicalized by Lustre.Graft.GeneratedCanonical before hashing.
 # Generated from the Shining Pearl 1.3.0 dump by the product player (Mega retest, 2026-12-22): one DLL changed from the previous hooks (Assembly-CSharp.dll: 84 more inline-lift targets), 40 of 45 byte-identical to Brilliant Diamond's.
-2e7e8ef360d5b44080133d2364ff3b85adfc9f26be4a15878958beb3b4f0c910  Assembly-CSharp.dll
+a4b623693a311ca13b0b5114076006e35f029c3b878ad6368a3e02ba6006d1b9  Assembly-CSharp.dll
 171089204771781fafadae1da7fccc4e1426d08079b76eb042c580c354805c3f  AssetAssistant.dll
 6d5e0bbdbd5d680446db58871cf83df9cf897052681b6bab7ded912430383acb  DOTween.dll
 5c7128133190fb5d9fe601a5763e2359b50f16d9eb7a873c0961c5e80c5bf38f  DOTweenPro.dll

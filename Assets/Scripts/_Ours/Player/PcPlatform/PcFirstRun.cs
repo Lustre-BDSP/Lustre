@@ -43,6 +43,9 @@ namespace PcPlatform
         {
             if (Application.isEditor || !PcArgs.Has("--prepare") || PcArgs.Has("--help"))
                 return;
+#if UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            PcMacLog.Begin();
+#endif
             int code = 1;                                                       // (without an exit code the player would go on as if nobody waited for it)
             try { code = RunHeadless(); }
             catch (Exception e) { UnityEngine.Debug.LogException(e); PcArgs.ToTerminal("The preparation stopped: " + e.Message + "\n"); PcForPhone.ReportFailed("The preparation stopped: " + e.Message); }
@@ -443,6 +446,7 @@ namespace PcPlatform
             public string Title, Text, Small;
             public bool Translated;                                // (no English words around it)
             public (string label, Action act)[] Answers;          // at most three: A, Y and B press them
+            public bool LastIsBack;                                // (the last one goes back: on B, not on Y)
         }
 
         Question question;
@@ -480,6 +484,9 @@ namespace PcPlatform
         static readonly int[] AnswerBits = { ConfirmBit, MenuBit, BackBit };
         static readonly string[] AnswerKeys = { "A", "Y", "B" };
 
+        // (the second of two is on Y, but one that goes back is on B, as on every page)
+        int KeyOf(int answer) => question.LastIsBack && answer == question.Answers.Length - 1 ? 2 : answer;
+
         void Answered(int answer)
         {
             var act = question.Answers[answer].act;
@@ -497,13 +504,13 @@ namespace PcPlatform
             if (question.Small != null) GUILayout.Label(question.Small, small);
             EndTexts();
             string keys = "";
-            for (int i = 0; i < question.Answers.Length; i++) keys += (i > 0 ? ", " : "") + AnswerKeys[i] + ": " + question.Answers[i].label;
+            for (int i = 0; i < question.Answers.Length; i++) keys += (i > 0 ? ", " : "") + AnswerKeys[KeyOf(i)] + ": " + question.Answers[i].label;
             GUILayout.Label(question.Translated ? keys : "On a pad or the keyboard  " + keys + ".", small);
             GUILayout.Space(10);
             int pressed = -1;
             for (int i = 0; i < question.Answers.Length; i++)
             {
-                if (ScreenButton(question.Answers[i].label, 760, AnswerBits[i])) pressed = i;
+                if (ScreenButton(question.Answers[i].label, 760, AnswerBits[KeyOf(i)])) pressed = i;
                 GUILayout.Space(6);
             }
             if (pressed >= 0) Answered(pressed);
@@ -655,6 +662,11 @@ namespace PcPlatform
             if (!PcNatDexSources.NoticeBeforeGame(plan, PcConvert.NatDexImport.OutputVersion, menu, PcArgs.Has("--relaunched"),
                     PcSettingsIni.Get(PcNatDexSources.NoticeKey)))
                 return false;
+            if (Array.IndexOf(PcArgs.AllArgs, "-pcinput") >= 0)                    // (a test script goes on by itself and would wait here for good)
+            {
+                UnityEngine.Debug.Log("[PcFirstRun] a test script runs, the notice is not shown: " + plan.Message);
+                return false;
+            }
             var go = new GameObject("Lustre National Dex notice");
             DontDestroyOnLoad(go);
             var screen = go.AddComponent<PcFirstRun>();
@@ -896,7 +908,7 @@ namespace PcPlatform
             {
                 int pressed = PressedButtons();
                 for (int i = 0; i < question.Answers.Length; i++)
-                    if ((pressed & AnswerBits[i]) != 0) { Answered(i); return; }
+                    if ((pressed & AnswerBits[KeyOf(i)]) != 0) { Answered(i); return; }
                 return;
             }
             if (backupInfo != null)
@@ -1464,7 +1476,7 @@ namespace PcPlatform
             question = new Question
             {
                 Title = W(PcCopyWords.NoThread), Text = W(PcCopyWords.UseComputer), Translated = true,
-                Answers = new (string, Action)[] { (W(PcCopyWords.FromComputer), () => Way(false)), (W(PcCopyWords.GoBack), LeaveHere) },
+                Answers = new (string, Action)[] { (W(PcCopyWords.FromComputer), () => Way(false)), (W(PcCopyWords.GoBack), LeaveHere) }, LastIsBack = true,
             };
         }
 

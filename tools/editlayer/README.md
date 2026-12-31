@@ -55,6 +55,13 @@ Every input is in the repository or derived at setup: the inline-lift targets co
 code are literal indices (`gametext/literals.py` turns each game-text literal into `PcGameText.Lit(<index>)` against your own metadata);
 manual hooks that carried a line of uDPR's source verbatim are restated.
 
+## Pokemon the import lacks
+A save can hold a Pokemon whose species or form the installed National Dex does not have. `NatDex.Missing` (`_Ours/Species/NatDexMissing.cs`) knows
+them, and `m258` turns the methods of `CoreParam` that change what a Pokemon is into nothing for them. That is enough because the game writes a Pokemon's
+data only there: outside of `CoreParam` the setters of its `Accessor` are called for new Pokemon, for the slots of a party that are emptied, and for
+Pokerus. Reading and writing a save copies the data as it is, with level and stats. A new method that calls such a setter needs a line in `m258`.
+`m223` (form), `m073` (Evolution), `m259` (eggs, Day Care), `m260`, `m175` and `m063` (model) `m222` (trade) and `m261` (services) belong to it.
+
 ## Changing it
 Edit the files here. Comments that name the harness mean the test project for the generator in which the first version was written; it is
 not needed for anything.

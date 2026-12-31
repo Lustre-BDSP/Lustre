@@ -5,7 +5,8 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
-    <LangVersion>9.0</LangVersion>
+    <RollForward>Major</RollForward>
+    <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <InvariantGlobalization>true</InvariantGlobalization>
@@ -19,10 +20,12 @@
     <Compile Include="DevShims.cs" />
     <Compile Include="../../setup/runtime_shader_sources/codec/*.cs" />
     <Compile Include="ShaderObjectWriter.cs" />
-    <Compile Include="../../setup/runtime_shader_sources/compiler/GlslCompiler.cs" />
+    <Compile Include="../../setup/runtime_shader_sources/compiler/*.cs" />
     <Compile Include="../../setup/runtime_shader_sources/convert/*.cs" />
     <Compile Include="Program.cs" />
     <Reference Include="SharpCompress"><HintPath>../../Assets/Plugins/SharpCompress/SharpCompress.dll</HintPath></Reference>
+    <!-- (ScriptTrees reads assemblies with it; the setup puts it there with Cpp2IL) -->
+    <Reference Include="../../Assets/Plugins/Cpp2IL/AsmResolver*.dll" />
     <Reference Include="Lustre.ShaderXlate"><HintPath>$(ShaderXlate)</HintPath></Reference>
   </ItemGroup>
 </Project>

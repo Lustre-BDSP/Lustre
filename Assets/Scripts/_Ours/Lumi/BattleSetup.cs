@@ -148,9 +148,17 @@ namespace Lumi
         // EvDataManager.BattleTrainer: every trainer battle is a double while flag 2196 is set
         public static void Dpr_EncountTools_SetupBattleTrainer(BATTLE_SETUP_PARAM battleSetupParam, global::ArenaID arenaID, global::AttributeData.MapAttributeEx mapAttrib, global::SYS_WEATHER weatherType, BtlRule rule, TrainerID enemyID0, TrainerID enemyID1, TrainerID partnerID)
         {
-            if (Toggles.Doubles)
-                rule = BtlRule.BTL_RULE_DOUBLE;
-            Dpr.EncountTools.SetupBattleTrainer(battleSetupParam, arenaID, mapAttrib, weatherType, rule, enemyID0, enemyID1, partnerID);
+            Dpr.EncountTools.SetupBattleTrainer(battleSetupParam, arenaID, mapAttrib, weatherType, Toggles.Doubles ? BtlRule.BTL_RULE_DOUBLE : rule, enemyID0, enemyID1, partnerID);
+            // Two places on each side need two Pokemon: with one alone the battle would wait for the second one's model for ever. Such a battle stays as the game has it.
+            if (rule != BtlRule.BTL_RULE_DOUBLE && battleSetupParam.rule == BtlRule.BTL_RULE_DOUBLE &&
+                (One(battleSetupParam, BTL_CLIENT_ID.BTL_CLIENT_PLAYER, BTL_CLIENT_ID.BTL_CLIENT_PARTNER) || One(battleSetupParam, BTL_CLIENT_ID.BTL_CLIENT_ENEMY1, BTL_CLIENT_ID.BTL_CLIENT_ENEMY2)))
+                Dpr.EncountTools.SetupBattleTrainer(battleSetupParam, arenaID, mapAttrib, weatherType, rule, enemyID0, enemyID1, partnerID);
+        }
+
+        static bool One(BATTLE_SETUP_PARAM setup, BTL_CLIENT_ID one, BTL_CLIENT_ID other)
+        {
+            uint Of(BTL_CLIENT_ID client) => setup.party[(int)client]?.GetMemberCountEx(Pml.PokeParty.CountType.NOT_EGG) ?? 0;
+            return Of(one) + Of(other) < 2;
         }
 
         // BattleCounter's constructor / BattleEnv.Initialize: the stock reset, then the turn count of this battle back to 0

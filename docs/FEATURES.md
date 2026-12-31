@@ -206,7 +206,7 @@ In the start menu under Options, and in game under Options > Extras. All off by 
 **Difficulty**
 
 - **Level cap** (Luminescent: its own) - no Exp. Points or Rare Candies past the next Gym Leader's highest level.
-- **Only Double Battles** - every Trainer battle.
+- **Only Double Battles** - every Trainer battle in which both sides have two Pokémon.
 - **No running away** - from wild Pokémon; escape items and moves like Roar don't help either.
 - **No level catch penalty** (Luminescent: always on) - a wild Pokémon above your Pokémon's level is no harder to catch.
 - **No levels mode** - stats follow your badges instead of levels (level 6 up to 53 with eight badges); levels still count for moves and
@@ -382,9 +382,9 @@ off your Pokémon: a Switch without them does not know these items.
 
 Places in the story for them, trainers that use them and the balance are on the [roadmap](ROADMAP.md). Help is very welcome.
 
-In Luminescent Platinum, open **Mods → National Dex** and include **Let's Go** in your [import](NATIONAL_DEX.md).
-Add **Legends Z-A** for the expanded forms, models and transformation effects. Include **Ultra Sun** or **Ultra Moon** for Z-Moves,
-Ultra Burst, Ash-Greninja, the Battle Bond water sequence and the three Primal weather effects. Import all your sources together.
+In Luminescent Platinum, open **Mods → National Dex** and include **Legends Z-A** in your [import](NATIONAL_DEX.md): only it has
+all 97 Mega forms and the full transformation scenes. **Let's Go**, **Ultra Sun** and **Ultra Moon** have the 48 older ones. Include **Ultra Sun** or **Ultra Moon** for Z-Moves,
+Ultra Burst with Ultra Necrozma, Ash-Greninja, the Battle Bond water sequence and the three Primal weather effects. Import all your sources together.
 Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game options. Each has its own switch, and all of them start off.
 
 - **Get the Mega Ring.** Defeat Fantina in Hearthome Gym to receive the Ring and Gengarite. If you already have
@@ -408,7 +408,7 @@ Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game
   from 8 pm to 4 am. On one day in seven on average, a message announces Greninja. Surf up to the sea rock and
   press **A**. This level 36 Greninja can be shiny. If you flee or knock it out, another day can bring it back.
   You can catch it once per save. Trading for one does not use up the encounter.
-- **Z-Moves** have their own switch, which also stands for Necrozma's Ultra Burst. They use a compatible move, a held Z-Crystal and the Z-Power Ring. The import needs Let's Go and a complete Ultra Sun or
+- **Z-Moves** have their own switch, which also stands for Necrozma's Ultra Burst. They use a compatible move, a held Z-Crystal and the Z-Power Ring. The import needs a complete Ultra Sun or
   Ultra Moon. Each trainer can spend Z-Power once per battle.
   Z-Growl raises Defense by one stage and Z-Splash raises Attack by three. Both keep the original move slot.
   Every damaging signature Z-Move can be used, with its Ultra Sun effect: Guardian of Alola takes three quarters of the

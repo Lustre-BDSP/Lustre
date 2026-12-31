@@ -429,7 +429,7 @@ namespace PcConvert
         public const string AfterRestart = "It is ready and will be used from the next start of Lustre.";
         readonly List<string> shaderFailureLines = new List<string>();
         /// <summary>The import's warning when ShaderFailures > 0 ({0}: the count; PcStartMenuWords has its translations).</summary>
-        public const string ShaderFailuresWarning = "{0} of its shaders could not be fully converted: the objects that use them may not draw as they should.";
+        public const string ShaderFailuresWarning = "Shaders in this mod that could not be fully converted: {0}. Objects that use them may not look right.";
         public ScriptPack Scripts;
         /// <summary>The player's own Unity 7 blobs of a converted bundle's clips (PcPlatform.PcClipBlobs; null: none - the clips
         /// stay in the 2019.4 layout, converted at load). Called from the import thread.</summary>

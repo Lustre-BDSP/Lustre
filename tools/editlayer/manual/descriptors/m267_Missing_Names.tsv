@@ -1,0 +1,2 @@
+exit	Dpr.Message.MsbtDataModel::GetLabelDataByIndex(Int32)	all	NatDex.patch_Missing_m267::Line__m267
+entry_skip	Dpr.Message.MsbtDataModel::GetLabelDataByName(String)	-	NatDex.patch_Missing_m267::Named__m267

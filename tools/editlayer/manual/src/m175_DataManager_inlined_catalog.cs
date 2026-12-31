@@ -20,9 +20,12 @@ internal static class patch_DataManager_m175
     }
     public static int PokemonId__m175(global::Pml.PokePara.PokemonParam pokemonParam, int value)
     {
-        if (pokemonParam == null || !global::Lumi.LumiMode.On) return value;
+        if (pokemonParam == null) return value;
+        // (a Pokemon the National Dex import lacks stands there as an egg: NatDex.Missing, m260)
+        bool missing = global::NatDex.Missing.Keeps(pokemonParam);
+        if (!missing && !global::Lumi.LumiMode.On) return value;
         return global::GameData.DataManager.GetUniqueID(pokemonParam.GetMonsNo(), pokemonParam.GetFormNo(), pokemonParam.GetSex(),
-            pokemonParam.GetRareType(), pokemonParam.IsEgg(global::Pml.PokePara.EggCheckType.BOTH_EGG));
+            pokemonParam.GetRareType(), missing || pokemonParam.IsEgg(global::Pml.PokePara.EggCheckType.BOTH_EGG));
     }
 }
 }

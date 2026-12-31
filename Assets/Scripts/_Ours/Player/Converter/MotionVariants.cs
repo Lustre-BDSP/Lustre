@@ -89,7 +89,7 @@ namespace PcConvert
 
     internal sealed class MotionVariants
     {
-        static readonly Regex Skip=new(@"mesh|lod|var_vis|pointlight|^pm\d|^Eff|^CusAnim|^$",RegexOptions.IgnoreCase);
+        internal static readonly Regex Skip=new(@"mesh|lod|var_vis|pointlight|^pm\d|^Eff|^CusAnim|^$",RegexOptions.IgnoreCase);
 
         static Quaternion Rest(TrinityModel.Bone b)
         {
@@ -169,7 +169,9 @@ namespace PcConvert
             if (dst.Count==0) return map;
             var used=new HashSet<int>();
             var indices=new Dictionary<int,int>();
-            var candidates=Enumerable.Range(0,dst.Count).Where(i=>!Skip.IsMatch(dst[i].Name)).ToArray();
+            // (a joint BDSP splits in two is matched by the upper one alone)
+            var splits=TrinityMotion.Splits(source,target);
+            var candidates=Enumerable.Range(0,dst.Count).Where(i=>!Skip.IsMatch(dst[i].Name) && !splits.ContainsKey(dst[i].Name)).ToArray();
             var exact=candidates.ToDictionary(i=>dst[i].Name);
             var canon=candidates.ToLookup(i=>TrinityMotion.Canon(dst[i].Name));
             void Match(int i,int j)
@@ -178,15 +180,35 @@ namespace PcConvert
                 map.Add(src[i].Name,dst[j].Name);
                 indices.Add(i,j);
             }
-            for (int i=0;i<src.Count;i++)
-                if (exact.TryGetValue(src[i].Name,out int j)) Match(i,j);
             var a=World(source);
             var b=World(target);
             float tolerance=Math.Max(2,.08f*(b.Max(p=>p.Y)-b.Min(p=>p.Y)));
+            // A name can belong to another joint: Violet's Koffing has its pores in another order. Then a different one stands where
+            // the source has it, and the source has nothing of that one's name there either. (A head that is only set elsewhere
+            // keeps its name.)
+            var named=Enumerable.Range(0,src.Count).ToLookup(i=>TrinityMotion.Canon(src[i].Name));
+            bool Elsewhere(int i,int j)
+            {
+                if (across) return false;
+                // (seen from the parent of that name: Yanmega's whole body rests lower in one of the games)
+                int up=src[i].Parent,over=dst[j].Parent;
+                var shift=up>=0 && over>=0 && TrinityMotion.Canon(src[up].Name)==TrinityMotion.Canon(dst[over].Name) ? b[over]-a[up] : Vector3.Zero;
+                var at=a[i]+shift;
+                return Vector3.Distance(at,b[j])>1.5f*tolerance &&
+                    candidates.Any(k=>k!=j && Vector3.Distance(at,b[k])<=.5f*tolerance &&
+                        named[TrinityMotion.Canon(dst[k].Name)].All(l=>Vector3.Distance(a[l]+shift,b[k])>1.5f*tolerance));
+            }
+            // The whole chain then: of Ninetales' tails, close together at their roots, only the ends tell.
+            static string Chain(string name)=>TrinityMotion.Canon(name).TrimEnd('0','1','2','3','4','5','6','7','8','9');
+            var moved=new HashSet<string>();
+            for (int i=0;i<src.Count;i++)
+                if (canon[TrinityMotion.Canon(src[i].Name)].Any(j=>Elsewhere(i,j))) moved.Add(Chain(src[i].Name));
+            for (int i=0;i<src.Count;i++)
+                if (exact.TryGetValue(splits.GetValueOrDefault(src[i].Name,src[i].Name),out int j) && !moved.Contains(Chain(src[i].Name))) Match(i,j);
             // Across families a folded name can point at another joint (Calyrex's rider SpineA1 and the mount's
             // spine_a_01): there it must also stand at the same rest point.
             for (int i=0;i<src.Count;i++)
-                if (!indices.ContainsKey(i) && !Skip.IsMatch(src[i].Name))
+                if (!indices.ContainsKey(i) && !Skip.IsMatch(src[i].Name) && !moved.Contains(Chain(src[i].Name)))
                     foreach (int j in canon[TrinityMotion.Canon(src[i].Name)])
                         if (!used.Contains(j) && (!across || Vector3.Distance(a[i],b[j])<=tolerance)) { Match(i,j); break; }
             var children=candidates.ToLookup(j=>dst[j].Parent);
@@ -211,6 +233,11 @@ namespace PcConvert
                     Match(i,nearest);
                 }
             } while (map.Count!=before);
+            // One of such a chain that found no joint in its place keeps its name's, where that is not another's.
+            for (int i=0;i<src.Count;i++)
+                if (!indices.ContainsKey(i) && !Skip.IsMatch(src[i].Name) && moved.Contains(Chain(src[i].Name)))
+                    foreach (int j in canon[TrinityMotion.Canon(src[i].Name)])
+                        if (!used.Contains(j) && !Elsewhere(i,j)) { Match(i,j); break; }
             if (!across) return map;
             float near=tolerance*.5f;
             int Up(TrinityModel model,int bone) =>
@@ -390,6 +417,8 @@ namespace PcConvert
         internal static string Slot(string name)=>Regex.Replace(name,@"^pm[0-9]{4}_[0-9]{2}(?:_[0-9]{2})?_","");
 
         internal readonly Dictionary<string,List<TrinityMotion>> Groups=new();
+        /// <summary>Takes that leave the place of the battle idle (FlightHeight).</summary>
+        internal readonly HashSet<TrinityMotion> Away=new();
         readonly List<MotionSignature> signatures=new();
         readonly HashSet<string> exact=new();
         readonly Dictionary<MotionSignature,(string slot,int index)> retained=new();
@@ -528,6 +557,8 @@ namespace PcConvert
                     TrinityBattleModel.ReadVisibility(new TrinityTable(material),clip,target);
                     clip.VariantLighting=new TrinityBattleModel.MaterialClip(material);
                 }
+                else if (target.Switches.Count>0)
+                    foreach (var (name,bits) in TrinityBattleModel.Visibilities(new TrinityTable(material),clip.Frames)) clip.Visibility[name]=bits;
             }
             float[] Curve(ref int left)
             {
@@ -553,7 +584,7 @@ namespace PcConvert
                 if (size<(clip.Frames+7)/8 || (budget-=size)<0) throw new InvalidDataException("Invalid visibility track");
                 var bytes=r.ReadBytes(size);
                 if (bytes.Length!=size) throw new EndOfStreamException();
-                clip.Visibility.Add(name,bytes);
+                clip.Visibility[name]=bytes;
             }
         }
 
@@ -561,9 +592,11 @@ namespace PcConvert
         {
             var result=new MotionVariants();
             int idle=-1;
+            var own=new List<TrinityMotion>();
             foreach (var original in originals)
             {
                 if (original==null) continue;
+                own.Add(original);
                 // (the first one is the battle idle, in imported models and in the game's own)
                 if (idle<0) idle=Posed(original,target,unit).open;
                 result.exact.Add(Fingerprint(original));
@@ -590,6 +623,7 @@ namespace PcConvert
             }
             var maps=rigs.Select(rig=>Map(rig,target)).ToArray();
             int budget=64<<20;
+            var read=new List<(string slot,int rig,TrinityMotion motion)>();
             for (int n=Count(1024);n>0;n--)
             {
                 string slot=r.ReadString();
@@ -612,8 +646,15 @@ namespace PcConvert
                 }
                 // (an import from before output 52 still has them)
                 if (first!=null && TestClip(slot,first.Frames,posed,idle)) result.Rested.Add(slot);
-                else if (first!=null && compatible) result.Add(slot,first);
+                else if (first!=null && compatible) read.Add((slot,id,first));
             }
+            for (int i=0;i<rigs.Length;i++)
+            {
+                var unknown=ShapeSwitches.Fit(read.Where(t=>t.rig==i).Select(t=>(t.slot,t.motion)),target);
+                read.RemoveAll(t=>unknown.Contains(t.motion));
+            }
+            FlightHeight.Align(read,target,unit,own,result.Away);
+            foreach (var (slot,_,motion) in read) result.Add(slot,motion);
 
             TrinityMotion ReadPart()
             {
@@ -648,6 +689,240 @@ namespace PcConvert
             result.signatures.Clear();
             result.retained.Clear();
             return result;
+        }
+    }
+
+    /// <summary>Some shapes of a model show in some movements only: Starly's folded wings, Sandslash rolled up. A clip of BDSP says
+    /// it at a joint of the shape's name (CusAnimVis_...), another game's in tracks beside the skeleton. Left unread, the folded
+    /// wings stood beside a Starly that had opened them.</summary>
+    static class ShapeSwitches
+    {
+        internal const string Joint="CusAnimVis_";
+        static readonly Regex Other=new("eye|iris|lod|depth",RegexOptions.IgnoreCase);
+
+        internal static string Key(string name)=>TrinityBattleModel.VisibilityKey(name.Replace("left_","l",StringComparison.OrdinalIgnoreCase)
+            .Replace("right_","r",StringComparison.OrdinalIgnoreCase));
+
+        /// <summary>Gives the takes of one skeleton the model's own names for what they show. The answer: takes that do not tell,
+        /// where the others of that skeleton differ. They are left out.</summary>
+        internal static HashSet<TrinityMotion> Fit(IEnumerable<(string slot,TrinityMotion motion)> takes,TrinityModel target)
+        {
+            var unknown=new HashSet<TrinityMotion>();
+            if (target.Switches.Count==0) return unknown;
+            var list=takes.ToList();
+            var states=new Dictionary<string,(bool shown,bool hidden)>();
+            foreach (var part in list.SelectMany(t=>t.motion.Sections()))
+            foreach (var (name,bits) in part.Visibility)
+            {
+                var state=states.GetValueOrDefault(Key(name));
+                for (int f=0;f<part.Frames && !(state.shown && state.hidden);f++)
+                    if ((bits[f>>3]>>(f&7)&1)!=0) state.shown=true; else state.hidden=true;
+                states[Key(name)]=state;
+            }
+            var names=target.Switches.Keys.ToDictionary(n=>n,n=>states.ContainsKey(Key(n)) ? Key(n) :
+                target.Switches[n] is string known && states.ContainsKey(known) ? known : null);
+            var missing=names.Where(n=>n.Value==null).Select(n=>n.Key).ToList();
+            var free=states.Where(s=>s.Value.shown && s.Value.hidden && !names.ContainsValue(s.Key) && !Other.IsMatch(s.Key)).Select(s=>s.Key).ToList();
+            // (Staravia's are "body b" here and "wing" there)
+            if (missing.Count==1 && free.Count==1) target.Switches[missing[0]]=names[missing[0]]=free[0];
+            // Where only some of them are told apart (one half of a cloud of smoke), all stay as the model's own clip has them.
+            bool all=names.Values.All(k=>k!=null);
+            bool differ=all && names.Values.Any(k=>states[k].shown && states[k].hidden);
+            foreach (var (slot,motion) in list)
+            {
+                bool told=false;
+                foreach (var part in motion.Sections())
+                {
+                    var known=new Dictionary<string,byte[]>();
+                    foreach (var (name,bits) in part.Visibility) known.TryAdd(Key(name),bits);
+                    part.Visibility.Clear();
+                    if (!all || !names.Values.Any(known.ContainsKey)) continue;
+                    told=true;
+                    // (a shape that shows throughout may have no track)
+                    foreach (var (name,key) in names)
+                        part.Visibility[name]=known.GetValueOrDefault(key) ?? Enumerable.Repeat((byte)255,(part.Frames+7)/8).ToArray();
+                }
+                if (differ && !told && !MotionVariants.HasAction(slot)) unknown.Add(motion);
+            }
+            return unknown;
+        }
+    }
+
+    /// <summary>The height a flying or floating Pokemon keeps. BDSP, Sword/Shield and the handhelds have it in the clips; the newer
+    /// games' clips hover just above the origin, and the game lifts the whole model. Taken over as they are, such takes dropped it
+    /// to the ground and below, out of the Pokedex page. They begin where the model's own clip does.</summary>
+    static class FlightHeight
+    {
+        const float Same=.15f,Apart=.25f;       // (of the height of the body)
+
+        /// <summary>away: the takes that spend a quarter of their time or more where the model's battle idle never is: on the ground,
+        /// or under it, for one that flies there; far above it for another; or beside it, where a walk has taken it. The page of the
+        /// Pokedex, set to the idle, would not show them.</summary>
+        internal static void Align(List<(string slot,int rig,TrinityMotion motion)> takes,TrinityModel target,float unit,List<TrinityMotion> own,HashSet<TrinityMotion> away)
+        {
+            var idle=own.FirstOrDefault();
+            if (idle==null || takes.Count==0) return;
+            var rest=Rig(target,unit,null,null,0).place;
+            float least=.02f*(rest.Max(p=>p.Y)-rest.Min(p=>p.Y));
+            // The joint that carries the body: the first one that is off the ground.
+            int anchor=-1;
+            var stands=Rig(target,unit,idle,null,0).place;
+            for (int i=0;i<rest.Length && anchor<0;i++) if (rest[i].Y>least && stands[i].Y>least) anchor=i;
+            if (anchor<0) return;
+            // The joint everything hangs on: Magnezone's or Dodrio's parts have no other in common than the origin.
+            var limbs=Enumerable.Range(0,rest.Length).Where(i=>!MotionVariants.Skip.IsMatch(target.Bones[i].Name)).ToList();
+            var holds=new HashSet<int>();
+            foreach (int i in limbs) for (int j=i,k=0;j>=0 && k<rest.Length;j=target.Bones[j].Parent,k++) holds.Add(j);
+            int whole=limbs.FirstOrDefault(i=>target.Bones[i].Parent<0,-1);
+            // An imported model's first joint has the model's name (pm0614_00_00) and is none of the limbs. Its clips keep their height.
+            bool lifts=whole>=0;
+            if (!lifts) whole=limbs.FirstOrDefault(i=>!limbs.Contains(target.Bones[i].Parent),-1);
+            if (whole<0) return;
+            while (true)
+            {
+                var next=holds.Where(j=>target.Bones[j].Parent==whole).Take(2).ToList();
+                if (whole==anchor || next.Count!=1) break;
+                limbs.Remove(whole);
+                whole=next[0];
+            }
+            limbs.RemoveAll(i=>rest[i].Y<=0 && target.Bones[i].Parent<=0 && i!=whole);
+            // A body of one joint (Bronzor) has its rest height below that joint.
+            float under=limbs.Count<2 ? rest[anchor].Y : 0;
+            if (limbs.Count<2) limbs=new List<int>{anchor};
+            float body=limbs.Max(i=>stands[i].Y)-limbs.Min(i=>stands[i].Y)+2*under;
+            float At(TrinityMotion clip,bool end=false)=>Rig(target,unit,clip,idle,end ? 1 : 0).place[anchor].Y;
+            bool Flies(TrinityMotion clip)=>Enumerable.Range(0,9).All(i=>
+            {
+                var place=Rig(target,unit,clip,null,i/8f).place;
+                return limbs.Min(j=>place[j].Y)-under>.1f*body;
+            });
+            TrinityMotion Last(TrinityMotion clip) { while (clip.Next!=null) clip=clip.Next; return clip; }
+            static bool Field(string slot)=>slot.StartsWith("fi",StringComparison.Ordinal);
+
+            var walk=own.FirstOrDefault(m=>m.Slot=="fi20_walk01");
+            var run=own.FirstOrDefault(m=>m.Slot=="fi21_run01") ?? walk;
+            foreach (var (slot,_,motion) in takes)
+            {
+                var like=slot=="fi20_walk01" ? walk : slot=="fi21_run01" ? run : null;
+                if (!lifts || like==null || !Flies(like)) continue;
+                float lift=At(like)-At(motion);
+                if (Math.Abs(lift)>Apart*body) Lift(motion,target,unit,idle,whole,lift,lift);
+            }
+            if (lifts && Flies(idle)) Raise();
+
+            var low=new Vector3(float.MaxValue);
+            var high=new Vector3(float.MinValue);
+            for (int i=0;i<=16;i++)
+            {
+                var place=Rig(target,unit,idle,null,i/16f).place;
+                foreach (int j in limbs) { low=Vector3.Min(low,place[j]); high=Vector3.Max(high,place[j]); }
+            }
+            low.Y-=under;
+            high.Y+=under;
+            // (sideways it may lean out of its own outline, or lie down beside it)
+            var lean=new Vector3(Apart*body,0,Apart*body);
+            low-=lean;
+            high+=lean;
+            foreach (var (_,_,motion) in takes)
+            {
+                double outside=0;
+                foreach (var part in motion.Sections())
+                    for (int i=0;i<=16;i++)
+                    {
+                        var place=Rig(target,unit,part,idle,i/16f).place;
+                        var middle=limbs.Aggregate(Vector3.Zero,(sum,j)=>sum+place[j])/limbs.Count;
+                        if (Vector3.Clamp(middle,low,high)!=middle) outside+=(part.Frames-1.0)/part.Fps/17;
+                    }
+                if (outside>=.25*motion.Duration) away.Add(motion);
+            }
+
+            void Raise()
+            {
+                float height=At(idle);
+                var down=own.FirstOrDefault(m=>m.Slot=="ba41_down01");
+                foreach (var group in takes.Where(t=>!Field(t.slot)).GroupBy(t=>t.rig))
+                {
+                    var opens=group.Select(t=>(t.slot,t.motion,at:At(t.motion))).ToList();
+                    // What it does sitting on the ground (kw50_eatB01) says nothing about its flight.
+                    var flight=opens.Where(t=>!t.slot.StartsWith("kw",StringComparison.Ordinal)).Select(t=>t.at).OrderBy(y=>y).ToList();
+                    if (flight.Count==0 || flight.Count(y=>Math.Abs(y-height)<=Same*body)*5>=flight.Count) continue;
+                    float usual=flight[flight.Count/2],lift=height-usual;
+                    foreach (var (slot,motion,at) in opens)
+                    {
+                        if (slot.StartsWith("kw",StringComparison.Ordinal) && Math.Abs(at-usual)>Apart*body) continue;
+                        // It faints onto the ground, as in its own clip.
+                        float after=slot=="ba41_down01" && down!=null ? At(down,true)-At(Last(motion),true) : lift;
+                        Lift(motion,target,unit,idle,whole,lift,after);
+                    }
+                }
+            }
+        }
+
+        /// <summary>One act on a flying model, which stands as in "own". air: it is an act in the air; another one is raised only
+        /// when it would go through the ground.</summary>
+        internal static void Raise(TrinityMotion act,TrinityModel target,float unit,TrinityMotion own,bool air)
+        {
+            var joints=Enumerable.Range(0,target.Bones.Count).Where(i=>!MotionVariants.Skip.IsMatch(target.Bones[i].Name)).ToList();
+            if (joints.Count==0) return;
+            float Low(TrinityMotion clip)=>Enumerable.Range(0,9).Min(i=>
+            {
+                var place=Rig(target,unit,clip,own,i/8f).place;
+                return joints.Min(j=>place[j].Y);
+            });
+            var stands=Rig(target,unit,own,null,0).place;
+            float body=joints.Max(j=>stands[j].Y)-joints.Min(j=>stands[j].Y);
+            if (!air && act.Sections().Min(Low)>=-.1f*body) return;
+            Align(new(){("extra.act",0,act)},target,unit,new(){own},new());
+        }
+
+        static void Lift(TrinityMotion clip,TrinityModel target,float unit,TrinityMotion idle,int anchor,float from,float to)
+        {
+            double all=clip.Duration,before=0;
+            var bone=target.Bones[anchor];
+            foreach (var part in clip.Sections())
+            {
+                if (!part.Bones.TryGetValue(bone.Name,out var tracks)) part.Bones[bone.Name]=tracks=new TrinityMotion.Track[3];
+                var moved=new float[3*part.Frames];
+                for (int f=0;f<part.Frames;f++)
+                {
+                    float along=(float)((before+f/(double)part.Fps)/all);
+                    var (_,turn,local)=Rig(target,unit,part,idle,part.Frames<2 ? 0 : f/(part.Frames-1f),anchor);
+                    var up=new Vector3(0,from+(to-from)*Math.Clamp(along,0,1),0);
+                    if (bone.Parent>=0) up=Vector3.Transform(up,Quaternion.Conjugate(turn[bone.Parent]));
+                    (local+up).CopyTo(moved,3*f);
+                }
+                tracks[2]=new TrinityMotion.Track(moved,3);
+                before+=(part.Frames-1)/(double)part.Fps;
+            }
+        }
+
+        // The joints in the model's space at a part (0 to 1) of a clip, in the clip's units; what it does not move is as in "idle".
+        // Up to "last", whose place under its parent comes too.
+        static (Vector3[] place,Quaternion[] turn,Vector3 local) Rig(TrinityModel rig,float unit,TrinityMotion clip,TrinityMotion idle,float part,int last=int.MaxValue)
+        {
+            int n=(int)Math.Min(rig.Bones.Count,last+1L);
+            var place=new Vector3[n];
+            var turn=new Quaternion[n];
+            Span<float> v=stackalloc float[4];
+            Vector3 at=default;
+            for (int i=0;i<n;i++)
+            {
+                var b=rig.Bones[i];
+                at=new Vector3((float)b.Translation[0],(float)b.Translation[1],(float)b.Translation[2])*(.01f/unit);
+                var q=new Quaternion((float)b.Rotation[0],(float)b.Rotation[1],(float)b.Rotation[2],(float)b.Rotation[3]);
+                TrinityMotion.Track[] tracks=null,still=null;
+                clip?.Bones.TryGetValue(b.Name,out tracks);
+                idle?.Bones.TryGetValue(b.Name,out still);
+                if (tracks?[1]!=null) { tracks[1].Sample((clip.Frames-1)*part,v); q=new Quaternion(v[0],v[1],v[2],v[3]); }
+                else if (still?[1]!=null) { still[1].Sample(0,v); q=new Quaternion(v[0],v[1],v[2],v[3]); }
+                if (tracks?[2]!=null) { tracks[2].Sample((clip.Frames-1)*part,v.Slice(0,3)); at=new Vector3(v[0],v[1],v[2]); }
+                else if (still?[2]!=null) { still[2].Sample(0,v.Slice(0,3)); at=new Vector3(v[0],v[1],v[2]); }
+                // (parents come first in every rig)
+                bool child=b.Parent>=0 && b.Parent<i;
+                place[i]=child ? place[b.Parent]+Vector3.Transform(at,turn[b.Parent]) : at;
+                turn[i]=Quaternion.Normalize(child ? turn[b.Parent]*q : q);
+            }
+            return (place,turn,at);
         }
     }
 

@@ -54,6 +54,12 @@ namespace PcPlatform
         /// <summary>The importer this job installs with (its phase and progress while Installing).</summary>
         public ModImport Importer => importer;
 
+        /// <summary>The chosen games whose copy is not up to date, and what they lack.</summary>
+        public static List<NatDexContents.Older> Older(string[] paths) => NatDexContents.Of(paths,new Kraken());
+
+        /// <summary>Which of these Pokemon would be missing after an import of these games (NatDexImport.Absent).</summary>
+        public static HashSet<(int species,int form)> Absent(IEnumerable<(int species,int form)> asked,string[] paths) => NatDexImport.Absent(asked,paths,new Kraken(),Few);
+
         public void Cancel()
         {
             cancelled=true;

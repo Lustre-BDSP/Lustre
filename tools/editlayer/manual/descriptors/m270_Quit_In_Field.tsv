@@ -1,0 +1,2 @@
+entry_skip	Dpr.UnderGround.UgFieldManager::OnDestroy()	-	Dpr.UnderGround.patch_UgFieldManager_m270::OnDestroy__m270
+entry_skip	Dpr.FureaiHiroba.FureaiManager::OnDestroy()	-	Dpr.FureaiHiroba.patch_FureaiManager::OnDestroy__m270

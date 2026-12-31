@@ -1,0 +1,4 @@
+entry	Dpr.UI.UIBagUG::OnUpdate(Single)	-	Dpr.UI.patch_UndergroundLists_m255::Bag__m255
+entry	Dpr.UI.UISellItemUg::OnUpdate(Single)	-	Dpr.UI.patch_UndergroundLists_m255::SellItem__m255
+entry	Dpr.UI.UISellUgItem::OnUpdate(Single)	-	Dpr.UI.patch_UndergroundLists_m255::SellUgItem__m255
+entry	Dpr.UI.UIShopUg::OnUpdate(Single)	-	Dpr.UI.patch_UndergroundLists_m255::Shop__m255

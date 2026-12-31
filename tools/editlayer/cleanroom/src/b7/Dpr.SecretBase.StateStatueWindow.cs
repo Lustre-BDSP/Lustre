@@ -15,6 +15,16 @@ namespace Dpr.SecretBase
                 return;
             }
 
+            // (ours: the pointer, a tap or the mouse, selects the statue it is over)
+            var list = owner.StatueSelectWindow;
+            int over = global::PcPlatform.PcMouseHover.Choice(list.itemList);
+            if (over >= 0 && over != list.GetIndex())
+            {
+                list.SetIndex(over);
+                list.ScrollCalc();
+                owner.AudioManager.PlaySe(global::Dpr.SecretBase.SecretBaseAudioManager.SeId.Select, 0f);
+            }
+
             if (global::Dpr.SecretBase.StatuePlacementEditInput.Left)
             {
                 if (owner.StatueSelectWindow.SelectPrev())

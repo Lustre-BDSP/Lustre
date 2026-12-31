@@ -33,16 +33,26 @@ internal static class patch_BattleMatchingManager_m232
 		current._selectBattleTeam._ready = true;
 	}
 
+	// (the original takes no team back once all are in, so its text for that moment would stay: this player reads that the others are waited for)
+	public static void TakenBack__m232(global::Dpr.UI.BattleMatchingSelectBattleTeam self, int stationIndex)
+	{
+		if (self._currentState != global::Dpr.UI.BattleMatchingSelectBattleTeam.State.Wait || self._openingWindow || global::Dpr.BattleMatching.BattleMatchingWork.pokemonParams == null) return;
+		self.SetPreparationIconReady();        // (the game's own: badges of who is ready and the text that fits)
+	}
+
 	static bool Back(string text, bool onlyMe)
 	{
 		var m = current;
 		if (!Choosing(m) || m._selectBattleTeam._currentState != global::Dpr.UI.BattleMatchingSelectBattleTeam.State.Wait) return false;
 		var choice = m._selectBattleTeam;
-		foreach (var p in global::Dpr.BattleMatching.BattleMatchingWork.playerDataList)
+		var players = global::Dpr.BattleMatching.BattleMatchingWork.playerDataList;
+		for (int n = 0; n < players.Length; n++)
 		{
+			var p = players[n];
 			if (p == null || onlyMe && p.stationIndex != global::Dpr.BattleMatching.BattleMatchingWork.stationIndex) continue;
 			p.battleTeam = null;
 			p.battleTeamNum = 0;
+			m._battleMatchingUI.ShowPreparationIconWait(n);        // (the badges say who is ready)
 		}
 		if (onlyMe) m.SendCancelPokemonData();
 		if (choice._openingWindow) m._battleMatchingUI.CloseContextMenu();        // (this player was being asked whether to leave)
@@ -50,9 +60,6 @@ internal static class patch_BattleMatchingManager_m232
 		global::Dpr.BattleMatching.BattleMatchingWork.battleTeamIndex = -1;
 		choice._ready = false;
 		choice._openingWindow = true;           // (no input for the choice while the text is up)
-		// (the badges say who is ready)
-		m._battleMatchingUI.ResetPreparationIcon();
-		foreach (int index in global::Dpr.BattleMatching.BattleMatchingWork.GetReadyBattleTeams()) m._battleMatchingUI.ShowPreparationIconReady(index);
 		m._battleMatchingUI.CloseMessageWindow();
 		global::Nuzlocke.NzText.Show(text, () =>
 		{

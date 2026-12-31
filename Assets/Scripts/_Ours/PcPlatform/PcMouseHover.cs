@@ -38,6 +38,7 @@ namespace PcPlatform
         // all of them then does nothing (PcMouseUi)
         public static int Place(RectTransform cursor, Vector2[] places, float below, float reach)
         {
+            asked = Time.frameCount;
             if (!Due || cursor == null || !(cursor.parent is RectTransform parent))
                 return -1;
             PlaceFrame = Time.frameCount;
@@ -56,11 +57,42 @@ namespace PcPlatform
             return best;
         }
         internal static int PlaceFrame { get; private set; } = -10;
+        static int asked = -10;
+
+        /// <summary>Such a scene is choosing now: a swipe goes one place on, however long it is (PcTouchControls).</summary>
+        internal static bool ChoosingPlace => Time.frameCount - asked <= 2;
 
         // the index of the item under the pointer when hover is due, else -1 (inactive items skipped)
         public static int Index<T>(IList<T> items) where T : Component
         {
             return Due ? IndexAt(items, pos) : -1;
+        }
+
+        // Index for a list outside the windows (the statues of a Secret Base): a click or a tap beside every item then does nothing
+        public static int Choice<T>(IList<T> items) where T : Component
+        {
+            if (Due)
+                PlaceFrame = Time.frameCount;
+            return Index(items);
+        }
+
+        // a page that shows something about its selected entry and asks nothing before it takes it (the contest's pages): the tap that
+        // selected another entry only selects, the next tap on it takes it. A mouse has pointed at the entry before its click
+        public static void TapSelects()
+        {
+            if (PcTouchControls.PointerActive)
+                PcMouseUi.DropPress();
+        }
+
+        // touch shows no cursor frame, as a tap acts at once - except on the pages that keep one entry selected and show its details
+        // or ask about it: there the frame is all that tells which entry that is
+        public static bool HidesCursor(Component cursor)
+        {
+            if (!PcTouchControls.PointerActive)
+                return false;
+            var w = cursor.GetComponentInParent<Dpr.UI.UIWindow>();
+            return !(w is Dpr.UI.UIWazaManage || w is Dpr.UI.UIContPokeSelect || w is Dpr.UI.UIContWazaSelect || w is Dpr.UI.UIContCapsuleSelect
+                || w is Dpr.UI.UIContBoutique || w is Dpr.UI.UIPofinCase || w is Dpr.UI.TvRankingWindow || w is Dpr.UI.UIBagUG);
         }
 
         // the index of the item at a point, whether or not the mouse moved (click handlers)
@@ -84,6 +116,9 @@ namespace PcPlatform
             clickOwner = owner;
             clickHandler = handler;
         }
+
+        /// <summary>The handler set last is this window's (a window sets its own once).</summary>
+        public static bool ClicksOf(object owner) => ReferenceEquals(clickOwner, owner);
 
         internal static bool HandleClick(Vector2 point)
         {

@@ -528,7 +528,8 @@ namespace PcPlatform
                 bool near = false;
                 foreach (Symbol o in symbols)
                 {
-                    if (global::Dpr.SubContents.Utils.IsInDistance(o.spawn, pos, Spacing))
+                    // (where it came up, and where it has walked to since)
+                    if (global::Dpr.SubContents.Utils.IsInDistance(o.spawn, pos, Spacing) || o.entity != null && global::Dpr.SubContents.Utils.IsInDistance(o.entity.transform.position, pos, Spacing))
                         near = true;
                 }
                 foreach (Vector3 door in doors)
@@ -1042,6 +1043,28 @@ namespace PcPlatform
             }
             return !Physics.CheckSphere(new Vector3(pos.x, y + 0.5f, pos.z), 0.35f, Layer.Jump | Layer.Obstacle);
         }
+
+        /// <summary>Whether a step brings a Pokemon into the body of another one. Two that already stand in each other may walk apart.</summary>
+        public static bool IntoAnother(BaseEntity who, Vector3 from, Vector3 to)
+        {
+            if (instance == null) return false;
+            Symbol self = instance.symbols.Find(s => s.entity == who);
+            if (self == null) return false;
+            foreach (Symbol s in instance.symbols)
+            {
+                if (s == self || s.entity == null || !s.entity.gameObject.activeInHierarchy) continue;
+                var there = s.entity.transform.position;
+                if (Mathf.Abs(there.y - to.y) > HitHeight) continue;
+                float after = Flat(to, there);
+                // (Body is what the player walks into: it has the player's own half width in it)
+                float room = self.Body + s.Body - PlayerHalf;
+                if (after < room * room && after < Flat(from, there)) return true;
+            }
+            return false;
+        }
+
+        const float PlayerHalf = 0.3f;
+        static float Flat(Vector3 a, Vector3 b) => (a.x - b.x) * (a.x - b.x) + (a.z - b.z) * (a.z - b.z);
 
         public static float GroundAt(Vector3 pos, bool water, float y)
         {

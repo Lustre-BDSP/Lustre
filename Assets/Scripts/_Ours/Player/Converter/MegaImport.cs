@@ -325,7 +325,7 @@ namespace PcConvert
             // then Let's Go.
             var bin = string.IsNullOrEmpty(letsGo) ? null : Path.Combine(letsGo, "romfs/bin");
             using var archive = string.IsNullOrEmpty(za) ? null : new TrinityArchive(Path.Combine(za, "romfs/arc"), decoder);
-            var rules = MegaSources.Merge(archive == null ? null : MegaSources.FromZA(archive), UltraEffects.UltraMega(ultra),
+            var rules = MegaSources.Merge(archive == null ? null : MegaSources.FromZA(archive, say), UltraEffects.UltraMega(ultra),
                 bin == null ? null : MegaSources.FromLetsGo(bin));
             var ordinary=rules.ToList();
             var signatures=UltraEffects.ReadSignatures(ultra);
@@ -384,7 +384,7 @@ namespace PcConvert
                 PrepareModels(archive, ordinary, dir, cancelled, folders, say, made);
                 Step("Mega scene", () =>
                 {
-                    try { TrinityPresentation.Prepare(archive, ordinary, Path.Combine(dir, "Presentation")); }
+                    try { TrinityPresentation.Prepare(archive, ordinary, Path.Combine(dir, "Presentation"), say); }
                     catch (Exception e) when (SourceFiles.Unreadable(e) || SourceFiles.IsFile(e))
                     {
                         SourceFiles.Left(say, "the Mega Evolution scene", e);

@@ -509,6 +509,7 @@ namespace PcConvert
                 {
                     foreach (var pair in stones)
                     {
+                        if (pair.Key >= BitConverter.ToUInt16(bytes, 2)) continue;       // (a game from before this stone)
                         var template = (Row)labels[pair.Value];
                         labels[pair.Value] = ConvertLine(Decode(bytes, pair.Key), (string)template["labelName"],
                             pair.Value, template, width, plain: true);
@@ -520,7 +521,8 @@ namespace PcConvert
                     while (labels.Count <= 295)
                     {
                         int id = labels.Count;
-                        labels.Add(ConvertLine(Decode(bytes, id), table.ToUpperInvariant() + "_" + id.ToString("D3"),
+                        // (an older game's table can end before; none of its Pokemon has such an ability)
+                        labels.Add(ConvertLine(id < BitConverter.ToUInt16(bytes, 2) ? Decode(bytes, id) : Array.Empty<ushort>(), table.ToUpperInvariant() + "_" + id.ToString("D3"),
                             id, (Row)labels[id - 1], width, plain: true));
                     }
                 }
@@ -534,8 +536,7 @@ namespace PcConvert
             for (int i = 0; i < endings.Length; i++)
             {
                 string name = Prefix + "ShireiTou" + endings[i];
-                if (!index.TryGetValue(name, out int at))
-                    throw new InvalidDataException("Z-A battle messages lack " + name + " for " + language);
+                if (!index.TryGetValue(name, out int at)) continue;
                 var line = Decode(lines, at);
                 if (i == 0) TatsugiriFirst(line);
                 if (!battle.Cast<Row>().Any(row => (string)row["labelName"] == name))

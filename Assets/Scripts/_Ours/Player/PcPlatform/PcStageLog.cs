@@ -36,6 +36,8 @@ namespace PcPlatform
             public bool? Fault;
             /// <summary>Lustre ended by an error of its own. Where the system does not say it: there was much memory left all the time, and it was in front.</summary>
             public bool OwnFault => Fault ?? !Away && LeftMb >= 1024 && LeastLeftMb >= 1024;
+            /// <summary>Little memory was left at the end or before it: only then is the memory the likely cause.</summary>
+            public bool ShortOfMemory => LeftMb >= 0 && LeftMb < 1024 || LeastLeftMb >= 0 && LeastLeftMb < 1024;
             public override string ToString() => "The last conversion stopped during " + Stage + ", with " + UsedMb + " MB used and " + LeftMb + " MB left" + (Away ? ", while Lustre was in the background" : "") + ".";
         }
 

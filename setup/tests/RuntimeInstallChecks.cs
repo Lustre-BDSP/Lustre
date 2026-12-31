@@ -6,11 +6,11 @@ using System.Security.Cryptography;
 using System.Text.Json.Nodes;
 
 string player = Path.GetFullPath(args[0]), dependencies = Path.GetFullPath(args[1]);
-string payload = Path.GetFullPath(args[2]), work = Path.GetFullPath(args[3]);
+string payload = Path.GetFullPath(args[2]), work = Path.GetFullPath(args[3]), standIns = Path.GetFullPath(args[4]);
 if (Directory.Exists(work)) throw new Exception("Refusing existing test directory: " + work);
 Directory.CreateDirectory(work);
 AssemblyLoadContext.Default.Resolving += (c, n) => {
-    string p = Path.Combine(dependencies, n.Name + ".dll");
+    string p = n.Name == "UnityEngine.CoreModule" ? standIns : Path.Combine(dependencies, n.Name + ".dll");
     return File.Exists(p) ? c.LoadFromAssemblyPath(p) : null;
 };
 var assembly = AssemblyLoadContext.Default.LoadFromAssemblyPath(player);
@@ -115,7 +115,10 @@ var shipped = assembly.GetType("PcPlatform.PcShipped", true)!;
 var prepare = assembly.GetType("PcPlatform.PcPrepare", true)!;
 object instance = RuntimeHelpers.GetUninitializedObject(prepare);
 prepare.GetField("managedDir", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(instance, first.Managed);
-data.GetField("_root", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, Path.GetDirectoryName(first.Code));
+string game = Path.GetDirectoryName(first.Code)!;        // (a prepared game as a folder: PackFiles and DataPlaces.Fact read one like a data file)
+prepare.GetField("outRoot", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(instance, game);
+data.GetField("_root", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, game);
+data.GetField("readyFor", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, "");      // (looked already: no search for data files)
 string shippedDir = Path.Combine(work, "shipped"), bundle = Path.Combine(shippedDir, "editlayer");
 Directory.CreateDirectory(Path.Combine(bundle, "patch"));
 shipped.GetField("dir", BindingFlags.NonPublic | BindingFlags.Static)!.SetValue(null, shippedDir);
@@ -216,9 +219,9 @@ File.AppendAllText(Path.Combine(update.Managed, "Assembly-CSharp.dll"), " change
 Require(!IsInstalled(update).Ok, "A changed installed game assembly accepted");
 Pass("actual Installed: fresh install, release unpacked over an install (index, registry), older edit layer, changed DLL");
 
-if (args.Length == 6) {
+if (args.Length == 7) {
     var registry = assembly.GetType("PcPlatform.PcRuntimeRegistry", true)!;
-    var plan = registry.GetMethod("Prepare", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object?[] { args[4], args[5], null })!;
+    var plan = registry.GetMethod("Prepare", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, new object?[] { args[5], args[6], null })!;
     string? replacement = (string?)plan.GetType().GetField("Text", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(plan);
     if (replacement != null) File.WriteAllText(Path.Combine(work, "registry_comparison.json"), replacement);
     Require(replacement == null, "Metadata startup entries differ from Unity's existing registry; inspect registry_comparison.json");
@@ -230,11 +233,14 @@ var needsInstall = gameAssembly.GetProperty("NeedsInstall", BindingFlags.Static 
 Require(!(bool)needsInstall.GetValue(null)!, "Unmarked legacy player entered bootstrap mode");
 File.WriteAllText(Path.Combine(shippedDir, "bootstrap.txt"), "authored bootstrap marker\n");
 Require((bool)needsInstall.GetValue(null)!, "Marked no-game player did not need installation");
-string readyMarker = Path.Combine(Path.GetDirectoryName(first.Code)!, "Lustre", "data.json");
-Directory.CreateDirectory(Path.GetDirectoryName(readyMarker)!);
+string facts = Path.Combine(game, "facts");
+Directory.CreateDirectory(facts);
+var current = data.GetMethod("Current", BindingFlags.NonPublic | BindingFlags.Static)!;
+bool Ready() => (bool)current.Invoke(null, new object[] { game })!;
 int format = (int)data.GetField("Format", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)!.GetValue(null)!;
-File.WriteAllText(readyMarker, "{\"format\":" + format + "}");
-Require((bool)data.GetMethod("ReadyNow")!.Invoke(null, null)! && (bool)needsInstall.GetValue(null)!, "Converted data masked a missing game DLL");
+Require(!Ready(), "Data without its facts called ready");
+File.WriteAllText(Path.Combine(facts, "format"), format.ToString());
+Require(Ready() && (bool)needsInstall.GetValue(null)!, "Converted data masked a missing game DLL");
 AssemblyLoadContext.Default.LoadFromAssemblyPath(payload);
 Require(gameAssembly.GetProperty("Game")!.GetValue(null) == null, "Test unexpectedly called Find");
 Require((bool)needsInstall.GetValue(null)!, "Loaded game without its converted Resources skipped the first start");
@@ -255,7 +261,6 @@ var defaultField = rewriters.GetField("Default")!;
 var identityField = rewriters.GetField("DefaultIdentity")!;
 var create = rewriters.GetMethod("Create")!;
 var isDefault = rewriters.GetMethod("IsDefault")!;
-bool Ready() => (bool)data.GetMethod("ReadyNow")!.Invoke(null, null)!;
 Require(Ready(), "Pack-converted data not ready with no writer registered");
 Require(create.Invoke(null, null) == null, "No registered writer still made one");
 var funcType = typeof(Func<>).MakeGenericType(rewriterType);
@@ -263,21 +268,20 @@ defaultField.SetValue(null, System.Linq.Expressions.Expression.Lambda(funcType, 
     System.Linq.Expressions.Expression.Invoke(System.Linq.Expressions.Expression.Constant((Func<object>)NewWriter)), rewriterType)).Compile());
 identityField.SetValue(null, "converter 1");
 Require(!Ready(), "Pack-converted data reused by the registered writer");
-File.WriteAllText(readyMarker, "{\"format\":" + format + ",\"shaders\":\"converter 1\"}");
+File.WriteAllText(Path.Combine(facts, "shaders"), "converter 1");
 Require(Ready(), "The registered writer's own data not ready");
 identityField.SetValue(null, "converter 2");
 Require(!Ready(), "Data of another writer identity reused");
 object made = create.Invoke(null, null)!, other = NewWriter();
 Require((bool)isDefault.Invoke(null, new[] { made })! && !(bool)isDefault.Invoke(null, new[] { other })!, "Default writer identity not tracked");
 var guard = assembly.GetType("PcConvert.ShaderRewriteOutputGuard", true)!.GetMethod("RequireFresh")!;
-string used = Path.GetDirectoryName(first.Code)!;
-guard.Invoke(null, new[] { used, made });
-try { guard.Invoke(null, new[] { used, other }); Require(false, "An injected writer reused existing output"); }
+guard.Invoke(null, new[] { game, made });
+try { guard.Invoke(null, new[] { game, other }); Require(false, "An injected writer reused existing output"); }
 catch (TargetInvocationException e) when (e.InnerException is InvalidOperationException) { }
 defaultField.SetValue(null, null); identityField.SetValue(null, null);
-File.WriteAllText(readyMarker, "{\"format\":" + format + "}");
+File.Delete(Path.Combine(facts, "shaders"));
 Require(Ready(), "Unregistering the writer did not restore the pack identity");
-Pass("actual shader writer registration: identity in data.json, pack/other-writer data converted again, guard only for the default");
+Pass("actual shader writer registration: identity in the data file, pack/other-writer data converted again, guard only for the default");
 
 // PcMods.ShadersStale (shaders-2): a mod with shaders converted by another writer than the registered one asks for a re-import.
 var stale = assembly.GetType("PcPlatform.PcMods", true)!.GetMethod("ShadersStale", BindingFlags.NonPublic | BindingFlags.Static)!;
@@ -339,7 +343,7 @@ Pass("actual setup lock: nested take on the holding thread let in, another threa
 // refused while the first stages and installs; the save ends as the first one's, and no staging folder is left.
 {
     var saveLock = assembly.GetType("PcConvert.SaveLock", true)!;
-    var takeSave = saveLock.GetMethod("TryTake")!;
+    var takeSave = saveLock.GetMethod("TryTake", new[] { typeof(string), typeof(string).MakeByRefType() })!;
     var stageName = saveLock.GetMethod("StageName")!;
     IDisposable? TakeSave(MethodInfo m, string dir, out string? why) { object?[] v = { dir, null }; var h = (IDisposable?)m.Invoke(null, v); why = (string?)v[1]; return h; }
     string saveDir = Path.Combine(work, "save-lock"), folder = Path.Combine(saveDir, "nn", "save", "0100000011D90000", "user");
@@ -366,7 +370,7 @@ Pass("actual setup lock: nested take on the holding thread let in, another threa
         second.Join();
         // another window: the player assembly loaded again (its own in-process table, so only the lock file can refuse it)
         var window = new AssemblyLoadContext("second-window").LoadFromAssemblyPath(player);
-        var otherWindow = TakeSave(window.GetType("PcConvert.SaveLock", true)!.GetMethod("TryTake")!, saveDir, out refusedWindow);
+        var otherWindow = TakeSave(window.GetType("PcConvert.SaveLock", true)!.GetMethod("TryTake", new[] { typeof(string), typeof(string).MakeByRefType() })!, saveDir, out refusedWindow);
         if (otherWindow != null) { otherWindow.Dispose(); refusedWindow = null; }
         File.Move(Path.Combine(stage, "SaveData.bin"), Path.Combine(folder, "SaveData.bin"), true);
         Directory.Delete(stage);

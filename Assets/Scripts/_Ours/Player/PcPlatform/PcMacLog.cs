@@ -26,10 +26,17 @@ namespace PcPlatform
         [DllImport("AkSoundEngine")] static extern IntPtr lustre_sound_log(int from);
         [DllImport("AkSoundEngine")] static extern IntPtr lustre_sound_output();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Open()
+        // a run that does its work before the first scene and ends the process there: the log, but neither the sound (its library notes that a
+        // start began until the sound has settled, so the next start would stay silent) nor the change into the copy with the game's code
+        static bool Headless => PcArgs.Has("--prepare") || PcArgs.Has("--generate-only") || PcArgs.Has("--build-editlayer") || PcArgs.Has("--source-workspace");
+
+        static bool begun;
+
+        /// <summary>The log's file, open from here on. Such a run calls it first: it starts at the same moment as Open, in no set order.</summary>
+        internal static void Begin()
         {
-            if (file != null) return;
+            if (begun) return;
+            begun = true;
             foreach (var dir in new[] { PcPaths.Logs, Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Library", "Logs") })
             {
                 path = Path.Combine(dir, "Lustre.log");
@@ -37,12 +44,20 @@ namespace PcPlatform
                 catch (Exception) { }
             }
             Application.logMessageReceivedThreaded += Line;
+            Debug.Log("[PcMacLog] arguments: " + string.Join(" ", Environment.GetCommandLineArgs()) + " | this log: " + path);
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Open()
+        {
+            if (PcArgs.Has("--help")) return;                                 // (it writes nothing)
+            Begin();
+            if (Headless) return;
             try { sound = Marshal.PtrToStringUTF8(lustre_sound_state()) ?? ""; }
             catch (Exception e) { sound = "no sound library: " + e.GetType().Name + ": " + e.Message; }
             Debug.Log("[PcMacLog] " + SystemInfo.operatingSystem + " | " + SystemInfo.deviceModel + " | " + SystemInfo.processorType + " | " + SystemInfo.systemMemorySize +
                       " MB | " + SystemInfo.graphicsDeviceName + " | " + SystemInfo.graphicsDeviceVersion + " | " + RuntimeInformation.FrameworkDescription);
             Debug.Log("[PcMacLog] sound: " + sound);
-            Debug.Log("[PcMacLog] arguments: " + string.Join(" ", Environment.GetCommandLineArgs()) + " | this log: " + path);
             PcMacApp.GoOn();
         }
 

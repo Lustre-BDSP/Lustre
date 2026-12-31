@@ -11,14 +11,22 @@ namespace PcConvert
     internal static class NatDexMoves
     {
         internal const int First = 827, Last = 919;
-        // Older dumps can include the move archive without the DLC rows.
-        internal static bool Complete(TrinityArchive sv)
+        internal const int LastAbility = 310;
+        const string Table = "avalon/data/waza_array.bin", Texts = "message/dat/English/common/";
+
+        /// <summary>The moves from 827 on that this copy of Scarlet/Violet has, values and name. One without its updates lacks some:
+        /// those keep an empty row that no Pokemon learns.</summary>
+        internal static HashSet<int> Present(TrinityArchive sv)
         {
-            const string file = "avalon/data/waza_array.bin";
-            if (sv==null || !sv.Has(file)) return false;
-            var ids = new TrinityTable(sv.Read(file)).Children(0).Select(v=>(int)v.U16(0)).ToHashSet();
-            return Enumerable.Range(First,Last-First+1).All(ids.Contains);
+            if (sv==null || !sv.Has(Table)) return new HashSet<int>();
+            var names = NatDexLabels.Lines(sv,Texts+"wazaname",null);
+            return new TrinityTable(sv.Read(Table)).Children(0).Where(v=>v.U8(1)!=0).Select(v=>(int)v.U16(0))
+                .Where(id=>id is >=First and <=Last && names.ContainsKey((id,-1))).ToHashSet();
         }
+
+        /// <summary>The abilities from 268 on that it has a name for.</summary>
+        internal static HashSet<int> Abilities(TrinityArchive sv) =>
+            NatDexLabels.Lines(sv,Texts+"tokusei",null,byLine:true).Keys.Select(k=>k.Item1).Where(id=>id is >267 and <=LastAbility).ToHashSet();
 
         static int Signed(int b) => unchecked((sbyte)b);
 
@@ -65,17 +73,23 @@ namespace PcConvert
             else rows[id] = row;
         }
 
-        internal static void Apply(string lumi,string output,TrinityArchive sv,Row table,NatDexItems items)
+        internal static void Apply(string lumi,string output,TrinityArchive sv,Row table,NatDexItems items,HashSet<int> present,HashSet<int> abilities)
         {
             const int limit=Last;
-            var source = new TrinityTable(sv.Read("avalon/data/waza_array.bin")).Children(0)
-                .Where(v=>v.U16(0) is >=First and <=Last).ToDictionary(v=>v.U16(0),Read);
+            var source = new TrinityTable(sv.Read(Table)).Children(0)
+                .Where(v=>present.Contains(v.U16(0))).ToDictionary(v=>v.U16(0),Read);
             var moves = (List<object>)table["Waza"];
             var old = moves.Cast<Row>().Where(r=>N(r,"wazaNo") is >0 and <First && N(r,"isValid")!=0).ToList();
             var analogs = new Dictionary<int,int>();
             for (int id=First;id<=limit;id++)
             {
-                var row = source[id];
+                if (!source.TryGetValue(id,out var row))
+                {
+                    // (the tables are read by place, so the row is there, but no valid move)
+                    analogs.Add(id,1);
+                    Set(moves,id,new Row(old[0]) { ["wazaNo"]=id, ["isValid"]=0 });
+                    continue;
+                }
                 // An unavailable animation can stall battle. Use the closest
                 // destination move with a known sequence and its contest data (a fit: Violet has no contests; the AI
                 // sequence is Violet's own, from Read).
@@ -104,12 +118,11 @@ namespace PcConvert
                         string path = "message/dat/"+lang.source+"/common/"+type;
                         var lines = NatDexLabels.Lines(sv,path,null,byLine:type.StartsWith("tokusei",StringComparison.Ordinal));
                         double width = MegaMessages.AverageWidth(list.Cast<Row>());
-                        int last = type.StartsWith("waza",StringComparison.Ordinal) ? limit : 310;
+                        int last = type.StartsWith("waza",StringComparison.Ordinal) ? limit : LastAbility;
                         Extend(list,type,last,(id,label,model)=>{
                             if (!lines.TryGetValue((id,-1),out var line))
                             {
-                                // (only the last four may be absent)
-                                if (last!=310 || id<307) throw new InvalidDataException(path+" missing "+label);
+                                if (!type.EndsWith("info",StringComparison.Ordinal) && (last==LastAbility ? abilities : present).Contains(id)) throw new InvalidDataException(path+" missing "+label);
                                 line = Array.Empty<ushort>();
                             }
                             return MegaMessages.ConvertLine(line,label,id,model,width,plain:true);

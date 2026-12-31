@@ -357,9 +357,10 @@ namespace PcConvert
         {
             if (key=="_defult") return key;
             if (key.Length<5 || key[4]!='_' ||
-                !int.TryParse(key.Substring(0,4),NumberStyles.None,CultureInfo.InvariantCulture,out int source) ||
-                !numbers.TryGetValue(source,out int national) || national is <1 or >9999)
+                !int.TryParse(key.Substring(0,4),NumberStyles.None,CultureInfo.InvariantCulture,out int source))
                 throw new InvalidDataException("Unknown Violet gem placement key: "+key);
+            // (a Pokemon this copy of the game does not have: a key that names none)
+            if (!numbers.TryGetValue(source,out int national) || national is <1 or >9999) return (char)('A'+source/1000)+key.Substring(1);
             return national.ToString("D4",CultureInfo.InvariantCulture)+key.Substring(4);
         }
 
@@ -511,12 +512,34 @@ namespace PcConvert
         internal static string FileName(string resource) =>
             TrinityArchive.Hash(resource).ToString("x16", CultureInfo.InvariantCulture) + Path.GetExtension(resource);
 
+        /// <summary>The parts of the set that came with Scarlet/Violet's expansion: Ogerpon's masks, the Stellar type and Terapagos. Each is
+        /// played for its own Pokemon or type only, so a copy without one keeps the rest (the game side looks for the files).</summary>
+        internal enum Part { Common, Mask, Stellar, Turtle }
+        internal static Part PartOf(string resource)
+        {
+            string name=Path.GetFileName(resource);
+            return name.Contains("trtl",StringComparison.Ordinal) ? Part.Turtle : name.Contains("_mask",StringComparison.Ordinal) ? Part.Mask :
+                resource==Jewel(19) || resource.StartsWith(Effects,StringComparison.Ordinal) && Path.GetFileNameWithoutExtension(name) is var stem &&
+                    (stem.EndsWith("99",StringComparison.Ordinal) || stem.Contains("99_",StringComparison.Ordinal)) ? Part.Stellar : Part.Common;
+        }
+
+        /// <summary>Which of them an archive has whole; Terapagos' is of the Stellar type.</summary>
+        internal static HashSet<Part> Owned(TrinityArchive archive)
+        {
+            var parts=Resources().GroupBy(PartOf).Where(g=>g.All(archive.Has)).Select(g=>g.Key).ToHashSet();
+            if (!parts.Contains(Part.Stellar)) parts.Remove(Part.Turtle);
+            return parts;
+        }
+
         // Call in the importer's temporary stage. An incomplete archive must
         // not publish a partial typed set or substitute another type's crown.
         internal static int Write(TrinityArchive archive, string stage, Func<bool> cancelled)
         {
-            string[] paths = Resources().ToArray();
-            if (!paths.All(archive.Has)) return 0;
+            var parts = Owned(archive);
+            if (!parts.Contains(Part.Common)) return 0;
+            string[] paths = Resources().Where(p=>parts.Contains(PartOf(p))).ToArray();
+            int[] types = Enumerable.Range(0,18).Concat(parts.Contains(Part.Stellar) ? new[]{19} : Array.Empty<int>()).ToArray();
+            int[] ogerpon = parts.Contains(Part.Mask) ? new[]{5,9,10,11} : Array.Empty<int>();
             string dir = Directory.CreateDirectory(Path.Combine(stage, "Tera"));
             foreach (string resource in paths)
             {
@@ -541,7 +564,7 @@ namespace PcConvert
             }
             byte[] Read(string resource)=>File.ReadAllBytes(Path.Combine(dir,FileName(resource)));
             for (int type=0;type<18;type++) TeraHit.Validate(type,Read(TeraHit.Scene(type)));
-            foreach (string timeline in new[]{FaintTimeline,MaskTimeline,TurtleTimeline})
+            foreach (string timeline in new[]{FaintTimeline,MaskTimeline,TurtleTimeline}.Where(t=>parts.Contains(PartOf(t))))
             {
                 _=new TeraFaintActions(new TrinityTimeline(Read(timeline)));
                 _=new TeraFaintRecall(Read,timeline);
@@ -563,7 +586,7 @@ namespace PcConvert
                 }
                 return bytes;
             }
-            var selected=new[]{5,9,10,11}.SelectMany(type=>new TeraMask(type,ReadMask).Programs);
+            var selected=ogerpon.SelectMany(type=>new TeraMask(type,ReadMask).Programs);
             foreach (var group in selected.GroupBy(p=>p.shader))
             {
                 var ids=group.Select(p=>p.index).Distinct().OrderBy(i=>i).ToArray();
@@ -578,10 +601,10 @@ namespace PcConvert
             var starPrograms=Read(StarProgram+"bnsh");
             stars.Variants(Read(StarProgram+"trsha"),BitConverter.ToInt32(starPrograms,124));
             var faint=new TrinityTimeline(Read(FaintTimeline));
-            foreach (int type in Enumerable.Range(0,18).Append(19)) _=new FaintTrack(faint,type);
-            var maskTrack=new TrinityTimeline(Read(MaskTimeline));
-            foreach (int type in new[]{5,9,10,11}) _=new FaintTrack(maskTrack,type);
-            _=new FaintTrack(new TrinityTimeline(Read(TurtleTimeline)),19);
+            foreach (int type in types) _=new FaintTrack(faint,type);
+            var maskTrack=ogerpon.Length==0 ? null : new TrinityTimeline(Read(MaskTimeline));
+            foreach (int type in ogerpon) _=new FaintTrack(maskTrack,type);
+            if (parts.Contains(Part.Turtle)) _=new FaintTrack(new TrinityTimeline(Read(TurtleTimeline)),19);
             GemPlacement(Read(GemTable),0,0,0,0);
             var programs=Read(BodyShader+"bnsh");
             if (programs.Length<136 || BitConverter.ToUInt32(programs,0)!=0x48534e42 ||
@@ -591,7 +614,7 @@ namespace PcConvert
             if (variants<=0 || variants!=new TrinityTable(Read(BodyShader+"trsha")).Count(4)/2)
                 throw new InvalidDataException("Jewel shader archive and definition disagree");
             var surfaces=new SortedSet<int>();
-            foreach (int type in Enumerable.Range(0,18).Append(19))
+            foreach (int type in types)
             {
                 var shell=new Shell(Read,type);
                 if (shell.Maps.Values.Any(path=>!paths.Contains(path)))

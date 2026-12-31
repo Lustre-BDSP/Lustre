@@ -1,4 +1,4 @@
-# Lustre 1.1.0
+# Lustre 1.1.1
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
 game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
@@ -8,6 +8,53 @@ your own copy.
 
 Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
 legal notice is in the [README](../README.md#legal).
+
+## Fixed in 1.1.1
+
+- **Touch and mouse**: the contest pages, Poffins, the Group Ranking on TV, Hyper Training, the lists of the Underground and of Secret Bases
+  take a tap or a click, and they show which entry is selected. On the contest pages the first tap selects an entry and the second takes it.
+- **Digging in the Underground**: a tap or a click on the wall digs right there, at any resolution. So far it often met another place or none.
+- One swipe goes on to the next starter Pokémon, however long it is, and a tap beside a treetop walks to the ground behind the tree.
+- **Screens wider than 16:9**: the Bag, the Explorer Kit, the Poffin Case, the ball capsules, the move pages, the digging page and the
+  Secret Base's pages reach the screen's edges instead of having black sides, and the Exp. Points after a battle are shown at the screen's edge.
+- **National Dex from games without their update**: a copy of Legends Z-A, Scarlet, Violet, Sword or Shield that is not up to date now gives everything it
+  has. So far one missing Mega Evolution could leave out all of Legends Z-A, and a few missing moves turned off all Gen 9 moves and Terastallization.
+  The pages before and after the import name what such a copy lacks. Nobody has to import again; with an updated copy you can.
+- **A Pokémon you own that is missing from your National Dex import** (imported again from fewer or older games) now stays exactly as it is until you
+  import it again: no experience, no new level, moves, Evolution or form, and an egg of it does not hatch. So far a battle or an item could change its
+  level and experience for good. Its pages show an egg instead of the Pokémon before it. Medicine works on it, services that would change it take no
+  fee or item; it cannot be traded or take part in a link battle, and the game says why.
+- **It does not fight either**, as an egg does not: the next Pokémon goes out, and the party's page in a battle says why. Only when no other Pokémon of
+  your party can fight does it still go out, so that you can always go on.
+- **A warning before the import**: when your save has Pokémon that would be missing with the games you chose, the page names them before it
+  starts, and you can go back or import anyway. Turning the National Dex off warns you too.
+- **Black screen after a lost battle**: this happened when a Pokémon in your party or a Box knew a move your import does not have, such as a Gen 9 move
+  after an import without Scarlet or Violet. Such a move now shows as one that cannot be used.
+- **Only Double Battles**: the screen stayed black when you or the Trainer had only one Pokémon. Such a battle is now a single battle.
+- A Pokémon of the National Dex that eats a Poffin, or is seen through the binoculars of the Great Marsh, is shown as itself. So far a Ditto stood there.
+- An Ability, move or species your import does not have is shown as "???". So far the party's page in a battle kept the text of the Pokémon before it.
+- **Nuzlocke**: pressing A quickly after a battle could start a conversation underneath the run's message, and the game stood still.
+- **Which games everything needs**: the README and the guides now say it. All Mega Evolutions need Legends: Z-A, Z-Moves and Ultra Necrozma need
+  Ultra Sun or Ultra Moon, and Let's Go is not required for any of them.
+- **Habitats in the Pokédex**: Pokémon that the National Dex adds to Luminescent's wild ones, such as Tandemaus and Rookidee on Route 201, now
+  show their places on the map. The page also opens for Pokémon from Dipplin on, and it works with the randomizer.
+- **National Dex Pokémon in the Pokédex, its habitat page and the Boxes** stand inside the picture. So far some small or floating ones, such as Tatsugiri,
+  Cosmoem and Pecharunt, were below it, tall and wide ones were cut off, and some walked out of it, such as Beartic.
+- **Animations from your other games**: with a National Dex, the eyes and mouth of Gastly, the pores of Koffing and parts of many other Pokémon stayed
+  behind when the body moved, flying Pokémon such as Golbat sank out of their Pokédex page, and birds such as Starly kept their folded wings beside
+  the open ones. This is fixed without a new import.
+- **Flames in battle** keep their own colours: Skeledirge, Fuecoco, Charcadet, Hisuian Typhlosion, Galarian Moltres, Chandelure and others had pale flames,
+  Skeledirge's with a green tinge.
+- **Terastallization**: the last picture shows the whole Pokémon with its jewel. It cut off small and tall ones.
+- **Screens wider than 16:9**: the wipe and the speed lines at the start of a battle fill the screen, and the Trainer
+  Card is gone from the sides while you look at the Gym Badges.
+- Pokémon that wander about in the open no longer walk through each other.
+- The Pokédex's size comparison shows you beside the Pokémon every time, not only the first time.
+- Luminescent: Steven no longer gives you a second Red Orb and Blue Orb when the Bag has them already.
+- **Multiplayer**: when the connection breaks, Lustre no longer says that the host refused, and what the two games do not have in common has
+  the same names as in the menus.
+- **Options**: a few long option names in German, French, Italian, Spanish and Japanese are shorter, so they are no longer shown in small letters.
+- **Mac**: preparing the game through a launcher writes `logs/Lustre.log` too.
 
 ## New in 1.1.0
 

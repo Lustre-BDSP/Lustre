@@ -11,8 +11,8 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
-**[Download Lustre 1.1.0](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
-[What is new](docs/RELEASE_NOTES.md#new-in-110)
+**[Download Lustre 1.1.1](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
+[What is new](docs/RELEASE_NOTES.md#fixed-in-111)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -398,12 +398,13 @@ game would add is left out.
 | Scarlet or Violet | the ninth generation: its Pokémon, moves, abilities and evolution items; Terastallization |
 | Sword or Shield | many models, and the look of its moves |
 | Legends: Arceus | Hisuian forms and the look of their moves; an Alpha's roar |
-| Legends: Z-A | the best models of many Pokémon, more Mega Evolutions, their full scenes, an Alpha's sounds |
-| Let's Go, Pikachu! or Eevee! | **needed for Mega Evolution and Z-Moves** |
-| Ultra Sun or Ultra Moon | **needed for Z-Moves too**; Ash-Greninja, Primal weather, Ultra Burst |
-| Sun or Moon, X or Y, Omega Ruby or Alpha Sapphire | older models the others lack |
+| Legends: Z-A | **needed for all Mega Evolutions**: 49 of the 97 are only in this game, updated and with its DLC; their full scenes, the best models of many Pokémon, an Alpha's sounds |
+| Let's Go, Pikachu! or Eevee! | the 48 older Mega Evolutions, if you have neither Legends: Z-A nor Ultra Sun or Ultra Moon; more animations |
+| Ultra Sun or Ultra Moon | **needed for Z-Moves and Ultra Necrozma**; the 48 older Mega Evolutions, Ash-Greninja, Primal weather |
+| Sun or Moon, X or Y, Omega Ruby or Alpha Sapphire | older models, if you do not have Ultra Sun or Ultra Moon; Sun or Moon has Ash-Greninja too, but no Z-Moves here and no Ultra Necrozma |
 
-All 1,025 species with every form need Scarlet or Violet, Sword or Shield, Legends: Arceus, and one of Ultra Sun, Ultra Moon, Sun or Moon.
+**For everything** - all 1,025 species, every form, every Mega Evolution, Z-Moves and Ultra Necrozma - you need these five, the Switch games updated and
+with their DLC: **Scarlet or Violet**, **Sword or Shield**, **Legends: Arceus**, **Legends: Z-A**, and **Ultra Sun or Ultra Moon**.
 
 **Importing:** with Luminescent Platinum imported and enabled, open **Mods → National Dex**, select all your other games together, then choose **Review** and
 **Import** ([import guide](docs/NATIONAL_DEX.md)). Each import replaces the one before. It takes 9 to 14 GB of disk space. **Remember folders

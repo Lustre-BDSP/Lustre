@@ -60,6 +60,9 @@ namespace Nuzlocke
         // why `item` cannot be used on pp from the bag (null = allowed)
         public static string FieldItemRefusal(PokemonParam pp, ItemInfo item)
         {
+            string missing = global::NatDex.Missing.ItemRefusal(pp, item);      // (with or without a run)
+            if (missing != null)
+                return missing;
             if (!NzRun.Active || pp == null || item == null)
                 return null;
             if ((item.IsRecoveryDead || item.IsRecoveryAllDead) && (pp.IsHpZero() || NzMark.IsDead(pp)))

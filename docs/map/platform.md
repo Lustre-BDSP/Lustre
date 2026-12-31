@@ -22,12 +22,14 @@
 - `PcControlsOptions.cs`: Options rows and pages for fast-forward and the key / button bindings
 - `PcDataWwise.cs`: The game's side of PcData: the prepared data's sounds for Wwise
 - `PcDaylight.cs`: the moving sun.; a Lustre extension (option "daylight", off = the game's own light)
+- `PcDigPage.cs`: the Underground's wall-digging page (DigFossilController) by mouse and touch and on a screen wider than 16:9
 - `PcDisplay.cs`: display mode, resolution and frame rate, as the FIRST THREE rows of the in-game Options menu, + V-Sync as the fourth row (without it the screen tears visibly, e.g. in ...
 - `PcEditorServices.cs`: Editor services supplied to player-compiled game code
 - `PcEffectOptions.cs`: the game's eight image effects as On / Off rows of the Options window (Graphics page, after the upscaling rows)
 - `PcErr.cs`: nn::err, the error-viewer applet. On the console nn::err::ShowError* launches the error applet, which blocks the caller until the player closes it, then returns
 - `PcExitGuard.cs`: the Switch's "exit request handling section" for a PC player
 - `PcExtrasOptions.cs`: the game's options (PcGameOptions - Luminescent's extras for the unmodded game, the Nuzlocke rules) as rows of the game's own Options window, on their own page ...
+- `PcFieldIdle.cs`: When a box of ours may open in the field (FieldManager.postLateUpdate, hook 0357
 - `PcFieldOrbit.cs`: the Field Camera option (PcCameraOptions, Controls page
 - `PcFieldTrace.cs`: (tests) fieldtrace - the field characters at the start (name, grid, walk and idle clips, model scale) and, until the end, the frames each one turned on the spot (yaw ...
 - `PcFrameProfile.cs`: what a long frame spent its time on, from Unity's own profiler markers - for players where no profiler can be attached (2026-11-28: the Pixel 9's start-up had frames of ...
@@ -47,7 +49,7 @@
 - `PcInput.cs`: scripted controller input for automated editor play runs
 - `PcIntDiv.cs`: integer division with the Switch's results
 - `PcIrsensor.cs`: nn::irsensor (the Joy-Con (R) IR camera)
-- `PcLetterbox.cs`: black bands around a window's full-screen backdrop on a screen that is not 16:9
+- `PcLetterbox.cs`: a window's full-screen backdrop goes on to the screen's edges on a screen that is not 16:9
 - `PcLivelyField.cs`: livelier followers and visible wild Pokemon.; a Lustre extension (option "lively", off = the game's own behaviour)
 - `PcMenuFiles.cs`: the folders of this computer in one of Lustre's own menus (PcMenuScreen): to a game's copy
 - `PcMenuGlyphs.cs`: The menus' symbols (PcMenuKit): outlines on a 240 x 240 grid, y down
@@ -94,10 +96,12 @@
 - `PcSaveCheckpoint.cs`: automatic save checkpoints for play-testing
 - `PcSaveFiles.cs`: a game's save files for the start menu - import one, export it, delete it
 - `PcSaveNotice.cs`: what the player and the game are told of a save that is not written (PcSaveWriter)
+- `PcSaveSpecies.cs`: which Pokemon lie in a save file, for the start menu - before the game and its tables are loaded
 - `PcSaveVersions.cs`: saves of a newer Lustre. docs/UPDATES.md
 - `PcSaveWriter.cs`: one write of the game's save, from the lock to the last file
 - `PcSceneDump.cs`: tests: the field's drawn objects written to a file (PcTest `scenedump `)
 - `PcScreenAdjust.cs`: the Brightness and Reduce Flashing options (PcQualityOptions, Display page)
+- `PcSecretBasePage.cs`: the Secret Base's page for placing statues (StatuePlacementEditController) on a screen wider than 16:9
 - `PcShadowSettings.cs`: the game's shadow distance / resolution under the Universal Render Pipeline
 - `PcSixAxis.cs`: nn::hid six-axis sensor of the PC Pro Controller
 - `PcSleepBalloon.cs`: The game's "zzz" balloon just above the head of a sleeping wild Pokemon (PcLivelyField)
@@ -108,7 +112,7 @@
 - `PcSpriteAtlasIndex.cs`: the sprite list of one SpriteAtlas. The atlases of this project are the shipped ones rebuilt as editor assets with the sprite packer off: each .spriteatlas lists its ...
 - `PcStartMenu.cs`: the start menu's window and what playing means
 - `PcStartMenuMusic.cs`: the way into the Music menu (PcMusicScreen) from the start menu's Music tab, in its window; and into the Music and Multiplayer menus (PcMultiplayerScreen) in the game, ...
-- `PcStartMenuWords.cs` (390 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcStartMenuWords.cs` (400 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
 - `PcStartScreen.cs`: the start menu - tabs for the games, mods, characters, options, music and updates (a page of PcMenuScreen in the window PcStartMenu borrows)
 - `PcStartScreenCharacters.cs`: the start menu's Characters tab: who wears each of the protagonists' outfits (PcCharacters
 - `PcStartScreenDex.cs`: the start menu's National Dex page (Mods tab): the source games, the folders of this computer, the import
@@ -150,5 +154,7 @@
 - `PcWater.cs`: the water options' run-time side (PcWaterOptions
 - `PcWaterGrab.cs`: what lies behind the ripple plane (WaterInteraction: the 35 x 35 cells of moving water around the player)
 - `PcWaterOptions.cs`: the water options as rows of the Options window (Graphics page, after the shadow / mirror rows)
+- `PcWideCard.cs`: The Trainer Card on a screen wider than 16:9: when the Badge Case opens, the card and the picture of the case slide off just far enough for 16:9, so their edges stayed ...
+- `PcWideWipe.cs`: The pictures between the field and a battle (EncEffectSequenceController: grass, water, a Trainer's portrait on the speed lines) on a screen wider than 16:9
 - `PcWwiseOutput.cs`: Linux players: which audio API Wwise's main output uses, and getting its sound back when the sound server drops it
 - `PcXMenuQuit.cs`: Quit Game as an item of the X menu. The X menu (Dpr.UI.XMenuTop) gets one more item after the game's own: a clone of the Options item with a power symbol drawn here in ...

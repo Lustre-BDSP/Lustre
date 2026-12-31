@@ -1,8 +1,9 @@
 // LUSTRE RESTATED (no line of uDPR's source verbatim; same behaviour) - of the harness file sha256 25134b3d23523dbf78417a2cf361ea7d8fe19405dc9f0a62e28bc0f1e2bffd7c
-// MANUAL (edit layer, ours - the randomizer (PcRandomizer, an option, off by default)): ZukanHabitatTownmap.Setup - the species'
-// habitats (field and dungeon tables) come from PcRandomizer.Habitat. The game's lookup in the table is not a call, so the two
-// GetDistributionDatas calls are wrapped. Randomizer off: the game's own array, untouched. On: a shallow copy whose entry for
-// this species is Habitat's table, which the generated lookup then reads. A species outside the table leaves the copy as it is.
+// MANUAL (edit layer, ours): ZukanHabitatTownmap.Setup - the species' habitats (field and dungeon tables) with ours: the randomizer's
+// (PcRandomizer.Habitat, an option, off by default), or without it the places of the National Dex's own wild lists
+// (NatDexWild.Habitat). The game's lookup in the table is not a call, so the two GetDistributionDatas calls are wrapped. Nothing of
+// ours for this species: the game's own array, untouched. Else a copy whose entry for the species is ours, which the generated
+// lookup then reads.
 internal static class patch_ZukanHabitatTownmap_m139
 {
 	// one hook per call (field / dungeon)
@@ -19,11 +20,25 @@ internal static class patch_ZukanHabitatTownmap_m139
 	static global::XLSXContent.SheetDistributionTable[] Datas(global::Dpr.UI.UIManager ui, bool field, global::Pml.PokePara.PokemonParam pokemonParam)
 	{
 		var tables = ui.GetDistributionDatas(field);
-		if (!global::PcRandomizer.On || tables == null) return tables;
+		if (tables == null) return tables;
 		int row = (int)pokemonParam.GetMonsNo();
-		if (row < 0 || row >= tables.Length) return tables;
-		var copy = (global::XLSXContent.SheetDistributionTable[])tables.Clone();
-		copy[row] = global::PcRandomizer.Habitat(tables, row);
+		if (row < 0) return tables;
+		// Luminescent's tables end before Dipplin (1011): the species from there on have no row, and the page stopped with an exception
+		var own = row < tables.Length ? tables[row] : Empty();
+		var shown = own;
+		if (global::PcRandomizer.On) shown = global::PcRandomizer.Habitat(tables, row) ?? own;
+		else if (field) shown = global::NatDexWild.Habitat(ui, own, row);
+		if (row < tables.Length && shown == own) return tables;
+		// (an array of our own, not Clone: the game's is one of a derived type and takes no plain table)
+		var copy = new global::XLSXContent.SheetDistributionTable[global::System.Math.Max(tables.Length, row + 1)];
+		global::System.Array.Copy(tables, copy, tables.Length);
+		copy[row] = shown;
 		return copy;
+	}
+	static global::XLSXContent.SheetDistributionTable Empty()
+	{
+		int[] none = { -1 };
+		return new global::XLSXContent.SheetDistributionTable { BeforeMorning = none, BeforeDaytime = none, BeforeNight = none,
+			AfterMorning = none, AfterDaytime = none, AfterNight = none, Fishing = none, PokemonTraser = none, HoneyTree = none };
 	}
 }

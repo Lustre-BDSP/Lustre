@@ -218,12 +218,13 @@ namespace Nuzlocke
             return pp != null && !pp.IsNull() && !pp.IsEgg(EggCheckType.BOTH_EGG) && NzMark.Reason(pp) == MarkReason.None;
         }
 
-        public static int LivingInParty(int except)
+        // (`missing`: also those the National Dex import lacks. They do not fight beside others, so they do not count as an Egg does not)
+        public static int LivingInParty(int except, bool missing = false)
         {
             PokeParty party = PlayerWork.playerParty;
             int n = 0;
             for (uint i = 0; i < party.GetMemberCount(); i++)
-                if (i != (uint)except && Living(party.GetMemberPointer(i)))
+                if (i != (uint)except && Living(party.GetMemberPointer(i)) && (missing || !NatDex.Missing.Keeps(party.GetMemberPointer(i))))
                     n++;
             return n;
         }
@@ -246,7 +247,8 @@ namespace Nuzlocke
             for (uint i = 0; i < party.GetMemberCount(); i++)
             {
                 PokemonParam m = party.GetMemberPointer(i);
-                if (m != null && NzMark.IsDead(m))
+                // (one the National Dex import lacks is never released: with every box full it stays in the party until there is room)
+                if (m != null && NzMark.IsDead(m) && !(global::NatDex.Missing.Keeps(m) && BoxPokemonWork.GetSpaceCountAll() == 0))
                 {
                     idx = (int)i;
                     break;
@@ -311,7 +313,7 @@ namespace Nuzlocke
             uint idx = party.GetMemberIndex(pp);
             if (idx >= party.GetMemberCount() || (int)idx < 0)
                 return "";
-            if (LivingInParty((int)idx) < 1)
+            if (LivingInParty((int)idx, NatDex.Missing.Keeps(pp)) < 1)
             {
                 if (NzConfig.Whiteout == WhiteoutRule.Continue)
                 {
@@ -327,10 +329,14 @@ namespace Nuzlocke
                             + " joins from your boxes and the run goes on.");
                     }
                 }
-                EndRun(false, "All your Pokémon have fainted: your Nuzlocke run is over, and its rules are off now.");
-                for (uint i = 0; i < party.GetMemberCount(); i++)
-                    party.GetMemberPointer(i).RecoverAll();
-                return "";
+                // (one the National Dex import lacks fights when nobody else can: the run is not lost over it)
+                if (LivingInParty((int)idx, true) < 1)
+                {
+                    EndRun(false, "All your Pokémon have fainted: your Nuzlocke run is over, and its rules are off now.");
+                    for (uint i = 0; i < party.GetMemberCount(); i++)
+                        party.GetMemberPointer(i).RecoverAll();
+                    return "";
+                }
             }
             string text = BuryAt((int)idx, subject);
             tray = 0;
@@ -350,7 +356,7 @@ namespace Nuzlocke
 
         public static string BuryAt(int idx, string subject)
         {
-            if (NzConfig.Death != Permadeath.Release)
+            if (NzConfig.Death != Permadeath.Release || global::NatDex.Missing.Keeps(PlayerWork.playerParty.GetMemberPointer((uint)idx)))
             {
                 string box = ToBox(idx, NzConfig.GraveyardBox);
                 if (box != null)
@@ -450,7 +456,11 @@ namespace Nuzlocke
         // included: unique types, the team size, a marked one) is skipped, so the run never puts a Pokemon in its own party that
         // its rules forbid. Departs from uDPRE, whose automatic withdrawals ignore those rules. None passing: null, as when the
         // boxes hold nothing. The withdrawal gate for the player's own withdrawals (NzUi) leaves it false.
-        public static PokemonParam NextInBox(ref int tray, ref int pos, bool anyLiving, bool forParty = false)
+        // (one the National Dex import lacks only when there is no other)
+        public static PokemonParam NextInBox(ref int tray, ref int pos, bool anyLiving, bool forParty = false) =>
+            NextInBox(ref tray, ref pos, anyLiving, forParty, false) ?? NextInBox(ref tray, ref pos, anyLiving, forParty, true);
+
+        static PokemonParam NextInBox(ref int tray, ref int pos, bool anyLiving, bool forParty, bool missing)
         {
             pos = -1;
             tray = -1;
@@ -463,7 +473,7 @@ namespace Nuzlocke
                 {
                     var pp = new PokemonParam();
                     BoxPokemonWork.GetPokemon(pp, t, p);
-                    if (!Living(pp))
+                    if (!Living(pp) || !missing && NatDex.Missing.Keeps(pp))
                         continue;
                     if (forParty && NzRules.PartyRefusal(pp, -1) != null)
                         continue;

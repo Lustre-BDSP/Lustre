@@ -306,7 +306,7 @@ namespace PcPlatform
                 int ctx = 1;
                 if (PcPhotoMode.Active)
                     ctx = 3;
-                else if (FieldNow)
+                else if (FieldNow && !PcDigPage.Open)          // (the digging page counts as the field for the game: the pad would lie over its tools)
                     ctx = 0;
                 else if (PlayerWork.isBattling)
                 {
@@ -863,6 +863,17 @@ namespace PcPlatform
                                             f.paged = true;
                                             taps.Enqueue(r.x < 0 ? NpadButton.R : NpadButton.L);
                                             Log("swipe sideways: page " + (r.x < 0 ? "R" : "L"));
+                                        }
+                                        f.stickOrigin = f.pos;
+                                        continue;
+                                    }
+                                    if (horizontal && PcMouseHover.ChoosingPlace)
+                                    {
+                                        // three balls in a row, and round again: a long swipe's second step passed over the one meant
+                                        if (!f.paged)
+                                        {
+                                            f.paged = true;
+                                            taps.Enqueue(r.x > 0 ? NpadButton.Right : NpadButton.Left);
                                         }
                                         f.stickOrigin = f.pos;
                                         continue;

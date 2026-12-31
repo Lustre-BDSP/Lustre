@@ -169,6 +169,7 @@
 - `NatDexEvolveOptions.cs`: National Dex mod: two evolution options
 - `NatDexFossils.cs`: National Dex mod (2026-11-28): the Gen 5-8 fossils revive at the Oreburgh Mining Museum
 - `NatDexIcons.cs`: National Dex mod: item icons the game's sprite atlas does not have (2026-11-27
+- `NatDexMissing.cs`: National Dex mod: a Pokemon of the save whose species or form the installed import does not have - the import came from an older copy of a game, from fewer games, or was ...
 - `NatDexWild.cs`: National Dex mod: its own wild Pokemon per zone, beside Luminescent's encounter slots (no incense items or the like are needed, as the encounter code itself can be ...
 - `RevivalChoice.cs`: National Dex mod: Revival Blessing's choice
 - `RiftFloor.cs`: National Dex, distortion rifts: the wide floor of a visit in place of the room's walkway (a large platform)

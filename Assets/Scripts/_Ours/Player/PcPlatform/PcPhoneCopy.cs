@@ -73,6 +73,7 @@ namespace PcPlatform
                 return "The last conversion stopped while " + StageWords(e.Stage) + ". Lustre ended by an error of its own, the phone had memory left. What was finished is kept. If it happens again, let a computer " +
                     "make the files, and please report it with the log: " + LogPlace;
             string why = e.Away ? "Lustre was not in front then, and the phone may end what is not in front. Please leave Lustre open until it is done."
+                : !e.ShortOfMemory ? "Lustre was closed from outside: by hand, by the phone or because it switched off. Please leave Lustre open until it is done."
                 : "The phone ended Lustre" + (e.LeftMb >= 0 && e.LeftMb < 400 || e.LeastLeftMb >= 0 && e.LeastLeftMb < 400 ? ", because it needed more memory than the phone gives" : ", most likely for its memory") +
                   (e.MostMb > 0 ? " (it had used up to " + e.MostMb + " MB)" : "") + ". Close other apps before you try again, or let a computer make the files.";
             return "The last conversion stopped while " + StageWords(e.Stage) + ". " + why + " What was finished is kept.";

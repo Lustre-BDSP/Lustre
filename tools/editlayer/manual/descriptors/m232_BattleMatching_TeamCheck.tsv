@@ -1,2 +1,3 @@
 entry_skip	BattleMatchingManager::SendReadyData()	-	patch_BattleMatchingManager_m232::Ready__m232
 exit	BattleMatchingManager::ChangeState(MatchingState)	all	patch_BattleMatchingManager_m232::Setup__m232
+exit	Dpr.UI.BattleMatchingSelectBattleTeam::SetPreparationIconWait(Int32)	all	patch_BattleMatchingManager_m232::TakenBack__m232

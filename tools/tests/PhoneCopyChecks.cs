@@ -15,7 +15,7 @@ namespace PcConvert
 }
 namespace PcPlatform
 {
-    public static class PcStageLog { public sealed class Ended { public string What, Stage, At; public long UsedMb = -1, LeftMb = -1, MostMb = -1, LeastLeftMb = -1; public bool Away, OwnFault; } }
+    public static class PcStageLog { public sealed class Ended { public string What, Stage, At; public long UsedMb = -1, LeftMb = -1, MostMb = -1, LeastLeftMb = -1; public bool Away, OwnFault; public bool ShortOfMemory => LeftMb >= 0 && LeftMb < 1024 || LeastLeftMb >= 0 && LeastLeftMb < 1024; } }
     static class PcPrepare
     {
         // (the places the real one looks at: the folder itself, and the folders in it)
@@ -63,6 +63,10 @@ static class PhoneCopyChecks
         Expect(s.Contains("while it was making the game's code") && s.Contains("needed more memory") && s.Contains("2900 MB"), s);
         s = W("bundles and clips + shaders", false, 900);
         Expect(s.Contains("files and shaders") && s.Contains("most likely"), s);
+        s = W("bundles", false, 3000);
+        Expect(s.Contains("closed from outside") && !s.Contains("memory"), s);
+        s = W("bundles", false, -1);
+        Expect(s.Contains("closed from outside") && !s.Contains("memory"), s);
         s = W("edit layer", true, 40);
         Expect(s.Contains("not in front") && !s.Contains("2900"), s);
         s = PcPhoneCopy.StoppedWords(new PcStageLog.Ended { Stage = "code generation: method bodies", LeftMb = 4400, LeastLeftMb = 4400, OwnFault = true });

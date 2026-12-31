@@ -29,22 +29,31 @@ namespace Dpr.SubContents
                 if (global::PcPlatform.PcMods.ModFilePath($"NatDex/Models/{species}_{form}.ref") == null) continue;
                 bool rare = bound.pokeParam != null ? bound.pokeParam.IsRare() : bound.catalog.Rare;
                 bool female = (bound.pokeParam != null ? bound.pokeParam.GetSex() : bound.catalog.Sex) == global::Pml.Sex.FEMALE;
-                float standIn = 0f;
-                foreach (var skin in entity.GetComponentsInChildren<SkinnedMeshRenderer>(true))
-                    if (skin.sharedMesh != null)
-                    {
-                        var size = skin.sharedMesh.bounds.size;
-                        standIn = Mathf.Max(standIn, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
-                    }
-                var place = entity.transform;
-                global::PcPlatform.PcBattleModel.AttachView(entity.gameObject, species, form, rare, female, (ratio, low, high) =>
-                {
-                    if (!place || ratio <= 0f || standIn <= 0f) return;
-                    float body = standIn / ratio;
-                    s_scales[place] = OnScreen(body) / body;
-                    place.localScale = Vector3.one * s_scales[place];
-                }, () => Follow(entity));
+                Place(entity.gameObject, species, form, rare, female, () => Follow(entity), (scale, low, high) => s_scales[entity.transform] = scale);
             }
+        }
+
+        /// <summary>The Pokemon's own model over its stand-in, at the size its body has in a scene; <paramref name="placed"/>: that scale, and
+        /// where the body begins and ends (metres, before the scale). False: a species of the game, whose prefab is its own.</summary>
+        internal static bool Place(GameObject owner, int species, int form, bool rare, bool female, System.Func<int> animation,
+            System.Action<float, float, float> placed)
+        {
+            if (!global::ZukanFormEx.Active || global::PcPlatform.PcMods.ModFilePath($"NatDex/Models/{species}_{form}.ref") == null) return false;
+            float standIn = 0f;
+            foreach (var skin in owner.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                if (skin.sharedMesh != null)
+                {
+                    var size = skin.sharedMesh.bounds.size;
+                    standIn = Mathf.Max(standIn, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
+                }
+            global::PcPlatform.PcBattleModel.AttachView(owner, species, form, rare, female, (ratio, low, high) =>
+            {
+                if (!owner || ratio <= 0f || standIn <= 0f) return;
+                float body = standIn / ratio, scale = OnScreen(body) / body;
+                owner.transform.localScale = Vector3.one * scale;
+                placed?.Invoke(scale, low, high);
+            }, animation);
+            return true;
         }
 
         // what the scene plays on its Pokemon, and its tint: an evolving one turns glowing white (TimeLineMotion.AddColor)

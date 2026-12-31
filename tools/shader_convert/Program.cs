@@ -25,7 +25,7 @@ sealed class Hybrid : IShaderRewriter
     }
 }
 
-static class Program
+static class ShaderConvertDev
 {
     static IEnumerable<SerializedFile> Files(string bundlePath)
     {

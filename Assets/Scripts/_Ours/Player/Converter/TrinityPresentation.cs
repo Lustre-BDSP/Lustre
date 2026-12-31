@@ -99,16 +99,23 @@ namespace PcConvert
             }
         }
 
-        internal static void PrepareScenes(TrinityArchive source, IEnumerable<MegaRule> rules, string directory)
+        /// <summary>Each form's own scenes. A form whose scene is not there is shown with the common one (Timeline).</summary>
+        internal static void PrepareScenes(TrinityArchive source, IEnumerable<MegaRule> rules, string directory, Action<string> say = null)
         {
+            var common = new SortedSet<string>(StringComparer.Ordinal);
             foreach (var rule in rules)
                 foreach (var (file, path) in SceneFiles(rule))
                 {
-                    if (!source.Has(path)) throw new InvalidDataException("Missing transformation scene " + path);
+                    if (!source.Has(path))
+                    {
+                        common.Add($"{rule.Species}/{rule.To}");
+                        continue;
+                    }
                     byte[] bytes = source.Read(path);
                     _ = new TrinityTimeline(bytes);
                     File.WriteAllBytes(Path.Combine(directory, file), bytes);
                 }
+            if (common.Count > 0) say?.Invoke("No transformation scenes of their own in Legends Z-A (the common one is used): " + string.Join(", ", common));
         }
 
         // The character light bank holds the starting exponent and vertical
@@ -185,13 +192,13 @@ namespace PcConvert
             return (initial+(power-initial)*progress,alpha*progress);
         }
 
-        public static void Prepare(TrinityArchive source, IEnumerable<MegaRule> rules, string directory)
+        public static void Prepare(TrinityArchive source, IEnumerable<MegaRule> rules, string directory, Action<string> say = null)
         {
             Directory.CreateDirectory(directory);
             PrepareLighting(source,directory);
             TrinityTrainer.Prepare(source, directory);
             var names = new HashSet<string>(StringComparer.Ordinal);
-            PrepareScenes(source, rules, directory);
+            PrepareScenes(source, rules, directory, say);
             foreach (var prefix in new[] { "m_shinka_", "m_short_" })
                 foreach (var suffix in new[] { "pc", "npc", "poke", "grow" }) names.Add(prefix + suffix);
             // The field-side finish of the Full scene and its two banks.

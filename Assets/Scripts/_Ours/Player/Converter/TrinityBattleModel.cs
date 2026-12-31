@@ -707,7 +707,16 @@ namespace PcConvert
         internal static void ReadVisibility(TrinityTable root,TrinityMotion motion,TrinityModel model,bool packed=false)
         {
             if (packed) GfModel.ReadTranslations(root,motion,model);
-            if (packed && !root.Has(3)) return;
+            var names=model.Parts.Select(p=>p.Shape).Where(n=>!string.IsNullOrEmpty(n)).Distinct().ToList();
+            foreach (var (name,visibility) in Visibilities(root,motion.Frames,packed))
+                if (names.Contains(name)) motion.Visibility[name]=visibility;
+                else foreach (var other in names.Where(n=>VisibilityKey(n)==VisibilityKey(name))) motion.Visibility[other]=visibility;
+        }
+
+        /// <summary>What the clip shows and hides, by the names of its own game.</summary>
+        internal static IEnumerable<(string name,byte[] bits)> Visibilities(TrinityTable root,int frames,bool packed=false)
+        {
+            if (packed && !root.Has(3)) yield break;
             foreach (var entry in packed ? root.Table(3).Children(0) : root.Children(1))
             {
                 if (!entry.Has(0) || !packed && (!entry.Has(5) || !entry.Table(5).Has(2))) continue;
@@ -720,11 +729,7 @@ namespace PcConvert
                 int field=kind==2 ? 0 : 1;
                 byte[] bits=kind==1 ? new byte[]{(byte)(track.Has(slot) && value.U8(0)!=0 ? 1 : 0)}
                     : value.Has(field) ? value.Blob(field) : Array.Empty<byte>();
-                var visibility=VisibilityBits(motion.Frames,kind,times,bits);
-                string name=entry.Text(0);
-                var names=model.Parts.Select(p=>p.Shape).Where(n=>!string.IsNullOrEmpty(n)).Distinct();
-                if (names.Contains(name)) motion.Visibility[name]=visibility;
-                else foreach (var other in names.Where(n=>VisibilityKey(n)==VisibilityKey(name))) motion.Visibility[other]=visibility;
+                yield return (entry.Text(0),VisibilityBits(frames,kind,times,bits));
             }
         }
 

@@ -27,6 +27,11 @@ namespace Dpr.UI
             {
                 if (selectedPokemonParam != null)
                 {
+                    // Ours: a Pokemon the National Dex import lacks gets no Poffin; the text says why, then the list goes on.
+                    if (global::NatDex.Missing.RefusesService(selectedPokemonParam, () => { ShowPoffinListControls(); _input.inputEnabled = true; }))
+                    {
+                        return true;
+                    }
                     poffinData = poffinDatas[selectedIndex];
                     global::PlayerWork.poffinSaveData.DelPoffin(poffinData); // before the demo (shipped)
                     PlayEatPoffinDemo(selectedPokemonParam, poffinData, result =>
@@ -134,6 +139,12 @@ namespace Dpr.UI
             {
                 ShowPoffinListControls();
                 _input.inputEnabled = true;
+                return;
+            }
+
+            // Ours: a Pokemon the National Dex import lacks gets no Poffin; the text says why, then the list goes on.
+            if (global::NatDex.Missing.RefusesService(pokemon, () => { ShowPoffinListControls(); _input.inputEnabled = true; }))
+            {
                 return;
             }
 

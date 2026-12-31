@@ -374,6 +374,49 @@ namespace PcConvert
             }
         }
 
+        static IEnumerable<(int species,int form)> Candidates(IEnumerable<Source> sources,ISet<int> species) =>
+            sources.SelectMany(g=>g.Archive==null ? (IEnumerable<(int species,int form)>)g.Folders.Keys : g.Rows.Keys).Distinct()
+                .Where(k=>Target(k.species,k.form) && (species==null || species.Contains(k.species)));
+
+        /// <summary>Which of these Pokemon neither Luminescent nor an import of these games has (paths in the order of the import's list; without
+        /// games: which are there only through the import). Forms that exist in a battle only are never named. Reads the games' lists and tables, no model.</summary>
+        internal static HashSet<(int species,int form)> Absent(IEnumerable<(int species,int form)> asked,string[] paths,IKrakenDecoder decoder,ISet<int> species)
+        {
+            var absent = asked.Where(k=>Target(k.species,k.form)).ToHashSet();
+            if (absent.Count==0) return absent;
+            var own = new Dictionary<int,Dictionary<string,object>>();
+            int at = 0;
+            if (OfficialRow.Tables(paths[0]==null ? null : Path.Combine(paths[0],Assets)).TryGetValue("Personal",out var rows))
+                foreach (Dictionary<string,object> row in rows) own[at++] = row;
+            // (as NatDexTables: a species of its own has its number's row, a form lies in the rows its species points to)
+            int Of(int i,string field) => own.TryGetValue(i,out var row) ? Convert.ToInt32(row[field]) : 0;
+            bool There(int i,int s) => Of(i,"monsno")==s && Of(i,"valid_flag")!=0;
+            absent.RemoveWhere(k=>k.form==0 ? There(k.species,k.species)
+                : k.form<Of(k.species,"form_max") && Of(k.species,"form_index")>0 && There(Of(k.species,"form_index")+k.form-1,k.species));
+            if (absent.Count==0) return absent;
+            string[] games = { null,"sv","Sword/Shield","Legends Arceus","za","Let's Go","Ultra Sun/Moon","Sun/Moon","X/Y","Omega Ruby/Alpha Sapphire" };
+            var open = new List<Source>();
+            try
+            {
+                Source violet = null;
+                for (int i=1;i<games.Length && i<paths.Length;i++)
+                {
+                    // (one that cannot be opened: the import says so)
+                    var g = Open(paths[i],games[i],decoder,_=>{},false);
+                    if (g==null) continue;
+                    open.Add(g);
+                    if (i==1) violet = g;
+                }
+                var there = Candidates(open,species).ToHashSet();
+                bool Usable(int s) => Of(s,"monsno")==s && Of(s,"gra_no")==s || violet!=null && violet.Rows.ContainsKey((s,0));
+                there.RemoveWhere(k=>!Usable(k.species));
+                there.RemoveWhere(k=>k.species>493 && k.form!=0 && !there.Contains((k.species,0)));
+                absent.ExceptWith(there);
+            }
+            finally { foreach (var g in open) g.Dispose(); }
+            return absent;
+        }
+
         internal static bool Target(int s,int f)
         {
             if (s<1 || s>1025 || f<0 || f>63) return false;
@@ -669,6 +712,9 @@ namespace PcConvert
             using var legends = Open(za,"za",decoder,say,complete);
             if (violet == null) say("Scarlet/Violet absent. No new species beyond Luminescent's limit.");
             if (legends == null) say("Legends Z-A absent. Its exclusive models are unavailable.");
+            // (a copy without its update: only what it really lacks is left out; said on the import's pages as well)
+            foreach (var older in NatDexContents.Of(new[]{null,sv,swsh,null,za},decoder))
+                say(string.Format(NatDexContents.Said,older.Slot switch { 1 => "Scarlet/Violet", 2 => "Sword/Shield", _ => "Legends Z-A" },older.English)+" "+NatDexContents.Later);
             using var galar = Open(swsh,"Sword/Shield",decoder,say,complete);
             using var hisui = Open(la,"Legends Arceus",decoder,say,complete);
             using var kanto = Open(lg,"Let's Go",decoder,say,complete);
@@ -702,9 +748,7 @@ namespace PcConvert
                 NatDexTables tables = null;
                 var items = new NatDexItems();
 
-                var candidates = sources.SelectMany(g=>g.Archive==null ? (IEnumerable<(int species,int form)>)g.Folders.Keys : g.Rows.Keys).Distinct()
-                    .Where(k=>Target(k.species,k.form) && (species==null || species.Contains(k.species)))
-                    .OrderBy(k=>k.species).ThenBy(k=>k.form).ToList();
+                var candidates = Candidates(sources,species).OrderBy(k=>k.species).ThenBy(k=>k.form).ToList();
                 var done = new HashSet<(int species,int form)>();
                 // (counted for the newest game that has it, as the models are taken)
                 var bySlot = new Dictionary<Source,int>();
@@ -713,10 +757,14 @@ namespace PcConvert
                 var asked = new int[10];
                 foreach (var k in candidates) asked[From(k)]++;
                 Progress?.Plan(Enumerable.Range(0,10).Select(bySlot.ContainsValue).ToArray(),asked,species==null || species.Count==0);
-                bool gen9 = NatDexMoves.Complete(violet?.Archive);
+                var newMoves = NatDexMoves.Present(violet?.Archive);
+                bool gen9 = newMoves.Count>0;
+                var newAbilities = gen9 ? NatDexMoves.Abilities(violet.Archive) : null;
                 // Moves 827-850 come from Violet only (off without a Violet dump): Legends Arceus is not turn-based,
                 // so its numbers do not count.
-                if (!gen9) say("Gen 9 moves, abilities and items off. Supply an updated Scarlet/Violet dump.");
+                if (!gen9) say(violet==null ? "Gen 9 moves, abilities and items off. They come from Scarlet/Violet." : "Gen 9 moves, abilities and items off. Supply an updated copy of Scarlet/Violet.");
+                else if (Enumerable.Range(NatDexMoves.First,NatDexMoves.Last-NatDexMoves.First+1).Where(id=>!newMoves.Contains(id)).ToList() is { Count: >0 } no)
+                    say("This copy of Scarlet/Violet has no moves "+string.Join(",",no)+".");
                 if (galar==null) say("Sword/Shield adds Galar models and fossil digging.");
                 if (hisui==null) say("Legends Arceus adds Hisuian and Origin forms.");
                 if (kanto==null) say("Let's Go adds Alolan models and Meltan/Melmetal.");
@@ -724,7 +772,7 @@ namespace PcConvert
                 var older = OfficialRow.Tables(vanilla);
                 MegaImport.Rewrite(lumi,stage,Personal,violet!=null ? names.Append("WazaTable") : names,data=>{
                     items.Apply(data["ItemTable"],gen9 ? violet.Archive : null,legends?.Archive,hisui==null ? null : la,galar==null ? null : swsh,dir,say);
-                    tables = new NatDexTables(data,violet?.Rows ?? new(),legends?.Rows ?? new(),gen9,items);
+                    tables = new NatDexTables(data,violet?.Rows ?? new(),legends?.Rows ?? new(),newMoves,newAbilities,items);
                     // Luminescent's rows that are an older title's values take Violet's (its own changes stay).
                     var shield = new Dictionary<(int species,int form),OfficialRow>();
                     Part("Sword/Shield's values and move lists",()=>shield=OfficialRow.Shield(galar==null ? null : swsh));
@@ -732,7 +780,7 @@ namespace PcConvert
                         .Concat(NatDexTables.NewestMoves(data.GetValueOrDefault("WazaTable"),older.GetValueOrDefault("Waza"),violet?.Archive))
                         .Concat(tables.NewestMachines(older,shield)))
                         report.Add("Newest values: "+line);
-                    if (gen9) NatDexMoves.Apply(lumi,stage,violet.Archive,data["WazaTable"],items);
+                    if (gen9) NatDexMoves.Apply(lumi,stage,violet.Archive,data["WazaTable"],items,newMoves,newAbilities);
                     if (violet!=null || legends!=null) Part("swirling particles",()=>CurlTable.Import(new[]{violet==null ? null : sv,legends==null ? null : za},dir,say));
                     Stage?.Invoke("models");
                     var tried = new int[10];
@@ -824,7 +872,7 @@ namespace PcConvert
                 if (violet!=null)
                 {
                     Stage?.Invoke("move scenes of Scarlet/Violet");
-                    try { NatDexMoveMedia.Write(violet.Archive,sv,dir,moveShaders,say,cancelled,gen9,steps); }
+                    try { NatDexMoveMedia.Write(violet.Archive,sv,dir,moveShaders,say,cancelled,newMoves,steps); }
                     catch (Exception e) when (!gen9 && e is (InvalidDataException or EndOfStreamException or ArgumentException or OverflowException or KeyNotFoundException))
                     {
                         string partial=Path.Combine(dir,"Moves");

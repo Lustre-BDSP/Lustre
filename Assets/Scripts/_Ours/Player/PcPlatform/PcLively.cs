@@ -206,9 +206,10 @@ namespace PcPlatform
                 {
                     var from=file;
                     var idle=model ? model.FieldIdle : null;
+                    var own=model ? null : overlay.Stands();
                     work=Task.Run(()=>
                     {
-                        var motion=from.Load(slot.set,slot.clip,target,unit,foreign);
+                        var motion=from.Load(slot.set,slot.clip,target,unit,foreign,own);
                         if (motion==null) return null;
                         if (idle!=null) LivelyFile.ShutJaw(motion,target,idle);
                         var take=new Take { Parts=motion.Sections().ToArray() };

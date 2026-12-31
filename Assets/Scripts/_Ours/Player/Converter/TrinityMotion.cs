@@ -15,6 +15,8 @@ namespace PcConvert
         // A multipart action is a single shuffle entry. Each section keeps its own
         // sampling rate, visibility, material animation and endpoint.
         internal TrinityMotion Next;
+        /// <summary>The action it is made for (ba10_waitA01), where someone who compares takes with it asks.</summary>
+        internal string Slot;
         internal double Duration=>(Frames-1.0)/Fps+(Next?.Duration ?? 0);
         internal TrinityMotion Section(double seconds,out float frame)
         {
@@ -106,6 +108,7 @@ namespace PcConvert
             var sourceWorld=worldRest ? WorldRests(source) : null;
             var targetWorld=worldRest ? WorldRests(target) : null;
             var exact=target.Bones.ToDictionary(b=>b.Name);
+            var splits=Splits(source,target);
             var names=target.Bones.GroupBy(b=>Canon(b.Name)).ToDictionary(g=>g.Key,g=>g.Last());
             var tracks=Bones.OrderByDescending(pair=>exact.ContainsKey(pair.Key)).ToArray();
             Bones.Clear();
@@ -118,6 +121,7 @@ namespace PcConvert
                     if (!mapped.TryGetValue(pair.Key,out var name) || !exact.TryGetValue(name,out dst)) continue;
                 }
                 else if (!exact.TryGetValue(pair.Key,out dst) && !names.TryGetValue(Canon(pair.Key),out dst)) continue;
+                if (splits.TryGetValue(dst.Name,out var carrier)) dst=exact[carrier];
                 if (!Bones.TryAdd(dst.Name,pair.Value)) continue;
                 // Donor Trinity translations are metres. Both rest rigs are
                 // stored in centimetres, including rigs from the handhelds.
@@ -139,6 +143,52 @@ namespace PcConvert
                 var to=Q(dst.Rotation);
                 if (Math.Abs(Quaternion.Dot(from,to))<Math.Cos(.05*Math.PI/360))
                     pair.Value[1]?.Rotate(to*Quaternion.Inverse(from));
+            }
+            foreach (var (leaf,carrier) in splits) Stretch(target,targetUnit,exact[leaf],carrier);
+        }
+
+        /// <summary>BDSP splits a joint whose stretch must not reach what hangs on it: trWaist is moved and turned, and Waist below it, which
+        /// has the skin, is stretched. The eyes, the jaw or the next limb hang on trWaist. Where the source has one joint for both,
+        /// its movement belongs to the upper one (leaf, the joint above it): on the leaf alone the body left its face behind.</summary>
+        internal static Dictionary<string,string> Splits(TrinityModel source,TrinityModel target)
+        {
+            var result=new Dictionary<string,string>();
+            HashSet<string> known=null;
+            foreach (var bone in target.Bones)
+            {
+                if ((uint)bone.Parent>=(uint)target.Bones.Count || target.Bones[bone.Parent].Name!="tr"+bone.Name) continue;
+                known??=new HashSet<string>(source.Bones.Select(b=>b.Name));
+                if (!known.Contains("tr"+bone.Name)) result.TryAdd(bone.Name,"tr"+bone.Name);
+            }
+            return result;
+        }
+
+        // The stretch goes to the leaf, which otherwise rests. In the source it moves the joints below without stretching them.
+        void Stretch(TrinityModel target,float unit,TrinityModel.Bone leaf,string carrier)
+        {
+            if (!Bones.TryGetValue(carrier,out var tracks)) return;
+            Track Rest(TrinityModel.Bone b)=>new(b.Translation.Select(x=>(float)x*.01f/unit).ToArray(),3);
+            var scale=tracks[0];
+            Bones[carrier]=new[]{null,tracks[1],tracks[2]};
+            // (stretch is all BDSP's own clips give it: it is never turned or moved)
+            Bones[leaf.Name]=new[]{scale ?? new Track(new[]{1f,1f,1f},3),null,null};
+            if (scale==null || scale.UnitScale) return;
+            Span<float> size=stackalloc float[3];
+            for (int i=0;i<target.Bones.Count;i++)
+            {
+                var child=target.Bones[i];
+                if (child==leaf || (uint)child.Parent>=(uint)target.Bones.Count || target.Bones[child.Parent].Name!=carrier) continue;
+                if (!Bones.TryGetValue(child.Name,out var own)) Bones[child.Name]=own=new Track[3];
+                var place=own[2] ?? Rest(child);
+                var moved=new float[3*Frames];
+                for (int f=0;f<Frames;f++)
+                {
+                    var at=moved.AsSpan(3*f,3);
+                    place.Sample(f,at);
+                    scale.Sample(f,size);
+                    for (int j=0;j<3;j++) at[j]*=size[j];
+                }
+                own[2]=new Track(moved,3);
             }
         }
 

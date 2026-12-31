@@ -85,8 +85,9 @@ namespace PcConvert
                 for (int type = 0; type <= Stellar; type++)
                 {
                     string start = $"grptxt_icon_type_gem_{(type == Stellar ? StellarFile : type):D2}_";
-                    string name = all.Keys.SingleOrDefault(k => k.StartsWith(start, StringComparison.Ordinal) && k.EndsWith("_color_00", StringComparison.Ordinal))
-                        ?? throw new InvalidDataException("No picture " + start + " in " + types);
+                    string name = all.Keys.SingleOrDefault(k => k.StartsWith(start, StringComparison.Ordinal) && k.EndsWith("_color_00", StringComparison.Ordinal));
+                    if (name == null && type == Stellar) break;      // (a game from before the Stellar type)
+                    if (name == null) throw new InvalidDataException("No picture " + start + " in " + types);
                     Write($"tera_type_{type:D2}", all[name]());
                 }
             });

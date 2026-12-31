@@ -1,0 +1,4 @@
+wrap_call	Dpr.UI.UIModelViewController::OpLoadPokemonModel(PokemonParam,Boolean,Boolean,UnityAction`1)@MoveNext	IsEgg#0/1	Dpr.UI.patch_MissingModel_m260::Egg__m260
+wrap_call	Dpr.UI.PokemonModelView::Setup(Param,UnityAction`1)@lambda#0/1:1	IsEgg#0/1	Dpr.UI.patch_MissingModel_m260::Egg__m260
+exit	Dpr.SubContents.Utils::GetPokemonCatalog(PokemonParam)	all	Dpr.SubContents.patch_Utils_m260::Row__m260
+wrap_call	Dpr.Demo.DemoBase::LoadPokeAsset(PokemonParam,Boolean,Boolean,Boolean)@MoveNext	IsEgg#0/1	Dpr.UI.patch_MissingModel_m260::Egg__m260

@@ -129,7 +129,7 @@ namespace Lumi
             for (uint i = 0; i < party.GetMemberCount(); i++)
             {
                 PokemonParam member = party.GetMemberPointer(i);
-                if (!member.IsEgg(EggCheckType.BOTH_EGG) && !member.IsHpZero())
+                if (!member.IsEgg(EggCheckType.BOTH_EGG) && !member.IsHpZero() && !NatDex.Missing.SitsOut(member, party))
                 {
                     level = (int)member.GetLevel();
                     break;

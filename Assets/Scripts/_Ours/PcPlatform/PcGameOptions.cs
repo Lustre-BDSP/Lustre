@@ -81,7 +81,7 @@ namespace PcPlatform
             new Def { Key = "levelcap", Group = Difficulty, Label = "Level cap", Values = OffOn,
                       Help = "On: no Exp. Points or Rare Candies past the next Gym Leader's highest level." },
             new Def { Key = "doubles", Group = Difficulty, Label = "Only Double Battles", Values = OffOn, VanillaOnly = false,
-                      Help = "On: every Trainer battle is a Double Battle. Off: as in the original game." },
+                      Help = "On: every Trainer battle is a Double Battle if both sides have two Pokémon." },
             new Def { Key = "noescape", Group = Difficulty, Label = "No running away", Values = OffOn, VanillaOnly = false,
                       Help = "On: you can't run from wild Pokémon. Escape items and moves like Roar don't help either." },
             // (Pokemon Infinite Fusion's "No levels mode"): PcNoLevels. Match: a link battle's

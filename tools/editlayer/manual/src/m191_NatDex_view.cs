@@ -37,6 +37,13 @@ namespace Dpr.UI
                         offset.y=-.006f+lift-adjusted*global::UnityEngine.Mathf.Max(low,0);
                         self.SetModelOffset(offset);
                     }
+                    float height=offset.y,size=adjusted;
+                    global::PcConvert.TrinityViewFits.Keep((int)view,low,high,global::PcPlatform.PcBattleModel.Reach(entry.gameObject,rotation.y),ref adjusted,ref height);
+                    if (height!=offset.y || adjusted!=size)
+                    {
+                        offset.y=height;
+                        self.SetModelOffset(offset);
+                    }
                     // The Pokedex viewer lowers a model by twice its CenterPointOffset, which an imported form shares with another
                     // species, and not at all when Luminescent's prefab for it has no Waist (Hisuian Sneasel stood above the picture).
                     // Hang it by its own middle, from the ground: a hovering one comes down in some motions. The picture is 2.68 high.

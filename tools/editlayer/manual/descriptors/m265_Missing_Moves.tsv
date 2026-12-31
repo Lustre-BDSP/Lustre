@@ -1,0 +1,2 @@
+exit	Pml.PmlUse::OnAfterLoadAll()	all	NatDex.patch_Missing_m265::Loaded__m265
+exit	Pml.PokePara.CoreParam::GetWazaMaxPP(Byte)	all	NatDex.patch_Missing_m265::MaxPP__m265

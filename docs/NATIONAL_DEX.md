@@ -7,7 +7,7 @@ Use a prepared desktop player with Luminescent installed. The import is optional
 Open **Mods** and choose **National Dex**. This button appears only after Luminescent Platinum is installed. Enable Luminescent in Mods before importing. National Dex is an overlay for Luminescent and cannot be applied to the vanilla game.
 
 1. Select one or more source games. For Switch, open the folder containing romfs and choose **Use folder**. For 3DS, select a decrypted image or an extracted RomFS folder. Open a selected source again to change or clear it.
-2. Select Let's Go to include Mega Evolution. Legends Z-A adds more forms, models and transformation effects. Ultra Sun supplies Primal weather and the Battle Bond water animation.
+2. For Mega Evolution, select Legends Z-A, Ultra Sun or Ultra Moon, or Let's Go. Only Legends Z-A has all 97 Mega forms and the full transformation scenes; the others have the 48 older ones. Ultra Sun or Ultra Moon is needed for Z-Moves and Ultra Necrozma, and supplies Primal weather and the Battle Bond water animation. Sun or Moon has neither.
 3. Choose **Review**, check all sources and choose **Import**. Each import replaces the previous selection. Launch Luminescent to play.
 
 Luminescent itself is not asked for. Importing it in **Mods** keeps the few original files the National Dex is built on (68 MB) in
@@ -94,11 +94,23 @@ Reimport Violet and Z-A models to regenerate the emission masks and the local `p
 
 At least one source is needed. Omit flags for games you don't have. `--natdex-lumi` names a Luminescent folder; it is needed only when the installed Luminescent lacks its original files, and Lustre says so. Missing sources reduce coverage. An updated Scarlet or Violet dump supplies the final national numbers and Gen 9 moves, items and localizations. When several games have a form, the newest one supplies its battle model: Legends Z-A, Scarlet/Violet, Legends Arceus, Sword/Shield, Let's Go, Ultra Sun/Moon, Sun/Moon, Omega Ruby/Alpha Sapphire, then X/Y. Sword or Shield supplies the Gen 8 models the newer games lack and the motions of Galarian signature moves. Legends Arceus and Legends Z-A provide additional forms and models. Let's Go contributes Alolan models and Meltan and Melmetal.
 
+### Which update each game needs
+
+Lustre looks at what is in a copy, not at a version number. A copy without its update imports as well: only what it lacks is left out. The page before the import and the one after it name each such game and what is missing, and an updated copy can be imported later. The Pokémon of an expansion are in the game's own data once the game is updated.
+
+| Game | Needed for everything | Without it |
+| --- | --- | --- |
+| Scarlet / Violet | An update with the data of The Teal Mask and The Indigo Disk | No Pokémon 1011 to 1025, no Bloodmoon Ursaluna, no Stellar type, and the moves up to 919 that the copy lacks stay off. A copy with none of the moves from 827 on gives no Gen 9 moves, Abilities and items and no Terastallization. |
+| Sword / Shield | An update with the data of The Isle of Armor and The Crown Tundra | No Pokémon 891 to 898. |
+| Legends Z-A | An update with the later Mega Evolutions | Mega Evolutions such as those of Raichu, Darkrai, Zeraora and Baxcalibur, and Primal Groudon and Primal Kyogre, are missing unless another chosen game has them. |
+| Legends Arceus, Let's Go | Nothing known | |
+| The 3DS games | Nothing known | |
+
 Use `--natdex-xy` or `--natdex-oras` for older Kalos and Hoenn models. For Alola models, including Ash-Greninja, use `--natdex-usum` or `--natdex-sm`. Give the game's main partition (NCCH), its game image (NCSD), an extracted RomFS root or its model GARC; the files must not be encrypted, Lustre decrypts nothing. Ultra Sun or Ultra Moon has the larger roster. For Ash-Greninja, the importer projects compatible texture detail from Legends Z-A or Scarlet/Violet onto the Alola model at four times the texture dimensions. Without a compatible donor it keeps the Alola textures. Include the original Scarlet or Violet audio files and Luminescent sound bank to build the additional cries. The player reports how many clips and events it prepared. Each import writes a report: the source coverage, the unavailable national numbers, the missing regional models and the files that could not be read. It is the entry `NatDex/report.txt` in the data file `data/National Dex.lustre`. Read it with `python3 tools/data_files.py read "data/National Dex.lustre" NatDex/report.txt`.
 
 To try a subset, append `--natdex-species 564,658,1017`. The filter selects national numbers with their forms. Shared tables, items and labels are still built for the available sources. A new import replaces the previous selection. Keep all desired sources in the same command.
 
-The menu and command line use the same importer. It builds the National Dex tables, then applies Mega rules when Let's Go is selected. Both features install in **Lustre National Dex**. When the combined mod is active, Lustre skips older standalone Mega layers to prevent conflicting tables. The Mega gameplay setting still works independently.
+The menu and command line use the same importer. It builds the National Dex tables, then applies the Mega rules of the selected games (Legends Z-A, Ultra Sun or Ultra Moon, Let's Go). Both features install in **Lustre National Dex**. When the combined mod is active, Lustre skips older standalone Mega layers to prevent conflicting tables. The Mega gameplay setting still works independently.
 
 Older launchers can use `--mega-lumi`, `--mega-letsgo`, `--mega-za` and `--mega-ultrasun` as aliases for the corresponding National Dex options. Supply each source once. For Primal weather and Battle Bond, use a complete decrypted Ultra Sun image or extracted RomFS. A model-only GARC lacks the effects, and an isolated effects archive lacks the Battle Bond timeline. Reimport in **Lustre National Dex** to rebuild the water materials and timing from your local files.
 
@@ -202,6 +214,8 @@ The converter groups compatible clips by species, form and action. It compares j
 
 Each Pokémon shuffles its original animation and distinct alternatives for the same action. Idle loops can change at a loop boundary. A new attack can pick a different take when it starts. Scripted move and transformation sequences retain their timing. The model viewer can also play complete gestures and alternate stances that have no equivalent BDSP action. When a sequence has a start, loop and finish, the viewer plays them together before choosing again. Battle and field idles use a smaller pool of suitable gestures. Isolated fragments stay out of the shuffle. Older installations keep their existing animations until you reimport.
 
+A take is fitted to the model when it is loaded. BDSP splits joints that it stretches (`trWaist` moves the body, `Waist` below it only stretches): the movement goes to the upper one, so that the face stays on the body. Legends: Arceus and Legends: Z-A keep the clips of a flying Pokémon just above the origin; they are raised to the height of the model's own clips. The Pokédex page leaves out takes that leave the place of the model's idle for a quarter of their time or more. Some shapes show in some movements only (Starly's folded wings, Sandslash rolled up): a take shows and hides them as its own game does, and an unnamed take that does not tell is left out where the others differ.
+
 ## Scope
 
 The importer validates normal and shiny battle models before adding their references. The normal Luminescent prefab supplies battle timing. Followers and roaming encounters reuse the imported rig on the existing field prefab. The importer adds walking and running loops where available. Older imports and models without movement clips use idle animation. Reimport to pick up new movement clips.
@@ -238,7 +252,7 @@ Battle playback reads original scripts directly.
 
 The two Legends games use Lustre battle views. A script in the import report alone does not guarantee playback. Some conditional and multi-hit scripts, pose variants, camera shake and screen filters still need work. For moves 827–850 the player tries the Legends Arceus script first. If its script, shader bundle, a referenced particle bank or a required decoded sound is missing, it tries the local Scarlet or Violet timeline.
 
-With a complete Scarlet or Violet move table, the importer uses its battle data regardless of which animation plays. Without that table, moves 827–850 stay off. Legends Arceus is not turn-based, so its move numbers and level-up entries are not used; it supplies only presentations.
+With Scarlet or Violet's move table, the importer uses its battle data regardless of which animation plays. Without that table, moves 827–850 stay off, and so does each later move that the copy lacks. Legends Arceus is not turn-based, so its move numbers and level-up entries are not used; it supplies only presentations.
 
 ## Scarlet and Violet move resources
 

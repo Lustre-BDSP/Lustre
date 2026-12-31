@@ -54,7 +54,8 @@ namespace PcPlatform
                 group=new();
                 foreach (var pair in takes.Groups)
                     if (MotionVariants.Eligible(action,pair.Key,viewer))
-                        foreach (var take in pair.Value) group.Add((pair.Key,take));
+                        foreach (var take in pair.Value)
+                            if (!viewer || !takes.Away.Contains(take)) group.Add((pair.Key,take));
                 pools.Add(action,group);
             }
             if (group.Count==0) return;
@@ -100,6 +101,20 @@ namespace PcPlatform
             return rig;
         }
 
+        /// <summary>The pose the game has given the model, as a still.</summary>
+        internal TrinityMotion Stands()
+        {
+            var still=new TrinityMotion(2);
+            for (int i=0;i<nodes.Count;i++)
+            {
+                var pose=applied || !nodes[i] ? saved[i] : new Pose(nodes[i]);
+                if (!nodes[i]) continue;
+                still.Bones.TryAdd(rig.Bones[i].Name,new TrinityMotion.Track[]{null,new(new[]{pose.rot.x,-pose.rot.y,-pose.rot.z,pose.rot.w},4),
+                    new(new[]{-pose.pos.x,pose.pos.y,pose.pos.z},3)});
+            }
+            return still;
+        }
+
         bool Act()
         {
             if (!Lively || !Lively.enabled) { if (acting) { acting=false; blending=false; last=null; } return false; }
@@ -143,6 +158,8 @@ namespace PcPlatform
         readonly Dictionary<Transform,Matrix4x4> restBind=new();
         readonly Dictionary<Transform,Pose> restLive=new();
         readonly List<Transform> nodes=new();
+        // The joints that show and hide a shape (ShapeSwitches), and the shape.
+        readonly Dictionary<int,(string shape,Renderer[] skins)> switches=new();
         struct Pose
         {
             internal Vector3 pos,scale;
@@ -273,9 +290,9 @@ namespace PcPlatform
                 for (int i=0;i<Math.Min(bones.Length,binds.Length);i++)
                     if (bones[i] && rest.TryAdd(bones[i],binds[i].inverse)) restBind.Add(bones[i],mesh*binds[i].inverse);
             }
-            // Sample only a private transform hierarchy. No live object, events, scripts or renderers.
-            var shadow=new GameObject("Variant comparison");
-            shadow.SetActive(false);
+            // Sample only a private transform hierarchy. No live object, events, scripts or renderers. It needs an Animator that is
+            // on: without one a finished player samples nothing, and a take the game already has was never recognised.
+            var shadow=new GameObject("Variant comparison",typeof(Animator));
             try
             {
                 var copy=new Dictionary<Transform,Transform>{{root,shadow.transform}};
@@ -305,6 +322,14 @@ namespace PcPlatform
                     }
                     rig.Bones.Add(new TrinityModel.Bone{Name=t.name,Parent=nodes.IndexOf(t.parent),Translation=new double[]{-100*p.x,100*p.y,100*p.z},
                         Rotation=new double[]{q.x,-q.y,-q.z,q.w}});
+                    if (t.name.StartsWith(ShapeSwitches.Joint,StringComparison.Ordinal))
+                    {
+                        // (a female's own skin may carry another number than its switch)
+                        string shape=t.name.Substring(ShapeSwitches.Joint.Length),key=ShapeSwitches.Key(shape);
+                        rig.Switches.TryAdd(shape,null);
+                        switches.Add(nodes.Count,(shape,root.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                            .Where(s=>ShapeSwitches.Key(s.name.Replace("(Depth)",""))==key).ToArray()));
+                    }
                     nodes.Add(t);
                 }
                 IEnumerable<TrinityMotion> Originals()
@@ -312,8 +337,9 @@ namespace PcPlatform
                     foreach (var clip in clips.Distinct())
                     {
                         if (!clip || clip.length<=0) continue;
-                        var sample=new TrinityMotion(64,Math.Max(1,Mathf.RoundToInt(63/clip.length)));
+                        var sample=new TrinityMotion(64,Math.Max(1,Mathf.RoundToInt(63/clip.length))) { Slot=MotionVariants.Slot(clip.name) };
                         var values=nodes.Select(t=>new float[64*4]).ToArray();
+                        var places=nodes.Select(t=>new float[64*3]).ToArray();
                         for (int i=0;i<64;i++)
                         {
                             clip.SampleAnimation(shadow,clip.length*i/63);
@@ -322,10 +348,13 @@ namespace PcPlatform
                                 var q=copy[nodes[j]].localRotation;
                                 var a=values[j];
                                 a[4*i]=q.x; a[4*i+1]=-q.y; a[4*i+2]=-q.z; a[4*i+3]=q.w;
+                                var p=copy[nodes[j]].localPosition;
+                                a=places[j];
+                                a[3*i]=-p.x; a[3*i+1]=p.y; a[3*i+2]=p.z;
                             }
                         }
                         for (int j=0;j<nodes.Count;j++)
-                            sample.Bones.Add(nodes[j].name,new TrinityMotion.Track[]{null,new(values[j],4),null});
+                            sample.Bones.Add(nodes[j].name,new TrinityMotion.Track[]{null,new(values[j],4),new(places[j],3)});
                         yield return sample;
                     }
                 }
@@ -341,7 +370,7 @@ namespace PcPlatform
                 sourceScale=new Vector3[nodes.Count];
                 saved=new Pose[nodes.Count]; shown=new Pose[nodes.Count]; outgoing=new Pose[nodes.Count];
             }
-            finally { Destroy(shadow); }
+            finally { shadow.SetActive(false); Destroy(shadow); }
         }
 
         void Update()
@@ -405,6 +434,7 @@ namespace PcPlatform
                 result.Bones.Add(new TrinityModel.Bone{Name=t.name,Parent=nodes.IndexOf(t.parent),Translation=new double[]{-100*p.x,100*p.y,100*p.z},
                     Rotation=new double[]{q.x,-q.y,-q.z,q.w}});
             }
+            foreach (var (shape,word) in rig.Switches) result.Switches.Add(shape,word);
             return result;
         }
 
@@ -522,6 +552,14 @@ namespace PcPlatform
                     pose.pos=Vector3.Lerp(outgoing[i].pos,pose.pos,mix);
                     pose.rot=Quaternion.Slerp(outgoing[i].rot,pose.rot,mix);
                     pose.scale=Vector3.Lerp(outgoing[i].scale,pose.scale,mix);
+                }
+                // The game reads the joint after or before this, in no fixed order: both say the same.
+                if (take!=null && switches.TryGetValue(i,out var part) && take.Visibility.TryGetValue(part.shape,out var bits))
+                {
+                    int f=Mathf.Clamp((int)frame,0,take.Frames-1);
+                    bool shows=(bits[f>>3]>>(f&7)&1)!=0;
+                    pose.pos=new Vector3(shows ? -.01f : 0,0,0);
+                    foreach (var skin in part.skins) if (skin) skin.enabled=shows;
                 }
                 shown[i]=pose;
                 if (blending || take!=null) pose.Apply(t);

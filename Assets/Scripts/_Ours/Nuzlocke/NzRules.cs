@@ -140,7 +140,7 @@ namespace Nuzlocke
         {
             MessageMsgFile file = MessageManager.Instance.GetMsgFile("ss_monsname");
             string name = file == null ? null : file.GetNameStr(monsno);
-            if (string.IsNullOrEmpty(name))
+            if (!NatDex.Missing.Named(name))
                 return "#" + monsno;
             return name.Trim();
         }

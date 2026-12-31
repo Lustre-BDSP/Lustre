@@ -353,7 +353,7 @@ namespace Udpr.Multiplayer
                 int nameless = 0;
                 foreach (var d in Pml.Personal.PersonalSystem.Pc_AllPersonal.Personal)
                     if (d.valid_flag) foreach (ushort t in new[] { d.tokusei1, d.tokusei2, d.tokusei3 })
-                        if (t != 0 && string.IsNullOrEmpty(Dpr.Message.MessageManager.Instance.GetSimpleMessage("ss_tokusei", t))) { nameless++; log("ability " + t + " of " + d.monsno + " has no name"); }
+                        if (t != 0 && !NatDex.Missing.Named(Dpr.Message.MessageManager.Instance.GetSimpleMessage("ss_tokusei", t))) { nameless++; log("ability " + t + " of " + d.monsno + " has no name"); }
                 Check(nameless == 0, "rules: " + nameless + " abilities without a name");
                 log("peer data ok so far: " + (fails.Count == 0));
             }

@@ -8,6 +8,102 @@ using Row = System.Collections.Generic.Dictionary<string,object>;
 
 internal static class NatDexChecks
 {
+    // Another game's take on BDSP's skeleton (public issue 5): BDSP's split joints, a flyer's height, names that moved to another joint.
+    static void TakesOnOtherSkeletons()
+    {
+        static TrinityModel Rig(params (string name,int parent,double x,double y)[] joints)
+        {
+            var model=new TrinityModel();
+            foreach (var (name,parent,x,y) in joints)
+                model.Bones.Add(new TrinityModel.Bone{Name=name,Parent=parent,Rotation=new double[]{0,0,0,1},Translation=new double[]{x,y,0}});
+            return model;
+        }
+        // The body goes from "from" to "to" (metres) and is stretched.
+        static TrinityMotion Take(string joint,float from,float to,float size,string slot=null)
+        {
+            var motion=new TrinityMotion(31) { Slot=slot };
+            var at=new float[93]; var turn=new float[124]; var scale=new float[93];
+            for (int i=0;i<31;i++)
+            {
+                at[3*i+1]=from+(to-from)*i/30;
+                turn[4*i+2]=(float)Math.Sin(.01*i); turn[4*i+3]=(float)Math.Cos(.01*i);
+                scale[3*i]=scale[3*i+1]=scale[3*i+2]=size;
+            }
+            motion.Bones[joint]=new TrinityMotion.Track[]{new(scale,3),new(turn,4),new(at,3)};
+            return motion;
+        }
+        static float Y(TrinityMotion m,string joint,int track,float frame)
+        {
+            var v=new float[4];
+            m.Bones[joint][track].Sample(frame,v);
+            return v[1];
+        }
+        // A take shows and hides the shapes BDSP's clip would, whatever its game calls them; one that does not tell stays out.
+        {
+            static TrinityMotion Shows(params (string name,int frames)[] shapes)
+            {
+                var motion=new TrinityMotion(16);
+                foreach (var (name,frames) in shapes) motion.Visibility[name]=new[]{(byte)((1<<Math.Min(frames,8))-1),(byte)(frames>8 ? 255 : 0)};
+                return motion;
+            }
+            static int Count(TrinityMotion m,string name)=>!m.Visibility.TryGetValue(name,out var bits) ? -1 :
+                Enumerable.Range(0,m.Frames).Count(f=>(bits[f>>3]>>(f&7)&1)!=0);
+            var starly=new TrinityModel(); starly.Switches.Add("pm0396_00_00_BodyBSkin",null);
+            var shut=Shows(("pm0396_00_00_body_b_mesh_shape",16),("pm0396_00_00_body_a_mesh_shape",16));
+            var falls=Shows(("pm0396_00_00_body_b_mesh_shape",4),("pm0396_00_00_body_a_mesh_shape",16));
+            var silent=Shows(); var named=Shows();
+            var unknown=ShapeSwitches.Fit(new[]{("ba10_waitA01",shut),("ba41_down01",falls),("extra.archive",silent),("kw50_eatA01",named)},starly);
+            if (Count(shut,"pm0396_00_00_BodyBSkin")!=16 || Count(falls,"pm0396_00_00_BodyBSkin")!=4 || falls.Visibility.Count!=1 ||
+                unknown.Count!=1 || !unknown.Contains(silent) || named.Visibility.Count!=0) throw new Exception("Folded wings of a take");
+            var staravia=new TrinityModel(); staravia.Switches.Add("pm0397_00_00_BodyBSkin",null);
+            falls=Shows(("pm0397_00_00_wing_mesh_shape",4),("pm0397_00_00_eye_mesh_shape",8));
+            ShapeSwitches.Fit(new[]{("ba41_down01",falls)},staravia);
+            if (Count(falls,"pm0397_00_00_BodyBSkin")!=4) throw new Exception("Folded wings by another word");
+            var ball=new TrinityModel(); ball.Switches.Add("pm0028_00_00_BodySkin",null); ball.Switches.Add("pm0028_00_00_BallSkin",null);
+            var rolled=Shows(("pm0028_00_BodySkin",0)); var stands=Shows(("pm0028_00_BallSkin",0));
+            ShapeSwitches.Fit(new[]{("fi21_run01",rolled),("extra.notice",stands)},ball);
+            if (Count(rolled,"pm0028_00_00_BallSkin")!=16 || Count(rolled,"pm0028_00_00_BodySkin")!=0 || Count(stands,"pm0028_00_00_BodySkin")!=16)
+                throw new Exception("A shape without a track shows");
+            var smoke=new TrinityModel(); smoke.Switches.Add("SmokeCoreSkin",null); smoke.Switches.Add("SmokeMaskSkin",null);
+            var puff=Shows(("smoke_mask_shape",4));
+            ShapeSwitches.Fit(new[]{("ba10_waitA01",puff)},smoke);
+            if (puff.Visibility.Count!=0) throw new Exception("Half a cloud");
+        }
+        var donor=Rig(("Origin",-1,0,0),("Waist",0,0,30),("Jaw",1,0,10));
+        var split=Rig(("Origin",-1,0,0),("trWaist",0,0,30),("Waist",1,0,0),("Jaw",1,0,10));
+        var map=MotionVariants.Map(donor,split);
+        if (map.GetValueOrDefault("Waist")!="trWaist" || map.GetValueOrDefault("Jaw")!="Jaw") throw new Exception("Split joint not matched by its upper part");
+        var take=Take("Waist",.3f,.5f,2);
+        take.Retarget(donor,split,1,map);
+        if (take.Bones["trWaist"][0]!=null || take.Bones["trWaist"][1]==null || Math.Abs(Y(take,"trWaist",2,30)-.5f)>1e-4 ||
+            take.Bones["Waist"][1]!=null || take.Bones["Waist"][2]!=null || Math.Abs(Y(take,"Waist",0,9)-2)>1e-4 || Math.Abs(Y(take,"Jaw",2,9)-.2f)>1e-4)
+            throw new Exception("The body's movement did not reach what hangs on the upper joint, or its stretch did");
+        if (TrinityMotion.Splits(split,split).Count!=0) throw new Exception("A split the source has too was joined");
+
+        // It flies at 2 m, the donor's game keeps its clips at half a metre.
+        var bird=Rig(("Origin",-1,0,0),("Waist",0,0,30),("Head",1,0,20),("Foot",1,0,-20));
+        var own=new[]{Take("Waist",2,2,1,"ba10_waitA01"),Take("Waist",2,.3f,1,"ba41_down01")};
+        List<(string slot,int rig,TrinityMotion motion)> Donors() => new(){("extra.notice",0,Take("Waist",.5f,.7f,1)),("ba41_down01",0,Take("Waist",.5f,.2f,1)),("extra.eat",0,Take("Waist",.5f,.4f,1))};
+        var low=Donors();
+        var away=new HashSet<TrinityMotion>();
+        FlightHeight.Align(low,bird,1,own.ToList(),away);
+        if (Math.Abs(Y(low[0].motion,"Waist",2,0)-2)>1e-3 || Math.Abs(Y(low[0].motion,"Waist",2,30)-2.2f)>1e-3 || away.Contains(low[0].motion))
+            throw new Exception("A take did not get the flyer's height");
+        if (Math.Abs(Y(low[1].motion,"Waist",2,30)-.3f)>1e-3) throw new Exception("A flyer does not faint onto the ground");
+        // One that also has takes at the right height is left alone; what sits on the ground there is not for its page.
+        var sits=("extra.rest",0,Take("Waist",.3f,.3f,1));
+        var right=new List<(string slot,int rig,TrinityMotion motion)>{("extra.notice",0,Take("Waist",2,2,1)),sits};
+        FlightHeight.Align(right,bird,1,own.ToList(),away);
+        if (Math.Abs(Y(sits.Item3,"Waist",2,0)-.3f)>1e-4 || !away.Contains(sits.Item3) || away.Contains(right[0].motion))
+            throw new Exception("A take on the ground was lifted, or would show on the page");
+
+        // The same two names, the other way round.
+        var pores=Rig(("Waist",-1,0,30),("FeelerA",0,30,0),("FeelerB",0,-30,0));
+        var letters=Rig(("waist",-1,0,30),("feeler_a",0,-30,0),("feeler_b",0,30,0));
+        var by=MotionVariants.Map(letters,pores);
+        if (by.GetValueOrDefault("feeler_a")!="FeelerB" || by.GetValueOrDefault("feeler_b")!="FeelerA") throw new Exception("A pore went to the place of another");
+    }
+
     static void AnimationVariants()
     {
         // Same cases evaluated with Python clip_compare.anim_likeness. The rest-offset
@@ -809,6 +905,7 @@ internal static class NatDexChecks
         CosmeticForms();
         LumiStyleBuff(); BasculinsRow();
         AnimationVariants();
+        TakesOnOtherSkeletons();
         if (!TrinityParticles.EffectPart("mesh","mesh__VFXshader") ||
             TrinityParticles.EffectPart("mesh","helper__plain") ||
             TrinityParticles.EffectPart("mesh","mesh2__VFXshader"))

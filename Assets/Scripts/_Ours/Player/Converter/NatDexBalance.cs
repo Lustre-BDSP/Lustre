@@ -140,7 +140,7 @@ namespace PcConvert
             var have = list.Select(x=>x.move).ToHashSet();
             var types = new HashSet<int>{ N(r,"type1"), N(r,"type2") };
             int side = N(r,"basic_atk") >= N(r,"basic_spatk") ? 1 : 2;
-            var tm = Words(v,24).Select(m=>(int)m).Where(m=>m > 0 && m <= maxMove && !have.Contains(m) && waza.ContainsKey(m))
+            var tm = Words(v,24).Select(m=>(int)m).Where(m=>m > 0 && Learnable(m) && !have.Contains(m) && waza.ContainsKey(m))
                 .Distinct().ToList();
             int Type(int m) => N(waza[m],"type");
             int Power(int m) => N(waza[m],"power");

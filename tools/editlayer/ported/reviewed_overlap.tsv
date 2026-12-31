@@ -29,3 +29,4 @@ m113_UgMainProc_CreatePoke	43	one game call (DataManager.GetPokemonCatalog) with
 m116_BattleViewSystem_CMD_EFFECT_WaitBallThrow	52	one comparison of GetBattleCompetitor() with the game's competitor enum
 m125_UIBag_OnPokemonPartyClickedToEquipItem	56	the tail of one game message call's argument list (isWait ... onCloseWindow)
 m146_MainModule_setupCommon_ClientPublicInformation	42	one game call (GetMemberPointerConst) on the party pointer
+m256_SecretBaseLists_touch	45	one game call (NetworkManager.IsShowApplicationErrorDialog): our pointer code does nothing under an open error dialog

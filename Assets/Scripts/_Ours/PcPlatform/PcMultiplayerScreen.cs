@@ -421,6 +421,7 @@ namespace PcPlatform
             "certificate" => "This is not the host the code is for.",
             "unreachable" => "The host could not be reached.",
             "host left" => "The host left.",
+            "dropped" => "The connection was ended: the host received data it could not use.",
             "away" => "The connection was lost while the game was paused.",
             "address" => "This is not a join code.",
             "other host" => "This is not the saved host.",

@@ -4,11 +4,11 @@ namespace Dpr.UI {
 internal partial class patch_Cursor : global::Dpr.UI.Cursor
 {
 		// PC (touch): no cursor frame while touch is in use - a tap acts at once, so nothing is pointed at; back with a pad or
-		// the mouse (after the animator, which may drive the same alpha)
+		// the mouse, and kept on the pages PcMouseHover names (after the animator, which may drive the same alpha)
 		private global::UnityEngine.CanvasGroup _pcGroup;
 		private bool _pcHidden;
 		private void LateUpdate() {
-			bool hide = PcPlatform.PcTouchControls.PointerActive;
+			bool hide = PcPlatform.PcMouseHover.HidesCursor(this);
 			if (hide == _pcHidden && !hide)
 				return;
 			if (_pcGroup == null)

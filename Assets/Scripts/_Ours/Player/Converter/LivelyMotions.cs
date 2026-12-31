@@ -96,8 +96,8 @@ namespace PcConvert
 
         /// <summary>The motion on `target`, its parts linked by Next; null when it does not fit (a fifth of the movement has no joint there, or joints end up elsewhere). Touches no engine
         /// object, so a worker thread may call it. foreign: the target is not one of the games' own rigs for this model (BDSP's), its
-        /// joints rest differently and every key goes through both rigs' world rests.</summary>
-        internal TrinityMotion Load(LivelySet set,LivelyClip clip,TrinityModel target,float unit,bool foreign)
+        /// joints rest differently and every key goes through both rigs' world rests. own: how such a model stands, for the height it flies at.</summary>
+        internal TrinityMotion Load(LivelySet set,LivelyClip clip,TrinityModel target,float unit,bool foreign,TrinityMotion own=null)
         {
             var entry=Entries[(set,clip)];
             var rig=Rigs[entry.Rig];
@@ -135,7 +135,10 @@ namespace PcConvert
                 last=part;
             }
             // The newer rigs have many joints BDSP's lack, most of them still: what counts is how much of the movement arrives.
-            return carried<.8f*all ? null : first;
+            if (carried<.8f*all) return null;
+            if (first!=null) ShapeSwitches.Fit(new[]{(clip.ToString(),first)},target);
+            if (own!=null && first!=null) FlightHeight.Raise(first,target,unit,own,set==LivelySet.Air);
+            return first;
         }
 
         // Metres, in the model's space.

@@ -7,7 +7,7 @@ internal static class patch_FieldWalkingManager_m063
 {
 	public static bool IsPokeParaOK__m063(global::Dpr.Field.Walking.FieldWalkingManager self, global::Pml.PokePara.PokemonParam pokepara, bool value)
 	{
-		if (pokepara.IsEgg(global::Pml.PokePara.EggCheckType.BOTH_EGG)) return false;
+		if (pokepara.IsEgg(global::Pml.PokePara.EggCheckType.BOTH_EGG) || global::NatDex.Missing.Keeps(pokepara)) return false;
 		global::Pml.MonsNo species = pokepara.GetMonsNo();
 		return species > global::Pml.MonsNo.NULL && (int)species <= global::Pml.MonsLimit.End;
 	}

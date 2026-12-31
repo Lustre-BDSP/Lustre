@@ -1,0 +1,4 @@
+entry	Dpr.UI.UIContPokeSelect::OnUpdate(Single)	-	Dpr.UI.patch_ContestPages_m251::Pokemon__m251
+entry	Dpr.UI.UIContWazaSelect::OnUpdate(Single)	-	Dpr.UI.patch_ContestPages_m251::Move__m251
+entry	Dpr.UI.UIContCapsuleSelect::OnUpdate(Single)	-	Dpr.UI.patch_ContestPages_m251::Capsule__m251
+entry	Dpr.UI.UIContBoutique::OnUpdate(Single)	-	Dpr.UI.patch_ContestPages_m251::Outfit__m251

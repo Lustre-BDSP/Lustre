@@ -523,6 +523,16 @@ namespace PcPlatform
             if (view) view.fitView=fit;
         }
 
+        /// <summary>How far the idle AttachView has measured reaches to the side, for a model turned by that much.</summary>
+        public static float Reach(GameObject owner,float turn)
+        {
+            var view=owner.GetComponents<PcBattleModel>().FirstOrDefault(v=>v.enabled);
+            int side=Mathf.RoundToInt(Mathf.Repeat(turn,360)*Sides/360)%Sides;
+            return view ? Mathf.Max(view.reach[side],view.reach[(side+Sides/2)%Sides]) : 0;
+        }
+        const int Sides=32;
+        readonly float[] reach=new float[Sides];
+
         public static bool IsPlaying(int species, int form, bool field = false)
         {
             foreach (var view in Resources.FindObjectsOfTypeAll<PcBattleModel>())
@@ -960,6 +970,9 @@ namespace PcPlatform
             }
             if (takes!=null)
             {
+                foreach (var (role,motion) in data.Motions)
+                    motion.Slot??=role switch { TrinityBattleModel.Role.Wait=>"ba10_waitA01",TrinityBattleModel.Role.Down=>"ba41_down01",_=>null };
+                for (int i=0;i<result.Loops?.Length;i++) if (result.Loops[i]!=null) result.Loops[i].Slot??=PcMotionVariants.Action(i,true);
                 try { result.Variants=new PcMotionVariants(takes,data.Model,data.MotionScale,
                     data.Motions.Values.Concat(result.Loops ?? Array.Empty<TrinityMotion>()),viewer); }
                 catch (Exception e) { Debug.LogWarning("[Animation variants] "+e.Message); }
@@ -1392,7 +1405,7 @@ namespace PcPlatform
                 tex.wrapModeU = Address(map.U);
                 tex.wrapModeV = Address(map.V);
             }
-            if (luminous && surface.Maps.TryGetValue("DisplacementMap", out var fireMap) &&
+            if (BlueFire && luminous && surface.Maps.TryGetValue("DisplacementMap", out var fireMap) &&
                 data.Effects.TryGetValue(fireMap.File, out var noise))
                 fireTextures.Add(new FlameSurface(tex, pixels, noise));
             tex.Apply(true, !luminous);
@@ -1651,6 +1664,10 @@ namespace PcPlatform
                 image.Apply(true);
             }
         }
+
+        // Mega Charizard X's flames burn white-hot in a blue glow. In every other fire the map only moves the mesh, and the
+        // surface keeps its colours: Skeledirge's orange flames were pale and mint green.
+        bool BlueFire => species==6 && form==1;
 
         readonly List<FlameSurface> fireTextures = new();
         Vector3[] deformed;
@@ -2294,7 +2311,7 @@ namespace PcPlatform
             {
                 mesh.MarkDynamic();
                 deformed = points.ToArray();
-                FlameLight(weights);
+                if (BlueFire) FlameLight(weights);
             }
             if (points.Count > 65535) mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
             if (armor.Count > 0)
@@ -2391,6 +2408,7 @@ namespace PcPlatform
             var scales=new Vector3[rig.Length];
             var low=Vector3.positiveInfinity;
             var high=Vector3.negativeInfinity;
+            var ways=Enumerable.Range(0,Sides).Select(i=>i*2*Mathf.PI/Sides).Select(a=>new Vector2(Mathf.Cos(a),Mathf.Sin(a))).ToArray();
             // Match idle_extent. Width and depth use the first drawn pose.
             // Vertical framing includes every other sample through the bob.
             for (int f=0;f<idle.Frames;f+=f==0 ? 1 : 2)
@@ -2422,7 +2440,12 @@ namespace PcPlatform
                         matrices[b.boneIndex1].MultiplyPoint3x4(p)*b.weight1+
                         matrices[b.boneIndex2].MultiplyPoint3x4(p)*b.weight2+
                         matrices[b.boneIndex3].MultiplyPoint3x4(p)*b.weight3;
-                    if (f==0) { low=Vector3.Min(low,q); high=Vector3.Max(high,q); }
+                    if (f==0)
+                    {
+                        low=Vector3.Min(low,q);
+                        high=Vector3.Max(high,q);
+                        for (int i=0;i<Sides;i++) reach[i]=Mathf.Max(reach[i],q.x*ways[i].x+q.z*ways[i].y);
+                    }
                     else { low.y=Mathf.Min(low.y,q.y); high.y=Mathf.Max(high.y,q.y); }
                 }
             }

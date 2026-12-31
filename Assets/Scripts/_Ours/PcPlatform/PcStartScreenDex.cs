@@ -55,6 +55,8 @@ namespace PcPlatform
             dexFirst = lumi != null ? 1 : 0;
             LookKept();
             dexView = dexLeft != null && !dexGiven ? DexView.Kept : DexView.Sources;
+            lostOf = null;                                  // (looked at anew the next time: the save can be another one)
+            lostTask = null;
             dexKept = false;
         }
 
@@ -283,8 +285,102 @@ namespace PcPlatform
             BoxButtons(buttons.ToArray());
         }
 
+        // Which chosen games are not up to date, read from their tables beside the menu (a second or less): for the page before the
+        // import, and the one after it.
+        string dexOldOf;
+        System.Threading.Tasks.Task<List<PcConvert.NatDexContents.Older>> dexOld;
+        bool dexOldShown;
+
+        void LookOlder()
+        {
+            string of = string.Join("\n", dexPaths);
+            if (dexOldOf == of) return;
+            dexOldOf = of;
+            dexOldShown = false;
+            var paths = (string[])dexPaths.Clone();
+            dexOld = System.Threading.Tasks.Task.Run(() => PcNatDexJob.Older(paths));
+        }
+
+        // every frame: the review page is drawn again when it is known
+        void OlderKnown()
+        {
+            if (dexOld == null || dexOldShown || !dexOld.IsCompleted) return;
+            dexOldShown = true;
+            if (dexOld.IsFaulted) UnityEngine.Debug.LogWarning("[National Dex] " + dexOld.Exception.GetBaseException().Message);
+            if (Here_ == Part.Mods && job == Job.None && dexView == DexView.Review) Draw();
+        }
+
+        /// <summary>A line for each game that is not up to date, with what its copy lacks; null: none is, or it is not known yet.</summary>
+        string DexOlder()
+        {
+            if (dexOld == null || !dexOld.IsCompletedSuccessfully || dexOld.Result.Count == 0) return null;
+            var said = new List<string>();
+            foreach (var game in dexOld.Result)
+                said.Add(W(PcConvert.NatDexContents.Said, PcNatDexJob.Titles[game.Slot], string.Join(", ", game.Lacks.ConvertAll(l => W(l.words, l.with)))));
+            said.Add(W(PcConvert.NatDexContents.Later));
+            return string.Join("\n", said);
+        }
+
+        // The Pokemon of the save that would be missing afterwards, looked for beside the menu as well: in the save first, and only when it has any that
+        // come from an import in the games' own lists.
+        string lostOf;
+        System.Threading.Tasks.Task<List<string>> lostTask;
+        bool lostShown, lostWaited;             // (Import was pressed before it was known)
+
+        /// <summary>`paths`: the games of an import; null: without the National Dex.</summary>
+        void LookLost(string[] paths)
+        {
+            var games = paths == null ? new[] { PcNatDexJob.Luminescent() } : (string[])paths.Clone();
+            string of = (paths == null ? "none\n" : "") + string.Join("\n", games);
+            if (lostOf == of) return;
+            lostOf = of;
+            lostShown = lostWaited = false;
+            lostTask = System.Threading.Tasks.Task.Run(() =>
+            {
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var mine = PcSaveSpecies.OfGame("luminescent");
+                var absent = PcNatDexJob.Absent(mine.ConvertAll(p => (p.Species, p.Form)), games);
+                UnityEngine.Debug.Log("[National Dex] looked at the save: " + mine.Count + " Pokemon, " + absent.Count + " kinds would be missing, " + clock.ElapsedMilliseconds + " ms");
+                return mine.FindAll(p => absent.Contains((p.Species, p.Form))).ConvertAll(p => p.Name);
+            });
+        }
+
+        // every frame: the page is drawn again when it is known, with Back selected when there is something to think about
+        void LostKnown()
+        {
+            if (lostTask == null || lostShown || !lostTask.IsCompleted) return;
+            lostShown = true;
+            if (lostTask.IsFaulted) UnityEngine.Debug.LogWarning("[National Dex] the save could not be looked at: " + lostTask.Exception.GetBaseException().Message);
+            if (Here_ != Part.Mods || job != Job.None) return;
+            bool page = dexView == DexView.Review && modRows.Count > modRow && modRows[modRow].kind == RowDex, wanted = lostWaited;
+            lostWaited = false;
+            if (page && Lost != null) Go("back");
+            else if (page && wanted) { StartDex(); return; }
+            Draw();
+        }
+
+        List<string> Lost => lostTask != null && lostTask.IsCompletedSuccessfully && lostTask.Result.Count > 0 ? lostTask.Result : null;
+
+        /// <summary>The words about them with the first few names; null: there are none, or it is not known yet.</summary>
+        string LostWords(string words)
+        {
+            if (Lost == null) return null;
+            var names = new List<string>();
+            foreach (string name in Lost) if (!names.Contains(name) && names.Count < 3) names.Add(name);
+            int more = Lost.FindAll(n => !names.Contains(n)).Count;
+            string said = string.Join(", ", names);
+            return W(words, more > 0 ? W("{0} and {1} more", said, more) : said);
+        }
+
+        void ImportDex()
+        {
+            if (lostTask != null && !lostTask.IsCompleted) { lostWaited = true; Draw(); return; }
+            StartDex();
+        }
+
         void DexReview()
         {
+            LookOlder();
             Heading("dna", "National Dex", dexPaths[5] != null ? W("With Mega Evolution") : "", 0f);
             long needed = PcConvert.DataDisk.NationalDex(dexPaths);
             string summary = W(DexInstalled ? "This replaces the previous National Dex selection. It needs up to {0} GB of free room." : "It needs up to {0} GB of free room.",
@@ -297,12 +393,15 @@ namespace PcPlatform
                 selected++;
                 chosen += "\n" + PcNatDexJob.Titles[i] + ":  " + Path.GetFileName(dexPaths[i].TrimEnd('/', '\\'));
             }
-            Paragraph(summary + (selected > 6 ? "" : "\n") + chosen, 132f, selected > 6 ? 17f : 20f);         // (all nine games have to fit)
+            LookLost(dexPaths);
+            string older = DexOlder(), lost = LostWords("In your save, but not in these games: {0}. They stay in the save, but you cannot use them until they are imported again.");
+            bool small = selected > 6 || older != null;                                    // (all nine games have to fit)
+            Paragraph(summary + (small ? "" : "\n") + chosen + (older == null ? "" : "\n\n" + older), 132f, small ? 17f : 20f);
             Strip(W("Import"), 24f);
             string full = PcPhoneWays.NoRoom(PcConvert.DataPlaces.Cache, needed - (dexLeft?.Bytes ?? 0));
             string little = PcTarget.Phone ? PcPhoneWays.TooLittleMemory(PcPhoneWays.DexMemory) : null;
-            BoxWords(full != null ? Told(full) : W(little ?? (PcTarget.Phone ? PcPhoneWays.KeepOpen : "Please keep these games afterwards: a later version of Lustre can need them again to improve the National Dex.")));
-            BoxButtons((W(little != null ? PcPhoneWays.Anyway : "Import"), "go", MenuLayer.Tone.Blue, full != null ? null : (Action)StartDex), (W("Back"), "back", MenuLayer.Tone.Light, () => { OpenDex(); Go("review"); }));
+            BoxWords(full != null ? Told(full) : lostWaited ? W("Looking at your save...") : lost ?? W(little ?? (PcTarget.Phone ? PcPhoneWays.KeepOpen : "Please keep these games afterwards: a later version of Lustre can need them again to improve the National Dex.")));
+            BoxButtons((W(little != null ? PcPhoneWays.Anyway : lost != null ? "Import anyway" : "Import"), "go", lost != null ? MenuLayer.Tone.Light : MenuLayer.Tone.Blue, full != null ? null : (Action)ImportDex), (W("Back"), "back", lost != null ? MenuLayer.Tone.Blue : MenuLayer.Tone.Light, () => { OpenDex(); Go("review"); }));
         }
 
         void DexHelp()
@@ -372,6 +471,7 @@ namespace PcPlatform
         {
             importName = "National Dex";
             dexProblem = null;
+            LookOlder();
             import = PcNatDexJob.NewImporter(out importProblem);
             dexView = DexView.Sources;
             if (import == null || !HasLumi)

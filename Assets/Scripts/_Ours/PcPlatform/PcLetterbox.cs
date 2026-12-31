@@ -1,5 +1,5 @@
 #if !SWITCH
-// PC platform layer: black bands around a window's full-screen backdrop on a screen that is not 16:9.
+// PC platform layer: a window's full-screen backdrop goes on to the screen's edges on a screen that is not 16:9.
 //
 // Many of the game's windows hide the field behind an opaque 1280x720 backdrop - the whole Switch screen (the Union Room menu's
 // NetBG/BG, the bag's background). The field keeps rendering behind it, and while some of these windows are open it is drawn
@@ -8,8 +8,9 @@
 // the middle) or a wider one (21:9: the UI sits in a 16:9 area in the middle) the field showed above / below or beside the
 // backdrop - the "yellow / white noise" in the bands (2026-12-03, 1600x1200 Union Room Y menu).
 //
-// So while an open UIManager window shows such a backdrop, the rest of the screen is black: a canvas of ours just below the window's
-// canvas (sortingOrder - 1) - under everything the window draws after its backdrop (its header, its key guide), over the field and
+// So while an open UIManager window shows such a backdrop, it goes on around itself: a copy of it at each side and corner that has room,
+// mirrored, so its picture goes on without a seam (until 1.1.0: black bands). They are on a canvas of ours just below the window's canvas
+// (sortingOrder - 1) - under everything the window draws after its backdrop (its header, its key guide), over the field and
 // over the windows below it, all of which the backdrop hides on the Switch. A backdrop here: an Image / RawImage at least 1280x720
 // UI units, opaque by colour and CanvasGroup alpha, covering the Switch's screen (1280x720 units in the middle of the UI's area),
 // whose texture area is opaque (measured once per texture area on the GPU: a frame or a border with a see-through middle is not a
@@ -26,7 +27,7 @@ namespace PcPlatform
     public static class PcLetterbox
     {
         static Canvas canvas;
-        static readonly RectTransform[] bands = new RectTransform[4];
+        static readonly MaskableGraphic[] copies = new MaskableGraphic[8];     // around the backdrop, from the lower left corner on, row by row
         static Graphic backdrop;                    // the backdrop the bands are under now
         static int searchedFrame = -100;
         static readonly List<Graphic> scratch = new List<Graphic>();
@@ -51,17 +52,6 @@ namespace PcPlatform
             canvas = go.AddComponent<Canvas>();         // no scaler: 1 unit = 1 screen pixel
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.enabled = false;
-            for (int i = 0; i < bands.Length; i++)
-            {
-                var band = new GameObject("Band" + i, typeof(RectTransform));
-                band.transform.SetParent(go.transform, false);
-                var image = band.AddComponent<Image>();
-                image.color = Color.black;
-                image.raycastTarget = false;
-                var rt = (RectTransform)band.transform;
-                rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-                bands[i] = rt;
-            }
             Canvas.willRenderCanvases += Place;
         }
 
@@ -70,7 +60,6 @@ namespace PcPlatform
         {
             if (canvas == null)
                 return;
-            Rect screen = new Rect(0f, 0f, Screen.width, Screen.height);
             Rect r = default;
             int order = 0, layer = 0;
             bool keep = SwitchScreen(out var sw) && backdrop != null && Qualifies(backdrop, sw, out r, out order, out layer);
@@ -81,7 +70,7 @@ namespace PcPlatform
                 if (found != backdrop)
                 {
                     UnityEngine.Debug.Log(found != null
-                        ? "[PcPlatform] letterbox: black bands around " + PathOf(found) + " (screen " + Screen.width + "x" + Screen.height
+                        ? "[PcPlatform] letterbox: goes on around " + PathOf(found) + " (screen " + Screen.width + "x" + Screen.height
                             + ", backdrop " + Rect.MinMaxRect(Mathf.Round(r.xMin), Mathf.Round(r.yMin), Mathf.Round(r.xMax), Mathf.Round(r.yMax))
                             + ", below sorting order " + order + ")"
                         : "[PcPlatform] letterbox: off");
@@ -95,11 +84,11 @@ namespace PcPlatform
                     canvas.enabled = false;
                 return;
             }
-            r = Rect.MinMaxRect(Mathf.Max(r.xMin, 0f), Mathf.Max(r.yMin, 0f), Mathf.Min(r.xMax, screen.xMax), Mathf.Min(r.yMax, screen.yMax));
-            Set(0, 0f, r.yMax, screen.width, screen.height - r.yMax);           // above
-            Set(1, 0f, 0f, screen.width, r.yMin);                               // below
-            Set(2, 0f, r.yMin, r.xMin, r.height);                               // left
-            Set(3, r.xMax, r.yMin, screen.width - r.xMax, r.height);            // right
+            Graphic shown = backdrop is RawImage raw && raw.texture is RenderTexture ? Behind(raw) ?? backdrop : backdrop;
+            for (int y = -1, i = 0; y <= 1; y++)
+                for (int x = -1; x <= 1; x++)
+                    if (x != 0 || y != 0)
+                        Copy(ref copies[i++], shown, r, x, y);
             if (canvas.sortingLayerID != layer)
                 canvas.sortingLayerID = layer;
             if (canvas.sortingOrder != order - 1)
@@ -144,15 +133,70 @@ namespace PcPlatform
                 }
         }
 
-        static void Set(int i, float x, float y, float w, float h)
+        // the backdrop's copy at its left / right (x -1 / 1) and below / above it (y -1 / 1); r: the backdrop on the screen
+        static void Copy(ref MaskableGraphic copy, Graphic g, Rect r, int x, int y)
         {
-            var rt = bands[i];
-            var pos = new Vector2(x, y);
-            var size = new Vector2(Mathf.Max(w, 0f), Mathf.Max(h, 0f));
-            if (rt.anchoredPosition != pos)
-                rt.anchoredPosition = pos;
+            bool shown = (x == 0 || (x < 0 ? r.xMin > 0f : r.xMax < Screen.width)) && (y == 0 || (y < 0 ? r.yMin > 0f : r.yMax < Screen.height));
+            if (copy != null && copy.GetType() != (g is RawImage ? typeof(RawImage) : typeof(Image)))
+            {
+                Object.Destroy(copy.gameObject);
+                copy = null;
+            }
+            if (!shown)
+            {
+                if (copy != null && copy.enabled)
+                    copy.enabled = false;
+                return;
+            }
+            if (copy == null)
+            {
+                var go = new GameObject("Copy" + x + y, typeof(RectTransform));
+                go.transform.SetParent(canvas.transform, false);
+                copy = g is RawImage ? go.AddComponent<RawImage>() : (MaskableGraphic)go.AddComponent<Image>();
+                copy.raycastTarget = copy.maskable = false;
+                copy.rectTransform.anchorMin = copy.rectTransform.anchorMax = Vector2.zero;
+            }
+            Color shade = g.color * g.canvasRenderer.GetColor();
+            // (every setter below does nothing when the value is the same)
+            if (g is RawImage raw)
+            {
+                var to = (RawImage)copy;
+                to.texture = raw.texture;
+                to.uvRect = raw.uvRect;
+            }
+            else
+            {
+                Image from = (Image)g, to = (Image)copy;
+                var sprite = from.overrideSprite;
+                // (a frame with ends of its own at both sides, the Group Ranking's television: half of it again beside it looks broken. Black)
+                if (sprite != null && from.type == Image.Type.Sliced && sprite.border.x >= 40f && sprite.border.z >= 40f)
+                {
+                    sprite = null;
+                    shade = Color.black;
+                }
+                to.sprite = sprite;
+                to.type = from.type;
+                to.fillCenter = from.fillCenter;
+                to.preserveAspect = from.preserveAspect;
+                to.pixelsPerUnitMultiplier = from.pixelsPerUnitMultiplier;
+                if (canvas.referencePixelsPerUnit != g.canvas.referencePixelsPerUnit)
+                    canvas.referencePixelsPerUnit = g.canvas.referencePixelsPerUnit;
+            }
+            var material = g is MaskableGraphic ? g.material : null;
+            if (copy.material != material)
+                copy.material = material;
+            copy.color = shade;
+            copy.enabled = true;
+            // (the same size in UI units, scaled as the backdrop is: what a frame or tiles look like depends on it)
+            var rt = copy.rectTransform;
+            Vector2 size = g.rectTransform.rect.size, at = r.center + new Vector2(x * r.width, y * r.height);
+            var scale = new Vector3((x == 0 ? 1f : -1f) * r.width / size.x, (y == 0 ? 1f : -1f) * r.height / size.y, 1f);
             if (rt.sizeDelta != size)
                 rt.sizeDelta = size;
+            if (rt.anchoredPosition != at)
+                rt.anchoredPosition = at;
+            if (rt.localScale != scale)
+                rt.localScale = scale;
         }
 
         // the Switch's 1280x720 screen in screen pixels: 1280x720 UI units in the middle of the UI's area (PcSafeArea.SwitchRect); false when
@@ -226,7 +270,7 @@ namespace PcPlatform
                 return false;                                   // (smaller than the Switch's screen)
             string why = Reject(g, sw, out screenRect);
             if (Trace && traced.Add(g))
-                UnityEngine.Debug.Log("[PcPlatform] letterbox candidate " + PathOf(g) + " " + g.GetType().Name + " tex "
+                UnityEngine.Debug.Log("[PcPlatform] letterbox candidate " + PathOf(g) + " " + (g is Image kind ? "Image " + kind.type + (kind.overrideSprite != null ? " border " + kind.overrideSprite.border : "") : g.GetType().Name) + " tex "
                     + (g.mainTexture != null ? g.mainTexture.name + " " + g.mainTexture.width + "x" + g.mainTexture.height + " " + g.mainTexture.graphicsFormat : "-")
                     + " material " + (g.material != null && g.material.shader != null ? g.material.shader.name : "-")
                     + " screen " + screenRect + ": " + (why ?? "backdrop"));
@@ -279,6 +323,30 @@ namespace PcPlatform
             }
         }
 
+        // The page of ball capsules shows its model through a camera's picture, and hangs its full-screen background on the canvas of that
+        // camera (Capsule3DViewController.SetBG): the background in a camera's picture, or null. Looked for again every half second at most.
+        static RenderTexture behindOf;
+        static Graphic behindIt;
+        static float behindNext;
+
+        static Graphic Behind(Graphic g)
+        {
+            var picture = g is RawImage raw ? raw.texture as RenderTexture : null;
+            if (picture == null)
+                return null;
+            if (behindOf == picture && (behindIt != null && behindIt.isActiveAndEnabled || Time.unscaledTime < behindNext))
+                return behindIt != null && behindIt.isActiveAndEnabled ? behindIt : null;
+            behindOf = picture;
+            behindIt = null;
+            behindNext = Time.unscaledTime + 0.5f;
+            foreach (var c in Object.FindObjectsByType<Canvas>())
+                if (c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceCamera && c.worldCamera != null && c.worldCamera.targetTexture == picture)
+                    foreach (var part in c.GetComponentsInChildren<Image>())
+                        if (behindIt == null && part.enabled && part.rectTransform.rect.width >= 1279f && part.rectTransform.rect.height >= 719f)
+                            behindIt = part;
+            return behindIt;
+        }
+
         // the opacity of the graphic's texture area (Opaque / NotOpaque / Measuring)
         static int Opacity(Graphic g)
         {
@@ -311,6 +379,8 @@ namespace PcPlatform
             }
             if (tex == null)
                 return Opaque;                                  // (RawImage without a texture: white)
+            if (tex is RenderTexture && Behind(g) is Graphic behind)
+                return Opacity(behind);
             if (!(tex is Texture2D))
                 return NotOpaque;                               // a camera's picture: its alpha is whatever the camera left there
             var key = (tex, uv);

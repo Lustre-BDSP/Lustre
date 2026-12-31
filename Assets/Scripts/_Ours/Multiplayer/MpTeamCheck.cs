@@ -41,6 +41,15 @@ namespace Udpr.Multiplayer
         {
             if (passed) { passed = false; return false; }
             if (!MpRooms.InRoom || BattleMatchingWork.playerDataList == null) return false;
+            // (this player's own import may lack one, with its owner's team chosen all the same)
+            foreach (var p in BattleMatchingWork.pokemonParams ?? Array.Empty<PokemonParam>())
+                if (NatDex.Missing.Keeps(p))
+                {
+                    Log("this player's own team has a Pokemon this game lacks");
+                    End("lacks");
+                    Say(NatDex.Missing.LinkRefusal, true);
+                    return true;
+                }
             var l = Build();
             if (l == null) return false;
             mine = l; go = ready; since = Time.realtimeSinceStartup;
@@ -248,7 +257,7 @@ namespace Udpr.Multiplayer
                 case MpLack.Move: detail = W("one of its moves"); break;
                 case MpLack.Ball: detail = W("its Ball"); break;
             }
-            return string.IsNullOrEmpty(detail) || detail == name ? name : name + " (" + detail + ")";
+            return !NatDex.Missing.Named(detail) || detail == name ? name : name + " (" + detail + ")";
         }
 
         static string NameOf(int station)

@@ -15,7 +15,7 @@ namespace NatDex
 
         static bool Repair(PokemonParam p)
         {
-            if (p == null || p.IsNull()) return false;
+            if (p == null || p.IsNull() || Missing.Keeps(p)) return false;      // (the table would answer with its species' first form)
             byte slot = p.GetTokuseiIndex();
             int own = CalcTool.GetTokuseiNo(p.GetMonsNo(), p.GetFormNo(), slot);
             bool copied = ((int)p.GetMonsNo(), (int)p.GetFormNo()) is (194, 1) or (902, 0) or (902, 1);

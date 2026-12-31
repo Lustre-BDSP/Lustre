@@ -35,6 +35,14 @@ class ExtrasTextTests(unittest.TestCase):
             texts += [t for t in re.findall(r"\(" + TEXT + ",", values) if re.search(r"[A-Za-z]", t)]
         self.assertEqual(self.missing(texts), [])
 
+    def test_older_copies(self):
+        """What a copy of a game lacks without its update, on the National Dex pages."""
+        code = (CODE.parent / "Player/Converter/NatDexContents.cs").read_text(encoding="utf-8")
+        texts = re.findall(r"\b(?:Said|Later) = " + TEXT, code)
+        texts += re.findall(r'"((?:[^"]*Pokémon|\{0\} |Gen 9)[^"]*)"', code)
+        self.assertGreater(len(set(texts)), 9)
+        self.assertEqual(self.missing(texts), [])
+
 
 if __name__ == "__main__":
     unittest.main()

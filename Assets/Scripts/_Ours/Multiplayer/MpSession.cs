@@ -930,7 +930,8 @@ namespace Udpr.Multiplayer
             if (leaving) return;
             // (the host's reason, if it is one of ours - never its text as such)
             string reason = nm.DisconnectReason;
-            string why = Array.IndexOf(Reasons, reason) >= 0 ? reason : State == Phase.Joined ? "host left" : "refused";
+            // ("refused" once this player was in: the host dropped the connection for what came over it - MpWorld, MpRooms, MpChat, MpDeal, MpHeal)
+            string why = State == Phase.Joined && reason == "refused" ? "dropped" : Array.IndexOf(Reasons, reason) >= 0 ? reason : State == Phase.Joined ? "host left" : "refused";
             Log("disconnected: " + why);
             if (why == "password" && rememberedKey) MpSavedSessions.AskPassword(expected.Id);
             Finish(why);

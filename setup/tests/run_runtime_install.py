@@ -49,6 +49,7 @@ def main():
 
     payload = compile_file("Assembly-CSharp.dll", sources / "RuntimeCallbacksFixture.cs", extra=[
         managed / "UnityEngine.CoreModule.dll", managed / "UnityEngine.ScriptingModule.dll"])
+    stand_ins = compile_file("UnityEngine.CoreModule.dll", sources / "UnityStandIns.cs")
     runner = compile_file("InstallChecks.dll", sources / "RuntimeInstallChecks.cs", executable=True)
     runner.with_suffix(".runtimeconfig.json").write_text(json.dumps({"runtimeOptions": {
         "tfm": "net" + runtime.split(".")[0] + ".0",
@@ -59,7 +60,7 @@ def main():
             parser.error("--registry-assembly and --registry-managed must be used together")
         extra = [str(args.registry_assembly.resolve()), str(args.registry_managed.resolve())]
     with (work / "run.log").open("w") as log:
-        run = subprocess.run([str(dotnet), str(runner), str(player), str(managed), str(payload), str(work / "cases")] + extra,
+        run = subprocess.run([str(dotnet), str(runner), str(player), str(managed), str(payload), str(work / "cases"), str(stand_ins)] + extra,
                              stdout=log, stderr=subprocess.STDOUT)
     print((work / "run.log").read_text(), end="")      # (every check's line, failed ones too)
     if run.returncode != 0:

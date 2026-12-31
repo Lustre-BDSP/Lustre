@@ -120,6 +120,52 @@ public static class NatDexWild
 		LastUsed = true;
 	}
 
+	/// <summary>The Pokedex's habitat page (ZukanHabitatTownmap, field layer - where Luminescent has its ordinary wild Pokemon,
+	/// those of caves too): `own` with the places of the lists above added; `own` itself if this species has none. By species, as
+	/// the page is. Luminescent's MapDistribution ends with one row per zone, in the order of the zones, each with the zone's cells on
+	/// the map (a cave: its entrance); the base game's has no such rows - and no encounters from here.</summary>
+	public static global::XLSXContent.SheetDistributionTable Habitat(global::Dpr.UI.UIManager ui, global::XLSXContent.SheetDistributionTable own, int monsNo)
+	{
+		if (!ZukanFormEx.Active)
+			return own;
+		Load();
+		int zones = global::GameManager.mapInfo.ZoneData.Length, first = ui.distributionTable.MapDistribution.Length - zones;
+		if (s_share <= 0 || first < 0)
+			return own;
+		var day = new SortedSet<int>();
+		var night = new SortedSet<int>();
+		foreach (var lists in new[] { s_ground, s_water })
+			foreach (var kv in lists)
+				foreach (var e in kv.Value)
+				{
+					if ((e.mons & 0xffff) != monsNo || kv.Key < 0 || kv.Key >= zones)
+						continue;
+					if (e.time != 2) day.Add(first + kv.Key);
+					if (e.time != 1) night.Add(first + kv.Key);
+				}
+		if (day.Count == 0 && night.Count == 0)
+			return own;
+		int[] With(int[] a, SortedSet<int> more)
+		{
+			var set = new SortedSet<int>(more);
+			foreach (int id in a ?? System.Array.Empty<int>())
+			{
+				if (id == -1) break;                     // (the end of the game's lists)
+				set.Add(id);
+			}
+			var r = new int[set.Count + 1];
+			set.CopyTo(r);
+			r[set.Count] = -1;
+			return r;
+		}
+		return new global::XLSXContent.SheetDistributionTable
+		{
+			BeforeMorning = With(own.BeforeMorning, day), BeforeDaytime = With(own.BeforeDaytime, day), BeforeNight = With(own.BeforeNight, night),
+			AfterMorning = With(own.AfterMorning, day), AfterDaytime = With(own.AfterDaytime, day), AfterNight = With(own.AfterNight, night),
+			Fishing = own.Fishing, PokemonTraser = own.PokemonTraser, HoneyTree = own.HoneyTree,
+		};
+	}
+
 	/// <summary>Tests: the zone's list as "species/form x weight [day|night]".</summary>
 	public static string Describe(int zone, bool water)
 	{

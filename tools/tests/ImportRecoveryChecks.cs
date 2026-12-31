@@ -106,6 +106,20 @@ static class ImportRecoveryChecks
             File.WriteAllBytes(Path.Combine(personal, "personal_total.bin"), new byte[0xB0 * 899]);
             Exception gap = null;
             try { OfficialRow.Shield(Path.Combine(root, "swsh")); } catch (Exception e) { gap = e; }
+            // A Sword/Shield from before its expansion: the rows behind the last species are forms, not the species of that number.
+            string early = Path.Combine(root, "swsh_early"), pml = Path.Combine(early, "romfs/bin/pml");
+            Directory.CreateDirectory(Path.Combine(pml, "personal"));
+            Directory.CreateDirectory(Path.Combine(pml, "waza_oboe"));
+            var species = new byte[900 * 0xB0];
+            for (int i = 1; i < 900; i++) { species[i * 0xB0] = 50; species[i * 0xB0 + 0x20] = 1; species[i * 0xB0 + 0x21] = 0x40; }
+            species[26 * 0xB0 + 0x20] = 2;
+            BitConverter.GetBytes((ushort)891).CopyTo(species, 26 * 0xB0 + 0x1E);
+            File.WriteAllBytes(Path.Combine(pml, "personal/personal_total.bin"), species);
+            File.WriteAllBytes(Path.Combine(pml, "waza_oboe/wazaoboe_total.bin"), Enumerable.Repeat((byte)255, 900 * 4).ToArray());
+            var known = OfficialRow.Shield(early);
+            if (!known.ContainsKey((26, 1)) || !known.ContainsKey((890, 0)) || known.Keys.Any(k => k.species > 890)) throw new Exception("Rows of forms were read as species");
+            var older = NatDexContents.Of(new[] { null, null, early, null, null }, new Kraken());
+            if (older.Count != 1 || older[0].Slot != 2 || older[0].English != "Pokémon of The Isle of Armor and The Crown Tundra") throw new Exception("A copy without its update was not named");
             Is(gap != null && SourceFiles.IsFile(gap), "no move lists: " + gap);
             Is(SourceFiles.Why(gap) == "Sword/Shield: romfs/bin/pml/waza_oboe/wazaoboe_total.bin is missing", "the missing move lists' line: " + SourceFiles.Why(gap));
 

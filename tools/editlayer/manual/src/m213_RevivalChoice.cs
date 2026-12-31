@@ -38,7 +38,14 @@ namespace Dpr.UI
     {
         public static void Tell__m213(PokemonBattleWindow self, float deltaTime) => global::NatDex.RevivalChoice.Tell(self);
         public static bool Pick__m213(PokemonBattleWindow self, Dpr.Battle.Logic.BTL_POKEPARAM pokeParam, PokemonBattleWindow.PositionType posType) =>
-            global::NatDex.RevivalChoice.Pick(self, pokeParam, posType);
+            Lacks(self, pokeParam) || global::NatDex.RevivalChoice.Pick(self, pokeParam, posType);
+        // (National Dex: one the import lacks does not fight - m263 - and the page says so)
+        static bool Lacks(PokemonBattleWindow self, Dpr.Battle.Logic.BTL_POKEPARAM pokeParam)
+        {
+            if (!global::NatDex.Missing.SitsOutOfBattle(pokeParam.GetSrcDataConst()) || global::NatDex.RevivalChoice.IsRevival(self._selParam)) return false;
+            global::NatDex.RevivalChoice.Say(self, global::NatDex.Missing.BattleRefusal);
+            return true;
+        }
         public static System.Collections.Generic.List<ContextMenuItem.Param> Menu__m213(PokemonBattleWindow self, Dpr.Battle.Logic.BTL_POKEPARAM pokeParam,
             PokemonPartyItem partyItem, System.Collections.Generic.List<ContextMenuItem.Param> items)
         {

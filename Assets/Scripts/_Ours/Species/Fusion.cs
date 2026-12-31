@@ -205,7 +205,7 @@ namespace NatDex
         public static bool CanStart(PokemonParam pp, int item)
         {
             foreach (var r in Rules)
-                if (r.Fuse == item && r.Host == (int)pp.GetMonsNo() && pp.GetFormNo() == 0) return true;
+                if (r.Fuse == item && r.Host == (int)pp.GetMonsNo() && pp.GetFormNo() == 0) return !Missing.Is(r.Host, 0) && !Missing.Is(r.Host, r.Form);
             return false;
         }
 
@@ -228,7 +228,7 @@ namespace NatDex
             host = party.GetMemberPointer((uint)hostIndex);
             var partner = party.GetMemberPointer((uint)partnerIndex);
             if (hostIndex == partnerIndex || !CanStart(host, rule.Fuse) || (int)partner.GetMonsNo() != rule.Partner ||
-                partner.IsEgg(EggCheckType.BOTH_EGG) || ItemWork.GetItemInfo(rule.Fuse).count < 1) return false;
+                partner.IsEgg(EggCheckType.BOTH_EGG) || Missing.Keeps(partner) || ItemWork.GetItemInfo(rule.Fuse).count < 1) return false;
             if (Look(Block, rule.Slot, out string why) != State.Empty) { Log("not fused: the item's slot is in use" + (why != null ? " (" + why + ")" : "")); return false; }
             var data = new byte[DataSize];
             partner.Serialize_Full(data);
@@ -250,6 +250,8 @@ namespace NatDex
             var party = PlayerWork.playerParty;
             host = party.GetMemberPointer((uint)hostIndex);
             var partner = Partner(host, rule, out why);
+            // (a host the import lacks would stay fused, with its partner out of the record)
+            if (partner != null && (Missing.Keeps(host) || Missing.Keeps(partner))) { partner = null; why = "one of the two is not in this import"; }
             if (partner == null) { Log("not separated: " + why); return false; }
             if (!party.AddMember(partner)) { why = "party"; return false; }
             var back = new byte[DataSize];

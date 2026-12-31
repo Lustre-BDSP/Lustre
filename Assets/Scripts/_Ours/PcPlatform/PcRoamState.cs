@@ -141,7 +141,7 @@ namespace PcPlatform
             var next = here + step;
             // On a slope the step ends higher or lower, which counts for the distance to a door.
             next.y = PcRoaming.GroundAt(next, Roam.water, here.y);
-            return MayGo(here, next, reach, here.y);
+            return MayGo(here, next, reach, here.y) && !PcRoaming.IntoAnother(model.walkData.entity, here, next);
         }
 
         /// <summary>Checks the step that the walk data asks for in this frame. It stands when the step is not allowed.</summary>

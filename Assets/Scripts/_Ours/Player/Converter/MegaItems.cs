@@ -129,7 +129,7 @@ namespace PcConvert
             {
                 string key = $"ui/tex/icon_item/item_{item:D4}/item_{item:D4}.bntx";
                 if (za != null && za.Has(key)) Take(item, "Legends Z-A", NatDexItems.Picture("icons of Mega Stones", "Legends Z-A: " + key, () => za.Read(key), say));
-                else if (slot(item) != item) throw new InvalidDataException("No Z-A icon for item " + item);
+                else if (za != null && slot(item) != item) say?.Invoke("Legends Z-A has no picture of item " + item + ".");
             }
             int[] Open() => Stones.Where(i => !Pictured.Contains(i)).ToArray();
             void Drawings(string game, int times, Func<Func<int, TrinityTexture>> open)

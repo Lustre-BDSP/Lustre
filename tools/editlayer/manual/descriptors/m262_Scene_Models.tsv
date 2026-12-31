@@ -1,0 +1,2 @@
+exit	Dpr.Demo.Demo_PoffinEat::CreateCurvePoint(GameObject)	all	Dpr.Demo.patch_Scenes_m262::Eater__m262
+wrap_call	Dpr.Demo.Demo_PokeViewer::Enter()@MoveNext	SetPositionPoke3D#0/1	Dpr.Demo.patch_Scenes_m262::Viewer__m262

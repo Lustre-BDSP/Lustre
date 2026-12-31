@@ -332,6 +332,18 @@ namespace Mega
             FantinaGift.Show(string.Join("  +  ", names));
         }
 
+        /// <summary>A script gives an item (m271): one the player has from here is not there twice. Luminescent's Steven gives the two
+        /// Primal orbs, which are in the Bag from the start.</summary>
+        public static int Gift(int item, int count)
+        {
+            if (MegaTable.Present && s_items.ContainsKey(item) && Real(item))
+            {
+                int have = ItemWork.GetItemInfo(item).count;
+                if (have > 0 || NatDex.Fusion.PartnerHolds(item) || Held().Contains(item)) return have;
+            }
+            return ItemWork.AddItem(item, count);
+        }
+
         static bool Put(int item, HashSet<int> held)
         {
             if (!Real(item) || held.Contains(item)) return false;

@@ -31,7 +31,7 @@ namespace NatDex
         static void Probe(string name) => PcPlatform.PcTest.Probe("revival_" + name);
 
         internal static bool CanRevive(BTL_POKEPARAM poke) =>
-            poke != null && poke.IsDead() && !poke.GetSrcDataConst().IsEgg(Pml.PokePara.EggCheckType.BOTH_EGG);
+            poke != null && Missing.HasNoHp(poke) && !poke.GetSrcDataConst().IsEgg(Pml.PokePara.EggCheckType.BOTH_EGG);
 
         internal static byte FirstFainted(BTL_PARTY party)
         {
@@ -295,7 +295,7 @@ namespace NatDex
 
         const string TextFile = "ss_btl_pokelist", TextStyle = "msg_ui_btl_pokelist_error_03";
 
-        static void Say(PokemonBattleWindow window, string text)
+        internal static void Say(PokemonBattleWindow window, string text)
         {
             var file = Dpr.Message.MessageManager.Instance.GetMsgFile(TextFile);
             if (window._messageWindow != null) window._messageWindow.CloseWindow();     // (as the screen's own OpenMessageWindow)

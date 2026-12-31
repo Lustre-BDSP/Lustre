@@ -626,7 +626,9 @@ namespace PcConvert
                 return data;
             }
             var banks=new HashSet<string>();
-            foreach (int type in Enumerable.Range(0,18).Append(19))
+            var parts=TeraMedia.Owned(archive);
+            bool stellar=parts.Contains(TeraMedia.Part.Stellar) && archive.Has(Typed(19));
+            foreach (int type in Enumerable.Range(0,18).Concat(stellar ? new[]{19} : Array.Empty<int>()))
                 foreach (bool brief in new[]{false,true})
                 {
                     if (cancelled?.Invoke()==true) throw new OperationCanceledException();
@@ -637,14 +639,14 @@ namespace PcConvert
                         foreach (bool floating in new[]{false,true})
                             banks.UnionWith(new TeraScene(Read,type,brief,water,floating).Banks.Values);
                 }
-            if (archive.Has(MaskTimeline))
+            if (parts.Contains(TeraMedia.Part.Mask) && archive.Has(MaskTimeline))
                 foreach (int type in new[]{5,9,10,11})
                 {
                     if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                     banks.UnionWith(new TeraScene(Read,type,false,mask:true).Banks.Values);
                     banks.UnionWith(new TeraScene(Read,type,true,mask:true).Banks.Values);
                 }
-            if (archive.Has(TurtleTimeline))
+            if (parts.Contains(TeraMedia.Part.Turtle) && archive.Has(TurtleTimeline))
             {
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                 banks.UnionWith(new TeraScene(Read,19,false,turtle:true).Banks.Values);

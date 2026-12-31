@@ -487,16 +487,38 @@ namespace PcPlatform
             return best;
         }
 
-        // The first ground or obstacle collider on the ray. A room's near wall is not drawn, but its collider stands between the camera
+        // A tree's collider is a box as wide at the top as at the foot, the drawn tree a cone: a ray through the box that passes beside the
+        // cone shows what is behind the tree, not the tree.
+        static bool BesideTree(Ray ray, RaycastHit hit)
+        {
+            var box = hit.collider.bounds;
+            Vector3 size = box.size;
+            if (hit.collider.name.IndexOf("Tree", System.StringComparison.OrdinalIgnoreCase) < 0 || size.x > 3f || size.y < size.x || Mathf.Abs(size.x - size.z) > 0.2f)
+                return false;
+            for (float t = 0f; t < 8f; t += 0.1f)
+            {
+                Vector3 at = hit.point + ray.direction * (t + 0.01f);
+                if (!box.Contains(at))
+                    break;
+                float up = (at.y - box.min.y) / size.y;
+                if (Flat(at - box.center).magnitude <= size.x * Mathf.Lerp(0.6f, 0.15f, up))
+                    return false;
+            }
+            return true;
+        }
+
+        // The first ground or obstacle collider on the ray (not a tree's when the ray passes beside the tree). A room's near wall is not drawn, but its collider stands between the camera
         // and the last row of the floor: a wall hit from outside the room (no ground on the camera's side of it) is looked through.
         static bool Under(Ray ray, out RaycastHit hit)
         {
             float from = 0f;
             bool room = ZoneWork.IsRoom(PlayerWork.zoneID);
-            for (int i = 0; i < 8 && Physics.Raycast(ray.GetPoint(from), ray.direction, out hit, 300f - from, Layer.Ground | Layer.Obstacle, QueryTriggerInteraction.Ignore); i++)
+            for (int i = 0; i < 16 && Physics.Raycast(ray.GetPoint(from), ray.direction, out hit, 300f - from, Layer.Ground | Layer.Obstacle, QueryTriggerInteraction.Ignore); i++)
             {
-                if (!room || hit.collider.gameObject.layer != Layer.ObstacleLayer
-                    || Physics.Raycast(hit.point + hit.normal * 0.3f + Vector3.up * 0.2f, Vector3.down, 6f, Layer.Ground, QueryTriggerInteraction.Ignore))
+                bool through = hit.collider.gameObject.layer == Layer.ObstacleLayer && (room
+                    ? !Physics.Raycast(hit.point + hit.normal * 0.3f + Vector3.up * 0.2f, Vector3.down, 6f, Layer.Ground, QueryTriggerInteraction.Ignore)
+                    : BesideTree(ray, hit));
+                if (!through)
                     return true;
                 from += hit.distance + 0.02f;       // (a ray that starts inside a collider does not hit it)
             }

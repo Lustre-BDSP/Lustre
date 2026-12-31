@@ -235,7 +235,7 @@ namespace PcPlatform
         // and at once when the area changes. Nothing to do when the UI area is the whole width.
         // Images only: a RawImage shows a render texture of the game's 16:9 camera (the model views), widening it would stretch it.
         // A plain see-through veil over the Switch's whole screen (behind "Communication was interrupted.") darkens all of the screen.
-        sealed class Strip { public Vector2 offMin, offMax, size, pos; public bool stretch, maskable, veil; }
+        sealed class Strip { public Vector2 offMin, offMax, size, pos; public bool stretch, maskable, veil; public Image before; }
         static readonly Dictionary<RectTransform, Strip> strips = new Dictionary<RectTransform, Strip>();
 
         static bool IsVeil(Image img, RectTransform rt)
@@ -258,13 +258,20 @@ namespace PcPlatform
                     if (!veil && (!(stretch || centred) || Mathf.Abs(rt.rect.width - 1280f) > 1f || rt.rect.height > 200f))
                         continue;
                     strips[rt] = st = new Strip { offMin = rt.offsetMin, offMax = rt.offsetMax, size = rt.sizeDelta, pos = rt.anchoredPosition, stretch = stretch,
-                        maskable = img.maskable, veil = veil };
+                        maskable = img.maskable, veil = veil, before = veil ? null : Before(img) };
                 }
                 bool wide = left >= 0.5f || right >= 0.5f || (st.veil && (down >= 0.5f || up >= 0.5f));
                 if (img.maskable != (st.maskable && !wide))
                 {
                     img.maskable = st.maskable && !wide;          // (out of its window holder's clip while it reaches past it)
                     img.RecalculateClipping();                     // (the setter alone keeps a RectMask2D's clip)
+                }
+                if (st.before != null)
+                {
+                    // (whole tiles, so that its stitches go on in the strip's own; the last one ends past the screen's edge)
+                    float tile = Mathf.Max(1f, st.before.sprite.rect.width / st.before.pixelsPerUnit), span = Mathf.Ceil(left / tile) * tile;
+                    if (st.before.rectTransform.sizeDelta.x != span)
+                        st.before.rectTransform.sizeDelta = new Vector2(span, 0f);
                 }
                 if (st.veil)
                 {
@@ -274,18 +281,54 @@ namespace PcPlatform
                 }
                 else if (st.stretch)
                 {
-                    float x0 = st.offMin.x - left, x1 = st.offMax.x + right;
+                    float x0 = st.offMin.x - (st.before != null ? 0f : left), x1 = st.offMax.x + right;
                     if (rt.offsetMin.x != x0) rt.offsetMin = new Vector2(x0, rt.offsetMin.y);
                     if (rt.offsetMax.x != x1) rt.offsetMax = new Vector2(x1, rt.offsetMax.y);
                 }
                 else
                 {
-                    float w = st.size.x + left + right, x = st.pos.x + (right - left) * 0.5f;
+                    float l = st.before != null ? 0f : left, w = st.size.x + l + right, x = st.pos.x + (right - l) * 0.5f;
                     if (rt.sizeDelta.x != w) rt.sizeDelta = new Vector2(w, rt.sizeDelta.y);
                     if (rt.anchoredPosition.x != x) rt.anchoredPosition = new Vector2(x, rt.anchoredPosition.y);
                 }
             }
         }
+
+        // A header whose left end has a shape of its own (the round bulge under the Explorer Kit's helmet): that end stays where it is, with
+        // what stands on it, and the plain middle of its picture goes on from there to the screen's edge. Null for every other strip.
+        static Image Before(Image img)
+        {
+            var sprite = img.overrideSprite;
+            if (sprite == null || (img.type != Image.Type.Sliced && img.type != Image.Type.Tiled) || sprite.border.x < 40f || sprite.packed && sprite.packingMode == SpritePackingMode.Tight)
+                return null;
+            if (!middles.TryGetValue(sprite, out var middle) || middle == null)
+            {
+                Rect area = sprite.textureRect;
+                area.xMin += sprite.border.x;
+                area.xMax -= sprite.border.z;
+                if (area.width < 1f)
+                    return null;
+                middles[sprite] = middle = Sprite.Create(sprite.texture, area, new Vector2(0.5f, 0.5f), sprite.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            }
+            var go = new GameObject("PcStripBefore", typeof(RectTransform));
+            go.layer = img.gameObject.layer;
+            var more = go.AddComponent<Image>();
+            more.raycastTarget = more.maskable = false;
+            more.sprite = middle;
+            more.type = Image.Type.Tiled;
+            more.pixelsPerUnitMultiplier = img.pixelsPerUnitMultiplier;
+            more.material = img.material;
+            more.color = img.color;
+            var rt = more.rectTransform;
+            rt.SetParent(img.transform, false);
+            rt.anchorMin = Vector2.zero;
+            rt.anchorMax = new Vector2(0f, 1f);
+            rt.pivot = new Vector2(1f, 0.5f);
+            rt.anchoredPosition = rt.sizeDelta = Vector2.zero;
+            return more;
+        }
+
+        static readonly Dictionary<Sprite, Sprite> middles = new Dictionary<Sprite, Sprite>();
 
         // a full-size model view (a 1280x720 RawImage) whose texture UIModelViewController made wider than 16:9 (the view reaches the
         // screen's edges): the RawImage widens with it - every frame, so the wider texture never shows squeezed
@@ -347,6 +390,8 @@ namespace PcPlatform
                 var st = pair.Value;
                 if (rt == null)
                     continue;
+                if (st.before != null)
+                    Destroy(st.before.gameObject);
                 var mg = rt.GetComponent<MaskableGraphic>();
                 if (mg != null && mg.maskable != st.maskable)
                 {
@@ -372,6 +417,38 @@ namespace PcPlatform
             strips.Clear();
         }
 
+        // The Exp. Points after a battle: a panel that hangs on the screen's left edge over the battle's view, not a page. It goes to the edge
+        // of a wider screen, its Pokemon as far as nothing covers them (a phone's camera), its picture all the way. By their anchors: the
+        // window's animation moves their positions. (The holder's clip, the Switch's screen, opens to that side.)
+        static void ToTheEdge(Transform window, float left)
+        {
+            var holder = window.Find("Window") as RectTransform;
+            var back = holder != null ? holder.Find("BG") as RectTransform : null;
+            var content = holder != null ? holder.Find("Content") as RectTransform : null;
+            if (back == null || content == null)
+                return;
+            float clear = Mathf.Clamp(left - Mathf.Max(0f, PcSafeArea.SafeRect.xMin) / PcSafeArea.Scale, 0f, left), x = -clear / 1280f;
+            if (back.anchorMin.x != x)
+            {
+                back.anchorMin = new Vector2(x, back.anchorMin.y);
+                back.anchorMax = new Vector2(x, back.anchorMax.y);
+                content.anchorMin = new Vector2(x, content.anchorMin.y);
+                content.anchorMax = new Vector2(x, content.anchorMax.y);
+            }
+            // (what is left beside it under the camera: the picture, pivot at its left, is that much wider to the left)
+            float under = left - clear;
+            if (back.pivot.x != under / (LevelUpWidth + under))
+            {
+                back.sizeDelta = new Vector2(LevelUpWidth + under, back.sizeDelta.y);
+                back.pivot = new Vector2(under / (LevelUpWidth + under), back.pivot.y);
+            }
+            var clip = holder.GetComponent<RectMask2D>();
+            if (clip != null && clip.padding.x != -left)
+                clip.padding = new Vector4(-left, 0f, 0f, 0f);
+        }
+
+        const float LevelUpWidth = 492f;                           // (its picture's)
+
         static void BleedWindows(bool all)
         {
             if (!Dpr.UI.UIManager.isInstantiated)
@@ -391,7 +468,11 @@ namespace PcPlatform
             foreach (Transform holder in main)
                 foreach (Transform window in holder)
                     if (window.gameObject.activeInHierarchy)
+                    {
                         WidenViews(window, left, right);
+                        if (window.GetComponent<Dpr.UI.UILevelUp>() != null)
+                            ToTheEdge(window, left);
+                    }
             if (!all && Time.frameCount % 10 != 0)
                 return;
             if (strips.Count > 4096)
@@ -404,7 +485,11 @@ namespace PcPlatform
                 foreach (Transform window in holder)
                     if (window.gameObject.activeInHierarchy)
                         Bleed(window, left, right, down, up);
+            if (baseGuide != null && baseGuide.gameObject.activeInHierarchy)
+                Bleed(baseGuide, left, right, down, up);
         }
+
+        static Transform baseGuide;                               // (the Secret Base's button hints: a canvas of its own, PcSecretBasePage)
 
         static void ScaleConstantPixelCanvases()
         {
@@ -447,6 +532,12 @@ namespace PcPlatform
                     canvas.scaleFactor = want;   // now, not at the scaler's next Update
                 }
                 MapChildren(canvas.transform, remapAll, a0, a1);
+                if (PcSecretBasePage.Owns(canvas))
+                {
+                    PcSecretBasePage.Keep(canvas);
+                    if (canvas.name == "KeyGuideRoot")
+                        baseGuide = canvas.transform;
+                }
             }
             if (remapAll || mapped.Count > 4096 || a0 != Vector2.zero || a1 != Vector2.one)
                 ReturnAnchors();                                // (a 16:9 screen's mapped anchors are the shipped ones)

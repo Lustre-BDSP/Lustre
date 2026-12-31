@@ -1300,6 +1300,13 @@ namespace PcPlatform
                             new global::Dpr.UI.ZukanMovingWindow.Param { pokemonParam = PlayerWork.playerParty.GetMemberPointer((uint)(I(a[2]) - 1)) },
                             global::Dpr.UI.UIWindow.WINDOWID_FIELD);
                     }
+                    else if (which == "habitat")        // the Pokedex habitat page of a species [form] (as UIZukan.ShowHabitatWindow)
+                    {
+                        var shown = new global::Pml.PokePara.PokemonParam((global::Pml.MonsNo)I(a[2]), 5, 0);
+                        if (a.Length > 3) shown.ChangeFormNo((ushort)I(a[3]), null);
+                        ui.CreateUIWindow<global::Dpr.UI.ZukanHabitatWindow>(UIWindowID.ZUKAN_HABITAT).Open(
+                            new global::Dpr.UI.ZukanHabitatWindow.Param { pokemonParam = shown }, global::Dpr.UI.UIWindow.WINDOWID_FIELD);
+                    }
                     else if (which == "compare")        // the Pokedex size comparison of a species the save has
                     {
                         var info = new global::Dpr.UI.ZukanInfo((global::Pml.MonsNo)I(a[2]), false);
@@ -1311,7 +1318,7 @@ namespace PcPlatform
                     }
                     else
                     {
-                        Log("openwindow: unknown window '" + which + "' (box, zukan, townmap, shop, boutique, wardrobe, viewer, compare)");
+                        Log("openwindow: unknown window '" + which + "' (box, zukan, townmap, shop, boutique, wardrobe, viewer, habitat, compare)");
                         return true;
                     }
                     Log("openwindow: " + which);

@@ -124,7 +124,7 @@ namespace PcPlatform
         static void EndedWords()
         {
             var said = new List<string>();
-            foreach (string why in new[] { "refused", "version", "game", "rules", "password", "full", "busy", "denied", "timeout", "left", "host left", "away", "certificate",
+            foreach (string why in new[] { "refused", "version", "game", "rules", "password", "full", "busy", "denied", "timeout", "left", "host left", "dropped", "away", "certificate",
                 "unreachable", "port", "password needed", "address", "other host", "identity" })
                 said.Add(why + " = " + PcMultiplayerScreen.Reason(why));
             var mine = new List<global::Udpr.Multiplayer.MpContent.Part> { new global::Udpr.Multiplayer.MpContent.Part { Id = "One", Version = "1.0" }, new global::Udpr.Multiplayer.MpContent.Part { Id = "Two", Version = "" } };
@@ -132,6 +132,8 @@ namespace PcPlatform
             said.AddRange(global::Udpr.Multiplayer.MpContent.Differences(host, mine, false));
             said.AddRange(global::Udpr.Multiplayer.MpContent.Differences(host, host, true));
             said.AddRange(global::Udpr.Multiplayer.MpContent.Differences(mine, mine, false));
+            said.AddRange(global::Udpr.Multiplayer.MpContent.Differences(new List<global::Udpr.Multiplayer.MpContent.Part> { new global::Udpr.Multiplayer.MpContent.Part { Id = "vanilla", Version = "" } },
+                new List<global::Udpr.Multiplayer.MpContent.Part> { new global::Udpr.Multiplayer.MpContent.Part { Id = "luminescent", Version = "2.2" }, new global::Udpr.Multiplayer.MpContent.Part { Id = "lustre-national-dex", Version = "53" } }, false));
             said.Add(global::Udpr.Multiplayer.MpRules.Describe(global::Udpr.Multiplayer.MpRules.UsedCheats, new List<global::Udpr.Multiplayer.MpRules.Value>()));
             foreach (string key in new[] { "roaming", "cheat.catch", "shiny" })
                 said.Add(global::Udpr.Multiplayer.MpRules.Describe(key, new List<global::Udpr.Multiplayer.MpRules.Value>()));

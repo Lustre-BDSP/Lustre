@@ -91,7 +91,8 @@ namespace PcPlatform
         }
 
         // The Secret Base pedestal view: a 1280x1280 RenderTexture ASSET shown in a 720x720 RawImage. When the screen needs more pixels
-        // than the asset has, the RawImage gets a larger copy of its descriptor (the asset itself is never changed).
+        // than the asset has, the RawImage gets a larger copy of its descriptor (the asset itself is never changed). On a screen wider than
+        // 16:9 the view is wider than high (PcSecretBasePage), and so is the copy.
         public static void FitSquare(RawImage image)
         {
             if (image == null)
@@ -108,28 +109,30 @@ namespace PcPlatform
             if (asset == null)
                 return;
 
+            PcSecretBasePage.Place(image.rectTransform);
             var rect = image.rectTransform.rect;
-            int need = Px(Mathf.Max(rect.width, rect.height), Factor);
-            int size = Mathf.Max(asset.width, need);
+            int size = Mathf.Max(asset.height, Px(rect.height, Factor));
+            int wide = rect.width - rect.height < 1f ? size : Mathf.RoundToInt(size * rect.width / rect.height);
             var current = image.texture as RenderTexture;
-            if (current != null && current.width == size)
+            if (current != null && current.height == size && current.width == wide)
                 return;
 
-            if (current != null && current != asset)
-                current.Release();
-
-            if (size == asset.width)
-            {
-                image.texture = asset;
-                return;
-            }
+            RenderTexture next = size == asset.height && wide == asset.width ? asset : null;
 
             var desc = asset.descriptor;
-            desc.width = size;
+            desc.width = wide;
             desc.height = size;
-            var copy = new RenderTexture(desc);
-            copy.name = asset.name + " (PC " + size + ")";
-            image.texture = copy;
+            if (next == null)
+                next = new RenderTexture(desc) { name = asset.name + " (PC " + wide + "x" + size + ")" };
+            image.texture = next;
+            if (current == null)
+                return;
+            // (the screen changed while the view is open: its camera goes on with the new one)
+            foreach (var camera in Camera.allCameras)
+                if (camera.targetTexture == current)
+                    camera.targetTexture = next;
+            if (current != asset)
+                current.Release();
         }
     }
 }

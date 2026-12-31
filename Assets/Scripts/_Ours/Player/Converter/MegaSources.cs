@@ -39,7 +39,9 @@ namespace PcConvert
             return result;
         }
 
-        public static List<MegaRule> FromZA(TrinityArchive archive)
+        /// <summary>Z-A's rules. A form its tables do not have (a game before its update) is left out alone, told once: the first
+        /// caller only reads, the Mega import says it.</summary>
+        public static List<MegaRule> FromZA(TrinityArchive archive, Action<string> say = null)
         {
             var personal = new TrinityTable(archive.Read("avalon/data/personal_array.bin"));
             var changes = new TrinityTable(archive.Read("world/exl/pokemon/megaevo_data/megaevo_data.bin"));
@@ -50,12 +52,14 @@ namespace PcConvert
                 if (row.U16(0) != 0) forms[(row.U16(0), row.U16(0, 2))] = row;
             }
             var result = new List<MegaRule>();
+            var lacking = new List<string>();
             void Add(int species, int from, int to, int item, bool primal, string demo = null, string demoShort = null)
             {
-                var r = forms[(species, to)];
-                // Internal species IDs diverge from national numbers after Hisui.
+                // Internal species IDs diverge from national numbers after Hisui. A row the game does not use has no number, or its
+                // mark (field 1) is off.
+                if (!forms.TryGetValue((species, to), out var r) || r.U16(0, 4) == 0 || r.U8(1) == 0) { lacking.Add($"{species}/{to}"); return; }
                 int national = r.U16(0, 4);
-                if (national == 0 || to <= 0 || to > 63 || from > 63 || (item == 0 && national != 384))
+                if (to <= 0 || to > 63 || from > 63 || (item == 0 && national != 384))
                     throw new InvalidDataException("Unexpected transformation rule");
                 result.Add(new MegaRule {
                     Species = national, From = from, To = to, Item = item, Move = item == 0 ? 620 : 0, Primal = primal, Demo = demo, DemoShort = demoShort,
@@ -72,6 +76,8 @@ namespace PcConvert
             }
             Add(382, 0, 1, 535, true);
             Add(383, 0, 1, 534, true);
+            if (lacking.Count > 0 && say != null)
+                say("Legends Z-A has no values for these Mega forms (its own species numbers): " + string.Join(", ", lacking));
             return result;
         }
 

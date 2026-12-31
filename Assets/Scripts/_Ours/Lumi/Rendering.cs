@@ -11,6 +11,7 @@ namespace Lumi
     public static class Rendering
     {
         static Shader passThrough;
+        static bool missingTold;
 
         // SmartPoint.Rendering.DepthOfField.Build / Fxaa.Build, right after InstantiateMaterials: every material instance
         // gets the "UI/Custom" shader, so both effects pass the image through unchanged.
@@ -22,7 +23,8 @@ namespace Lumi
                 passThrough = Shader.Find("UI/Custom");
             if (passThrough == null)
             {
-                UnityEngine.Debug.LogWarning("[Lumi] UI/Custom shader not found - DoF / FXAA stay as shipped");
+                if (!missingTold) UnityEngine.Debug.LogWarning("[Lumi] UI/Custom shader not found - DoF / FXAA stay as shipped");
+                missingTold = true;                      // (once: every camera asks again)
                 return;
             }
             for (int i = 0; i < materials.Length; i++)

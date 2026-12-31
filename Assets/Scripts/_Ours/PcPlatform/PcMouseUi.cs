@@ -160,7 +160,7 @@ namespace PcPlatform
                 PcMouseWalk.Cancel();
             else
             {
-                if (WalkEnabled)
+                if (WalkEnabled && !PcDigPage.Open)
                     PcMouseWalk.Apply(ref buttons, ref lx, ref ly, pos, leftPressed, left);
                 if (Right)
                     buttons |= NpadButton.B;
@@ -274,6 +274,9 @@ namespace PcPlatform
         }
 
         static bool prevLeft, prevRight, tapOnly;
+
+        // the press now down gives no A (PcMouseHover.TapSelects)
+        internal static void DropPress() { leftHeldInUi = false; }
 
         // no window and no battle: the title, a movie, the credits. Nothing there can be hit and all of it waits for A, so a tap
         // anywhere is A. The field has the Pokétch as its window, also before the player owns one: beside it the same (the report on

@@ -1,0 +1,2 @@
+entry_skip	Dpr.EvScript.EvDataManager::CallWazaUiCommon(BootType,PokemonParam,Action`2,WazaNo)	-	Dpr.EvScript.patch_EvDataManager_m261::Moves__m261
+entry_skip	Dpr.EvScript.EvDataManager::EvCmdTrainingOpen()	-	Dpr.EvScript.patch_EvDataManager_m261::Training__m261

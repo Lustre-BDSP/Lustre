@@ -22,6 +22,27 @@ namespace PcConvert
             return true;
         }
 
+        /// <summary>The Pokédex page, the Box and the habitat page: keeps the idle inside the picture; what is inside stays as it is.
+        /// The pairs below, like the rows of the game's table, follow HOME's framing of its own models. HOME lifts some of them, so
+        /// their offset lowers them, and ours stand on the ground: Tatsugiri was below the picture. And their size is capped by the
+        /// boxes of BDSP's species, which are wider than the picture. low, high: of the idle; reach: to its wider side.</summary>
+        public static void Keep(int view, float low, float high, float reach, ref float scale, ref float y)
+        {
+            // the picture (its ends and half its width, where the model stands; the Box: from its mirroring floor up), the ground, the middle of a small model
+            (float from, float to, float half, float ground, float middle) = view switch
+            {
+                9 => (-1.1f, 1.28f, 1.34f, -.78f, -.1f),
+                17 => (-.06f, 2f, .94f, -.02f, -.02f),
+                65 => (-.17f, .86f, .74f, -.08f, .23f),
+                _ => (float.MinValue, float.MaxValue, float.MaxValue, 0, 0)
+            };
+            float tall = high - low, bottom = y + scale * low, top = y + scale * high;
+            if (tall <= 0 || bottom >= from && top <= to && scale * reach <= half) return;
+            if (bottom < from) bottom = System.Math.Max(ground, middle - scale * tall / 2);
+            scale = System.Math.Min(scale, System.Math.Min((to - bottom) / tall, half / System.Math.Max(reach, .001f)));
+            y = bottom - scale * low;
+        }
+
         // Party, Pokédex, Box, Habitat, Moving, Compare. The last pair is unused: the size comparison draws
         // the real size (TrueSize).
         static readonly Dictionary<(int species, int form), float[]> Fits = new()

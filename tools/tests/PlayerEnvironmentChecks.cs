@@ -1886,15 +1886,15 @@ public static class PlayerEnvironmentChecks
                     throw new Exception("Alternate move source names and variants must keep their own IDs");
                 // The last DLC waza table is needed for Hisui and Gen 9 rules.
                 // Base and DLC Galar moves can still play earlier Violet packs.
-                if (!PcConvert.NatDexMoveMedia.VioletMove(751,false) ||
-                    !PcConvert.NatDexMoveMedia.VioletMove(826,false) ||
-                    PcConvert.NatDexMoveMedia.VioletMove(776,false) ||
-                    PcConvert.NatDexMoveMedia.VioletMove(791,true) ||
-                    PcConvert.NatDexMoveMedia.VioletMove(827,false) ||
-                    !PcConvert.NatDexMoveMedia.VioletMove(827,true) ||
-                    PcConvert.NatDexMoveMedia.VioletMove(919,false) ||
-                    !PcConvert.NatDexMoveMedia.VioletMove(919,true) ||
-                    PcConvert.NatDexMoveMedia.VioletMove(920,true))
+                if (!PcConvert.NatDexMoveMedia.VioletMove(751,new System.Collections.Generic.HashSet<int>()) ||
+                    !PcConvert.NatDexMoveMedia.VioletMove(826,new System.Collections.Generic.HashSet<int>()) ||
+                    PcConvert.NatDexMoveMedia.VioletMove(776,new System.Collections.Generic.HashSet<int>()) ||
+                    PcConvert.NatDexMoveMedia.VioletMove(791,System.Linq.Enumerable.ToHashSet(System.Linq.Enumerable.Range(827,93))) ||
+                    PcConvert.NatDexMoveMedia.VioletMove(827,new System.Collections.Generic.HashSet<int>()) ||
+                    !PcConvert.NatDexMoveMedia.VioletMove(827,System.Linq.Enumerable.ToHashSet(System.Linq.Enumerable.Range(827,93))) ||
+                    PcConvert.NatDexMoveMedia.VioletMove(919,new System.Collections.Generic.HashSet<int>()) ||
+                    !PcConvert.NatDexMoveMedia.VioletMove(919,System.Linq.Enumerable.ToHashSet(System.Linq.Enumerable.Range(827,93))) ||
+                    PcConvert.NatDexMoveMedia.VioletMove(920,System.Linq.Enumerable.ToHashSet(System.Linq.Enumerable.Range(827,93))))
                     throw new Exception("Violet move media crossed the available battle table boundary");
                 // Without Galar the two Dragon Darts strikes live in separate
                 // Violet scenes. There is no unsuffixed presentation to load.

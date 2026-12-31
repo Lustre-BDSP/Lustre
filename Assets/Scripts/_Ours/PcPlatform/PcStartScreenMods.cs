@@ -67,6 +67,7 @@ namespace PcPlatform
             if (job != Job.Importing) CloseResult();
             dexView = DexView.Sources;
             dexHere = false;
+            lostOf = null;
             ForgetWays();
             ReadMods();
             if (PcTarget.Phone) { PcPickedCopy.Tidy(); TellEnded(); }
@@ -223,8 +224,11 @@ namespace PcPlatform
         {
             bool on = PcMods.IsOn(m);
             Heading(m.Code != null ? "game" : "puzzle", m.Title, m.Version, 0f);
+            // (the National Dex with Pokemon of it in the save: what becomes of them is said, and turning it off asks once more too)
+            bool dex = on && m.Id == PcConvert.DataPlaces.NationalId;
+            if (dex) LookLost(null);
             float y = 126f;
-            Setting(new Rect(Bar.x, y, Bar.width, 44f), W("Use this mod"), W(on ? "On" : "Off"), !on, "on", _ => Switch(m), null);
+            Setting(new Rect(Bar.x, y, Bar.width, 44f), W("Use this mod"), W(on ? "On" : "Off"), !on, "on", _ => { if (dex && Lost != null) { Go("switch"); Sure("switch"); Draw(); } else Switch(m); }, null);
             y += 48f;
             var same = m.Code == null ? PcMods.DataModsInOrder(m.Base) : null;
             int at = same == null ? -1 : same.FindIndex(x => x.Id == m.Id);
@@ -254,8 +258,10 @@ namespace PcPlatform
             foreach (string x in m.Warnings) if (!says.Contains(W(x))) says.Add(W(x));
             Paragraph(string.Join("\n", says), y + 12f, 18.5f);
             Strip(m.Label, 24f);
-            BoxWords(note ?? (asked == "remove" ? W("Press again to delete the mod. It can be imported again from its download.") : ""));
-            BoxButtons((W(on ? "Turn off" : "Turn on"), "switch", MenuLayer.Tone.Blue, () => Switch(m)),
+            string lost = dex ? LostWords("In your save, but only with the National Dex: {0}. They stay in the save, but you cannot use them without it.") : null;
+            BoxWords(note ?? ((asked == "remove" || asked == "switch") && lost != null ? lost
+                : asked == "remove" ? W("Press again to delete the mod. It can be imported again from its download.") : ""));
+            BoxButtons((W(asked == "switch" ? "Sure?" : on ? "Turn off" : "Turn on"), "switch", MenuLayer.Tone.Blue, () => { if (lost == null || Sure("switch")) Switch(m); }),
                 (W(asked == "remove" ? "Sure?" : "Delete"), "remove", MenuLayer.Tone.Red, () =>
                 {
                     if (!Sure("remove")) return;
@@ -421,6 +427,8 @@ namespace PcPlatform
         {
             if (Taking) return TakeFrame();
             if (dexPick != null) return DexPicking();
+            OlderKnown();
+            LostKnown();
             if (job != Job.Importing) return false;
             PcMainThread.Pump();                            // (the import's clip upgrade loads bundles on the main thread)
             if (import != null && import.WaitingForBase)
@@ -550,6 +558,7 @@ namespace PcPlatform
                     }
                 }
             if (dexProblem != null) why = dexProblem + (why != null ? "\n" + why : "");
+            if (ok && importName == "National Dex" && DexOlder() is { } older) why = (why != null ? why + "\n\n" : "") + older;
             string what = !ok ? "" : import.Code != null ? W("A game: it is offered on the main page (its saves are kept apart).")
                 : import.Base == PcConvert.ModImport.CharacterPacks ? W("Its characters can now be chosen on the Characters page.") : W("Used whenever you play {0}.", GameTitle(import.Base));
             Heading("info", ok ? W("Mod added") : W("Not added"), "", 0f);
