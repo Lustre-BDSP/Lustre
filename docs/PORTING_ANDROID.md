@@ -14,7 +14,7 @@ name typed.
    `Lustre --prepare --for android --data <empty folder> --dump <your game>`. ASTC textures stay as they are, BC ones become ETC2 (no phone can be relied on
    to read BC), shaders are the ones of Linux and Windows. It writes the big file and the small one ([DATA_FILES.md](DATA_FILES.md)); the phone needs both, and
    after a new version the small one alone. In the player's own menu: Options, the last row, Prepare for a phone (`PcStartScreenPhone.cs`, `PcForPhone.cs`: the same run in a process of its own).
-3. The app: `build_target` `android`, `LUSTRE_PRODUCT_HYBRID` = a folder with the game's code, the patched IL2CPP sources as for iOS, then
+3. The app: `build_target` `android`, `LUSTRE_PRODUCT_HYBRID` = a folder with the game's code, the patched IL2CPP sources (HybridCLR, below), then
    `setup/stages/product.py --editlayer-from <that Linux player> --converter-from <the finished Linux package made of it>/program --apk <file>`. Unity exports a Gradle project; `setup/lib/android_app.py` finishes it,
    builds the APK, signs and checks it. `--debuggable` makes a test build whose folder adb can write (`run-as`); never for a release.
 
@@ -26,7 +26,10 @@ Android plugin has to be in `~/.gradle` from an earlier build. Unity's developme
 for pages of 64 KB, so 16 KB phones can load them. Their file reader takes 32-bit positions; the data file keeps its sounds in the first 4 GB for that
 ([DATA_FILES.md](DATA_FILES.md)).
 
-**HybridCLR** has to be `e9e1599` or newer: older ones lose the last `catch` or `finally` of every method in the game's code, and saving never ends.
+**HybridCLR:** the interpreter and the patches for Unity's IL2CPP runtime are in [HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre).
+Clone it and run its `unity7/install_sdk.py <project> --editor <Unity 7000.0.0b2> --android` on the project that `product.py --until project` leaves in the work folder, then set
+`UNITY_IL2CPP_PATH` to the folder it prints. `Packages/com.code-philosophy.hybridclr/Data~/unity7_runtime.json` names the commit that belongs to this version of Lustre; with
+an original HybridCLR the game does not run (every method loses its last `catch` or `finally`, and saving never ends).
 
 **The signature:** without `--android-key` a test key is made in the work folder. Android only updates an app with the same key, so a release needs one key that is
 kept safe for good: `--android-key <keystore> --android-key-password <file with the password>`, without `--debuggable`. Only the file's name is passed on. The build

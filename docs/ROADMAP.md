@@ -39,6 +39,9 @@ code go into the repository. Everything from other games comes from the player's
 
 Both exist as early test builds and are not released yet. **Prepare for a phone** in the options already lets you get your files ready.
 
+To work on them: [PORTING_ANDROID.md](PORTING_ANDROID.md) and [PORTING_IOS.md](PORTING_IOS.md) say how they are built and what has not been tried yet, and
+[HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre) holds the part that runs the game's code there. Neither has run on a real phone so far.
+
 ## Planned
 
 ### Make Mega Evolution, Z-Moves and Terastallization part of the game

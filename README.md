@@ -621,7 +621,8 @@ Lustre stands on a lot of other people's work. Everything it used, built on, por
   [github.com/Lustre-BDSP/Cpp2IL-Lustre](https://github.com/Lustre-BDSP/Cpp2IL-Lustre). It generates the
   game's code from your own dump.
 - **HybridCLR** by **Code Philosophy**, as ported to Unity 7 by **mmm1h** (MIT), with **UnityHook** (Misaka Mikoto) and **dnlib**
-  (0xd4d) - for the phone builds.
+  (0xd4d) - for the phone builds; our changes are in
+  [github.com/Lustre-BDSP/HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre).
 - **crunch**, Unity Technologies' fork ([Unity-Technologies/crunch](https://github.com/Unity-Technologies/crunch), zlib;
   Copyright (c) 2010-2016 Richard Geldreich, Jr. and Binomial LLC) - the decoder header in `setup/bin/crunch_src`, and its decoding
   half ported to C# for the phone build (`Assets/Scripts/_Ours/Player/Converter/Crunch.cs`).

@@ -4,8 +4,8 @@
   "source_tree_sha256": "47bb8c0f2ac29b195c642d624420fb50ada8e45454dd421f51225455f20de743",
   "source_file_count": 1121,
   "installation_layout": 2,
-  "hybridclr_url": "%LUSTRE_HYBRIDCLR_SRC%",
-  "hybridclr_revision": "2c5677b20088ec2a1553cbafd1f61ada4f08dcaa",
-  "il2cpp_plus_url": "%LUSTRE_IL2CPP_PLUS_SRC%",
-  "il2cpp_plus_revision": "86139921c86bf8faea00586fb579e2b0413a2d43"
+  "hybridclr_url": "https://github.com/Lustre-BDSP/HybridCLR-Lustre.git",
+  "hybridclr_revision": "404ef90795ba64d4687bea668bb58a799d6168ba",
+  "il2cpp_plus_url": "https://github.com/Lustre-BDSP/HybridCLR-Lustre.git",
+  "il2cpp_plus_revision": "404ef90795ba64d4687bea668bb58a799d6168ba"
 }

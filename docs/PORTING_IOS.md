@@ -22,7 +22,8 @@
 2. `native/ios_sound/build.py` (its README).
 3. A Linux product player of the same commit, and the game's code in its phone form (`code/Assembly-CSharp.dll` out of a file made with `--prepare --for ios`)
    in a folder of its own: `LUSTRE_PRODUCT_HYBRID`. The build reads it to decide what the app must keep; it is never copied into the app.
-4. The patched IL2CPP sources: `UNITY_IL2CPP_PATH` (docs/PLAYER_PACKAGING.md 1a).
+4. The patched IL2CPP sources, from [HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre): its `unity7/install_sdk.py <project> --editor <Unity 7000.0.0b2> --ios`,
+   then `UNITY_IL2CPP_PATH` set to the folder it prints.
 5. `setup/stages/product.py --ios-sound <folder> --editlayer-from <Linux product player> --converter-from <the finished Linux package made of it>/program`.
 
 The last step goes over the project (`setup/lib/xcode_fix.py`), so that Xcode has nothing to complain about.
