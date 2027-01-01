@@ -19,6 +19,7 @@ import xml.etree.ElementTree as ET
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import kraken  # noqa: E402
+from tween_inputs import legacy_tween_input  # noqa: E402
 OWN = os.path.join(HERE, "..", "..", "native", "android_app")
 ANDROID = "http://schemas.android.com/apk/res/android"
 TOOLS = "http://schemas.android.com/tools"
@@ -268,7 +269,7 @@ def segments(blob):
 
 
 # What the phone converts the game with (product.py, phone_converter): our edit layer, and the assemblies without their code. Never one of the game's.
-CONVERTER = re.compile(r"assets/Lustre/(editlayer/(patch/Assembly-CSharp|DOTween\.Modules|DOTweenPro\.Scripts)|references/(?!(Assembly-CSharp|AssetAssistant|nn|DebugLog)\.dll$)[\w.-]+)\.dll$")
+CONVERTER = re.compile(r"assets/Lustre/(editlayer/(patch/Assembly-CSharp|DOTween\.Modules)|references/(?!(Assembly-CSharp|AssetAssistant|nn|DebugLog)\.dll$)[\w.-]+)\.dll$")
 
 
 # An app for tests in an Android emulator that translates ARM code has a changed garbage collector with this mark in it (docs/PORTING_ANDROID.md). No app with it
@@ -278,6 +279,8 @@ TEST_COLLECTOR = b"LUSTRE TEST COLLECTOR, EMULATOR ONLY"
 
 def foreign(name):
     """A file of this name does not belong into the app: a game's, or a program of another system."""
+    if legacy_tween_input(name.rsplit("/", 1)[-1]):
+        return True
     if CONVERTER.match(name) or "/Managed/Metadata/global-metadata.dat" in name:
         return False
     return bool(re.search(r"\.(dll|dylib|exe|lustre|bnk|wem|bundle|nso|nca)$|global-metadata\.dat$|/AssetAssistant/", name))

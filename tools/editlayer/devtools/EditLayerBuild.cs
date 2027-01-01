@@ -233,8 +233,7 @@ namespace Lustre.DevTools
 
         static readonly string[] Nowarn = { "CS0618", "CS0649", "CS0414", "CS0169", "CS0219", "CS0162", "CS0168", "CS1998", "CS0067", "CS0108", "CS0114", "CS1701", "CS1702" };
 
-        /// <summary>DOTween's modules and DOTween Pro's scripts as assemblies of their own (in the player they compile into
-        /// Assembly-CSharp-firstpass / Assembly-CSharp): the generated game code's copies of them are retargeted to these.</summary>
+        /// <summary>Build the standard DOTween modules against the same engine assemblies as the player.</summary>
         static string CompileDotween(string project, string managed, string refpack, string dir)
         {
             Directory.CreateDirectory(dir);
@@ -242,25 +241,18 @@ namespace Lustre.DevTools
             var refs = Directory.GetFiles(refpack, "*.dll").OrderBy(f => f, StringComparer.Ordinal).ToList();
             refs.AddRange(Directory.GetFiles(managed, "UnityEngine*.dll").OrderBy(f => f, StringComparer.Ordinal));
             refs.AddRange(Directory.GetFiles(managed, "Unity.*.dll").OrderBy(f => f, StringComparer.Ordinal));
-            refs.AddRange(new[] { "DOTween.dll", "DOTweenPro.dll" }.Select(n => Path.Combine(managed, n)).Where(File.Exists));
-            var jobs = new (string Name, string Dir, string[] Deps)[]
-            {
-                ("DOTween.Modules", Path.Combine(project, "Assets", "Plugins", "Demigiant", "DOTween", "Modules"), new string[0]),
-                ("DOTweenPro.Scripts", Path.Combine(project, "Assets", "DOTweenProSources"), new[] { "DOTween.Modules" }),
-            };
-            foreach (var (name, src, deps) in jobs)
-            {
-                var sources = Directory.Exists(src) ? Directory.GetFiles(src, "*.cs").OrderBy(f => f, StringComparer.Ordinal).ToList() : new List<string>();
-                if (sources.Count == 0) throw new Failed($"no sources for {name} in {src} (DOTween / DOTween Pro are each builder's own)");
-                var args = new List<string> { "-target:library", "-nostdlib", "-unsafe", "-langversion:latest", "-deterministic", "-optimize+",
-                    "-nowarn:" + string.Join(",", Nowarn) };
-                args.AddRange(defines.Select(d => "-define:" + d));
-                args.AddRange(refs.Concat(deps.Select(d => Path.Combine(dir, d + ".dll"))).Select(r => "-r:" + r));
-                args.AddRange(sources);
-                args.Add("-out:" + Path.Combine(dir, name + ".dll"));
-                var errors = Csc(args, dir);
-                if (errors.Count > 0) throw new Failed($"{name} does not compile: {errors[0]}");
-            }
+            refs.Add(Path.Combine(managed, "DOTween.dll"));
+            string src = Path.Combine(project, "Assets", "Plugins", "Demigiant", "DOTween", "Modules");
+            var sources = Directory.Exists(src) ? Directory.GetFiles(src, "*.cs").OrderBy(f => f, StringComparer.Ordinal).ToArray() : Array.Empty<string>();
+            if (sources.Length == 0) throw new Failed($"no standard DOTween module sources in {src}");
+            var args = new List<string> { "-target:library", "-nostdlib", "-unsafe", "-langversion:latest", "-deterministic", "-optimize+",
+                "-nowarn:" + string.Join(",", Nowarn) };
+            args.AddRange(defines.Select(d => "-define:" + d));
+            args.AddRange(refs.Select(r => "-r:" + r));
+            args.AddRange(sources);
+            args.Add("-out:" + Path.Combine(dir, "DOTween.Modules.dll"));
+            var errors = Csc(args, dir);
+            if (errors.Count > 0) throw new Failed($"DOTween.Modules does not compile: {errors[0]}");
             return dir;
         }
 
@@ -299,15 +291,15 @@ namespace Lustre.DevTools
                 }
                 string skip = Path.Combine(tools, "phase2_keys.tsv");
 
-                Say("== 1. retarget Wwise, DOTween Pro / DOTween Modules");
-                string ak = Path.Combine(g, "ak.dll"), dtp = Path.Combine(g, "dtp.dll");
-                if (Retarget.Run(Path.Combine(gen, "Assembly-CSharp.dll"), Path.Combine(aot, "AkWwise.dll"), ak) != 0) throw new Failed("retarget to AkWwise (build.log)");
-                if (Retarget.Run(ak, Path.Combine(dotween, "DOTweenPro.Scripts.dll"), dtp) != 0) throw new Failed("retarget to DOTweenPro.Scripts (build.log)");
-                if (Retarget.Run(dtp, Path.Combine(dotween, "DOTween.Modules.dll"), Path.Combine(g, "Assembly-CSharp.dll")) != 0) throw new Failed("retarget to DOTween.Modules (build.log)");
-                File.Delete(ak); File.Delete(dtp);
+                Say("== 1. retarget Wwise, scene animation and standard DOTween modules");
+                string ak = Path.Combine(g, "ak.dll"), animation = Path.Combine(g, "animation.dll");
+                if (Retarget.Run(Path.Combine(gen, "Assembly-CSharp.dll"), Path.Combine(aot, "Lustre.Player.dll"), animation, sceneTweens: true) != 0) throw new Failed("retarget to Lustre.Animation.SceneTween (build.log)");
+                if (Retarget.Run(animation, Path.Combine(aot, "AkWwise.dll"), ak) != 0) throw new Failed("retarget to AkWwise (build.log)");
+                if (Retarget.Run(ak, Path.Combine(dotween, "DOTween.Modules.dll"), Path.Combine(g, "Assembly-CSharp.dll")) != 0) throw new Failed("retarget to DOTween.Modules (build.log)");
+                File.Delete(ak); File.Delete(animation);
                 foreach (var a in new[] { "AssetAssistant.dll", "nn.dll", "DebugLog.dll" }) File.Copy(Path.Combine(gen, a), Path.Combine(g, a), true);
-                foreach (var a in new[] { "DOTween.dll", "DOTweenPro.dll" }) File.Copy(Path.Combine(managed, a), Path.Combine(g, a), true);
-                foreach (var a in new[] { "DOTween.Modules.dll", "DOTweenPro.Scripts.dll" }) File.Copy(Path.Combine(dotween, a), Path.Combine(g, a), true);
+                File.Copy(Path.Combine(managed, "DOTween.dll"), Path.Combine(g, "DOTween.dll"), true);
+                File.Copy(Path.Combine(dotween, "DOTween.Modules.dll"), Path.Combine(g, "DOTween.Modules.dll"), true);
 
                 var asms = new[] { "Assembly-CSharp", "AssetAssistant", "nn" };
                 foreach (var a in asms) Patch.Keys_(Path.Combine(g, a + ".dll"), Path.Combine(g, a + ".keys.tsv"));
@@ -618,7 +610,7 @@ namespace Lustre.DevTools
             Directory.CreateDirectory(Path.Combine(sa, "patch"));
             File.Copy(Path.Combine(b2, "patch", "Assembly-CSharp.dll"), Path.Combine(sa, "patch", "Assembly-CSharp.dll"), true);
             File.Copy(Path.Combine(b2, "descriptors.tsv"), Path.Combine(sa, "descriptors.tsv"), true);
-            foreach (var n in new[] { "DOTween.Modules.dll", "DOTweenPro.Scripts.dll" }) File.Copy(Path.Combine(dotween, n), Path.Combine(sa, n), true);
+            File.Copy(Path.Combine(dotween, "DOTween.Modules.dll"), Path.Combine(sa, "DOTween.Modules.dll"), true);
             File.Copy(Path.Combine(tools, "dvt", "dvt_literals.txt"), Path.Combine(sa, "dvt_literals.txt"), true);
             foreach (var list in new[] { "game_literals.txt", "game_literals_sha256.txt" })     // indices + their texts' SHA-256 (another edition)
                 File.Copy(Path.Combine(tools, "gametext", list), Path.Combine(sa, list), true);

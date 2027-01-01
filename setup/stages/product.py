@@ -43,6 +43,7 @@ import kraken  # noqa: E402
 import native_calls  # noqa: E402
 import targets  # noqa: E402
 import pe_exports  # noqa: E402
+from tween_inputs import reject_legacy_tween_inputs  # noqa: E402
 
 TARGET = (paths.CFG.get("build_target") or "win64").lower()
 targets.need(TARGET, targets.UNITY, "product")
@@ -548,6 +549,11 @@ def phone_converter(folder, desktop, package, *, android=False):
     packs = os.path.join(targets.data(package), "StreamingAssets", "Lustre", "converter")
     if not os.path.isfile(os.path.join(packs, "scripts.pack")):
         sys.exit("product: %s has no converter/scripts.pack: supply a finished desktop package" % package)
+    try:
+        reject_legacy_tween_inputs(source)
+        reject_legacy_tween_inputs(managed_dir(desktop))
+    except ValueError as error:
+        sys.exit(f"product: {error}")
     mirror(packs, os.path.join(folder, "converter"))
     mirror(source, os.path.join(folder, "editlayer"))
     references.make(managed_dir(desktop), os.path.join(folder, "references"))
@@ -652,6 +658,11 @@ PluginImporter:
 
 def make_project(installed, custom_converter=False, silent_sound=None, phone_sound=None):
     root = product_root()
+    try:
+        reject_legacy_tween_inputs(os.path.join(installed, "Assets", "Plugins"))
+        reject_legacy_tween_inputs(os.path.join(root, "Assets", "Plugins"))
+    except ValueError as error:
+        sys.exit(f"product: {error}")
     conv_base = pick_converter(installed, custom_converter)
     os.makedirs(root, exist_ok=True)
     total_c = total_r = 0

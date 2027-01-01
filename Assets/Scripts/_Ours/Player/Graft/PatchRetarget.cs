@@ -21,12 +21,33 @@ namespace Lustre.Graft;
 // reported (the two Wwise versions differ there) and the run fails; writing the module proves no reference to a dropped type is left.
 static class Retarget
 {
-    public static int Run(string generatedPath, string aotPath, string output)
+    const string LegacyAnimation = "DG.Tweening.DOTweenAnimation";
+    const string SceneTween = "Lustre.Animation.SceneTween";
+    // These are links observed in game-owned callers. The replacement uses Lustre's own API.
+    static readonly Dictionary<string, string> SceneControls = new Dictionary<string, string>
+    {
+        { "DOComplete", "Complete" }, { "DOKill", "Stop" }, { "DOPlayBackwards", "Reverse" },
+        { "DOPlayForward", "Play" }, { "DORestart", "Restart" }, { "DORewind", "Rewind" },
+    };
+
+    static bool LegacyAssembly(string name) =>
+        name is "DOTweenPro" or "DOTweenPro.Scripts" or "DemiLib" or "DemiEditor";
+
+    public static int Run(string generatedPath, string aotPath, string output, bool sceneTweens = false)
     {
         var module = Modules.Load(generatedPath);
         var aot = Modules.Load(aotPath);
         var aotTypes = aot.GetAllTypes().ToDictionary(t => t.FullName, t => t);
+        if (sceneTweens && !aotTypes.TryGetValue(SceneTween, out _))
+            throw new InvalidDataException(aotPath + " has no " + SceneTween);
+        if (sceneTweens)
+        {
+            aotTypes = new Dictionary<string, TypeDefinition> { { LegacyAnimation, aotTypes[SceneTween] } };
+        }
         var drop = module.TopLevelTypes.Where(t => !t.Name!.ToString().StartsWith("<") && aotTypes.ContainsKey(t.FullName)).ToList();
+        if (sceneTweens)
+            drop.AddRange(module.TopLevelTypes.Where(t => t.FullName is
+                "DG.Tweening.DOTweenProShortcuts" or "DG.Tweening.DOTweenAnimationExtensions"));
         var dropped = drop.SelectMany(Nested).ToHashSet();
         var importer = module.DefaultImporter;
         var typeMap = new Dictionary<TypeDefinition, ITypeDefOrRef>();
@@ -37,12 +58,15 @@ static class Retarget
         var fieldMap = new Dictionary<FieldDefinition, IFieldDescriptor>();
         foreach (var t in dropped)
         {
-            aotTypes.TryGetValue(t.FullName, out var a);
+            if (!aotTypes.TryGetValue(t.FullName, out var a)) continue;
             foreach (var m in t.Methods)
             {
-                var am = a?.Methods.FirstOrDefault(x => x.Name == m.Name && x.GenericParameters.Count == m.GenericParameters.Count && Lookup.Same(x.Signature!, m.Signature!));
+                string destination = m.Name?.ToString() ?? "";
+                if (sceneTweens && !SceneControls.TryGetValue(destination, out destination)) continue;
+                var am = a.Methods.FirstOrDefault(x => x.Name == destination && x.GenericParameters.Count == m.GenericParameters.Count && Lookup.Same(x.Signature!, m.Signature!));
                 if (am != null) methodMap[m] = (IMethodDefOrRef)importer.ImportMethod(am);
             }
+            if (sceneTweens) continue;
             foreach (var f in t.Fields)
             {
                 var af = a?.Fields.FirstOrDefault(x => x.Name == f.Name);
@@ -188,6 +212,25 @@ static class Retarget
                 foreach (var ins in body.Instructions)
                 {
                     var before = ins.Operand;
+                    if (sceneTweens && ins.OpCode == CilOpCodes.Ldfld && before is IFieldDescriptor field &&
+                        field.DeclaringType?.FullName == LegacyAnimation &&
+                        field.Signature?.FieldType.FullName == "System.Single")
+                    {
+                        string getter = field.Name?.ToString() switch
+                        {
+                            "delay" => "get_Delay",
+                            "duration" => "get_Duration",
+                            _ => "",
+                        };
+                        if (getter.Length != 0)
+                        {
+                            var replacement = aotTypes[LegacyAnimation].Methods.Single(x => x.Name == getter);
+                            ins.OpCode = CilOpCodes.Callvirt;
+                            ins.Operand = importer.ImportMethod(replacement);
+                            rewritten++;
+                            continue;
+                        }
+                    }
                     ins.Operand = ins.Operand switch
                     {
                         MemberReference { IsField: true } fr => F(fr),
@@ -204,7 +247,25 @@ static class Retarget
         foreach (var t in drop) module.TopLevelTypes.Remove(t);
         foreach (var m in missing) Console.Error.WriteLine("missing in " + Path.GetFileName(aotPath) + ": " + m);
         if (missing.Count > 0) { Console.Error.WriteLine($"{missing.Count} members the AOT copy lacks - not written"); return 1; }
-        module.Write(output);
+        if (sceneTweens)
+        {
+            // Serialized type reference scopes are lazy AssemblyRef lookups. Resolve them before
+            // removing any assembly rows so the remaining scopes are not interpreted at shifted indices.
+            foreach (var type in module.GetImportedTypeReferences()) _ = type.Scope;
+            foreach (var reference in module.AssemblyReferences.Where(a => LegacyAssembly(a.Name?.ToString())).ToList())
+                module.AssemblyReferences.Remove(reference);
+            using var image = new MemoryStream();
+            module.Write(image);
+            var rebuilt = Modules.Load(image.ToArray());
+            var legacy = rebuilt.AssemblyReferences.FirstOrDefault(a => LegacyAssembly(a.Name?.ToString()));
+            if (legacy != null)
+            {
+                Console.Error.WriteLine("scene tween migration leaves a reference to " + legacy.Name);
+                return 1;
+            }
+            File.WriteAllBytes(output, image.ToArray());
+        }
+        else module.Write(output);
         Console.WriteLine($"retargeted {drop.Count} types ({dropped.Count} with nested) to {aot.Assembly!.Name}: {rewritten} operands -> {output}");
         return 0;
     }

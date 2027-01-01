@@ -157,6 +157,11 @@ def shader_convert_stage():
 def add_licences(folder, target=None):
     """The licence texts of everything a package contains, into its licenses folder: docs/licenses and the shader converter's notices."""
     shutil.copytree(os.path.join(paths.PROJECT, "docs", "licenses"), folder, dirs_exist_ok=True, copy_function=copy_replacing)
+    dotween_readme = os.path.join(paths.PROJECT, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
+    if os.path.isfile(dotween_readme):
+        destination = os.path.join(folder, "DOTween")
+        os.makedirs(destination, exist_ok=True)
+        copy_replacing(dotween_readme, os.path.join(destination, "readme.txt"))
     for name, f in shader_convert_stage().notices((target or TARGET) == "win64").items():
         copy_replacing(str(f), os.path.join(folder, name))
 
@@ -367,7 +372,8 @@ def relayout(pack, player):
         sys.exit("release: %s has no converter_layouts/layouts (made by the product build since 2026-12-19): build the product "
                  "again" % player)
     print(">> udpr_convert.scripts relayout", flush=True)
-    if subprocess.run([sys.executable, "-m", "udpr_convert.scripts", "relayout", pack, bundle],
+    if subprocess.run([sys.executable, "-m", "udpr_convert.scripts", "relayout", pack, bundle,
+                       "Lustre.Player|Lustre.Animation|SceneTween", "Lustre.Player|Lustre.Animation|SceneTweenLifecycle"],
                       cwd=os.path.join(paths.PROJECT, "converter")).returncode:
         sys.exit("release: udpr_convert.scripts relayout failed")
 
