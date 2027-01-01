@@ -300,6 +300,8 @@ namespace PcPlatform
 
         string small;                                   // a small file that lay beside the chosen one and comes along
 
+        internal string Companion => small;             // the update that came along with this game
+
         /// <summary>The file is a game's small one.</summary>
         public static bool Small(string path) { using var file = PackFile.Read(path); return file.Fact(DataPlaces.Kind) == PackUpdate.Kind; }
 

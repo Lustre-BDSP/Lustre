@@ -56,12 +56,18 @@ public class LustrePicker extends Activity {
             if (several != null) for (int n = 0; n < several.getItemCount(); n++) all.add(several.getItemAt(n).getUri());
             else if (data.getData() != null) all.add(data.getData());
         }
-        if (all.isEmpty()) busy = false;
-        else new Thread(() -> {
-            try { copy(all); } catch (RuntimeException e) { wrong("The files could not be copied: " + e.getMessage()); }
+        if (all.isEmpty()) {
             busy = false;
+            finish();
+            return;
+        }
+        new Thread(() -> {
+            try { copy(all); } catch (RuntimeException e) { wrong("The files could not be copied: " + e.getMessage()); }
+            finally {
+                busy = false;
+                runOnUiThread(this::finish);
+            }
         }, "Lustre file copy").start();
-        finish();
     }
 
     static void wrong(String why) { problem = problem == null ? why : problem + "\n" + why; }
@@ -79,10 +85,28 @@ public class LustrePicker extends Activity {
             if (sizes[n] < 0) known = false; else sum += sizes[n];
         }
         size = known ? sum : -1;
-        for (int n = 0; n < names.length && !stop; n++) copy(all.get(n), names[n], sizes[n]);
+        // Temporary URI grants belong to this Activity. Open every selected file before finishing it.
+        ArrayList<ParcelFileDescriptor> opened = new ArrayList<>();
+        try {
+            for (Uri uri : all) {
+                if (stop) break;
+                ParcelFileDescriptor descriptor = null;
+                try {
+                    descriptor = getContentResolver().openFileDescriptor(uri, "r");
+                    if (descriptor == null) wrong("The selected document could not be opened.");
+                } catch (Exception e) { wrong("The file could not be opened: " + e.getMessage()); }
+                opened.add(descriptor);
+            }
+            runOnUiThread(this::finish);
+            for (int n = 0; n < opened.size() && !stop; n++)
+                if (opened.get(n) != null) copy(opened.get(n), names[n], sizes[n]);
+        } finally {
+            for (ParcelFileDescriptor descriptor : opened)
+                if (descriptor != null) try { descriptor.close(); } catch (java.io.IOException ignored) {}
+        }
     }
 
-    void copy(Uri uri, String name, long size) {
+    void copy(ParcelFileDescriptor p, String name, long size) {
         File part = null;
         long before = done;
         try {
@@ -96,8 +120,7 @@ public class LustrePicker extends Activity {
                 return;
             }
             part = new File(to, name + ".coming");
-            try (ParcelFileDescriptor p = getApplicationContext().getContentResolver().openFileDescriptor(uri, "r");
-                 FileInputStream i = new FileInputStream(p.getFileDescriptor()); FileOutputStream o = new FileOutputStream(part)) {
+            try (FileInputStream i = new ParcelFileDescriptor.AutoCloseInputStream(p); FileOutputStream o = new FileOutputStream(part)) {
                 LustreBytes.copy(i, o, size, to, SPARE, STEPS);
                 if (!stop && p.canDetectErrors()) p.checkError();        // (a pipe whose other end broke off)
                 o.getFD().sync();
