@@ -236,7 +236,12 @@ class PlayCheckTests(unittest.TestCase):
         self.report("play_3.txt", 0, [5, 6, 7])
         with self.assertRaisesRegex(RuntimeError, "did not advance"):
             workflow.play_check(self.dir, 0)
-        self.report("play_4.txt", 0, [1, 400, 900], done=False)
+        self.report("play_4.txt", 0, [1, 18, 33])
+        workflow.play_check(self.dir, 0)
+        self.report("play_5.txt", 0, [1, 1, 33])
+        with self.assertRaisesRegex(RuntimeError, "did not advance"):
+            workflow.play_check(self.dir, 0)
+        self.report("play_6.txt", 0, [1, 400, 900], done=False)
         with self.assertRaisesRegex(RuntimeError, "did not finish"):
             workflow.play_check(self.dir, 0)
         with self.assertRaisesRegex(RuntimeError, "No Play report"):

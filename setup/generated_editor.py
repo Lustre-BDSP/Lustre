@@ -608,7 +608,7 @@ def play_check(play_dir, since, project=None):
         raise RuntimeError("Editor Play had %d unique errors/exceptions: %s" % (unique - len(allowed), reports[-1]))
     for kind, message in sorted(allowed):
         print("play check: reviewed Unity-package %s allowed: %s" % (kind.lower(), message), flush=True)
-    if len(frames) < 3 or max(frames) - min(frames) < 30:
+    if len(set(frames)) < 3 or max(frames) - min(frames) < 30:
         raise RuntimeError("Editor Play frames did not advance: " + str(reports[-1]))
     print("GENERATED_EDITOR_PLAY_PASS %s: frames %d-%d, zero errors%s" % (
         reports[-1].name, min(frames), max(frames), " (%d reviewed Unity-package messages)" % len(allowed) if allowed else ""),
