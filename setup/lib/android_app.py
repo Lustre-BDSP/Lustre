@@ -86,6 +86,8 @@ def finish(project, unity, app_id, debuggable=False):
             os.makedirs(os.path.dirname(to), exist_ok=True)
             with open(os.path.join(d, f), encoding="utf-8") as i, open(to, "w", encoding="utf-8", newline="\n") as o:
                 o.write(i.read().replace("APPLICATION_ID", app_id))
+    icon_tool = os.path.join(HERE, "..", "..", "tools", "icon", "make_icon.py")
+    run([sys.executable, "-B", icon_tool, "--android-res", os.path.join(launcher, "res")])
     libs = os.path.join(library, "jniLibs", ABI)
     os.makedirs(libs, exist_ok=True)
     run([*ndk_clang(unity), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared", "-funwind-tables", "-fvisibility=hidden",
@@ -118,6 +120,8 @@ def finish(project, unity, app_id, debuggable=False):
     def of_launcher(root):
         application = root.find("application")
         application.set(A + "name", "org.lustre.app.LustreApp")
+        application.set(A + "icon", "@mipmap/lustre_launcher")
+        application.set(A + "roundIcon", "@mipmap/lustre_launcher_round")
         application.set(A + "allowBackup", "false")            # (the game file is far over Android's limit, and a save should not leave the phone unasked)
         application.set(A + "hasFragileUserData", "true")      # (removing the app asks whether its data, the saves among them, shall stay)
         application.set(T + "replace", "android:allowBackup")

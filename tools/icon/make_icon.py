@@ -1,22 +1,24 @@
 #!/usr/bin/env python3
 """Makes every icon and logo file from the SVG drawings beside this script (README.md there).
 
-  python3 tools/icon/make_icon.py [--extra <folder>]
+  python3 tools/icon/make_icon.py [--extra <folder> | --android-res <folder>]
 
 Writes the files the repository uses:
   Assets/_Ours/Icon/icon_<size>.png          Unity's player icon (ProjectSettings names them by GUID)
   native/windows_launcher/lustre.ico         Lustre.exe's icon: run native/windows_launcher/build.sh afterwards
   docs/images/logo_for_{light,dark}.png      the picture at the top of README.md
 --extra also writes what other places need: every size, Lustre.icns, the full square for iOS, the logo on several grounds.
-Needs rsvg-convert (librsvg) and Pillow. The files hold pixels only: no names, dates or tool texts.
+--android-res uses the repository's existing PNGs and needs only Pillow.
+The SVG rendering modes need rsvg-convert (librsvg) and Pillow. The files hold pixels only: no names, dates or tool texts.
 """
 import argparse
 import io
 import os
 import struct
 import subprocess
+import xml.etree.ElementTree as ET
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -159,10 +161,65 @@ def extra(folder):
         write(os.path.join(folder, "logo", "logo_wide_%s.png" % ground), png(on(colour, wide)))
 
 
+ANDROID_DENSITIES = (("ldpi", 36, 81), ("mdpi", 48, 108), ("hdpi", 72, 162),
+                     ("xhdpi", 96, 216), ("xxhdpi", 144, 324), ("xxxhdpi", 192, 432))
+ANDROID_NS = "http://schemas.android.com/apk/res/android"
+
+
+def android_resources(res):
+    """Write legacy and adaptive Android launcher resources using the original Lustre artwork."""
+    with Image.open(os.path.join(ROOT, "Assets", "_Ours", "Icon", "icon_1024.png")) as source:
+        drop = source.convert("RGBA")
+    drop = drop.crop(drop.getchannel("A").getbbox())
+    with Image.open(os.path.join(ROOT, "native", "ios_app", "icon_1024.png")) as source:
+        square_tile = source.convert("RGBA")
+    circle = Image.new("L", square_tile.size)
+    ImageDraw.Draw(circle).ellipse((0, 0, circle.width - 1, circle.height - 1), fill=255)
+    round_tile = square_tile.copy()
+    round_tile.putalpha(circle)
+
+    for density, legacy, layer in ANDROID_DENSITIES:
+        for name, tile in (("lustre_launcher", square_tile), ("lustre_launcher_round", round_tile)):
+            image = tile.resize((legacy, legacy), Image.Resampling.LANCZOS)
+            write(os.path.join(res, "mipmap-" + density, name + ".png"), png(image))
+
+        # The original drop fits inside Android's 66 dp circular safe zone at 60 dp tall.
+        height = round(layer * 60 / 108)
+        symbol = drop.resize((round(height * drop.width / drop.height), height), Image.Resampling.LANCZOS)
+        foreground = Image.new("RGBA", (layer, layer))
+        foreground.alpha_composite(symbol, ((layer - symbol.width) // 2, (layer - height) // 2))
+        write(os.path.join(res, "drawable-" + density, "lustre_launcher_foreground.png"), png(foreground))
+
+    ground = ET.fromstring(drawing("icon_square.svg")).find(".//{http://www.w3.org/2000/svg}linearGradient[@id='ground']")
+    start, end = [stop.attrib["stop-color"] for stop in ground]
+
+    def resource(folder, name, xml):
+        write(os.path.join(res, folder, name + ".xml"), (xml + "\n").encode("utf-8"))
+
+    resource("drawable", "lustre_launcher_background",
+             f'<shape xmlns:android="{ANDROID_NS}">\n'
+             f'    <gradient android:angle="315" android:startColor="{start}" android:endColor="{end}"/>\n'
+             '</shape>')
+    for version in (26, 33):
+        monochrome = ('    <monochrome android:drawable="@drawable/lustre_launcher_foreground"/>\n'
+                      if version == 33 else "")
+        for name in ("lustre_launcher", "lustre_launcher_round"):
+            resource("mipmap-anydpi-v" + str(version), name,
+                     f'<adaptive-icon xmlns:android="{ANDROID_NS}">\n'
+                     '    <background android:drawable="@drawable/lustre_launcher_background"/>\n'
+                     '    <foreground android:drawable="@drawable/lustre_launcher_foreground"/>\n'
+                     + monochrome + '</adaptive-icon>')
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--extra", metavar="FOLDER", help="also write every size, the iOS square and the logo files there")
+    modes = ap.add_mutually_exclusive_group()
+    modes.add_argument("--extra", metavar="FOLDER", help="also write every size, the iOS square and the logo files there")
+    modes.add_argument("--android-res", metavar="FOLDER", help="only write the Android launcher resources here")
     args = ap.parse_args()
-    repository()
-    if args.extra:
-        extra(args.extra)
+    if args.android_res:
+        android_resources(args.android_res)
+    else:
+        repository()
+        if args.extra:
+            extra(args.extra)

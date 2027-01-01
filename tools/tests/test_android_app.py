@@ -1,10 +1,12 @@
 """setup/lib/android_app.py: which files may lie in the Android app. What it converts the game with does, a file of the game does not."""
+import importlib.util
 from pathlib import Path
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 from unittest import mock
 import zipfile
 
@@ -57,6 +59,53 @@ class Try {
 
 
 class AndroidAppTests(unittest.TestCase):
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Needs the setup environment's Pillow")
+    def test_lustre_launcher_resources_are_reproducible_and_keep_the_original_art(self):
+        from PIL import Image
+
+        root = Path(__file__).resolve().parents[2]
+        originals = [*sorted((root / "Assets/_Ours/Icon").glob("*.png")),
+                     root / "native/ios_app/icon_1024.png", root / "native/mac_app/Lustre.icns",
+                     root / "native/windows_launcher/lustre.ico"]
+        before = {path: path.read_bytes() for path in originals}
+        namespace = "{http://schemas.android.com/apk/res/android}"
+        with tempfile.TemporaryDirectory() as folder:
+            res = Path(folder)
+            command = [sys.executable, "-B", str(root / "tools/icon/make_icon.py"), "--android-res", folder]
+            subprocess.run(command, check=True)
+            generated = {p.relative_to(res): p.read_bytes() for p in res.rglob("*") if p.is_file()}
+            subprocess.run(command, check=True)
+            self.assertEqual(generated, {p.relative_to(res): p.read_bytes() for p in res.rglob("*") if p.is_file()})
+            self.assertEqual(len(generated), 23)
+
+            sizes = (("ldpi", 36, 81), ("mdpi", 48, 108), ("hdpi", 72, 162),
+                     ("xhdpi", 96, 216), ("xxhdpi", 144, 324), ("xxxhdpi", 192, 432))
+            for density, legacy, layer in sizes:
+                mipmap = res / ("mipmap-" + density)
+                for name, corner in (("lustre_launcher", 255), ("lustre_launcher_round", 0)):
+                    with Image.open(mipmap / (name + ".png")) as tile:
+                        self.assertEqual(tile.size, (legacy, legacy))
+                        self.assertEqual(tile.getpixel((0, 0))[3], corner)
+                        self.assertEqual(tile.getpixel((legacy // 2, legacy // 2))[3], 255)
+                with Image.open(res / ("drawable-" + density) / "lustre_launcher_foreground.png") as foreground:
+                    self.assertEqual(foreground.size, (layer, layer))
+                    alpha = foreground.getchannel("A")
+                    self.assertIsNotNone(alpha.getbbox())
+                    center = (layer - 1) / 2
+                    radius = 33 * layer / 108
+                    for y in range(layer):
+                        for x in range(layer):
+                            if alpha.getpixel((x, y)):
+                                self.assertLessEqual((x - center) ** 2 + (y - center) ** 2, radius ** 2)
+
+            for version, elements in ((26, ["background", "foreground"]), (33, ["background", "foreground", "monochrome"])):
+                for name in ("lustre_launcher", "lustre_launcher_round"):
+                    icon = ET.parse(res / ("mipmap-anydpi-v" + str(version)) / (name + ".xml")).getroot()
+                    self.assertEqual(icon.tag, "adaptive-icon")
+                    self.assertEqual([layer.tag for layer in icon], elements)
+                    self.assertEqual(icon.find("foreground").get(namespace + "drawable"), "@drawable/lustre_launcher_foreground")
+        self.assertEqual(before, {path: path.read_bytes() for path in originals})
+
     def test_a_chosen_file_is_copied_from_a_pipe_too(self):
         """LustreBytes: whole with and without a known size; a larger one than it is said to be, and one that takes the last room, are given up."""
         javac, java = shutil.which("javac"), shutil.which("java")
