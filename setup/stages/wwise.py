@@ -12,12 +12,15 @@ wwise_settings.py. Then the shipped game's two public methods: AkInitializer.Lat
 them private; shipped game code calls them).
 
   python -I setup/stages/wwise.py [--source <Unity project with Assets/Wwise>]
+                               [--destination-project <Unity project> | --check-windows-android]
 """
 import argparse
 import hashlib
+import json
 import os
 import re
 import shutil
+import struct
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "lib"))
@@ -63,7 +66,8 @@ def write_meta(src, dst, rel, folder):
     guid = own_guid(rel)
     launcher = os.path.join(src, rel + ".meta")
     if os.path.isfile(launcher):
-        text = open(launcher, encoding="utf-8", newline="").read()
+        with open(launcher, encoding="utf-8", newline="") as file:
+            text = file.read()
         text, n = re.subn(r"(?m)^guid: [0-9a-f]{32}(\r?)$", lambda m: "guid: " + guid + m.group(1), text)   # LF or CRLF
         if n != 1:
             sys.exit("the Launcher's %s.meta has no single GUID" % rel)
@@ -153,17 +157,101 @@ def entity_id_versions(dst):
     return done
 
 
+def check_android(src, version, *, windows_host):
+    """Check Android inputs and, for the Windows editor, its native host integration."""
+    from android_app import segments
+
+    if "Unity Integration Bundle: 2019.2.5.1831" not in version:
+        sys.exit("the source integration must be Unity bundle 2019.2.5.1831")
+    deployment = os.path.join(src, "Deployment")
+    api = ("API/Generated/Android", "API/Handwritten/Android")
+    if windows_host:
+        api += ("API/Generated/Windows", "API/Handwritten/Windows")
+    for folder in api:
+        path = os.path.join(deployment, folder)
+        if not os.path.isdir(path) or not any(name.endswith(".cs") for name in os.listdir(path)):
+            sys.exit("Wwise C# platform files are missing: " + path)
+    required = (
+        "Plugins/Android/arm64-v8a/Release/libAkSoundEngine.so",
+        "Plugins/Android/arm64-v8a/DSP/libAkFlanger.so",
+    )
+    if windows_host:
+        required += ("Plugins/Windows/x86_64/Release/AkSoundEngine.dll",
+                     "Plugins/Windows/x86_64/DSP/AkFlanger.dll")
+    for relative in required:
+        path = os.path.join(deployment, relative)
+        try:
+            with open(path, "rb") as f:
+                blob = f.read()
+            if relative.endswith(".dll"):
+                pe, = struct.unpack_from("<I", blob, 0x3c)
+                machine, = struct.unpack_from("<H", blob, pe + 4)
+                compatible = blob[:2] == b"MZ" and blob[pe:pe + 4] == b"PE\0\0" and machine == 0x8664
+            else:
+                machine, = struct.unpack_from("<H", blob, 18)
+                compatible = blob[:6] == b"\x7fELF\x02\x01" and machine == 183
+                aligned = segments(blob) if compatible else []
+                compatible = bool(aligned) and min(aligned) >= 16384
+        except (OSError, struct.error) as error:
+            sys.exit(f"cannot check Wwise platform library {path}: {error}")
+        if not compatible:
+            sys.exit("Wwise library has the wrong machine or page alignment: " + path)
+        print(f"{hashlib.sha256(blob).hexdigest()}  {relative}")
+    print("Wwise " + ("Windows x64 and " if windows_host else "") + "Android ARM64 integration OK")
+
+
+def add_unity_dependencies(project):
+    """Use the main project's package pins when preparing an independent Unity project."""
+    packages = ("com.unity.timeline", "com.unity.modules.timelinefoundation", "com.unity.modules.physics",
+                "com.unity.modules.unitywebrequest", "com.unity.modules.uielements")
+    refs = os.path.join(paths.PROJECT, "Packages", "manifest.json")
+    target = os.path.join(project, "Packages", "manifest.json")
+    with open(refs, encoding="utf-8-sig") as file:
+        pinned = json.load(file)["dependencies"]
+    with open(target, encoding="utf-8-sig") as file:
+        manifest = json.load(file)
+    current = manifest.setdefault("dependencies", {})
+    # Keep explicit choices in existing projects. The Lustre versions fill missing entries.
+    missing = {name: pinned[name] for name in packages if name not in current}
+    if missing:
+        current.update(missing)
+        with open(target, "w", encoding="utf-8", newline="\n") as file:
+            json.dump(manifest, file, indent=2)
+            file.write("\n")
+        print("Wwise Unity dependencies: " + ", ".join(missing))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default=paths.CFG.get("wwise"))
+    mode = ap.add_mutually_exclusive_group()
+    mode.add_argument("--destination-project", help="stage the integration in this existing Unity project")
+    mode.add_argument("--check-windows-android", action="store_true", help="verify the platform inputs without staging them")
     a = ap.parse_args()
     if not a.source:
         sys.exit("no Wwise source project configured (setup.py --wwise <project the Launcher integrated Wwise into>)")
     src = os.path.join(a.source, "Assets", "Wwise")
-    dst = os.path.join(paths.ASSETS, "Wwise")
-    ver = open(os.path.join(src, "Version.txt"), encoding="utf-8", errors="replace").read()
+    with open(os.path.join(src, "Version.txt"), encoding="utf-8", errors="replace") as f:
+        ver = f.read()
     if "2019.2.5 Build 7349" not in ver:
         sys.exit("the source integration is not Wwise 2019.2.5 Build 7349")
+    if a.check_windows_android:
+        check_android(src, ver, windows_host=True)
+        return
+    android = (paths.CFG.get("build_target") or "").lower() == "android"
+    windows_android = android and os.name == "nt"
+    if android:
+        check_android(src, ver, windows_host=windows_android)
+    assets = paths.ASSETS
+    if a.destination_project:
+        if not os.path.isfile(os.path.join(a.destination_project, "ProjectSettings", "ProjectVersion.txt")):
+            sys.exit("--destination-project must be an existing Unity project")
+        assets = os.path.join(a.destination_project, "Assets")
+    dst = os.path.join(assets, "Wwise")
+    if os.path.normcase(os.path.realpath(src)) == os.path.normcase(os.path.realpath(dst)):
+        sys.exit("the Wwise source and staging destination must be separate projects")
+    if a.destination_project:
+        add_unity_dependencies(a.destination_project)
     copied = same = metas = 0
     for dp, dn, fn in os.walk(src):
         here = os.path.relpath(dp, src).replace("\\", "/")
@@ -202,6 +290,8 @@ def main():
                 if os.path.exists(target):
                     continue
                 rel = os.path.relpath(target, dst).replace("\\", "/")
+                if windows_android and any(platform in rel.split("/") for platform in ("Linux", "Mac", "iOS")):
+                    continue
                 if "folderAsset: yes" in open(os.path.join(dp, f), encoding="utf-8", errors="replace").read():
                     os.makedirs(target, exist_ok=True)
                 elif rel == "InstallConfig.json":
@@ -243,6 +333,19 @@ def main():
             sys.exit("cannot patch Generated/Linux/%s: first line is %r" % (f, first[:80]))
         open(p, "wb").write(LINUX_GUARD_NEW + nl + rest)
         print("patched Generated/Linux/%s: Linux editor included" % f)
+    extensions = os.path.join(dst, "Extensions")
+    if os.path.isfile(os.path.join(extensions, "AkSoundEngine.extensions.cs")):
+        # Legacy integration puts sound-engine partial methods outside Deployment's assembly.
+        asmref = os.path.join(extensions, "Lustre.AkWwise.Extensions.asmref")
+        content = '{"reference": "AkWwise"}\n'
+        if os.path.exists(asmref):
+            with open(asmref, encoding="utf-8") as installed:
+                if json.load(installed).get("reference") != "AkWwise":
+                    sys.exit("Wwise extensions already have a conflicting assembly reference")
+        else:
+            with open(asmref, "w", encoding="utf-8", newline="\n") as installed:
+                installed.write(content)
+        write_meta(src, dst, "Extensions/Lustre.AkWwise.Extensions.asmref", False)
     entity_id_versions(dst)
     print("wwise OK")
 
