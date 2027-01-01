@@ -21,6 +21,7 @@ import identity_transaction  # noqa: E402
 import normalise_inputs  # noqa: E402
 import paths  # noqa: E402
 import script_identity  # noqa: E402
+import tween_route  # noqa: E402
 
 DONE = "NORMALISED"
 JOURNAL = "normalise-identity"
@@ -32,9 +33,27 @@ def load_stage(name):
     return stage
 
 
-def script_plan(root, unity):
+def local_dotween_entries(frozen_states=None):
+    """Read the local purchase through the installer's validator; never install it or require an unused purchase."""
+    if tween_route.current() == tween_route.FREE:       # (its identity is the installed library's: script_identity.dotween_core_guid)
+        raise ValueError("the free DOTween is not installed yet: run the stage dotween_standard first")
+    stage = load_stage("dotween_pro")
+    frozen = normalise_inputs.FrozenInputs([stage.__file__], normalise_inputs.purchase_candidates(paths.CFG))
+    package = paths.CFG.get("dotween_pro") or stage.default_package()
+    if not package:
+        raise ValueError("no local DOTween Pro purchase found; configure setup.py --dotween-pro")
+    frozen.verify()
+    entries = stage.read_package(Path(package))[0]
+    frozen.verify()
+    if frozen_states is not None:
+        frozen_states.append(frozen)
+    return entries
+
+
+def script_plan(root, unity, purchase_states):
     try:
-        return script_identity.build_map(root, paths.PROJECT, unity, paths.CFG.get("wwise"))
+        return script_identity.build_map(root, paths.PROJECT, unity, paths.CFG.get("wwise"),
+                                         lambda: local_dotween_entries(purchase_states))
     except (OSError, ValueError, KeyError) as error:
         raise ValueError("script identity preflight: " + str(error)) from error
 
@@ -110,7 +129,9 @@ def main():
             frozen.verify()
             expected_output = provenance["output"]
             states.append(frozen)
-            resolved = script_plan(root, unity)
+            purchases = []
+            resolved = script_plan(root, unity, purchases)
+            states.extend(purchases)
             for state in states:state.verify()
         else:
             # The engine checks this receipt's recorded file hash before calling validate_external. No raw root is needed
@@ -162,7 +183,9 @@ def main():
                 frozen = normalise_inputs.FrozenInputs(rosters=normalise_inputs.candidates(paths.PROJECT, unity, paths.CFG,
                     getattr(paths, "CONFIG_PATH", Path(paths.PROJECT) / "SetupWork/config.json")))
                 active_states.append(frozen)
-                current = script_plan(staged, unity)
+                purchases = []
+                current = script_plan(staged, unity, purchases)
+                active_states.extend(purchases)
             for state in active_states:state.verify()
             preserved = set().union(*(state.preserved_guids() for state in active_states))
             array_report = arrays.process(staged)

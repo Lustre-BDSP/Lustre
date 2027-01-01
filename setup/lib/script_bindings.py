@@ -126,7 +126,8 @@ def plan(project, sources, catalog, paths):
         raw = asset_path(project, relative).read_bytes()
         mapping = {}
         guids = {m[3] for m in REFERENCE.finditer(raw)}
-        has_scene_data = guids.intersection(script_roles) or b"!u!1001 " in raw or b" stripped" in raw
+        # (without a migration, as with DOTween Pro, prefabs and callbacks are left as they are)
+        has_scene_data = bool(script_roles) and bool(guids.intersection(script_roles) or b"!u!1001 " in raw or b" stripped" in raw)
         if has_scene_data:
             meta = asset_path(project, relative + ".meta", exists=False)
             guid = None

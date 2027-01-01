@@ -32,11 +32,12 @@ def export_scripts(setup_work):
     return Path(setup_work) / "export" / "ExportedProject" / "Assets" / "Scripts"
 
 
-def read(scripts):
-    """[{Guid, Assembly, Targets: [full type name]}] for every exported game script; refuses an incomplete export."""
+def read(scripts, free=False):
+    """[{Guid, Assembly, Targets: [full type name]}] for every exported game script; refuses an incomplete export.
+    free: for a checkout with the free DOTween (tween_route.py). The components of DOTween Pro then name Lustre's own in their place."""
     scripts = Path(scripts)
     rows, seen = [], {}
-    for assembly in (*GAME_ASSEMBLIES, *LEGACY_ASSEMBLIES):
+    for assembly in (*GAME_ASSEMBLIES, *(LEGACY_ASSEMBLIES if free else ())):
         root = scripts / assembly
         vendor_export = assembly in LEGACY_ASSEMBLIES
         if vendor_export and not root.exists() and not root.is_symlink():
@@ -47,7 +48,7 @@ def read(scripts):
             if meta.is_symlink():
                 raise ValueError("Exported script metadata is a symlink: " + str(meta))
             source = meta.with_suffix("")
-            legacy = source.stem in LEGACY_NAMES and source.relative_to(root).parts[:-1] == ("DG", "Tweening")
+            legacy = free and source.stem in LEGACY_NAMES and source.relative_to(root).parts[:-1] == ("DG", "Tweening")
             guid = meta_guid(meta).decode()
             if guid in seen:
                 raise ValueError("Duplicate exported script GUID: %s and %s" % (seen[guid], meta))
@@ -58,7 +59,7 @@ def read(scripts):
             else:
                 full_type = primary_type(source)
             if full_type not in UNBOUND:
-                destination = LEGACY_ANIMATION.get((assembly, full_type))
+                destination = LEGACY_ANIMATION.get((assembly, full_type)) if free else None
                 targets = [] if vendor_export or legacy else [full_type]
                 row = {"Guid": guid, "Assembly": assembly, "Targets": targets}
                 if destination:
@@ -71,6 +72,6 @@ def read(scripts):
 
 def binding_sources(rows, table):
     """The rows the cutover binds with: the table for every game script, `rows` (the disabled sources' own GUID/type rows:
-    firstpass and this project's game-side code) for every other GUID."""
+    firstpass, DOTween Pro sources, this project's game-side code) for every other GUID."""
     guids = {row["Guid"] for row in table}
     return list(table) + [row for row in rows if row["Guid"] not in guids]

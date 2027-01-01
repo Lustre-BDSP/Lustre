@@ -821,23 +821,23 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: DOTWEEN
-    EmbeddedLinux: DOTWEEN
-    GameCoreScarlett: DOTWEEN
-    GameCoreXboxOne: DOTWEEN
-    LinuxHeadlessSimulation: DOTWEEN
-    Nintendo Switch: DOTWEEN
-    Nintendo Switch 2: DOTWEEN
-    PS4: DOTWEEN
-    PS5: DOTWEEN
-    QNX: DOTWEEN
-    Standalone: PC_UNLOCKED_FPS;DOTWEEN
-    VisionOS: DOTWEEN
-    WebGL: DOTWEEN
-    Windows Store Apps: DOTWEEN
-    XboxOne: DOTWEEN
-    iPhone: DOTWEEN
-    tvOS: DOTWEEN
+    Android: DOTWEEN;DOTWEENPRO
+    EmbeddedLinux: DOTWEEN;DOTWEENPRO
+    GameCoreScarlett: DOTWEEN;DOTWEENPRO
+    GameCoreXboxOne: DOTWEEN;DOTWEENPRO
+    LinuxHeadlessSimulation: DOTWEEN;DOTWEENPRO
+    Nintendo Switch: DOTWEEN;DOTWEENPRO
+    Nintendo Switch 2: DOTWEEN;DOTWEENPRO
+    PS4: DOTWEEN;DOTWEENPRO
+    PS5: DOTWEEN;DOTWEENPRO
+    QNX: DOTWEEN;DOTWEENPRO
+    Standalone: PC_UNLOCKED_FPS;DOTWEEN;DOTWEENPRO
+    VisionOS: DOTWEEN;DOTWEENPRO
+    WebGL: DOTWEEN;DOTWEENPRO
+    Windows Store Apps: DOTWEEN;DOTWEENPRO
+    XboxOne: DOTWEEN;DOTWEENPRO
+    iPhone: DOTWEEN;DOTWEENPRO
+    tvOS: DOTWEEN;DOTWEENPRO
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

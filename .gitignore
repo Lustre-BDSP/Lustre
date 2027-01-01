@@ -138,7 +138,8 @@ __pycache__/
 # the converter's own .NET projects are tracked (the *.csproj rule above is for Unity-generated ones)
 !/converter/dotnet/**/*.csproj
 
-# DOTween Standard is installed locally. Keep vendor files and earlier paid setup layouts out of Git.
+# DOTween Pro (Asset Store, Demigiant): each builder's own purchase, compiled into built players only - never in the repository.
+# The same for the free DOTween of a checkout without Pro (setup/lib/tween_route.py)
 /Assets/Plugins/Demigiant/
 /Assets/Plugins/Demigiant.meta
 # The code generator (setup stage generator): our Cpp2IL fork's assemblies, built from source at the commit
@@ -168,7 +169,7 @@ __pycache__/
 /Assets/Scripts/Lustre.RestoredSources.asmdef.meta
 /Assets/Editor/Lustre.Game.Editor.asmdef
 /Assets/Editor/Lustre.Game.Editor.asmdef.meta
-# Compatibility files from earlier local setups
+# the Editor compatibility helper the dotween_pro stage installs (setup/lib/editor_compat.py)
 /Assets/Plugins/LustreEditorCompatibility/
 /Assets/Plugins/LustreEditorCompatibility.meta
 

@@ -304,7 +304,7 @@ class EditorAnimationMigrationTests(unittest.TestCase):
             meta.write_text("guid: " + guid + "\n", encoding="utf-8")
         blocked = scripts / "DOTweenPro/Unverified.cs.meta"
         blocked.write_text("guid: " + "6" * 32 + "\n", encoding="utf-8")
-        rows = script_types.read(scripts)
+        rows = script_types.read(scripts, free=True)
         self.assertEqual([(r["Guid"], r["Migration"]) for r in rows if "Migration" in r],
                          [(OLD, tween.SCENE_TWEEN), (OLD_MANAGER, tween.SCENE_LIFECYCLE)])
         self.assertEqual(next(row["Targets"] for row in rows if row["Guid"] == "6" * 32), [])

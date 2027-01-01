@@ -15,7 +15,7 @@ MARKER = ".lustre-setup-editor.json"
 SOURCES = ["Assets/Editor/LustreSetup/" + name for name in
            ["SetupConfiguration.cs", "SetupConfiguration.cs.meta", "LustreSetupWindow.cs", "LustreSetupWindow.cs.meta",
             "Lustre.Setup.Editor.asmdef", "Lustre.Setup.Editor.asmdef.meta"]]
-CONFIG_KEYS = ("dump", "unity", "wwise", "assetripper", "dotween", "work")
+CONFIG_KEYS = ("dump", "unity", "wwise", "assetripper", "dotween_pro", "dotween", "work")
 
 
 def sha(path):
@@ -106,8 +106,8 @@ def finish_handoff(project, request, session, python, windows=None):
     for key in ("dump", "wwise"):
         if not values[key] or not Path(values[key]).is_dir():
             raise ValueError("Missing local " + key + " folder")
-    for key in ("unity", "assetripper", "dotween"):
-        if (key != "dotween" or values[key]) and (not values[key] or not Path(values[key]).is_file()):
+    for key in ("unity", "assetripper", "dotween_pro", "dotween"):
+        if (not key.startswith("dotween") or values[key]) and (not values[key] or not Path(values[key]).is_file()):
             raise ValueError("Missing local " + key + " file")
     windows = os.name == "nt" if windows is None else windows
     env = dict(os.environ, BDSP_SETUP_CONFIG=str(config))

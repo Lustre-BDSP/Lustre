@@ -79,7 +79,7 @@ public static class UnitySetupEditorFixture
                 values = (Dictionary<string, string>)Field(window, "values");
                 values["dump"] = values["wwise"] = Path.Combine(stub, "local inputs");
                 values["unity"] = values["assetripper"] = Environment.GetEnvironmentVariable("LUSTRE_SETUP_STUB_TOOL");
-                values["dotween"] = "";
+                values["dotween_pro"] = values["dotween"] = "";
                 // Verify a missing input keeps the window open and writes no request.
                 values["dump"] += "-missing";
                 var prepare = typeof(LustreSetupWindow).GetMethod("PrepareHandoff", BindingFlags.Instance | BindingFlags.NonPublic);

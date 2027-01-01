@@ -14,6 +14,7 @@ from identity_transaction import atomic_bytes
 from paths import CFG, PROJECT, WORK
 from script_identity import meta_guid
 from tween_inputs import STANDARD_ARCHIVE as ARCHIVE, reject_legacy_tween_inputs, standard_archive
+import tween_route
 ARCHIVE_SHA256 = "be66a54805935f18b5c862d9eb1a79cbc8cf372d0c0d4b27ad0cb415441a7c6d"
 ARCHIVE_URL = "https://dotween.demigiant.com/downloads/" + ARCHIVE
 MAX_ARCHIVE_BYTES = 16 * 1024 * 1024
@@ -39,12 +40,16 @@ def verify_archive(content, name):
         raise ValueError(f"{name}: expected the official {ARCHIVE} (SHA-256 {ARCHIVE_SHA256})")
 
 
-def local_archive(configured, work):
+def local_archive(configured, work, download=False):
+    """The builder's own copy of the archive. It is fetched only when that was asked for (download)."""
     archive = standard_archive({"dotween": configured})
     if configured or archive.exists():
         return archive
     cache = Path(work) / "downloads" / ARCHIVE
     if not cache.exists():
+        if not download:
+            raise ValueError(f"no {ARCHIVE} here. Get it from https://dotween.demigiant.com/download.php and name it with "
+                             "setup.py --dotween <file>, or let setup fetch it: setup.py --download-dotween")
         with urlopen(ARCHIVE_URL, timeout=60) as response:
             content = response.read(MAX_ARCHIVE_BYTES + 1)
         if len(content) > MAX_ARCHIVE_BYTES:
@@ -70,7 +75,7 @@ def install(project, archive):
         raise ValueError(f"{root} is not a Unity project")
     legacy = ("Assets/Plugins/DOTween", "Assets/Plugins/Demigiant/DOTweenPro", "Assets/DOTweenProSources")
     if any((root / relative).exists() for relative in legacy):
-        raise ValueError("use a fresh checkout for the standard DOTween stage; a previous plugin layout is present")
+        raise ValueError("this checkout has DOTween Pro or an older plugin layout: use a fresh checkout for the free DOTween")
 
     reject_legacy_tween_inputs(root / "Assets/Plugins")
 
@@ -100,9 +105,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", default=PROJECT)
     parser.add_argument("--dotween", default=CFG.get("dotween"))
+    parser.add_argument("--download", action="store_true", help="fetch the archive when there is no copy of it here")
     args = parser.parse_args()
+    if Path(args.project).resolve() == Path(PROJECT).resolve():
+        tween_route.need(tween_route.FREE, "dotween_standard")
     try:
-        changed = install(args.project, local_archive(args.dotween, WORK))
+        changed = install(args.project, local_archive(args.dotween, WORK, args.download))
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         parser.exit(1, f"DOTween: {error}\n")
     print(f"Standard DOTween {ARCHIVE} staged ({changed} files written)")

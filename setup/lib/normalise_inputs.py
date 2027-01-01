@@ -5,6 +5,7 @@ that serialized references actually use. Full candidate membership matters: an a
 unambiguous provider ambiguous even when the old provider's bytes have not changed.
 """
 import json
+import os
 from pathlib import Path
 
 from identity_transaction import digest, input_roster
@@ -17,8 +18,10 @@ def absolute(value):
 
 def context(project, unity, config, recipe):
     return {"format": 1, "project": absolute(project), "unity": absolute(unity),
-            "wwise": absolute(config.get("wwise")),
+            "wwise": absolute(config.get("wwise")), "purchase": absolute(config.get("dotween_pro")),
             "dump": absolute(config.get("dump")), "layers": json.loads(json.dumps(config.get("dump_layers") or [])),
+            "purchase_search": [{"root": absolute(root), "patterns": list(patterns)}
+                                for root, patterns in purchase_candidates(config)],
             "recipe": json.loads(json.dumps(recipe))}
 
 
@@ -40,10 +43,23 @@ def candidates(project, unity, config, config_path=None):
     # Without a configured integration the resolver reads canonical project source as its provider. Reserve its full
     # candidate roster too; choosing a configured integration later is separately bound by the transaction context.
     rosters.append((project / "Assets/Wwise/Deployment", ("**/*.cs", "**/*.cs.meta", "**/*.asmdef", "**/*.asmref")))
-    rosters.append((project / "Assets/Plugins/Demigiant/DOTween", ("DOTween.dll", "DOTween.dll.meta")))
+    for directory in ("Assets/Plugins/DOTween", "Assets/Plugins/Demigiant/DOTween"):
+        rosters.append((project / directory, ("DOTween.dll", "DOTween.dll.meta")))
     if config_path:
         path = Path(config_path).resolve(); rosters.append((path.parent, (path.name,)))
     return rosters
+
+
+def purchase_candidates(config):
+    if config.get("dotween_pro"):
+        path = Path(config["dotween_pro"]).resolve()
+        return [(path.parent, (path.name,))]
+    home = Path.home()
+    stores = [home / ".local/share/unity3d/Asset Store-5.x", home / "Library/Unity/Asset Store-5.x"]
+    if os.environ.get("APPDATA"):
+        stores.insert(0, Path(os.environ["APPDATA"]) / "Unity/Asset Store-5.x")
+    suffix = Path("Demigiant/Editor ExtensionsVisual Scripting/DOTween Pro.unitypackage")
+    return [(store / suffix.parent, (suffix.name,)) for store in stores]
 
 
 class FrozenInputs:
