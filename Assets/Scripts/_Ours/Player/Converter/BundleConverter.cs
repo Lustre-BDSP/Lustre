@@ -30,6 +30,7 @@ namespace PcConvert
         public Dictionary<(string, long), (string key, string cls)> ScriptIndex = new Dictionary<(string, long), (string, string)>();
         /// <summary>Or on demand: the MonoScripts of the file with this CAB name (null when unknown). Must be thread-safe.</summary>
         public Func<string, Dictionary<(string, long), (string key, string cls)>> ScriptsOfFile;
+        public Func<string, long, string> ComponentScript; // callback targets outside the current bundle
         /// <summary>Optional: keeps the Switch type trees of Unity's classes as the bundles are read (ResourcesBundle needs them).</summary>
         public ClassTrees ClassTrees;
         /// <summary>Grade the native Pokémon colour bundles (TrinityHomeGrade.CommonModel) to HOME's colours. Off for the game's own
@@ -287,7 +288,7 @@ namespace PcConvert
 
         static Dictionary<string, byte[]> ConvertSerialized(SerializedFile sf, Dictionary<string, byte[]> sources, string ownRes, string container,
             ConvertContext ctx, Dictionary<string, int> stats, bool strictStreams, Dictionary<(string, long), (string, string)> bundleScripts,
-            IShaderBundleRewriteSession sourceRewrite, int sourceMemberOrdinal)
+            Func<string, long, string> targetScript, IShaderBundleRewriteSession sourceRewrite, int sourceMemberOrdinal)
         {
             if (sf.TargetPlatform != Switch) throw new ConvertException($"{container}: target platform {sf.TargetPlatform}, expected Switch ({Switch})");
             sf.TargetPlatform = ctx.Platform;
@@ -339,7 +340,7 @@ namespace PcConvert
             {
                 var index = new Dictionary<(string, long), (string, string)>(ctx.ScriptIndex);
                 foreach (var kv in bundleScripts) index[kv.Key] = kv.Value;
-                ctx.Scripts.Apply(sf, index, stats, ctx.ScriptsOfFile);
+                ctx.Scripts.Apply(sf, index, stats, ctx.ScriptsOfFile, targetScript);
             }
             Spent(4, ts); ts = Now();
             if (hasShaders)
@@ -470,6 +471,14 @@ namespace PcConvert
             if (sfs.Count == 0) throw new ConvertException($"{container}: no serialized file in the bundle");
             var bundleScripts = new Dictionary<(string, long), (string, string)>();
             foreach (var (_, sf, _) in sfs) foreach (var kv in ScriptPack.MonoScripts(sf)) bundleScripts[kv.Key] = kv.Value;
+            var components = new Dictionary<(string, long), (string file, long id)>();
+            if (ctx.Scripts != null)
+                foreach (var (_, sf, _) in sfs) ScriptPack.IndexComponents(sf, components);
+            string TargetScript(string file, long id) =>
+                components.TryGetValue((file, id), out var pointer)
+                    ? ScriptPack.FindScript(pointer, bundleScripts, ctx.ScriptIndex, ctx.ScriptsOfFile).key
+                    : ctx.ComponentScript?.Invoke(file, id);
+
             var newStreams = new Dictionary<string, byte[]>();
             for (int i = 0; i < sfs.Count; i++)
             {
@@ -477,7 +486,7 @@ namespace PcConvert
                 var mine = new Dictionary<string, byte[]>();
                 if (sources.TryGetValue(e.Name + ".resS", out var r)) { mine[e.Name + ".resS"] = r; sources.Remove(e.Name + ".resS"); }
                 r = null;
-                foreach (var kv in ConvertSerialized(sf, mine, e.Name + ".resS", container, ctx, stats, strictStreams, bundleScripts, sourceRewrite, sourceOrdinal)) newStreams[kv.Key] = kv.Value;
+                foreach (var kv in ConvertSerialized(sf, mine, e.Name + ".resS", container, ctx, stats, strictStreams, bundleScripts, TargetScript, sourceRewrite, sourceOrdinal)) newStreams[kv.Key] = kv.Value;
                 mine = null;
                 t0 = Now();
                 e.Data = sf.Write();
