@@ -59,9 +59,9 @@ class Try {
 
 
 class AndroidAppTests(unittest.TestCase):
-    def test_paid_tween_binaries_are_refused_in_converter_paths(self):
+    def test_an_app_with_the_free_dotween_holds_nothing_of_pro(self):
         for path in ("editlayer/DOTweenPro.Scripts.dll", "references/DOTweenPro.dll", "references/DEMILIB.dll.bytes"):
-            self.assertTrue(android_app.foreign("assets/Lustre/" + path), path)
+            self.assertTrue(android_app.foreign("assets/Lustre/" + path, free=True), path)
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Needs the setup environment's Pillow")
     def test_lustre_launcher_resources_are_reproducible_and_keep_the_original_art(self):
@@ -141,7 +141,7 @@ class AndroidAppTests(unittest.TestCase):
                         self.assertTrue(any("names this machine" in p for p in problems_of({"assets/a.bin": words + content})), leak)
 
     def test_the_converters_files_belong_into_the_app(self):
-        for name in ("editlayer/patch/Assembly-CSharp.dll", "editlayer/DOTween.Modules.dll", "references/System.Core.dll", "references/Assembly-CSharp-firstpass.dll",
+        for name in ("editlayer/patch/Assembly-CSharp.dll", "editlayer/DOTween.Modules.dll", "editlayer/DOTweenPro.Scripts.dll", "references/System.Core.dll", "references/Assembly-CSharp-firstpass.dll",
                      "references/UnityEngine.CoreModule.dll", "converter/scripts.pack"):
             self.assertFalse(android_app.foreign("assets/Lustre/" + name), name)
         self.assertFalse(android_app.foreign("assets/bin/Data/Managed/Metadata/global-metadata.dat"))

@@ -44,6 +44,7 @@ import native_calls  # noqa: E402
 import targets  # noqa: E402
 import pe_exports  # noqa: E402
 from tween_inputs import reject_legacy_tween_inputs  # noqa: E402
+import tween_route  # noqa: E402
 
 TARGET = (paths.CFG.get("build_target") or "win64").lower()
 targets.need(TARGET, targets.UNITY, "product")
@@ -484,29 +485,32 @@ ANDROID_LIBS = "Assets/Plugins/Android/libs/arm64-v8a"
 
 
 def product_notice(player, target):
-    """The Standard notice staged with the exact Unity project that supplied the player."""
+    """The free DOTween's notice in a player built with it, from the project that supplied its library."""
     data = os.path.join(player, targets.DATA[target])
     location = {"android": "Lustre", "ios": "Raw/Lustre"}.get(target, "StreamingAssets/Lustre")
     return os.path.join(data, location, "licenses", "DOTween", "readme.txt")
 
 
 def keep_product_notice(project, player, target):
+    """Only for the free DOTween: its terms ask for the notice to come along."""
+    if tween_route.of_project(project) != tween_route.FREE:
+        return
     source = os.path.join(project, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
     if not os.path.isfile(source):
-        sys.exit("product: no DOTween notice in the staged project; install the official Standard ZIP")
+        sys.exit("product: the free DOTween has no readme.txt in the project: run the stage dotween_standard again")
     notice = product_notice(player, target)
     os.makedirs(os.path.dirname(notice), exist_ok=True)
     shutil.copyfile(source, notice)
 
 
-def phone_licences(folder):
+def phone_licences(folder, route=tween_route.PRO):
     """The licence texts of what the app contains, into its own files (folder: the Lustre folder of them), as a computer's package has them."""
     sys.path.insert(0, HERE)
     import release  # noqa: E402
     for name in ("LICENSE", "THIRD_PARTY.md"):
         shutil.copyfile(os.path.join(paths.PROJECT, name), os.path.join(folder, name))
     licences = os.path.join(folder, "licenses")
-    release.add_licences(licences, TARGET, dotween_readme=os.path.join(licences, "DOTween", "readme.txt"))
+    release.add_licences(licences, TARGET, os.path.join(licences, "DOTween", "readme.txt") if route == tween_route.FREE else None)
     if TARGET == "android":                                  # (C++'s runtime in our libraries, from Android's NDK)
         shutil.copyfile(os.path.join(paths.PROJECT, "native", "shader_compiler", "notices", "llvm-mingw", "LICENSE.llvm.txt"),
                         os.path.join(folder, "licenses", "LLVM-LICENSE.txt"))
@@ -539,10 +543,10 @@ def android_sound(root):
     print("product: Android sound from " + base, flush=True)
 
 
-def finish_android(project, desktop, package, apk, key, debuggable, password_file=None):
+def finish_android(project, desktop, package, apk, key, debuggable, password_file=None, free_dotween=False):
     import android_app  # noqa: E402
-    phone_converter(os.path.join(targets.data(project), "Lustre"), desktop, package, android=True)
-    phone_licences(os.path.join(targets.data(project), "Lustre"))
+    route = phone_converter(os.path.join(targets.data(project), "Lustre"), desktop, package, android=True, free_dotween=free_dotween)
+    phone_licences(os.path.join(targets.data(project), "Lustre"), route)
     android_app.finish(project, paths.unity(), "org.lustre.lustre", debuggable)
     check_native_calls(project)
     if not apk:
@@ -555,8 +559,17 @@ def finish_android(project, desktop, package, apk, key, debuggable, password_fil
     print("product: %s, sha256 %s" % (apk, android_app.sha256(apk)), flush=True)
 
 
-def phone_converter(folder, desktop, package, *, android=False):
-    """Use a same-source product player's edit layer and references, and a finished package's script layouts."""
+def player_route(player):
+    """Which DOTween a desktop player was built with (setup/lib/tween_route.py); stops at one with parts of both."""
+    try:
+        return tween_route.of_player(managed_dir(player), os.path.join(targets.data(player), "StreamingAssets", "Lustre", "editlayer"))
+    except ValueError as error:
+        sys.exit("product: %s" % error)
+
+
+def phone_converter(folder, desktop, package, *, android=False, free_dotween=False):
+    """Use a same-source product player's edit layer and references, and a finished package's script layouts. Returns the DOTween
+    they were built with; the free one only with --free-dotween."""
     platform = player_target(desktop)
     if platform != "linux64" and not (android and platform == "win64"):
         sys.exit("product: the phone converter needs a " + ("Linux or Windows" if android else "Linux") + " product player")
@@ -566,14 +579,17 @@ def phone_converter(folder, desktop, package, *, android=False):
     packs = os.path.join(targets.data(package), "StreamingAssets", "Lustre", "converter")
     if not os.path.isfile(os.path.join(packs, "scripts.pack")):
         sys.exit("product: %s has no converter/scripts.pack: supply a finished desktop package" % package)
+    route = player_route(desktop)
     try:
-        reject_legacy_tween_inputs(source)
-        reject_legacy_tween_inputs(managed_dir(desktop))
+        tween_route.same(route, tween_route.pack_route(os.path.join(packs, "scripts.pack")), "%s and %s" % (desktop, package))
     except ValueError as error:
-        sys.exit(f"product: {error}")
+        sys.exit("product: %s" % error)
+    if route == tween_route.FREE and not free_dotween:
+        sys.exit("product: %s: %s" % (desktop, tween_route.NOT_RELEASED))
     mirror(packs, os.path.join(folder, "converter"))
     mirror(source, os.path.join(folder, "editlayer"))
     references.make(managed_dir(desktop), os.path.join(folder, "references"))
+    return route
 
 
 def check_native_calls(project):
@@ -583,10 +599,10 @@ def check_native_calls(project):
         sys.exit("product: %s calls what it does not hold:\n  %s" % (project, "\n  ".join(problems[:40])))
 
 
-def finish_ios(project, linux, package, more_memory=False):
+def finish_ios(project, linux, package, more_memory=False, free_dotween=False):
     """The exported Xcode project's last steps: what it converts the game with, and what Xcode would complain about."""
-    phone_converter(os.path.join(targets.data(project), "Raw", "Lustre"), linux, package)
-    phone_licences(os.path.join(targets.data(project), "Raw", "Lustre"))
+    route = phone_converter(os.path.join(targets.data(project), "Raw", "Lustre"), linux, package, free_dotween=free_dotween)
+    phone_licences(os.path.join(targets.data(project), "Raw", "Lustre"), route)
     check_kraken(project, "ios")
     check_native_calls(project)
     if subprocess.run([sys.executable, "-I", os.path.join(HERE, "..", "lib", "xcode_fix.py"), project, "--icon",
@@ -675,11 +691,13 @@ PluginImporter:
 
 def make_project(installed, custom_converter=False, silent_sound=None, phone_sound=None):
     root = product_root()
-    try:
-        reject_legacy_tween_inputs(os.path.join(installed, "Assets", "Plugins"))
-        reject_legacy_tween_inputs(os.path.join(root, "Assets", "Plugins"))
-    except ValueError as error:
-        sys.exit(f"product: {error}")
+    route = tween_route.of_project(installed)
+    if route == tween_route.FREE:
+        try:
+            reject_legacy_tween_inputs(os.path.join(installed, "Assets", "Plugins"))
+        except ValueError as error:
+            sys.exit("product: %s" % error)
+    print("product: with %s, as %s" % (tween_route.NAMES[route], installed), flush=True)
     conv_base = pick_converter(installed, custom_converter)
     os.makedirs(root, exist_ok=True)
     total_c = total_r = 0
@@ -1052,6 +1070,10 @@ def editlayer_from(player, linux):
     sa_src = os.path.join(targets.data(linux), "StreamingAssets", "Lustre", "editlayer")
     if not os.path.isfile(os.path.join(sa_src, "manifest.tsv")):
         sys.exit("product: %s has no edit layer (run its edit layer step first)" % linux)
+    try:                                                     # (this player's own edit layer, if any, is an earlier one)
+        tween_route.same(tween_route.of_player(managed_dir(player)), player_route(linux), "%s and %s" % (player, linux))
+    except ValueError as error:
+        sys.exit("product: %s" % error)
     mirror(sa_src, os.path.join(targets.data(player), "StreamingAssets", "Lustre", "editlayer"))
     src, dst = managed_dir(linux), managed_dir(player)
     # the target's own CoreCLR's copy where Unity ships one (the rest of its Managed/ BCL comes from there too)
@@ -1215,6 +1237,7 @@ def main():
     ap.add_argument("--android-key", metavar="KEYSTORE", help="Android: the test key that signs it (made when it is not there; default: in the work folder)")
     ap.add_argument("--android-key-password", metavar="FILE", help="Android: --android-key is a release key and this file holds its password (only the file's name is passed on)")
     ap.add_argument("--ios-more-memory", action="store_true", help="iOS: the project asks for the entitlement increased-memory-limit (docs/PORTING_IOS.md; not every Apple ID may sign it)")
+    ap.add_argument("--free-dotween", action="store_true", help="phones: make the app although it is built with the free DOTween; for your own tests, never for a release")
     ap.add_argument("--debuggable", action="store_true", help="Android: a test build whose folder and log adb can read (run-as); never for a release")
     a = ap.parse_args()
     # (a new project can be left at its first two stops without them; one that is there already is only finished)
@@ -1226,14 +1249,16 @@ def main():
     if a.android_key_password and (a.debuggable or not a.android_key):
         sys.exit("product: --android-key-password goes with --android-key, and a release key never signs a --debuggable build")
     installed = os.path.abspath(a.installed_from)
+    if TARGET in ("ios", "android") and not a.player and not a.free_dotween and tween_route.of_project(installed) == tween_route.FREE:
+        sys.exit("product: %s: %s" % (installed, tween_route.NOT_RELEASED))
     if a.player:
         player = os.path.abspath(a.player)
         root = paths.product_project()
         if TARGET == "android":
-            finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password)
+            finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password, a.free_dotween)
             return
         if TARGET == "ios":
-            finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory)
+            finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory, a.free_dotween)
             return
     else:
         root = make_project(installed, a.custom_converter, a.mac_sound, a.ios_sound)
@@ -1242,12 +1267,12 @@ def main():
         player = build_player(root)
         if TARGET == "android":      # (a Gradle project)
             if a.until != "player":
-                finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password)
+                finish_android(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.apk and os.path.abspath(a.apk), a.android_key, a.debuggable, a.android_key_password, a.free_dotween)
             print("product OK: %s" % player, flush=True)
             return
         if TARGET == "ios":          # (an Xcode project: the desktop steps below are about players that run here)
             if a.until != "player":
-                finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory)
+                finish_ios(player, os.path.abspath(a.editlayer_from), os.path.abspath(a.converter_from), a.ios_more_memory, a.free_dotween)
             print("product OK: %s" % player, flush=True)
             return
         if TARGET == "win64":

@@ -199,7 +199,8 @@ class MacPlayerTests(unittest.TestCase):
             self.assertIn('"Brilliant Diamond.lustre"', (out / "Read me.txt").read_text())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SDL3-LICENSE.txt").is_file())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SPIRV-Cross-LICENSE.txt").is_file())
-            self.assertEqual((out / "Lustre.app/Contents/Resources/licenses/DOTween/readme.txt").read_bytes(), notice.read_bytes())
+            self.assertFalse((out / "Lustre.app/Contents/Resources/licenses/DOTween").exists())
+            self.assertEqual(release.dotween_notice(str(self.player), release.tween_route.FREE), str(notice))     # (only for the free DOTween)
             self.assertEqual(macsign.check_app(str(out / "Lustre.app")), [])
             with zipfile.ZipFile(release.make_archive(str(out), t, out.name, "macos")) as z:
                 program = z.getinfo(out.name + "/Lustre.app/Contents/MacOS/Lustre")

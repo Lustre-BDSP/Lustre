@@ -46,6 +46,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import macsign  # noqa: E402
 import paths  # noqa: E402
 import targets  # noqa: E402
+import tween_route  # noqa: E402
 
 TARGET = (paths.CFG.get("build_target") or "win64").lower()
 targets.need(TARGET, targets.UNITY, "release")
@@ -154,16 +155,13 @@ def shader_convert_stage():
     return sc
 
 
-def add_licences(folder, target=None, *, dotween_readme=None):
-    """The licence texts of everything a package contains, into its licenses folder: docs/licenses and the shader converter's notices."""
+def add_licences(folder, target=None, dotween_readme=None):
+    """The licence texts of everything a package contains, into its licenses folder: docs/licenses and the shader converter's notices.
+    dotween_readme: the free DOTween's own notice, for a player built with it."""
     shutil.copytree(os.path.join(paths.PROJECT, "docs", "licenses"), folder, dirs_exist_ok=True, copy_function=copy_replacing)
-    if dotween_readme is None:  # development players built directly in this Unity project
-        dotween_readme = os.path.join(paths.PROJECT, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
-        if not os.path.isfile(dotween_readme):
-            dotween_readme = None
     if dotween_readme is not None:
         if not os.path.isfile(dotween_readme):
-            sys.exit("release: the product has no DOTween notice; rebuild it from its installed project")
+            sys.exit("release: this player was built with the free DOTween and has lost its notice (%s): build it again" % dotween_readme)
         destination = os.path.join(folder, "DOTween", "readme.txt")
         if os.path.abspath(dotween_readme) != os.path.abspath(destination):
             os.makedirs(os.path.dirname(destination), exist_ok=True)
@@ -369,17 +367,18 @@ def drop_game_layouts(pack):
     print("release: scripts.pack: %d of %d script layouts kept (game scripts dropped)" % (len(doc["scripts"]), before), flush=True)
 
 
-def relayout(pack, player):
+def relayout(pack, player, route=tween_route.PRO):
     """The pack in the product player's own Unity layouts: the development build it was made from may be another Unity version
     (2026-12-19: a23 development build, Unity 7000.0.0b2 product). The product build writes those layouts beside the player
-    (converter_layouts/layouts, Assets/Editor/LustreProduct/ConverterLayouts.cs; never part of a package)."""
+    (converter_layouts/layouts, Assets/Editor/LustreProduct/ConverterLayouts.cs; never part of a package). With the free DOTween the
+    pack also gets the layouts of Lustre's own animation components: they are what makes the converter use them."""
     bundle = os.path.join(player, "converter_layouts", "layouts")
     if not os.path.isfile(bundle):
         sys.exit("release: %s has no converter_layouts/layouts (made by the product build since 2026-12-19): build the product "
                  "again" % player)
     print(">> udpr_convert.scripts relayout", flush=True)
     if subprocess.run([sys.executable, "-m", "udpr_convert.scripts", "relayout", pack, bundle,
-                       "Lustre.Player|Lustre.Animation|SceneTween", "Lustre.Player|Lustre.Animation|SceneTweenLifecycle"],
+                       *(tween_route.MIGRATION if route == tween_route.FREE else ())],
                       cwd=os.path.join(paths.PROJECT, "converter")).returncode:
         sys.exit("release: udpr_convert.scripts relayout failed")
 
@@ -636,6 +635,10 @@ def release_problem(number, commit, tags, fixes=None):
     return None
 
 
+def route_of_player(player):
+    return tween_route.of_player(targets.managed(player) or player, os.path.join(targets.data(player), "StreamingAssets", "Lustre", "editlayer"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--player", help="the player folder (default: the newest product player; --dev: development)")
@@ -650,6 +653,9 @@ def main():
                          "RELEASE (NOT_FOR_RELEASE.txt) and gets no archive")
     ap.add_argument("--custom-converter", action="store_true",
                     help="package a player whose shader converter is not this checkout's pinned build (report it, do not refuse)")
+    ap.add_argument("--free-dotween", action="store_true",
+                    help="(testing only) accept a player built with the free DOTween; the package is marked NOT FOR RELEASE and gets "
+                         "no archive. Releases are built with DOTween Pro (setup/lib/tween_route.py)")
     ap.add_argument("--managed-like", metavar="PLAYER",
                     help="the other platform's product player or package: Managed/ must hold the same files, besides each "
                          "platform's own Unity modules (so no facade is missing). Required for a Windows product package")
@@ -694,6 +700,13 @@ def main():
     aa = os.path.join(packs_from, "Lustre_Data", "StreamingAssets", "AssetAssistant")
     if not os.path.isfile(os.path.join(aa, "Dpr.bin")):
         sys.exit("release: %s carries no bundles - the converter's packs are made from a full development player build" % packs_from)
+    try:
+        route = route_of_player(player)
+        tween_route.same(route, route_of_player(packs_from), "%s and %s" % (player, packs_from))
+    except ValueError as error:
+        sys.exit("release: %s" % error)
+    if route == tween_route.FREE and not a.free_dotween:
+        sys.exit("release: %s: %s" % (player, tween_route.NOT_RELEASED))
 
     stamp = datetime.datetime.now().strftime("%Y%m%d_%H%M")
     name = "Lustre-%s-%s%s" % (TARGET, "" if product else "dev-", stamp)
@@ -717,7 +730,21 @@ def main():
         print("release: %s (%s, no archive)" % (final, "NOT FOR RELEASE" if kind == "test" else "--no-archive"), flush=True)
 
 
-def add_packs(aa, packs, data, player, product):
+def dotween_notice(player, route):
+    """The free DOTween's notice a player built with it carries (product.py), or this project's for a development player; None with Pro."""
+    if route != tween_route.FREE:
+        return None
+    import product as product_stage  # noqa: E402
+    kept = product_stage.product_notice(player, targets.of(player))
+    return kept if os.path.isfile(kept) else os.path.join(paths.PROJECT, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
+
+
+def free_note(route):
+    return ["built with the free DOTween (accepted with --free-dotween for testing): its prepared game data does not fit a released Lustre\n"] \
+        if route == tween_route.FREE else []
+
+
+def add_packs(aa, packs, data, player, product, route=tween_route.PRO):
     """The converter's packs into a package's data folder, made in packs (this attempt's own) from the development build's own bundles (aa)."""
     make_packs(aa, packs)
     conv_dir = os.path.join(data, "StreamingAssets", "Lustre", "converter")
@@ -730,13 +757,14 @@ def add_packs(aa, packs, data, player, product):
         print("release: shaders.pack left out (desktop: the in-player converter)", flush=True)
     if product:
         drop_game_layouts(os.path.join(conv_dir, "scripts.pack"))
-        relayout(os.path.join(conv_dir, "scripts.pack"), player)
+        relayout(os.path.join(conv_dir, "scripts.pack"), player, route)
 
 
 def make_mac_package(a, player, aa, out, staging, name):
     """A Mac package's tree: the app, whole and signed, and the read-me. Everything else is inside the app, the licences too. Returns
     its kind, as make_package."""
     import product as product_stage  # noqa: E402
+    route = route_of_player(player)
     source, app = os.path.join(player, targets.APP), os.path.join(out, targets.APP)
     n = 0
     for root, folders, files in os.walk(source):
@@ -747,13 +775,13 @@ def make_mac_package(a, player, aa, out, staging, name):
             if f in files:
                 copy_file(path, os.path.join(app, os.path.relpath(path, source)))
                 n += 1
-    add_packs(aa, os.path.join(staging, "packs"), targets.data(out), player, True)
+    add_packs(aa, os.path.join(staging, "packs"), targets.data(out), player, True, route)
     conv = converter_files(out)
     waived = converter_provenance(out, conv, a.custom_converter)
     resources = os.path.join(app, "Contents", "Resources")
     for f in ("LICENSE", "THIRD_PARTY.md"):
         copy_replacing(os.path.join(paths.PROJECT, f), os.path.join(resources, f))
-    add_licences(os.path.join(resources, "licenses"), dotween_readme=product_stage.product_notice(player, "macos"))
+    add_licences(os.path.join(resources, "licenses"), dotween_readme=dotween_notice(player, route))
     write_launcher_file(out, a.without_edition)                   # (beside the app: outside its seal)
     generator = os.path.join(targets.data(out), "StreamingAssets", "Lustre", "generator")
     if a.without_edition:
@@ -767,6 +795,7 @@ def make_mac_package(a, player, aa, out, staging, name):
     product_stage.check_kraken(out)
     product_stage.seal_mac(out)                                   # (last: the seal lists every file)
     not_for_release = ["the shader converter is not this checkout's pinned build (accepted with --custom-converter):\n" + "".join("  %s\n" % p for p in waived)] if waived else []
+    not_for_release += free_note(route)
     not_for_release += refuse_private_paths(a, out)
     mark_test(out, not_for_release, name)
     size = sum(os.path.getsize(os.path.join(r, f)) for r, _, fs in os.walk(out) for f in fs)
@@ -808,6 +837,7 @@ def make_package(a, product, player, aa, out, staging, name):
     NOT FOR RELEASE: a --custom-converter or --allow-path-leak waiver)."""
     if product:
         import product as product_stage  # noqa: E402
+    route = route_of_player(player)
     # the player without the game's content
     n = 0
     for root, dirs, files in os.walk(player):
@@ -826,7 +856,7 @@ def make_package(a, product, player, aa, out, staging, name):
                 continue
             copy_file(os.path.join(root, f), os.path.join(out, rel, f))
             n += 1
-    add_packs(aa, os.path.join(staging, "packs"), os.path.join(out, "Lustre_Data"), player, product)
+    add_packs(aa, os.path.join(staging, "packs"), os.path.join(out, "Lustre_Data"), player, product, route)
     if product:
         if a.without_edition:
             leave_out_editions(os.path.join(out, "Lustre_Data", "StreamingAssets", "Lustre", "generator"), a.without_edition)
@@ -838,7 +868,7 @@ def make_package(a, product, player, aa, out, staging, name):
         src = os.path.join(paths.PROJECT, f)
         if os.path.exists(src):
             copy_replacing(src, os.path.join(out, f))
-    add_licences(os.path.join(out, "licenses"), dotween_readme=product_stage.product_notice(player, TARGET) if product else None)
+    add_licences(os.path.join(out, "licenses"), dotween_readme=dotween_notice(player, route))
     if product:
         write_launcher_file(out, a.without_edition)
         product_stage.check_pads(out, licence=True)
@@ -861,6 +891,7 @@ def make_package(a, product, player, aa, out, staging, name):
     if waived:
         not_for_release.append("the shader converter is not this checkout's pinned build (accepted with --custom-converter):\n" +
                                "".join("  %s\n" % p for p in waived))
+    not_for_release += free_note(route)
     if product:
         not_for_release += refuse_private_paths(a, out)
     mark_test(out, not_for_release, name)

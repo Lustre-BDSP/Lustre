@@ -78,7 +78,7 @@ class PhoneBuildTests(unittest.TestCase):
                 (editlayer / "manifest.tsv").write_text("fixture")
                 packs = shipped / "converter"
                 packs.mkdir()
-                (packs / "scripts.pack").write_bytes(b"fixture")
+                (packs / "scripts.pack").write_bytes(b'{"scripts": {}}')
                 managed = (desktop if windows else data) / "Managed"
                 managed.mkdir()
                 if windows:
@@ -87,7 +87,7 @@ class PhoneBuildTests(unittest.TestCase):
                 with mock.patch.object(product.references, "make") as strip:
                     product.phone_converter(str(phone), str(desktop), str(desktop), android=True)
                     strip.assert_called_once_with(str(managed), str(phone / "references"))
-                self.assertEqual((phone / "converter/scripts.pack").read_bytes(), b"fixture")
+                self.assertEqual((phone / "converter/scripts.pack").read_bytes(), b'{"scripts": {}}')
                 if windows:
                     with self.assertRaisesRegex(SystemExit, "needs a Linux product player"):
                         product.phone_converter(str(phone), str(desktop), str(desktop))

@@ -269,7 +269,7 @@ def segments(blob):
 
 
 # What the phone converts the game with (product.py, phone_converter): our edit layer, and the assemblies without their code. Never one of the game's.
-CONVERTER = re.compile(r"assets/Lustre/(editlayer/(patch/Assembly-CSharp|DOTween\.Modules)|references/(?!(Assembly-CSharp|AssetAssistant|nn|DebugLog)\.dll$)[\w.-]+)\.dll$")
+CONVERTER = re.compile(r"assets/Lustre/(editlayer/(patch/Assembly-CSharp|DOTween\.Modules|DOTweenPro\.Scripts)|references/(?!(Assembly-CSharp|AssetAssistant|nn|DebugLog)\.dll$)[\w.-]+)\.dll$")
 
 
 # An app for tests in an Android emulator that translates ARM code has a changed garbage collector with this mark in it (docs/PORTING_ANDROID.md). No app with it
@@ -277,9 +277,17 @@ CONVERTER = re.compile(r"assets/Lustre/(editlayer/(patch/Assembly-CSharp|DOTween
 TEST_COLLECTOR = b"LUSTRE TEST COLLECTOR, EMULATOR ONLY"
 
 
-def foreign(name):
-    """A file of this name does not belong into the app: a game's, or a program of another system."""
-    if legacy_tween_input(name.rsplit("/", 1)[-1]):
+MANIFEST = "assets/Lustre/editlayer/manifest.tsv"
+
+
+def free_tweens(z):
+    """The app's converter was built with the free DOTween (EditLayer.cs)."""
+    return MANIFEST in z.namelist() and "dotween\tfree" in z.read(MANIFEST).decode("utf-8", "replace").splitlines()
+
+
+def foreign(name, free=False):
+    """A file of this name does not belong into the app: a game's, or a program of another system; with the free DOTween (free) also Pro's."""
+    if free and legacy_tween_input(name.rsplit("/", 1)[-1]):
         return True
     if CONVERTER.match(name) or "/Managed/Metadata/global-metadata.dat" in name:
         return False
@@ -303,7 +311,7 @@ def check(apk, unity, debuggable=False):
     tree = run([native_tool(tools, "aapt2"), "dump", "xmltree", "--file", "AndroidManifest.xml", apk])
     extracted = bool(re.search(r"extractNativeLibs\([^)]*\)=true", tree))      # (Android copies the libraries out when it installs: where they lie in the APK does not matter)
     with zipfile.ZipFile(apk) as z:
-        libs = [i for i in z.infolist() if i.filename.startswith("lib/")]
+        libs, free = [i for i in z.infolist() if i.filename.startswith("lib/")], free_tweens(z)
         bad += ["library not expected: " + i.filename for i in libs
                 if i.filename.split("/")[1] != ABI or i.filename.split("/")[-1] not in LIBRARIES and not METADATA.match(i.filename.split("/")[-1])]
         have = {i.filename.split("/")[-1] for i in libs}
@@ -325,7 +333,7 @@ def check(apk, unity, debuggable=False):
                     start = i.header_offset + 30 + sum(struct.unpack("<HH", f.read(4)))
                 if not extracted and (i.compress_type != zipfile.ZIP_STORED or start % 16384):
                     bad.append(i.filename + " cannot be used where it lies (compressed, or not at a page of 16 KB)")
-            if foreign(i.filename):
+            if foreign(i.filename, free):
                 bad.append("a file that does not belong into the app: " + i.filename)
             if blob[:4] != b"\x7fELF" and b"Lustre.Player" in blob and b"AssetAssistant.dll" in blob and i.filename.endswith((".tsv", ".txt")):
                 bad.append("a list with game names: " + i.filename)
