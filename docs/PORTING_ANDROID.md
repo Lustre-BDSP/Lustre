@@ -35,6 +35,12 @@ an original HybridCLR the game does not run (every method loses its last `catch`
 kept safe for good: `--android-key <keystore> --android-key-password <file with the password>`, without `--debuggable`. Only the file's name is passed on. The build
 prints which key signed and the certificate's SHA-256.
 
+## Windows build host
+
+The Unity Android module and official project-local HybridCLR installation also work on Windows. Use the same project and runtime installer steps above with the Windows editor. Your local Wwise integration needs the Android player and Windows editor platforms.
+
+The Android finisher accepts a same-source Windows product player as --editlayer-from. Build that Windows player with build_target set to win64 and product.py --native-editlayer on Windows. The edit-layer stage publishes its Managed/ facades after the Windows player exits. Supply a compatible finished desktop package containing converter/scripts.pack with --converter-from. The Android app imports the separate files exported by the desktop application. Use a hydrated Gradle home from the matching Unity module for the offline Android build.
+
 ## What is Android's own (`native/android_app`)
 
 | Part | What it does |

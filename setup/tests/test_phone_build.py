@@ -11,6 +11,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "setup" / "lib"))
+import android_app  # noqa: E402
 import references  # noqa: E402
 
 
@@ -52,6 +53,44 @@ class PhoneBuildTests(unittest.TestCase):
                     self.assertEqual(self.main(target, "--player", "/before", *until), ("refused", []))
                 steps, did = self.main(target, "--player", "/before", *given)
                 self.assertEqual((steps, did[0][1:4]), ([target], tuple(str(Path(p).absolute()) for p in ("/before", "/linux", "/package"))))
+
+    def test_android_absolute_il2cpp_maps_quote_paths_and_repair_existing_export(self):
+        prefix = "X:/Fixture Workspace/Player SDK"
+        flags = "-fno-strict-aliasing"
+        stack = "-DIL2CPP_ENABLE_PLATFORM_THREAD_STACKSIZE=1"
+        text = f'def command = "{prefix}/il2cpp/bin/Release/il2cpp.exe"\n{flags} {stack}'
+        first = f"-ffile-prefix-map={prefix}=il2cpp"
+        second = "-ffile-prefix-map=${workingDir}=app"
+        old = text.replace(flags, f"{flags} {first} {second}")
+        expected = text.replace(flags, " ".join((flags, r'\"' + first + r'\"', r'\"' + second + r'\"')))
+        self.assertEqual(android_app.remap_il2cpp_paths(text), expected)
+        self.assertEqual(android_app.remap_il2cpp_paths(old), expected)
+        self.assertEqual(android_app.remap_il2cpp_paths(expected), expected)
+
+    def test_android_takes_windows_or_linux_desktop_references(self):
+        for windows in (True, False):
+            with self.subTest(windows=windows), tempfile.TemporaryDirectory() as folder:
+                desktop = Path(folder, "desktop")
+                data = desktop / "Lustre_Data"
+                shipped = data / "StreamingAssets/Lustre"
+                editlayer = shipped / "editlayer"
+                editlayer.mkdir(parents=True)
+                (editlayer / "manifest.tsv").write_text("fixture")
+                packs = shipped / "converter"
+                packs.mkdir()
+                (packs / "scripts.pack").write_bytes(b"fixture")
+                managed = (desktop if windows else data) / "Managed"
+                managed.mkdir()
+                if windows:
+                    (desktop / "Lustre.exe").touch()
+                phone = Path(folder, "android")
+                with mock.patch.object(product.references, "make") as strip:
+                    product.phone_converter(str(phone), str(desktop), str(desktop), android=True)
+                    strip.assert_called_once_with(str(managed), str(phone / "references"))
+                self.assertEqual((phone / "converter/scripts.pack").read_bytes(), b"fixture")
+                if windows:
+                    with self.assertRaisesRegex(SystemExit, "needs a Linux product player"):
+                        product.phone_converter(str(phone), str(desktop), str(desktop))
 
     def test_the_assemblies_that_are_read_are_never_deleted(self):
         with tempfile.TemporaryDirectory() as folder:

@@ -521,9 +521,9 @@ def android_sound(root):
     print("product: Android sound from " + base, flush=True)
 
 
-def finish_android(project, linux, package, apk, key, debuggable, password_file=None):
+def finish_android(project, desktop, package, apk, key, debuggable, password_file=None):
     import android_app  # noqa: E402
-    phone_converter(os.path.join(targets.data(project), "Lustre"), linux, package)
+    phone_converter(os.path.join(targets.data(project), "Lustre"), desktop, package, android=True)
     phone_licences(os.path.join(targets.data(project), "Lustre"))
     android_app.finish(project, paths.unity(), "org.lustre.lustre", debuggable)
     check_native_calls(project)
@@ -537,19 +537,20 @@ def finish_android(project, linux, package, apk, key, debuggable, password_file=
     print("product: %s, sha256 %s" % (apk, android_app.sha256(apk)), flush=True)
 
 
-def phone_converter(folder, linux, package):
-    """What a phone's player converts the game with. From the Linux product player of the same commit: the edit layer, and that
-    player's assemblies without their code (setup/lib/references.py; a phone's own are compiled away). From the package made of it
-    (release.py): the script layouts. folder: the Lustre folder of the phone player's shipped files."""
-    source = os.path.join(targets.data(linux), "StreamingAssets", "Lustre", "editlayer")
+def phone_converter(folder, desktop, package, *, android=False):
+    """Use a same-source product player's edit layer and references, and a finished package's script layouts."""
+    platform = player_target(desktop)
+    if platform != "linux64" and not (android and platform == "win64"):
+        sys.exit("product: the phone converter needs a " + ("Linux or Windows" if android else "Linux") + " product player")
+    source = os.path.join(targets.data(desktop), "StreamingAssets", "Lustre", "editlayer")
     if not os.path.isfile(os.path.join(source, "manifest.tsv")):
-        sys.exit("product: %s has no edit layer" % linux)
+        sys.exit("product: %s has no edit layer" % desktop)
     packs = os.path.join(targets.data(package), "StreamingAssets", "Lustre", "converter")
     if not os.path.isfile(os.path.join(packs, "scripts.pack")):
-        sys.exit("product: %s has no converter/scripts.pack: it must be a finished Linux package" % package)
+        sys.exit("product: %s has no converter/scripts.pack: supply a finished desktop package" % package)
     mirror(packs, os.path.join(folder, "converter"))
     mirror(source, os.path.join(folder, "editlayer"))
-    references.make(managed_dir(linux), os.path.join(folder, "references"))
+    references.make(managed_dir(desktop), os.path.join(folder, "references"))
 
 
 def check_native_calls(project):
@@ -1172,11 +1173,12 @@ def main():
     ap.add_argument("--record", action="append", default=[], metavar="PROFILE=DUMP",
                     help="after the edit layer: record another edition's game assembly (e.g. sp130=<Shining Pearl dump>)")
     ap.add_argument("--only-record", action="store_true", help="with --player: only the --record steps")
-    ap.add_argument("--converter-from", metavar="LINUX_PACKAGE",
-                    help="phones: the program folder of the Linux package made of that player, for the converter's script layouts")
-    ap.add_argument("--editlayer-from", metavar="LINUX_PLAYER",
-                    help="Windows and Mac: the edit layer (and the Managed/ facades its step adds) from this Linux product "
-                         "player of the same commit - such a player cannot run its own edit layer step here")
+    ap.add_argument("--converter-from", metavar="DESKTOP_PACKAGE",
+                    help="phones: the same-source desktop package supplying the converter's script layouts")
+    ap.add_argument("--editlayer-from", metavar="DESKTOP_PLAYER",
+                    help="the same-source Linux product player, or a Windows product player when finishing Android")
+    ap.add_argument("--native-editlayer", action="store_true",
+                    help="Windows: generate this player's edit layer on the current Windows host")
     ap.add_argument("--mac-sound", "--silent-sound", dest="mac_sound", metavar="FOLDER",
                     help="a Mac player's sound: the folder native/ios_sound_on_mac/build.py made (or a silent library)")
     ap.add_argument("--ios-sound", metavar="FOLDER", help="an iOS player's sound: the folder native/ios_sound/build.py made")
@@ -1188,8 +1190,10 @@ def main():
     a = ap.parse_args()
     # (a new project can be left at its first two stops without them; one that is there already is only finished)
     if TARGET in ("ios", "android") and (a.player or a.until not in ("project", "player")) and not (a.editlayer_from and a.converter_from):
-        sys.exit("product: a phone's player takes its edit layer and its reference assemblies from a Linux product player and the script layouts from "
-                 "the package made of it: --editlayer-from <Builds/product_linux64_...> --converter-from <Builds/release/Lustre-linux64-.../program>")
+        sys.exit("product: use --editlayer-from with a same-source " + ("Linux or Windows" if TARGET == "android" else "Linux") +
+                 " product player and --converter-from with its finished desktop package")
+    if a.native_editlayer and (TARGET != "win64" or os.name != "nt" or a.editlayer_from or paths.CFG.get("editlayer") is False):
+        sys.exit("product: --native-editlayer is for a Windows player on Windows with editlayer enabled and no --editlayer-from")
     if a.android_key_password and (a.debuggable or not a.android_key):
         sys.exit("product: --android-key-password goes with --android-key, and a release key never signs a --debuggable build")
     installed = os.path.abspath(a.installed_from)
@@ -1237,7 +1241,7 @@ def main():
         return
     if a.editlayer_from:
         editlayer_from(player, os.path.abspath(a.editlayer_from))
-    elif TARGET != "linux64" and paths.CFG.get("editlayer") is not False:
+    elif TARGET != "linux64" and not a.native_editlayer and paths.CFG.get("editlayer") is not False:
         sys.exit("product: a Windows or Mac player takes its edit layer from a Linux product player: --editlayer-from <Builds/product_linux64_...>")
     elif paths.CFG.get("editlayer") is not False:
         # the edit layer is built from a checkout that has the setup-installed parts (DOTween's sources): --installed-from's
