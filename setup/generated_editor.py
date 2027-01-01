@@ -586,7 +586,7 @@ def play_check(play_dir, since, project=None):
     """The newest Play report (setup/stages/verify.py, BdspPlay) is newer than `since`, finished, has zero unique errors or
     exceptions and its frames advanced. With `project`, the reviewed Unity-package messages of editor_play_allowances.json
     (allowed_play_errors) do not count."""
-    reports = sorted((p for p in Path(play_dir).glob("play_*.txt") if not p.name.endswith("_log.txt")),
+    reports = sorted((p for p in Path(play_dir).glob("play_*.txt") if p.name != "play_seconds.txt" and not p.name.endswith("_log.txt")),
                      key=lambda p: p.stat().st_mtime)
     if not reports or reports[-1].stat().st_mtime < since:
         raise RuntimeError("No Play report from this run in " + str(play_dir))

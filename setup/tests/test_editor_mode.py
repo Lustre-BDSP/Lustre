@@ -227,6 +227,11 @@ class PlayCheckTests(unittest.TestCase):
         (self.dir / name).write_text(text + ("BDSP_PLAY_DONE\n" if done else ""))
         (self.dir / name.replace(".txt", "_log.txt")).write_text("runtime log")
 
+    def test_short_run_input_is_not_a_play_report(self):
+        (self.dir / "play_seconds.txt").write_text("4")
+        with self.assertRaisesRegex(RuntimeError, "No Play report"):
+            workflow.play_check(self.dir, 0)
+
     def test_pass_and_failures(self):
         self.report("play_1.txt", 0, [1, 400, 900])
         workflow.play_check(self.dir, 0)
