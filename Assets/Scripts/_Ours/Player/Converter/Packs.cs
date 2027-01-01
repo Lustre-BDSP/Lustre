@@ -211,6 +211,11 @@ namespace PcConvert
         const int CustomEase = 37;
 
         readonly Dictionary<string, Entry> scripts = new Dictionary<string, Entry>();
+
+        /// <summary>The pack is for a player with the free DOTween (setup/lib/tween_route.py): it has the layouts of Lustre's own animation
+        /// components, and the game's become those. Without them (DOTween Pro, every released Lustre) they stay what they are.</summary>
+        public bool MigratesAnimation => scripts.ContainsKey(SceneTweenKey);
+
         /// <summary>Engine classes in our layout (optional "classes" section, 2026-11-21): class ID -> tree + hashes. 74 AnimationClip:
         /// ClipUpgrade writes converted clips in it (the muscle clip as Unity 7's blob).</summary>
         readonly Dictionary<int, Entry> classes = new Dictionary<int, Entry>();
@@ -363,7 +368,7 @@ namespace PcConvert
             for (int ti = 0; ti < sf.Types.Count; ti++)
             {
                 var st = sf.Types[ti];
-                if (st.ClassId != 114 || st.ScriptTypeIndex < 0) continue;
+                if (st.ClassId != 114 || st.ScriptTypeIndex < 0 || st.Tree == null && !migrateAnimation) continue;
                 var (fi, lid) = sf.ScriptTypes[st.ScriptTypeIndex];
                 var script = FindScript((sf.ExternalFileName(fi), lid), mine, index, otherFile);
                 if (script.key == null) continue;

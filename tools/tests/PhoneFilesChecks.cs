@@ -47,6 +47,7 @@ namespace PcPlatform
         public const string BrilliantDiamond = "Brilliant Diamond", ShiningPearl = "Shining Pearl"; public const int Format = 1;
         public static string Root => DataPlaces.DataFile(BrilliantDiamond);
         public static bool Ready => true; public static bool MadeByNewer(string f) => false; public static void Elsewhere() { }
+        public static bool OurTweens(string f) => DataPlaces.Fact(f, "dotween") == null;
     }
     public static class PcFilePicker { public sealed class Request { public bool Done; public string Path, Problem; } public static Request Next; public static Request PickData(string title) => Next; }
 }
@@ -139,6 +140,21 @@ static class PhoneFilesChecks
         PcBrokenGame.Repaired(own);
     }
 
+    // a game made by a player with the other DOTween: no small file can make it this one's
+    static void Tweens(string from)
+    {
+        string Made(string name, string with) => Mod(from + "/" + name + ".lustre", null, name, DataPlaces.KindGame, p =>
+            { p.SetFact("title", PcData.BrilliantDiamond); p.SetFact("source", DataSource.Of(PcData.Format, 13, true, false)); p.SetFact("dotween", with); });
+        string ours = Made("ours", null), other = Made("other", "free");
+        foreach (bool brought in new[] { false, true })
+        {
+            PcPreparedFile.Brought = brought;
+            string fine = PcPreparedFile.Check(ours, out _), problem = PcPreparedFile.Check(other, out _);
+            Expect(fine == null && problem != null && problem.Contains("another version"), "the other DOTween: " + fine + " / " + problem);
+        }
+        PcPreparedFile.Brought = false;
+    }
+
     static void Targets()
     {
         string Is() => (PcTarget.Mac ? "mac " : "") + (PcTarget.Ios ? "ios " : "") + (PcTarget.Android ? "android " : "") + (PcTarget.Metal ? "metal " : "") + PcTarget.Platform + (PcTarget.Other ? " other" : "");
@@ -173,6 +189,7 @@ static class PhoneFilesChecks
         foreach (string d in new[] { DataPlaces.Data, DataPlaces.Mods, DataPlaces.Cache, PcPaths.UserDir, from }) Directory.CreateDirectory(d);
         Taking(from);
         Games(from);
+        Tweens(from);
         Targets();
         Console.Write("ok");
         return 0;

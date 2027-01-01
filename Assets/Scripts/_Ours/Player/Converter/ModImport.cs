@@ -884,7 +884,7 @@ namespace PcConvert
                             if (e.IsStream) continue;
                             var sf = SerializedFile.Read(e.Data, e.Name);
                             foreach (var kv in ScriptPack.MonoScripts(sf)) found[kv.Key] = kv.Value;
-                            ScriptPack.IndexComponents(sf, components);
+                            if (Scripts?.MigratesAnimation == true) ScriptPack.IndexComponents(sf, components);
                         }
                         componentCache[cab] = components;
                     }
@@ -1065,6 +1065,7 @@ namespace PcConvert
             // ---- 5. the manifest last, then the finished folder takes the place of an earlier import
             var sb = new StringBuilder("{\n");
             sb.Append("  \"format\": ").Append(Format).Append(",\n");
+            if (Scripts?.MigratesAnimation == true) sb.Append("  \"dotween\": \"free\",\n");        // (PcFits; no word for DOTween Pro)
             sb.Append("  \"id\": ").Append(Q(Id)).Append(",\n");
             sb.Append("  \"title\": ").Append(Q(Title)).Append(",\n");
             sb.Append("  \"version\": ").Append(Q(Version)).Append(",\n");
