@@ -8,10 +8,10 @@ One line for each source file, made by `tools/code_map.py` from the files' own d
 | [The player around the game: first start, data files, settings](player.md) | `Assets/Scripts/_Ours/Player/PcPlatform` | 125 |
 | [Joining our code to the game's generated code](graft.md) | `Assets/Scripts/_Ours/Player/Graft` | 17 |
 | [The converter that reads the user's own game files](converter.md) | `Assets/Scripts/_Ours/Player/Converter` | 140 |
-| [Game features](features.md) | `Assets/Scripts/_Ours` | 145 |
+| [Game features](features.md) | `Assets/Scripts/_Ours` | 147 |
 | [Unity Editor tools and builders](editor.md) | `Assets/Editor` | 23 |
 | [The setup and the release](setup.md) | `setup` | 108 |
-| [Tools and their tests](tools.md) | `tools` | 44 |
+| [Tools and their tests](tools.md) | `tools` | 42 |
 
 Not in the map: the tests (`setup/tests`, `tools/tests`: named after what they check), the changes to the game's code
 (`tools/editlayer`: one file for each method or type, named after it) and other people's code (`Packages`, `vendor` folders).

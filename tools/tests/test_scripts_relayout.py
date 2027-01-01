@@ -34,10 +34,30 @@ class RelayoutTests(unittest.TestCase):
     def read(self, p):
         return json.loads(zlib.decompress(Path(p).read_bytes()))
 
-    def run_relayout(self, pack, ours, classes):
-        with mock.patch.object(scripts, "_our_layouts", lambda path: ours), \
-             mock.patch.object(scripts, "_class_layouts", lambda path, want: {k: v for k, v in classes.items() if k in want}):
-            return scripts.relayout(pack, "layouts")
+    def run_relayout(self, pack, ours, classes, identities=None):
+        def read_layouts(_path, requested):
+            for key, identity in (identities or {}).items():
+                if key in requested:
+                    requested[key] = identity
+            return ours
+
+        with mock.patch.object(scripts, "_our_layouts", read_layouts), mock.patch.object(
+            scripts, "_class_layouts", lambda _path, want: {k: v for k, v in classes.items() if k in want}
+        ):
+            return scripts.relayout(pack, "layouts", tuple(identities or {}))
+
+    def test_migration_destination_records_layout_and_script_identity(self):
+        new_key = "Lustre.Player|Lustre.Animation|SceneTween"
+        identity = {"m_AssemblyName": "Lustre.Player.dll", "m_Namespace": "Lustre.Animation", "m_ClassName": "SceneTween"}
+        defaults = {"m_Duration": 0.25}
+        with tempfile.TemporaryDirectory() as t:
+            pack = self.pack(t, {}, {"74": CLIP})
+            layouts = {new_key: [(OLD, "aa" * 32, [defaults])]}
+            result = self.run_relayout(pack, layouts, {74: CLIP}, {new_key: identity})
+            entry = self.read(pack)["scripts"][new_key]
+            self.assertEqual(entry, {"nodes": OLD, "hashes": "aa" * 32, "defaults": defaults, "mono_script": identity})
+            self.assertEqual(len(result), 2)
+            self.assertEqual(self.run_relayout(pack, layouts, {74: CLIP}, {new_key: identity}), [])
 
     def test_new_fields_get_the_new_versions_default_and_old_defaults_stay(self):
         with tempfile.TemporaryDirectory() as t:

@@ -46,6 +46,7 @@
 - `source_state.py`: The checkout a product player was built from: its commit and a digest of its uncommitted tracked changes, kept beside the player folder (never inside it: a release ...
 - `targets.py`: The systems a product player is built for, and where each keeps its parts (paths relative to the player folder)
 - `texconv.py`: D7 texture conversion in pure Python - for stage d7
+- `tween_inputs.py`: Reject legacy vendor inputs before copying product or reference data
 - `unity.py`: Run one Unity editor method on this project for the setup, under a watchdog (was tools/import_watchdog.py). python -I setup/lib/unity.py --method [--marker ] [--quit] ...
 - `unity_serialized.py`: Read and rewrite the one object of a small Unity serialized file that THIS editor wrote (the d7 texture templates)
 - `wwise_settings.py`: Create fresh settings through the local SDK, retaining existing user configuration and stable owned identities
@@ -108,7 +109,7 @@
 - `d7_refs.py`: Stage d7: after d7_build.py turned PNG textures into native Texture2D assets (same GUID, main fileID 2800000), re-point the project at them: 1. every YAML file under ...
 - `d7_repair_pairs.py`: Stage d7: re-pair textures whose rebuilt mip 0 did not verify (same name + size, different shipped content): try EVERY shipped Texture2D with the same base name and size ...
 - `d7_verify_lists.py`: Stage d7: write the editor verification inputs for the rebuilt textures - SetupWork/d7/d7_verify.txt (every asset of the manifest, or the last N) and ...
-- `dotween_standard.py`: Stage the checksum-pinned free DOTween archive before asset normalisation
+- `dotween_standard.py`: Stage the pinned, unmodified standard DOTween runtime and its notice
 - `editlayer.py`: Setup stage `editlayer` (run by `build` after the player step): the edit layer's bundle for a built desktop player
 - `fix_arrays.py`: Stage fix_arrays: repair the negative values the free AssetRipper 1.3.14 export damages in YAML hex arrays
 - `generator.py`: Setup stage `generator`: the code generator the player runs at its first start (docs/PLAYER_PACKAGING.md 1a)
