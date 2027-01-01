@@ -180,6 +180,16 @@ class EditorAnimationMigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported persistent callback"):
             self.plan((HEAD + SCRIPT % OLD + body).encode())
 
+    def test_callback_recovers_type_when_stripped_source_is_missing(self):
+        source = ANIMATION.replace("m_MethodName: Finished", "m_MethodName: DOPlayForward")
+        source = source.replace("Game.Listener, Assembly-CSharp", "DG.Tweening.DOTweenAnimation, DOTweenPro")
+        source = source.replace("m_Mode: 2", "m_Mode: 1")
+        proxy = (f"--- !u!114 &-9 stripped\nMonoBehaviour:\n"
+                 f"  m_CorrespondingSourceObject: {{fileID: 8, guid: {'7' * 32}, type: 3}}\n")
+        plan = self.plan((HEAD + SCRIPT % OLD + source + proxy).encode())
+        script_bindings.apply(plan, self.root, self.root / "Backup")
+        self.assertIn("m_MethodName: Play\n", self.asset.read_text())
+
     def test_nested_prefab_derives_unserialized_inherited_file_ids(self):
         self.asset.write_bytes((HEAD + SCRIPT % OLD + ANIMATION).encode())
         base_guid, variant_guid, nested_guid = (str(i) * 32 for i in (6, 7, 8))

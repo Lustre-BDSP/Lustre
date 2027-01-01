@@ -46,7 +46,8 @@ gaps in the historical record. It does not establish a formally segregated clean
   [migrates the animation YAML](../../setup/lib/scene_tween_yaml.py) and
   [binds the scripts](../../setup/lib/script_bindings.py) before Unity imports the rewritten assets.
   It keeps local IDs, object references, callback data and animation settings. It resolves nested prefab links
-  and preserves supported overrides even in files with no direct legacy script reference. Changes to the animation
+  and preserves supported overrides even in files with no direct legacy script reference or stripped record
+  for the inherited component. Changes to the animation
   kind and unsupported callback or prefab overrides stop migration before it writes assets.
   The [development setup](../DEVELOPMENT.md) can download the pinned Standard ZIP or use a verified local copy.
   See the [Standard setup stage](../../setup/stages/dotween_standard.py) for the version and archive hash.
@@ -64,7 +65,8 @@ while verifying the new export. In-place migration of arbitrary historical packs
 - Full Windows Editor setup migrated 65,342 script references across 17,646 assets. The imported project had all
   263 raw animation bindings and both lifecycle components. It retained six enabled completion and four enabled rewind
   bindings. The normal Play Mode check reached Opening with zero unreviewed errors. A separate Play Mode fixture
-  verified color interpolation and actual completion and rewind callback delivery.
+  verified color interpolation and actual completion and rewind callback delivery. A Unity-authored nested
+  prefab fixture also verified inherited duration and color overrides, retargeted tween controls and unrelated callbacks.
 - A Windows desktop gameplay check loaded a test save and exercised field movement, menus and dialogue. An ARM64
   gameplay check on an AYN Thor exercised a fresh Brilliant Diamond export/import, early gameplay and isolated
   save/reload. Luminescent Platinum 2.2F was imported as a separate entry.

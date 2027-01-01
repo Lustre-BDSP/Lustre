@@ -162,6 +162,8 @@ class PrefabGraph:
                     inherited = self._target(self.by_guid.get(guid), int(match[1]), visited)
                     if inherited is not None:
                         return inherited
+                if not role:
+                    return None
             return role, legacy, fields
 
         # Unity derives inherited fileIDs by XOR with the PrefabInstance's local ID.
