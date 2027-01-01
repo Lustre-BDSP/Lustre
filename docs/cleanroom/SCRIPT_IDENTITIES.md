@@ -7,8 +7,7 @@ installed SDKs; no reference table is used (`setup/lib/script_identity.py`).
 - UI, TextMeshPro and Timeline resolve against the configured Editor's built-in package sources, whose names and versions must
   match `Packages/packages-lock.json`. No project `Library`, first import or network access is needed.
 - Wwise types resolve against the builder's integration and the project's Deployment `.meta` files.
-- `DOTweenSettings` resolves to the DOTween DLL's metadata, with the same GUID choice as the DOTween Pro installer: an existing
-  identity is kept, a fresh setup reads it from the builder's own purchase.
+- `DOTweenSettings` resolves to the staged standard DOTween DLL metadata and Unity's type-based file ID.
 
 A missing SDK type, conflicting GUIDs, mismatched package versions or an unsupported serialized DOTween type stop the stage
 before any file changes. Game scripts keep their class-derived identities. Other serialized DLL types need a route added here.

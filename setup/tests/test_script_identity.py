@@ -105,6 +105,7 @@ class ScriptIdentityTests(unittest.TestCase):
     def test_dll_identity_uses_actual_meta_and_type_hash(self):
         self.cs(self.export / "Scripts/DOTween/DOTweenSettings.cs", "DG.Tweening.Core", "c")
         plugin = self.project / identity.DLL_TYPES[("DOTween", "DG.Tweening.Core.DOTweenSettings")]
+        self.write(plugin, "authored runtime fixture")
         self.write(Path(str(plugin) + ".meta"), "guid: " + "d" * 32 + "\n")
         self.write(self.asset, "%YAML 1.1\n  m_Script: {fileID: 11500000, guid: " + "c" * 32 + ", type: 3}\n")
         mapping, _report = self.plan()

@@ -136,25 +136,7 @@ def source_target(full_type, candidates):
     return meta_guid(Path(str(target) + ".meta")), b"11500000", str(target)
 
 
-def dotween_core_guid(project, load_entries=None):
-    """Share the installer's identity choice: preserve an existing identity, otherwise use the local purchase's metadata."""
-    project = Path(project)
-    for relative in ("Assets/Plugins/DOTween/DOTween.dll.meta", "Assets/Plugins/Demigiant/DOTween/DOTween.dll.meta"):
-        meta = project / relative
-        if meta.is_file():
-            return meta_guid(meta)
-    entries = load_entries() if load_entries else []
-    matches = [(data, meta) for relative, data, meta in entries
-               if relative == "Assets/Plugins/Demigiant/DOTween/DOTween.dll"]
-    if len(matches) != 1 or not matches[0][0] or not matches[0][0].startswith(b"MZ"):
-        raise ValueError("no installed DOTween identity or validated local purchase's core DLL metadata")
-    guids = GUID.findall(matches[0][1])
-    if len(guids) != 1 or guids[0] == b"0" * 32:
-        raise ValueError("invalid DOTween core DLL package GUID")
-    return guids[0]
-
-
-def build_map(export, project, unity, wwise=None, dotween_entries=None):
+def build_map(export, project, unity, wwise=None):
     """Preflight all *used* external scripts before normalise changes any asset/meta. Returns GUID/fileID pair mappings."""
     export, project = Path(export), Path(project)
     used, yaml_count = yaml_references(export)
@@ -187,7 +169,7 @@ def build_map(export, project, unity, wwise=None, dotween_entries=None):
         # Switch-only game types can also start with Ak (for example AkSwitchSettings). A name prefix is not SDK provenance.
         is_wwise = assembly == "Assembly-CSharp" and source.stem in wwise_names
         if assembly not in PACKAGES and assembly != "DOTween" and not is_wwise:
-            continue  # Game classes retain their existing class-derived IDs; DOTween Pro has its own installer.
+            continue  # Game classes retain their existing class-derived IDs.
         if file_ids[guid] != {b"11500000"}:
             raise ValueError("unexpected exported MonoScript fileID in " + str(source))
         full_type = primary_type(source)
@@ -222,7 +204,9 @@ def build_map(export, project, unity, wwise=None, dotween_entries=None):
             if not relative:
                 raise ValueError("unsupported serialized DLL script type: " + full_type)
             plugin = project / relative
-            target_guid = dotween_core_guid(project, dotween_entries)
+            if not plugin.is_file():
+                raise ValueError("the DOTween Standard stage must install the core before normalisation")
+            target_guid = meta_guid(plugin.with_suffix(".dll.meta"))
             file_id, provider = str(dll_file_id(full_type)).encode(), str(plugin)
         mapping[(guid, b"11500000")] = (target_guid, file_id)
         rows.append({"type": full_type, "export_guid": guid.decode(), "guid": target_guid.decode(),

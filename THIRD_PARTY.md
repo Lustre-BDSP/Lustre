@@ -41,8 +41,6 @@
   `setup/stages/dotween_standard.py`. The stage verifies the vendor archive and preserves its files. Product packages
   retain its original readme in `licenses/DOTween/`. Review the vendor's redistribution terms for the distribution
   you intend to use. [Demigiant license](https://dotween.demigiant.com/license.php)
-- The legacy Unity editor setup still recognizes a builder-supplied **DOTween Pro** purchase. The standard product edit
-  layer uses the free engine and Lustre's own scene animation component.
 
 ## Shader converter
 

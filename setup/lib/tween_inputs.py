@@ -2,6 +2,13 @@
 from pathlib import Path
 
 
+STANDARD_ARCHIVE = "DOTween_1_3_055.zip"
+
+
+def standard_archive(config):
+    return Path(config.get("dotween") or Path.home() / "Downloads" / STANDARD_ARCHIVE)
+
+
 LEGACY_ASSEMBLIES = {
     "dotweenpro.dll", "dotweenpro.scripts.dll", "dotweenproeditor.dll",
     "demilib.dll", "demieditor.dll",

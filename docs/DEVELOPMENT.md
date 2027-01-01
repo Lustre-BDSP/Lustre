@@ -40,8 +40,7 @@ converter. See [player packaging](PLAYER_PACKAGING.md).
    come unaltered from the player's dump - so the limit is never reached; registering for the free Non-Commercial licence is
    optional. Keep Lustre free with no monetisation (commercialising it would need a Wwise Commercial licence) and never offer the
    Wwise libraries as separate downloads ([THIRD_PARTY.md](../THIRD_PARTY.md)).
-3. **DOTween Pro** (Demigiant, Unity Asset Store) - your own purchased local `.unitypackage`. Setup installs it into ignored
-   folders before Unity imports the project; it is never downloaded or committed (see [THIRD_PARTY.md](../THIRD_PARTY.md)).
+3. **DOTween Standard 1.3.055** (Demigiant) - the official free ZIP. Setup validates it and installs it into ignored folders.
 4. **Python 3.12 or newer on Linux**, with `venv` and `ensurepip` support (the setup downloads its own pinned Python on Windows).
 5. **Your dump** of Brilliant Diamond (or Shining Pearl) v1.3.0: a folder holding `exefs/` and `romfs/`, dumped from your own
    Switch with your own tools (how to dump it is not covered here).
@@ -68,17 +67,16 @@ if anything interrupts it. Logs: `SetupWork/logs/`.
 A desktop setup makes no request to uDPR. Only a phone setup (`setup.py --phones`) downloads uDPR's recovered shaders; offline,
 or with a local clone of uDPR: `python setup/stages/lustre_base.py --git <uDPR clone>` (or `--tar <uDPR tarball>`).
 
-### Local DOTween Pro package
+### Local free DOTween archive
 
-The `dotween_pro` stage runs after `wwise` and before `startup`. It uses the existing Asset Store cache, or the path saved by
-`setup.py --dotween-pro "/path/to/DOTween Pro.unitypackage"`. It validates the complete archive before changing the project,
-keeps component GUIDs stable, and omits the temporary UpgradeManager helper that loops in Unity 7. Pro sources compile from
-`Assets/DOTweenProSources`; runtime DLLs live under `Assets/Plugins/Demigiant`. Changed/retired files are retained in
-`_dotween_aside/<run>`; local assembly definitions and ownership files remain in place. Re-running the stage is safe.
+Download the official `DOTween_1_3_055.zip` from [Demigiant](https://dotween.demigiant.com/download). Leave it in Downloads or
+pass its path with `setup.py --dotween <archive.zip>` (the Unity setup window has the same option). The standard stage verifies
+the archive and stages the unchanged engine, modules and notice before asset normalisation. Run
+`python setup/setup.py --dotween <archive.zip> --only dotween_standard` when preparing just the product player.
 
-The stage also redirects two DOTween Editor methods to Unity 7's API, using Lustre's helper, your Editor's .NET SDK and the
-generator stage's AsmResolver libraries (see [tools/editor_compat](../tools/editor_compat/README.md)). A missing SDK or an
-unexpected vendor signature stops before anything is installed. None of this output may be committed.
+Start in a fresh checkout when migrating an existing development setup containing paid plugins. Previous Android game files
+containing legacy animation layouts must be regenerated with the new desktop exporter. Keep the existing saves and exports
+until you have checked the new files.
 
 ### Linux Python environment
 
@@ -116,7 +114,7 @@ show it before the project has been set up. `--prepare-only` creates the small p
 cache (default: the configured work folder or `SetupWork`). The window edits the main checkout's configuration. In a prepared
 project, reopen it with **Lustre > Setup...**.
 
-Select the local dump, Wwise integration, AssetRipper executable, DOTween Pro package, Unity editor and work folder. **Save local
+Select the local dump, Wwise integration, AssetRipper executable, free DOTween ZIP, Unity editor and work folder. **Save local
 settings** keeps other options in the configuration. Linux also accepts an existing Python environment or local wheels; Windows
 uses a local Python with the locked dependencies installed.
 
@@ -169,7 +167,7 @@ Generated source and anything derived from it must never be committed or shipped
 | `converter/` | developer-side Python converter: makes the packs a release package carries (the player converts in C#) |
 | `native/` | native plugins (`lustre_fsr4`: FSR 4 through Vulkan, Linux and Windows) |
 | `Packages/` | Unity packages, including HybridCLR for the phone builds |
-| `Assets/Plugins` | SharpCompress and native libraries (DOTween Pro is your own purchase) |
+| `Assets/Plugins` | SharpCompress and native libraries (the free DOTween archive is supplied locally) |
 | `tools/` | `check.py` (unit tests), `editlayer/`, `source_workspace/`, `icon/` (the icon and logo), the shader tools |
 | `docs/` | technical documents (below) |
 

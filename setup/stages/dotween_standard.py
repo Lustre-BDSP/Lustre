@@ -10,11 +10,9 @@ import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from identity_transaction import atomic_bytes
-from paths import PROJECT
+from paths import CFG, PROJECT
 from script_identity import meta_guid
-from tween_inputs import reject_legacy_tween_inputs
-
-ARCHIVE = "DOTween_1_3_055.zip"
+from tween_inputs import STANDARD_ARCHIVE as ARCHIVE, reject_legacy_tween_inputs, standard_archive
 ARCHIVE_SHA256 = "be66a54805935f18b5c862d9eb1a79cbc8cf372d0c0d4b27ad0cb415441a7c6d"
 DESTINATION = Path("Assets/Plugins/Demigiant/DOTween")
 MEMBERS = (
@@ -79,7 +77,7 @@ def install(project, archive):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", default=PROJECT)
-    parser.add_argument("--dotween", default=Path.home() / "Downloads" / ARCHIVE)
+    parser.add_argument("--dotween", default=standard_archive(CFG))
     args = parser.parse_args()
     try:
         changed = install(args.project, args.dotween)

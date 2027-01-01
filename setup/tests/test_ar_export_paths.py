@@ -81,14 +81,14 @@ class ExportPathTests(unittest.TestCase):
                 self.assertEqual(snapshot(f.case), before)
                 self.assertTrue(alias.is_symlink()); self.assertFalse((f.root / "status.txt").exists())
 
-    def test_configured_provider_purchase_layer_list_and_config_cannot_be_deleted(self):
-        for kind in ["wwise", "purchase", "layer", "config"]:
+    def test_configured_provider_archive_layer_list_and_config_cannot_be_deleted(self):
+        for kind in ["wwise", "dotween", "layer", "config"]:
             with self.subTest(kind=kind), tempfile.TemporaryDirectory() as temporary:
                 f = self.fixture(temporary); output = f.case / "private-output"
                 protected = output / ("Assets/Wwise/Deployment/AkToy.cs" if kind == "wwise" else "input.data")
                 protected.parent.mkdir(parents=True); protected.write_text("authored provider\n")
                 if kind == "wwise": f.config.CFG["wwise"] = str(output)
-                elif kind == "purchase": f.config.CFG["dotween_pro"] = str(protected)
+                elif kind == "dotween": f.config.CFG["dotween"] = str(protected)
                 elif kind == "layer": f.config.CFG["dump_layers"] = [{"list": str(protected), "root": "romfs/Data/"}]
                 else: f.config.CONFIG_PATH = str(protected)
                 self.assert_refuses_unchanged(f, output)

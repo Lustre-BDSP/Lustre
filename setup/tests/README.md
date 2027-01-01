@@ -38,12 +38,6 @@ The setup window: paths, the saved configuration and the hand-over to setup.
 python setup/tests/run_setup_editor.py --cli <cli> --work <new path>
 ```
 
-The DOTween Editor API redirects (add `--vendor <DOTweenEditor.dll>` to check your own copy).
-
-```sh
-python setup/tests/run_editor_compat.py --unity <unity> --asmresolver <asmresolver> --work <new path>
-```
-
 First-start installation and its cache, in a built player library (add `--windows-player <dll>` for the Windows build).
 
 ```sh
@@ -153,7 +147,7 @@ python setup/generated_editor.py editor-mode --project <project> --setup-work <s
   `PcGameRendererFeature`, which creates the game's feature from the loaded game assembly. So `git status` stays clean after
   setup and `git pull` works; a test (`test_lustre_editor_profile.py`) checks that every file it writes is ignored. The
   settings the first import saves are tracked as it writes them: URP's global settings with an empty player list (URP
-  fills it only while a player builds; the player builds write the file back) and DOTween's `DOTWEEN;DOTWEENPRO` defines in
+  fills it only while a player builds; the player builds write the file back) and the `DOTWEEN` define in
   every build target group. No asset is preloaded: a fresh export's GUIDs differ from an older setup's, and a build saves a
   missing preloaded reference away. A project
   set up with an older `editor-mode` (which moved two Editor sources and rewrote the renderer) cannot pull this: make a fresh

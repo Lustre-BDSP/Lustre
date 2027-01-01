@@ -59,8 +59,7 @@ def closed(project):
 
 
 def scope_roster(project, relative):
-    """The sources and assembly definitions under a scope root, or None when the root is absent (e.g. no DOTween Pro sources
-    installed): a plan only holds while this stays the same."""
+    """The sources and assembly definitions under a scope root, or None when the root is absent: a plan only holds while this stays the same."""
     root = path_at(project, relative)
     if not root.is_dir():
         return None
@@ -120,7 +119,7 @@ def plan(project, profile, types):
                 or name in names or path in planned_editor_roots):
             raise ValueError("Invalid reviewed exclusion scope")
         names.add(name)
-        if not path.is_dir():                   # (e.g. no DOTween Pro sources installed): nothing to disable there
+        if not path.is_dir():                   # no source directory to disable
             continue
         if any(path.is_relative_to(old) or old.is_relative_to(path) for old in roots):
             raise ValueError("Overlapping exclusion roots")
