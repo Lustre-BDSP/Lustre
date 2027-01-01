@@ -102,6 +102,93 @@ class EditorAnimationMigrationTests(unittest.TestCase):
         self.asset.write_bytes(body)
         return script_bindings.plan(self.root, self.sources, self.catalog, [self.path])
 
+    def asset_with_guid(self, name, guid, data):
+        path = self.asset.parent / name
+        path.write_bytes(data)
+        path.with_name(path.name + ".meta").write_text("fileFormatVersion: 2\nguid: " + guid + "\n")
+        return "Assets/" + name
+
+    def test_override_only_scene_resolves_a_nested_prefab_alias(self):
+        base, variant, other = ("5" * 32, "6" * 32, "7" * 32)
+        files = [self.asset_with_guid("Base.prefab", base, (HEAD + SCRIPT % OLD + ANIMATION).encode())]
+        alias = (f"--- !u!114 &19 stripped\nMonoBehaviour:\n  m_CorrespondingSourceObject: "
+                 f"{{fileID: -70, guid: {base}, type: 3}}\n")
+        instance = ("--- !u!1001 &90\nPrefabInstance:\n  m_Modification:\n    m_Modifications:\n"
+                    f"    - target: {{fileID: 19, guid: {variant}, type: 3}}\n"
+                    "      propertyPath: duration\n      value: 2\n      objectReference: {fileID: 0}\n"
+                    f"    - target: {{fileID: -70, guid: {base}, type: 3}}\n"
+                    "      propertyPath: easeType\n      value: 1\n      objectReference: {fileID: 0}\n"
+                    f"    - target: {{fileID: -70, guid: {other}, type: 3}}\n"
+                    "      propertyPath: duration\n      value: 99\n      objectReference: {fileID: 0}\n")
+        files.append(self.asset_with_guid("Variant.prefab", variant, alias.encode()))
+        files.append(self.asset_with_guid("Scene.unity", "8" * 32, instance.encode()))
+        record = script_bindings.plan(self.root, self.sources, self.catalog, files)
+        self.assertEqual(record["References"], 1)
+        self.assertEqual([r["Count"] for r in record["Changes"]], [1, 0])
+        backup = self.root / "Backup"
+        script_bindings.apply(record, self.root, backup)
+        actual = (self.root / files[-1]).read_text()
+        self.assertIn("propertyPath: seconds\n      value: 2", actual)
+        self.assertIn("propertyPath: easing\n      value: 1", actual)
+        self.assertIn("propertyPath: useEasingCurve\n      value: 0", actual)
+        self.assertIn("propertyPath: duration\n      value: 99", actual)
+        script_bindings.rollback(backup, self.root)
+        self.assertEqual((self.root / files[-1]).read_text(), instance)
+        replay = script_bindings.plan(self.root, self.sources, self.catalog, files)
+        (self.root / (files[1] + ".meta")).write_text("guid: " + "9" * 32)
+        with self.assertRaisesRegex(ValueError, "input changed since planning"):
+            script_bindings.apply(replay, self.root, self.root / "Rejected")
+        self.assertFalse((self.root / "Rejected").exists())
+        self.assertEqual((self.root / files[0]).read_bytes(), (HEAD + SCRIPT % OLD + ANIMATION).encode())
+
+    def test_prefab_override_preflight_rejects_an_unverified_animation_kind_change(self):
+        base = "5" * 32
+        first = self.asset_with_guid("Base.prefab", base, (HEAD + SCRIPT % OLD + ANIMATION).encode())
+        overrides = ("--- !u!1001 &90\nPrefabInstance:\n  m_Modification:\n    m_Modifications:\n"
+                     f"    - target: {{fileID: -70, guid: {base}, type: 3}}\n"
+                     "      propertyPath: animationType\n      value: 12\n      objectReference: {fileID: 0}\n")
+        second = self.asset_with_guid("Scene.unity", "8" * 32, overrides.encode())
+        with self.assertRaisesRegex(ValueError, "unsupported scene animation override animationType"):
+            script_bindings.plan(self.root, self.sources, self.catalog, [first, second])
+        self.assertEqual((self.root / second).read_text(), overrides)
+        self.assertIn((SCRIPT % OLD).encode(), (self.root / first).read_bytes())
+
+    def test_completion_and_rewind_retarget_only_the_migrated_component(self):
+        other = "5" * 32
+        target = self.asset_with_guid("Target.prefab", other, (HEAD + SCRIPT % OLD + ANIMATION).encode())
+        call = ANIMATION.replace("m_Target: {fileID: -9}", f"m_Target: {{fileID: -70, guid: {other}, type: 3}}")
+        call = call.replace("m_MethodName: Finished", "m_MethodName: DOPlayForward").replace("m_Mode: 2", "m_Mode: 1")
+        call = call.replace("m_TargetAssemblyTypeName: Game.Listener, Assembly-CSharp",
+                            "m_TargetAssemblyTypeName: DG.Tweening.DOTweenAnimation, Assembly-CSharp")
+        call = call.replace("m_Target: {fileID: 16}\n        m_MethodName: ResetBadge",
+                            "m_Target: {fileID: -70}\n        m_MethodName: DORewind\n        m_Mode: 0")
+        caller = self.asset_with_guid("Caller.prefab", "6" * 32, (HEAD + SCRIPT % OLD + call).encode())
+        record = script_bindings.plan(self.root, self.sources, self.catalog, [caller, target])
+        script_bindings.apply(record, self.root, self.root / "Backup")
+        result = (self.root / caller).read_text()
+        self.assertIn("m_MethodName: Play", result)
+        self.assertIn("m_MethodName: Rewind", result)
+        self.assertEqual(result.count("m_TargetAssemblyTypeName: Lustre.Animation.SceneTween, Lustre.Player"), 2)
+        unchanged = (self.root / target).read_text()
+        self.assertIn("m_TargetAssemblyTypeName: Game.Listener, Assembly-CSharp", unchanged)
+        self.assertIn("m_MethodName: Finished", unchanged)
+        self.assertIn("m_ObjectArgument: {fileID: 15}", result)
+
+    def test_unsupported_callback_on_a_migrated_component_fails_preflight(self):
+        body = ANIMATION.replace("m_Target: {fileID: -9}", "m_Target: {fileID: -70}")
+        body = body.replace("m_MethodName: Finished", "m_MethodName: DOPlayForward")
+        with self.assertRaisesRegex(ValueError, "unsupported persistent callback"):
+            self.plan((HEAD + SCRIPT % OLD + body).encode())
+
+    def test_animation_folder_and_components_have_distinct_valid_guids(self):
+        folder = Path(__file__).resolve().parents[2] / "Assets/Scripts/_Ours/Player/Animation"
+        paths = (folder.with_suffix(".meta"), folder / "SceneTween.cs.meta", folder / "SceneTweenLifecycle.cs.meta")
+        guids = [next(line[6:] for line in path.read_text().splitlines() if line.startswith("guid: ")) for path in paths]
+        for guid in guids:
+            self.assertRegex(guid, r"^[0-9a-f]{32}$")
+        self.assertEqual(len(set(guids)), 3)
+        self.assertEqual(guids[1:], ["45240091b2cf4483bd052442e4f08897", "6cc46279aa154419ad18a68c30acdf1d"])
+
     def test_prefab_migration_preserves_references_callbacks_and_rollback(self):
         unrelated = "--- !u!114 &400\nMonoBehaviour:\n  m_Script: {fileID: 0}\n  duration: 991\n"
         raw = (HEAD + SCRIPT % OLD + ANIMATION + LIFECYCLE + unrelated).replace("\n", "\r\n").encode()
