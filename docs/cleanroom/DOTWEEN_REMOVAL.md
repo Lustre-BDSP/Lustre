@@ -1,11 +1,24 @@
-# Removing the DOTween Pro dependency
+# Building without DOTween Pro
 
-Lustre uses the official free DOTween Standard 1.3.055 package for tween playback. Earlier setup needed DOTween Pro
-because exported scenes and prefabs named its animation and visual-manager components, and generated game code
-referenced those types and their members. The old setup resolved those references by installing the paid Unity
-package.
+The game's scenes and prefabs name DOTween Pro's animation and visual-manager components, and the generated game code uses those types
+and their members. There are two ways to build Lustre with that:
 
-## The replacement
+| | DOTween Pro | The free DOTween |
+|---|---|---|
+| For | every released Lustre, and developers who own it | developers who do not own it |
+| The game's animation components | stay what they are | become Lustre's own, described here |
+| Setup stage | `dotween_pro` | `dotween_standard` |
+| Edit layer | `DOTweenPro.Scripts.dll` | `dotween free` in the manifest, calls go to `Lustre.Animation` |
+| Converter's layouts (`scripts.pack`) | the game's | also those of Lustre's two components |
+| Data it prepares | fits every released Lustre | fits players built with the free DOTween |
+
+[setup/lib/tween_route.py](../../setup/lib/tween_route.py) decides which one a checkout uses, and the setup, product, edit layer and
+release stages ask it. Parts of both are refused everywhere: in a checkout, in a player, between a player and its packs, and when a
+player opens prepared data or a mod. A release refuses the free way. How to choose is in [DEVELOPMENT.md](../DEVELOPMENT.md).
+
+The rest of this page is about the free way.
+
+## Lustre's own components
 
 [SceneTween](../../Assets/Scripts/_Ours/Player/Animation/SceneTween.cs) describes the scene actions Lustre needs and
 creates tweens through Standard's APIs. It handles nine properties, including position, scale and rotation,
@@ -31,7 +44,7 @@ gaps in the historical record. It does not establish a formally segregated clean
 
 ## How setup and conversion work
 
-- **Production builds.** Setup verifies the official ZIP and stages the unchanged engine, Unity modules and
+- **Players.** Setup verifies the official ZIP and stages the unchanged engine, Unity modules and
   vendor notice locally. Desktop and phone packages retain the notice from the selected local installation,
   including builds using `--installed-from`. Unity exports the [layouts of Lustre's components](../../Assets/Editor/LustreProduct/ConverterLayouts.cs).
   During [bundle conversion](../../Assets/Scripts/_Ours/Player/Converter/Packs.cs), selected legacy bindings
@@ -49,10 +62,10 @@ gaps in the historical record. It does not establish a formally segregated clean
   and preserves supported overrides even in files with no direct legacy script reference or stripped record
   for the inherited component. Changes to the animation
   kind and unsupported callback or prefab overrides stop migration before it writes assets.
-  The [development setup](../DEVELOPMENT.md) can download the pinned Standard ZIP or use a verified local copy.
+  The [development setup](../DEVELOPMENT.md) uses your local copy of the ZIP and downloads it only when asked to.
   See the [Standard setup stage](../../setup/stages/dotween_standard.py) for the version and archive hash.
 
-Both paths use Standard without the paid installer, `DOTweenPro.dll`, `DOTweenPro.Scripts.dll` or `DemiLib.dll`.
+Both use the free DOTween ("Standard" here) without the paid installer, `DOTweenPro.dll`, `DOTweenPro.Scripts.dll` or `DemiLib.dll`.
 Legacy type names occur in input recognition and validation. If a previously exported phone pack needs replacing,
 export it again with the matching desktop player and import it separately, keeping a copy of the old pack and save
 while verifying the new export. In-place migration of arbitrary historical packs has not been validated.

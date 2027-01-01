@@ -17,7 +17,8 @@ The player (Lustre.Player `PcDevCommands`) compiles `devtools/` (this command + 
 neither - loads it and runs `Lustre.DevTools.EditLayerBuild.Main`, in the same process:
 1. generates the game's code from the dump with the inline-lift targets derived from the port - generate, port, derive, again
    until the targets are the ones the generation used (a fixed point; the generator profile's hashes are for that generation);
-2. compiles the standard DOTween modules and retargets the verified scene animation calls to Lustre.Animation;
+2. compiles DOTween's modules and DOTween Pro's scripts (each builder's own purchase) as assemblies of their own; in a checkout with
+   the free DOTween only the modules, and the game's calls to Pro's scripts go to Lustre.Animation (`dotween free` in the manifest);
 3. takes the committed port of the edits (`ported/`: uDPR's and this project's changes to game methods as hook files and added
    members, made once by the porter and reviewed - it reads no uDPR or game source), adds the clean-room methods (port-clean) and
    the hand-finished `manual/` files, compiles the patch assembly against the
@@ -75,4 +76,4 @@ the command says so and names the generated folder).
   it gave the Switch SDK's natives) from uDPR's published source at setup time; `switch_facade.tsv` mirrors uDPR's PC bodies;
   several manual hooks restate one of uDPR's edits (each says so).
 - AsmResolver (Washi, MIT) - the graft library; Roslyn (.NET Foundation, MIT) - the developer's own SDK's, compiles devtools and the patch;
-  DOTween Standard (Demigiant) - supplied as the official free ZIP.
+  DOTween / DOTween Pro (Demigiant) - each builder's own.

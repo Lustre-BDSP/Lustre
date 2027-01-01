@@ -32,5 +32,5 @@ and those where the game's own fields and calls leave hardly any other way to wr
 |---|---|
 | [PROTOCOL.md](PROTOCOL.md) | the roles and rules |
 | [SHADER_CONVERTER.md](SHADER_CONVERTER.md) | how the player converts the game's shaders |
-| [DOTWEEN_REMOVAL.md](DOTWEEN_REMOVAL.md) | how setup and conversion use free DOTween |
+| [DOTWEEN_REMOVAL.md](DOTWEEN_REMOVAL.md) | how Lustre is built with the free DOTween instead of DOTween Pro |
 | [ASSET_IDENTITIES.md](ASSET_IDENTITIES.md), [ATLAS_IDENTITIES.md](ATLAS_IDENTITIES.md), [SCRIPT_IDENTITIES.md](SCRIPT_IDENTITIES.md), [WWISE_SETTINGS.md](WWISE_SETTINGS.md), [AUDIT_ALLOWANCES.md](AUDIT_ALLOWANCES.md) | how setup makes these inputs on the user's machine |
