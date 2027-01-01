@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Stage the pinned, unmodified standard DOTween runtime and its notice."""
+
+import argparse
+import hashlib
+import io
+from pathlib import Path
+import sys
+import zipfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+from identity_transaction import atomic_bytes
+from paths import PROJECT
+from script_identity import meta_guid
+from tween_inputs import reject_legacy_tween_inputs
+
+ARCHIVE = "DOTween_1_3_055.zip"
+ARCHIVE_SHA256 = "be66a54805935f18b5c862d9eb1a79cbc8cf372d0c0d4b27ad0cb415441a7c6d"
+DESTINATION = Path("Assets/Plugins/Demigiant/DOTween")
+MEMBERS = (
+    "DOTween.dll",
+    "DOTween.XML",
+    "readme.txt",
+    "Modules/DOTweenModuleAudio.cs",
+    "Modules/DOTweenModuleEPOOutline.cs",
+    "Modules/DOTweenModulePhysics.cs",
+    "Modules/DOTweenModulePhysics2D.cs",
+    "Modules/DOTweenModuleSprite.cs",
+    "Modules/DOTweenModuleUI.cs",
+    "Modules/DOTweenModuleUIToolkit.cs",
+    "Modules/DOTweenModuleUnityVersion.cs",
+    "Modules/DOTweenModuleUtils.cs",
+)
+
+
+def standard_entries(archive):
+    content = Path(archive).read_bytes()
+    if hashlib.sha256(content).hexdigest() != ARCHIVE_SHA256:
+        raise ValueError(f"{archive}: expected the official {ARCHIVE} (SHA-256 {ARCHIVE_SHA256})")
+    with zipfile.ZipFile(io.BytesIO(content)) as package:
+        for member in MEMBERS:
+            target = DESTINATION / member
+            identity = hashlib.sha256(target.as_posix().encode()).hexdigest()[:32]
+            yield target.as_posix(), package.read("DOTween/" + member), f"fileFormatVersion: 2\nguid: {identity}\n".encode()
+
+
+def install(project, archive):
+    root = Path(project).resolve()
+    if not (root / "ProjectSettings/ProjectVersion.txt").is_file():
+        raise ValueError(f"{root} is not a Unity project")
+    legacy = ("Assets/Plugins/DOTween", "Assets/Plugins/Demigiant/DOTweenPro", "Assets/DOTweenProSources")
+    if any((root / relative).exists() for relative in legacy):
+        raise ValueError("use a fresh checkout for the standard DOTween stage; a previous plugin layout is present")
+
+    reject_legacy_tween_inputs(root / "Assets/Plugins")
+
+    changes = []
+    for relative, data, default_meta in standard_entries(archive):
+        target = root / relative
+        meta = target.with_name(target.name + ".meta")
+        for path in (target, meta):
+            if path.is_symlink() or not path.resolve().is_relative_to(root):
+                raise ValueError(f"plugin path escapes the Unity project: {path}")
+        if target.exists():
+            if not target.is_file() or target.read_bytes() != data:
+                raise ValueError(f"existing file differs from the official standard package: {target}")
+        else:
+            changes.append((target, data))
+        if meta.exists():
+            meta_guid(meta)
+        else:
+            changes.append((meta, default_meta))
+
+    for path, data in changes:
+        atomic_bytes(path, data)
+    return len(changes)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--project", default=PROJECT)
+    parser.add_argument("--dotween", default=Path.home() / "Downloads" / ARCHIVE)
+    args = parser.parse_args()
+    try:
+        changed = install(args.project, args.dotween)
+    except (OSError, ValueError, zipfile.BadZipFile) as error:
+        parser.exit(1, f"DOTween: {error}\n")
+    print(f"Standard DOTween {ARCHIVE} staged ({changed} files written)")
+
+
+if __name__ == "__main__":
+    main()
