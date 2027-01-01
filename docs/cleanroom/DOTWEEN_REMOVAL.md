@@ -32,9 +32,12 @@ gaps in the historical record. It does not establish a formally segregated clean
 ## How setup and conversion work
 
 - **Production builds.** Setup verifies the official ZIP and stages the unchanged engine, Unity modules and
-  vendor notice locally. Unity exports the [layouts of Lustre's components](../../Assets/Editor/LustreProduct/ConverterLayouts.cs).
+  vendor notice locally. Desktop and phone packages retain the notice from the selected local installation,
+  including builds using `--installed-from`. Unity exports the [layouts of Lustre's components](../../Assets/Editor/LustreProduct/ConverterLayouts.cs).
   During [bundle conversion](../../Assets/Scripts/_Ours/Player/Converter/Packs.cs), selected legacy bindings
-  are converted to these layouts, preserving serialized object references and verified callback targets and names.
+  are converted to these layouts. The converter handles legacy layouts whose script is resolved through an
+  already migrated mod layer. Both migration paths preserve other callback targets and retarget supported
+  completion and rewind calls to the corresponding Lustre playback controls.
   The source-built edit layer [retargets the generated consumers](../../Assets/Scripts/_Ours/Player/Graft/PatchRetarget.cs)
   to the Lustre components and Standard modules. It checks for remaining references to the retired assemblies.
   Game assemblies and assets are generated on the user's machine from their own dump. The desktop player exports
@@ -42,7 +45,9 @@ gaps in the historical record. It does not establish a formally segregated clean
 - **Unity Editor setup.** AssetRipper exports the user's assets. The generated-DLL cutover
   [migrates the animation YAML](../../setup/lib/scene_tween_yaml.py) and
   [binds the scripts](../../setup/lib/script_bindings.py) before Unity imports the rewritten assets.
-  It keeps local IDs, object references, callback data and animation settings and reports unsupported bindings.
+  It keeps local IDs, object references, callback data and animation settings. It resolves nested prefab links
+  and preserves supported overrides even in files with no direct legacy script reference. Changes to the animation
+  kind and unsupported callback or prefab overrides stop migration before it writes assets.
   The [development setup](../DEVELOPMENT.md) can download the pinned Standard ZIP or use a verified local copy.
   See the [Standard setup stage](../../setup/stages/dotween_standard.py) for the version and archive hash.
 
