@@ -1,0 +1,86 @@
+# Removing the DOTween Pro dependency
+
+Lustre uses the official free DOTween Standard 1.3.055 package for tween playback. Earlier setup needed DOTween Pro
+because exported scenes and prefabs named its animation and visual-manager components, and generated game code
+referenced those types and their members. The old setup resolved those references by installing the paid Unity
+package.
+
+## The replacement
+
+[SceneTween](../../Assets/Scripts/_Ours/Player/Animation/SceneTween.cs) describes the scene actions Lustre needs and
+creates tweens through Standard's APIs. It handles nine properties, including position, scale and rotation,
+CanvasGroup opacity, Image color and opacity, and anchored shake. Its own serialized fields describe the target,
+timing, easing, loops and playback options. Completion and rewind invoke UnityEvents.
+[SceneTweenLifecycle](../../Assets/Scripts/_Ours/Player/Animation/SceneTweenLifecycle.cs) keeps playback independent
+of a GameObject's activation and links tween disposal to its destruction.
+
+The components were written from the following inputs.
+
+| What we needed | Source |
+|---|---|
+| Tween operations and playback | Demigiant's public Standard documentation and the APIs and Unity modules supplied in the unmodified Standard ZIP |
+| Scene settings and lifecycle | Serialized targets, timing, easing and playback values from a locally supplied game dump, and black-box observations of activation and disposal behavior |
+| Object references and callbacks | Unity serialization and UnityEvent behavior, the exported callback bindings, and serialization of Lustre's own components |
+| Game code that calls the components | The pinned generator's local output, used to identify consumer calls and field accesses that need to be retargeted |
+
+The earlier adapter that mirrored Pro types was retired because its independent provenance could not be established
+for all requirements. The new implementation uses the sources above. The earlier adapter and its ABI reports were
+excluded as implementation inputs. The available record supports this account of the new code's sources, with
+gaps in the historical record. It does not establish a formally segregated clean-room process or legal clearance.
+[DOTween API documentation](https://dotween.demigiant.com/documentation.php)
+
+## How setup and conversion work
+
+- **Production builds.** Setup verifies the official ZIP and stages the unchanged engine, Unity modules and
+  vendor notice locally. Unity exports the [layouts of Lustre's components](../../Assets/Editor/LustreProduct/ConverterLayouts.cs).
+  During [bundle conversion](../../Assets/Scripts/_Ours/Player/Converter/Packs.cs), selected legacy bindings
+  are converted to these layouts, preserving serialized object references and verified callback targets and names.
+  The source-built edit layer [retargets the generated consumers](../../Assets/Scripts/_Ours/Player/Graft/PatchRetarget.cs)
+  to the Lustre components and Standard modules. It checks for remaining references to the retired assemblies.
+  Game assemblies and assets are generated on the user's machine from their own dump. The desktop player exports
+  the resulting game data for separate import into the [Android player](../PHONES.md).
+- **Unity Editor setup.** AssetRipper exports the user's assets. The generated-DLL cutover
+  [migrates the animation YAML](../../setup/lib/scene_tween_yaml.py) and
+  [binds the scripts](../../setup/lib/script_bindings.py) before Unity imports the rewritten assets.
+  It keeps local IDs, object references, callback data and animation settings and reports unsupported bindings.
+  The [development setup](../DEVELOPMENT.md) can download the pinned Standard ZIP or use a verified local copy.
+  See the [Standard setup stage](../../setup/stages/dotween_standard.py) for the version and archive hash.
+
+Both paths use Standard without the paid installer, `DOTweenPro.dll`, `DOTweenPro.Scripts.dll` or `DemiLib.dll`.
+Legacy type names occur in input recognition and validation. If a previously exported phone pack needs replacing,
+export it again with the matching desktop player and import it separately, keeping a copy of the old pack and save
+while verifying the new export. In-place migration of arbitrary historical packs has not been validated.
+
+## What was tested
+
+- The Brilliant Diamond 1.3.0 raw scan counted 263 animations. Five identical records occur in both
+  `GMS/prefabs/scene_prefabs` and `UIs/gms/prefabs/scene_prefabs`. The production catalog selects the latter,
+  which contains all five, so the converted pack contains 258 distinct animations and two lifecycle components.
+- Full Windows Editor setup migrated 65,342 script references across 17,646 assets. The imported project had all
+  263 raw animation bindings and both lifecycle components. It retained six enabled completion and four enabled rewind
+  bindings. The normal Play Mode check reached Opening with zero unreviewed errors. A separate Play Mode fixture
+  verified color interpolation and actual completion and rewind callback delivery.
+- A Windows desktop gameplay check loaded a test save and exercised field movement, menus and dialogue. An ARM64
+  gameplay check on an AYN Thor exercised a fresh Brilliant Diamond export/import, early gameplay and isolated
+  save/reload. Luminescent Platinum 2.2F was imported as a separate entry.
+- At `450046d`, the Windows suite ran 516 tests with 39 skips, and 63 targeted Linux tests passed. Fresh Windows
+  reference generation matched the 45-DLL Brilliant Diamond profile. The Windows build passed a startup smoke
+  test, and the signed ARM64 APK passed signature, archive, architecture and 16 KiB alignment checks.
+
+The gameplay runs used earlier validation builds. Pending coverage includes gameplay on the exact final builds,
+the GMS and contest animation sequences, Luminescent Platinum gameplay and save/reload, Shining Pearl, full Linux
+gameplay, macOS, iOS and physical 16 KiB hardware. See the [setup tests](../../setup/tests/README.md),
+[YAML migration tests](../../setup/tests/test_scene_tween_yaml.py), [bundle migration tests](../../tools/tests/test_scripts_relayout.py)
+and [Unity animation fixture](../../tools/tests/SceneTweenMigrationFixture.cs).
+
+## Licensing
+
+Demigiant's Standard terms permit use and local modification. Redistribution of the unmodified Standard source
+has notice and readme requirements, and the terms prohibit distributing modified versions.
+The phone build's [reference generator](../../setup/lib/References.cs) rewrites managed method bodies, including
+those in its copy of `DOTween.dll`. That stripped reference differs from the original DLL even when the runtime
+uses the unmodified engine. This change is published as Lustre source and build instructions. Builders obtain
+the official archive and generate the references locally. A public binary distribution containing the stripped
+reference would require separate permission or a packaging change followed by a review of the remaining terms.
+Wwise remains a separate builder-supplied dependency. [Demigiant license](https://dotween.demigiant.com/license.php)
+[Lustre third-party notices](../../THIRD_PARTY.md)
