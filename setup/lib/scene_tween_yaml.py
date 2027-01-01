@@ -94,6 +94,7 @@ CALLBACK_TYPES = {
 TARGET = re.compile(rb"(?m)^([ \t]*)- m_Target:[ \t]*(" + REFERENCE.pattern + rb")")
 OVERRIDE = re.compile(rb"(?m)^([ \t]*)- target:[ \t]*(" + REFERENCE.pattern + rb")")
 ORIGIN = re.compile(rb"(?m)^  m_CorrespondingSourceObject:[ \t]*(" + REFERENCE.pattern + rb")")
+SOURCE_PREFAB = re.compile(rb"(?m)^  m_SourcePrefab:[ \t]*(" + REFERENCE.pattern + rb")")
 OVERRIDE_FIELDS = {old: new for new, old in FIELDS.items()}
 
 
@@ -117,7 +118,7 @@ class PrefabGraph:
     """Component identities from the pre-cutover YAML, including stripped proxies in prefab variants."""
 
     def __init__(self):
-        self.by_guid, self.objects = {}, {}
+        self.by_guid, self.objects, self.instances = {}, {}, {}
 
     def add(self, relative, raw, scripts, guid=None):
         if guid:
@@ -125,7 +126,14 @@ class PrefabGraph:
             if other != relative:
                 raise ValueError(f"{relative}: duplicate prefab GUID also used by {other}")
         records = self.objects[relative] = {}
+        instances = self.instances[relative] = []
         for header, _, document in documents(raw):
+            if header[1] == b"1001":
+                prefab = SOURCE_PREFAB.search(document)
+                if prefab:
+                    guid = ref_guid(prefab[1])
+                    if guid:
+                        instances.append((int(header[2]), guid))
             script = SCRIPT.search(document) if header[1] == b"114" else None
             role, legacy = scripts.get(script[1], ("", False)) if script else ("", False)
             origin = ORIGIN.search(document) if header[3] else None
@@ -136,25 +144,36 @@ class PrefabGraph:
         match = REFERENCE.fullmatch(reference)
         if not match or int(match[1]) == 0:
             return None
-        seen, fallback = set(), None
-        while match:
-            guid = ref_guid(reference)
-            source = self.by_guid.get(guid) if guid else relative
-            key = source, int(match[1])
-            if key in seen:
-                return fallback
-            seen.add(key)
-            record = self.objects.get(source, {}).get(key[1])
-            if record is None:
-                return fallback
+        guid = ref_guid(reference)
+        source = self.by_guid.get(guid) if guid else relative
+        return self._target(source, int(match[1]), set())
+
+    def _target(self, source, file_id, visited):
+        if source is None or source in visited:
+            return None
+        visited = visited | {source}
+        record = self.objects.get(source, {}).get(file_id)
+        if record is not None:
             role, legacy, fields, origin = record
-            if not origin:
-                return role, legacy, fields
-            if role:
-                fallback = role, legacy, fields
-            relative, reference = source, origin
-            match = REFERENCE.fullmatch(reference)
-        return fallback
+            if origin:
+                match = REFERENCE.fullmatch(origin)
+                guid = ref_guid(origin)
+                if match and guid:
+                    inherited = self._target(self.by_guid.get(guid), int(match[1]), visited)
+                    if inherited is not None:
+                        return inherited
+            return role, legacy, fields
+
+        # Unity derives inherited fileIDs by XOR with the PrefabInstance's local ID.
+        # A saved variant need not write a stripped document for every inherited component.
+        candidates = []
+        for instance, guid in self.instances.get(source, ()):
+            inherited = self._target(self.by_guid.get(guid), file_id ^ instance, visited)
+            if inherited is not None:
+                candidates.append(inherited)
+        if len(candidates) > 1 and any(candidate[1] for candidate in candidates):
+            raise ValueError(f"ambiguous inherited animation fileID {file_id}")
+        return candidates[0] if len(candidates) == 1 else None
 
 
 def ref_guid(reference):

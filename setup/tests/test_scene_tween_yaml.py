@@ -180,6 +180,34 @@ class EditorAnimationMigrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported persistent callback"):
             self.plan((HEAD + SCRIPT % OLD + body).encode())
 
+    def test_nested_prefab_derives_unserialized_inherited_file_ids(self):
+        self.asset.write_bytes((HEAD + SCRIPT % OLD + ANIMATION).encode())
+        base_guid, variant_guid, nested_guid = (str(i) * 32 for i in (6, 7, 8))
+        self.asset.with_suffix(".prefab.meta").write_text(f"guid: {base_guid}\n")
+        variant, nested = (self.asset.with_name(name + ".prefab") for name in ("Variant", "Nested"))
+        for path, guid in ((variant, variant_guid), (nested, nested_guid)):
+            path.with_suffix(".prefab.meta").write_text(f"guid: {guid}\n")
+        variant.write_text(
+            f"--- !u!1001 &25\nPrefabInstance:\n  m_SourcePrefab: {{fileID: 100100000, guid: {base_guid}, type: 3}}\n"
+        )
+        nested.write_text(
+            f"--- !u!1001 &93\nPrefabInstance:\n  m_SourcePrefab: {{fileID: 100100000, guid: {variant_guid}, type: 3}}\n"
+        )
+        scene = self.asset.with_name("Scene.unity")
+        target = -70 ^ 25 ^ 93
+        scene.write_text(
+            f"--- !u!1001 &38\nPrefabInstance:\n  m_Modification:\n    m_Modifications:\n"
+            f"    - target: {{fileID: {target}, guid: {nested_guid}, type: 3}}\n"
+            f"      propertyPath: endValueColor.r\n      value: 0.625\n      objectReference: {{fileID: 0}}\n"
+            f"  m_SourcePrefab: {{fileID: 100100000, guid: {nested_guid}, type: 3}}\n"
+        )
+        record = script_bindings.plan(self.root, self.sources, self.catalog,
+                                      [self.path, "Assets/Variant.prefab", "Assets/Nested.prefab", "Assets/Scene.unity"])
+        self.assertEqual([(row["Path"], row["Count"]) for row in record["Changes"]],
+                         [(self.path, 1), ("Assets/Scene.unity", 0)])
+        script_bindings.apply(record, self.root, self.root / "Backup")
+        self.assertIn("propertyPath: colorDestination.r\n      value: 0.625", scene.read_text())
+
     def test_animation_folder_and_components_have_distinct_valid_guids(self):
         folder = Path(__file__).resolve().parents[2] / "Assets/Scripts/_Ours/Player/Animation"
         paths = (folder.with_suffix(".meta"), folder / "SceneTween.cs.meta", folder / "SceneTweenLifecycle.cs.meta")
