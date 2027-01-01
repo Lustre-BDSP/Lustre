@@ -10,7 +10,7 @@ One line for each source file, made by `tools/code_map.py` from the files' own d
 | [The converter that reads the user's own game files](converter.md) | `Assets/Scripts/_Ours/Player/Converter` | 140 |
 | [Game features](features.md) | `Assets/Scripts/_Ours` | 147 |
 | [Unity Editor tools and builders](editor.md) | `Assets/Editor` | 23 |
-| [The setup and the release](setup.md) | `setup` | 108 |
+| [The setup and the release](setup.md) | `setup` | 109 |
 | [Tools and their tests](tools.md) | `tools` | 42 |
 
 Not in the map: the tests (`setup/tests`, `tools/tests`: named after what they check), the changes to the game's code

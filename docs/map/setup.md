@@ -39,6 +39,7 @@
 - `preload_plugins.py`: Adds native plugins to a built player's BuildSettings.preloadedPlugins (Lustre_Data/globalgamemanagers)
 - `python_deps.py`: Check the exact setup lock and import its direct native dependencies, without installing anything
 - `references.py`: The assemblies a phone's player builds the game's code against: the desktop player's Managed folder without the code, all but our stand-ins for the Switch's types ...
+- `scene_tween_yaml.py`: Migrate Unity YAML from the game's exported animation assets to the owned SceneTween fields
 - `script_bindings.py`: Plan and reversibly retarget source MonoScript references to imported DLL MonoScripts
 - `script_identity.py`: Resolve exported MonoScripts from the builder's installed SDK metadata, without a reference GUID table
 - `script_types.py`: The game's per-type MonoScript table, read from the builder's own export
