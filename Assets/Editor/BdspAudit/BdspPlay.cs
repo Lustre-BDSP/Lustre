@@ -143,7 +143,8 @@ public static class BdspPlay
             SessionState.SetFloat(T0, (float)Now());
             CacheLogState();
             SessionState.SetString(Phase, "play");
-            nextSample = Now(); nextShot = Now() + 10;
+            nextSample = Now() + 5;
+            nextShot = Now() + 10;
             // ../work/<session>/play_capfps.txt = N -> Time.captureFramerate = N (the game's 30): every frame then
             // advances game time by exactly 1/N s whatever the editor's real speed, so a script lands on the same frames run after run.
             var cf = Path.Combine(Work(), "play_capfps.txt");
