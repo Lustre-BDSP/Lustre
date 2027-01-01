@@ -83,6 +83,8 @@ class LustreEditorProfileTests(unittest.TestCase):
         self.assertTrue((self.project / "Assets/Editor/PcPlatform/PcStaticReset.cs").exists())     # Editor-only: outside every scope
         self.assertTrue((self.project / "Assets/Scripts/_Ours/Player/Player.cs").exists())
         self.assertTrue((self.project / "Assets/Scripts/Lustre.RestoredSources.asmdef").exists())
+        editor = json.loads((self.project / "Assets/Editor/Lustre.Game.Editor.asmdef").read_text())
+        self.assertIn("Unity.Timeline", editor["references"])
         cutover.rollback(backup, self.project)
         for name, value in self.originals.items():
             self.assertEqual((self.project / name).read_bytes(), value)

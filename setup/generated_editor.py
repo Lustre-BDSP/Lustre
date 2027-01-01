@@ -6,7 +6,8 @@ the developer's own dump, with the edit layer flattened in. The project never ho
                (setup/stages/editlayer.py): <setup work>/editlayer/check/{Assembly-CSharp,DebugLog}.dll and the Switch facade
   editor-mode  install those DLLs (and the product project's firstpass compiles) into Assets/LustreGenerated, disable this
                project's own game-side sources (the edit layer compiled them into the DLL), then bind every asset's script
-               reference to the DLL's MonoScripts. The first Unity import of the project happens here, with the DLLs in place:
+               reference to the imported MonoScripts. Legacy animations become Lustre-owned components. The first Unity
+               import of the project happens here, with the DLLs in place:
                it creates the Wwise settings (setup/stages/wwise_settings.py). A newer DLL later replaces the installed ones
                in place (the same GUIDs; the references must all still resolve).
   play-check   the newest Editor Play report (setup/stages/verify.py) is from this run, advanced and had zero errors.
@@ -31,6 +32,7 @@ import opaque_audit
 from paths import CFG, DEFAULTS, product_project
 import script_bindings as bindings
 import script_types
+from scene_tween_yaml import SOURCE_SCRIPTS
 
 MARKER = ".lustre-generated-editor-workflow.json"
 EXPORTER = "Assets/Editor/LustreSetup/GeneratedScriptInventory.cs"
@@ -86,7 +88,9 @@ def capture(cli, project, work, phase, plugins):
     output, log = work / (phase + ".json"), work / (phase + ".log")
     if output.exists():
         raise FileExistsError("Refusing an earlier catalog: " + str(output))
-    env = dict(os.environ, DO_NOT_TRACK="1", LUSTRE_SCRIPT_INVENTORY=str(output), LUSTRE_PLUGIN_PATHS=";".join(plugins))
+    sources = [path for path in SOURCE_SCRIPTS.values() if (project / path).is_file()]
+    env = dict(os.environ, DO_NOT_TRACK="1", LUSTRE_SCRIPT_INVENTORY=str(output),
+               LUSTRE_PLUGIN_PATHS=";".join(plugins), LUSTRE_SOURCE_SCRIPT_PATHS=";".join(sources))
     method = ["-executeMethod", "Lustre.Editor.Setup.GeneratedScriptInventory.ExportCatalog",
               "-job-worker-count", "2", "-logFile", str(log)]
     if isinstance(cli, Editor):
@@ -141,7 +145,8 @@ def prepare(project, work, game, switch, firstpass, player_firstpass, scripts):
     record = cutover.plan(project, profile, types)
     write(work / "plan.json", record)
     tools = [Path(__file__).resolve(), SETUP / "lib/editor_cutover.py", SETUP / "lib/script_bindings.py", SETUP / "lib/script_types.py",
-             project / EXPORTER, Path(lustre_editor_profile.__file__).resolve(), lustre_editor_profile.POLICY]
+             SETUP / "lib/scene_tween_yaml.py", project / EXPORTER, Path(lustre_editor_profile.__file__).resolve(),
+             lustre_editor_profile.POLICY]
     state = {"Format": 2, "ProjectRoot": str(project), "Tools": {str(p): digest(p) for p in tools},
              "Inputs": {name: digest(work / name) for name in INPUTS}}
     write(work / MARKER, state)
@@ -168,6 +173,7 @@ def catalog_identity(catalog):
     return {"ProjectRoot": catalog["ProjectRoot"], "TypeCount": catalog["TypeCount"],
             "Plugins": sorted(catalog["Plugins"], key=lambda row: row["Path"]),
             "Scripts": sorted(catalog["Scripts"], key=lambda row: (row["Type"], row["Guid"], row["FileId"])),
+            "SourceScripts": sorted(catalog.get("SourceScripts", []), key=lambda row: row["Type"]),
             "UnboundScripts": sorted(catalog.get("UnboundScripts", []), key=lambda row: (row["Path"], row["FileId"]))}
 
 

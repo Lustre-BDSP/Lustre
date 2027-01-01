@@ -1,5 +1,4 @@
 """Authored asset-reference fixtures: transactional migration, interruption recovery and user-edit preservation."""
-import importlib.util
 import json
 import os
 from pathlib import Path
@@ -10,9 +9,8 @@ import unittest
 from unittest.mock import patch
 
 PROJECT = Path(__file__).resolve().parents[2]
-spec = importlib.util.spec_from_file_location("script_bindings", PROJECT / "setup/lib/script_bindings.py")
-bindings = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(bindings)
+sys.path.insert(0, str(PROJECT / "setup/lib"))
+import script_bindings as bindings
 SOURCE, PLUGIN, OTHER = "1" * 32, "2" * 32, "3" * 32
 
 

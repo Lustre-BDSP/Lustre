@@ -9,7 +9,8 @@
       "Document": {
         "name": "Lustre.Game.Editor", "includePlatforms": ["Editor"],
         "references": ["Lustre.Player", "AkWwise", "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime",
-                       "UnityEngine.UI", "Unity.TextMeshPro", "Unity.InputSystem", "Unity.Netcode.Runtime", "Unity.NetCode",
+                       "UnityEngine.UI", "Unity.TextMeshPro", "Unity.Timeline", "Unity.InputSystem", "Unity.Netcode.Runtime",
+                       "Unity.NetCode",
                        "Unity.Networking.Transport", "HybridCLR.Editor", "HybridCLR.Runtime"],
         "overrideReferences": true,
         "precompiledReferences": ["Assembly-CSharp.dll", "DOTween.dll", "UnityEngine.SwitchModule.dll", "Assembly-CSharp-firstpass.dll"],

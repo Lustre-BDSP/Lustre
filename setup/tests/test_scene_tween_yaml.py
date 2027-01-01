@@ -1,0 +1,189 @@
+"""Editor cutover tests from authored Unity YAML and asset-side scene binding requirements."""
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+import scene_tween_yaml as tween
+import script_bindings
+import script_types
+
+OLD = "1" * 32
+OLD_MANAGER = "2" * 32
+NEW = "3" * 32
+NEW_MANAGER = "4" * 32
+SCRIPT = "  m_Script: {fileID: 11500000, guid: %s, type: 3}\n"
+HEAD = "%YAML 1.1\n--- !u!114 &-70\nMonoBehaviour:\n"
+ANIMATION = """  m_GameObject: {fileID: 10}
+  m_Enabled: 1
+  m_EditorClassIdentifier: Assembly-CSharp::DG.Tweening.DOTweenAnimation
+  target: {fileID: 11, guid: 55555555555555555555555555555555, type: 2}
+  targetGO: {fileID: 12}
+  targetIsSelf: 0
+  animationType: 6
+  targetType: 3
+  forcedTargetType: 0
+  isActive: 1
+  isValid: 1
+  tweenTargetIsTargetGO: 1
+  isSpeedBased: 0
+  useTargetAsV3: 0
+  updateType: 0
+  optionalBool0: 1
+  optionalInt0: 10
+  optionalFloat0: 42
+  optionalRotationMode: 0
+  isFrom: 0
+  isRelative: 0
+  isIndependentUpdate: 1
+  easeType: 37
+  loopType: 1
+  hasOnStart: 0
+  hasOnPlay: 0
+  hasOnUpdate: 0
+  hasOnStepComplete: 0
+  hasOnTweenCreated: 0
+  endValueV3: {x: 2, y: 3, z: 0}
+  endValueFloat: 0.6
+  endValueColor: {r: 0.4, g: 0.2, b: 0.1, a: 0.7}
+  duration: 0.35
+  delay: 0.15
+  autoPlay: 0
+  autoKill: 0
+  id: 'test: tween'
+  loops: 4
+  easeCurve:
+    serializedVersion: 2
+    m_Curve: []
+  hasOnComplete: 1
+  onComplete:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: -9}
+        m_TargetAssemblyTypeName: Game.Listener, Assembly-CSharp
+        m_MethodName: Finished
+        m_Mode: 2
+        m_Arguments:
+          m_ObjectArgument: {fileID: 15}
+        m_CallState: 2
+  hasOnRewind: 1
+  onRewind:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 16}
+        m_MethodName: ResetBadge
+        m_CallState: 2
+"""
+LIFECYCLE = """--- !u!114 &33
+MonoBehaviour:
+  m_GameObject: {fileID: 10}
+  m_Enabled: 0
+""" + SCRIPT % OLD_MANAGER + """  preset: 0
+  onEnableBehaviour: 0
+  onDisableBehaviour: 0
+"""
+
+
+class EditorAnimationMigrationTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.asset = self.root / "Assets/Fixture.prefab"
+        self.path = "Assets/Fixture.prefab"
+        self.asset.parent.mkdir()
+        self.sources = [{"Guid": guid, "Targets": [kind], "Migration": kind} for guid, kind in
+                        ((OLD, tween.SCENE_TWEEN), (OLD_MANAGER, tween.SCENE_LIFECYCLE))]
+        self.catalog = [{"Guid": guid, "Type": kind, "FileId": 11500000} for guid, kind in
+                        ((NEW, tween.SCENE_TWEEN), (NEW_MANAGER, tween.SCENE_LIFECYCLE))]
+
+    def plan(self, body):
+        self.asset.write_bytes(body)
+        return script_bindings.plan(self.root, self.sources, self.catalog, [self.path])
+
+    def test_prefab_migration_preserves_references_callbacks_and_rollback(self):
+        unrelated = "--- !u!114 &400\nMonoBehaviour:\n  m_Script: {fileID: 0}\n  duration: 991\n"
+        raw = (HEAD + SCRIPT % OLD + ANIMATION + LIFECYCLE + unrelated).replace("\n", "\r\n").encode()
+        record = self.plan(raw)
+        self.assertEqual((record["Missing"], record["References"]), ([], 2))
+        backup = self.root / "Backup"
+        script_bindings.apply(record, self.root, backup)
+        actual = self.asset.read_bytes()
+        self.assertNotIn(b"\n", actual.replace(b"\r\n", b""))
+        migrated = actual.decode().replace("\r\n", "\n")
+        self.assertTrue(migrated.endswith(unrelated))
+        self.assertIn(HEAD + SCRIPT % NEW, migrated)
+        for field in ("m_GameObject: {fileID: 10}", "subject: {fileID: 11, guid: " + "5" * 32 + ", type: 2}",
+                      "property: 3", "colorDestination: {r: 0.4, g: 0.2, b: 0.1, a: 0.7}",
+                      "seconds: 0.35", "wait: 0.15", "loops: 4", "loopType: 1", "easing: 37", "useEasingCurve: 1",
+                      "playOnStart: 0", "unscaledTime: 1", "autoKill: 0", "tweenId: 'test: tween'"):
+            self.assertIn("  " + field + "\n", migrated)
+        start = ANIMATION.index("  onComplete:")
+        end = ANIMATION.index("  hasOnRewind:")
+        self.assertIn(ANIMATION[start:end].replace("  onComplete:", "  completed:"), migrated)
+        self.assertIn(ANIMATION[ANIMATION.index("  onRewind:"):].replace("  onRewind:", "  rewound:"), migrated)
+        self.assertIn("--- !u!114 &33\nMonoBehaviour:\n  m_GameObject: {fileID: 10}\n  m_Enabled: 0\n"
+                      + SCRIPT % NEW_MANAGER, migrated)
+        self.assertNotRegex(migrated, "(animationType|hasOnComplete|onEnableBehaviour|DOTweenAnimation)")
+        self.assertEqual(script_bindings.plan(self.root, self.sources, self.catalog, [self.path])["Changes"], [])
+        script_bindings.rollback(backup, self.root)
+        self.assertEqual(self.asset.read_bytes(), raw)
+
+    def test_shake_and_uniform_scale_values(self):
+        shake = ANIMATION.replace("animationType: 6", "animationType: 12").replace("targetType: 3", "targetType: 5")
+        scale = ANIMATION.replace("animationType: 6", "animationType: 5").replace("targetType: 3", "targetType: 11")
+        for payload, expected in ((shake, (b"property: 8", b"shakeVibrato: 10", b"shakeRandomness: 42",
+                                          b"shakeSnapping: 1")),
+                                  (scale, (b"property: 1", b"vectorDestination: {x: 0.6, y: 0.6, z: 0.6}"))):
+            raw = (HEAD + SCRIPT % OLD + payload).encode()
+            record = self.plan(raw)
+            after, count = script_bindings.rewrite(raw, record["Changes"][0]["Map"])
+            self.assertEqual(count, 1)
+            for value in expected:
+                self.assertIn(b"  " + value + b"\n", after)
+
+    def test_unknown_bindings_and_missing_target_prevent_any_write(self):
+        for body, message in ((ANIMATION.replace("targetType: 3", "targetType: 99"), "unverified animation kind"),
+                              (ANIMATION.replace("hasOnStart: 0", "hasOnStart: 1"), "unsupported UnityEvent"),
+                              (ANIMATION.replace("targetGO: {fileID: 12}", "targetGO: {fileID: 0}"), "missing animation target"),
+                              (ANIMATION + LIFECYCLE.replace("onDisableBehaviour: 0", "onDisableBehaviour: 2"),
+                               "unverified activation settings")):
+            raw = (HEAD + SCRIPT % OLD + body).encode()
+            with self.assertRaisesRegex(ValueError, "Fixture.prefab: object .*" + message):
+                self.plan(raw)
+            self.assertEqual(self.asset.read_bytes(), raw)
+
+    def test_unavailable_destination_cannot_bind(self):
+        self.catalog.clear()
+        record = self.plan((HEAD + SCRIPT % OLD + ANIMATION).encode())
+        self.assertEqual(record["Missing"], [{"Path": self.path, "SourceGuid": OLD, "Types": [tween.SCENE_TWEEN]}])
+        with self.assertRaisesRegex(ValueError, "Incomplete plan"):
+            script_bindings.apply(record, self.root, self.root / "Backup")
+
+    def test_stripped_instance_rebinds_without_synthesizing_fields(self):
+        raw = (HEAD.replace("&-70", "&-70 stripped") + SCRIPT % OLD +
+               "  m_CorrespondingSourceObject: {fileID: 115, guid: " + "7" * 32 + ", type: 3}\n").encode()
+        record = self.plan(raw)
+        self.assertEqual(script_bindings.rewrite(raw, record["Changes"][0]["Map"]), (raw.replace(OLD.encode(), NEW.encode()), 1))
+
+    def test_asset_export_recovers_legacy_vendor_identity_without_reading_source(self):
+        scripts = self.root / "ExportedProject/Assets/Scripts"
+        for assembly in (*script_types.GAME_ASSEMBLIES, "DOTweenPro"):
+            (scripts / assembly).mkdir(parents=True)
+        for assembly, name, guid in (("Assembly-CSharp", "DOTweenAnimation", OLD),
+                                     ("DOTweenPro", "DOTweenVisualManager", OLD_MANAGER)):
+            meta = scripts / assembly / "DG/Tweening" / (name + ".cs.meta")
+            meta.parent.mkdir(parents=True)
+            # Neither C# export file is needed to bind the assets.
+            meta.write_text("guid: " + guid + "\n", encoding="utf-8")
+        blocked = scripts / "DOTweenPro/Unverified.cs.meta"
+        blocked.write_text("guid: " + "6" * 32 + "\n", encoding="utf-8")
+        rows = script_types.read(scripts)
+        self.assertEqual([(r["Guid"], r["Migration"]) for r in rows if "Migration" in r],
+                         [(OLD, tween.SCENE_TWEEN), (OLD_MANAGER, tween.SCENE_LIFECYCLE)])
+        self.assertEqual(next(row["Targets"] for row in rows if row["Guid"] == "6" * 32), [])
+
+
+if __name__ == "__main__":
+    unittest.main()

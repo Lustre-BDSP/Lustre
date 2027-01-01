@@ -9,7 +9,12 @@ import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import sys
 import tempfile
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scene_tween_yaml
 
 GUID = re.compile(r"[0-9a-f]{32}\Z")
 REFERENCE = re.compile(rb"(fileID:\s*)11500000(,\s*guid:\s*)([0-9a-f]{32})(?=[,\s}])")
@@ -82,7 +87,7 @@ def rewrite(raw, mapping):
         count += 1
         return match[1] + str(entry["FileId"]).encode() + match[2] + entry["Guid"].encode()
 
-    return REFERENCE.sub(replace, raw), count
+    return REFERENCE.sub(replace, scene_tween_yaml.rewrite(raw, mapping)), count
 
 
 def plan(project, sources, catalog, paths):
@@ -96,7 +101,10 @@ def plan(project, sources, catalog, paths):
         types = row.get("Targets", row.get("EditorTypes", []))
         if not isinstance(types, list) or any(not isinstance(t, str) or not t for t in types):
             raise ValueError("Invalid source type identities")
-        by_source[guid] = types
+        migration = row.get("Migration")
+        if migration is not None and (migration not in scene_tween_yaml.SOURCE_SCRIPTS or types != [migration]):
+            raise ValueError("Invalid scene animation migration")
+        by_source[guid] = (types, migration)
     for row in catalog:
         if (not GUID.fullmatch(row["Guid"]) or type(row["FileId"]) is not int
                 or not -(2**63) <= row["FileId"] < 2**63 or not row["FileId"]):
@@ -107,14 +115,19 @@ def plan(project, sources, catalog, paths):
         raw = asset_path(project, relative).read_bytes()
         mapping = {}
         for guid in sorted({m[3].decode() for m in REFERENCE.finditer(raw)} & by_source.keys()):
-            types = by_source[guid]
+            types, migration = by_source[guid]
             choices = by_type.get(types[0], set()) if len(types) == 1 else set()
             if len(choices) != 1:
                 missing.append({"Path": relative, "SourceGuid": guid, "Types": types})
                 continue
             new_guid, file_id = next(iter(choices))
             mapping[guid] = {"Guid": new_guid, "FileId": file_id}
-        after, count = rewrite(raw, mapping)
+            if migration:
+                mapping[guid]["Migration"] = migration
+        try:
+            after, count = rewrite(raw, mapping)
+        except ValueError as error:
+            raise ValueError(f"{relative}: {error}") from error
         if count:
             changes.append({"Path": relative, "Before": digest(raw), "After": digest(after), "Count": count,
                             "Map": mapping})
@@ -140,8 +153,12 @@ def _atomic(path, raw, mode=0o600):
 def _validate_plan(record, project, only=None):
     """The plan's structure, for every row; that its assets exist, for the rows in `only` when given (else every row)."""
     project = Path(project).resolve()
-    if record["Format"] != 1 or Path(record["Root"]).resolve() != project or record["Missing"]:
+    if record["Format"] != 1 or Path(record["Root"]).resolve() != project:
         raise ValueError("Incomplete plan or different project")
+    if record["Missing"]:
+        first = record["Missing"][0]
+        raise ValueError(f"Incomplete plan: {len(record['Missing'])} unresolved bindings; first in {first['Path']}"
+                         f" ({first['SourceGuid']}: {first['Types']})")
     paths = [r["Path"] for r in record["Changes"]]
     if len(set(paths)) != len(paths) or record["References"] != sum(r["Count"] for r in record["Changes"]):
         raise ValueError("Invalid plan counts or duplicate paths")

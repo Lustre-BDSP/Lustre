@@ -18,6 +18,8 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import script_bindings as bindings
 import script_types
+from scene_tween_yaml import SOURCE_SCRIPTS
+from script_identity import meta_guid
 
 MARKER = ".lustre-editor-cutover"
 DISABLED_DEFINE = "LUSTRE_RESTORED_SOURCE_BUILD"
@@ -327,7 +329,17 @@ def bind(backup, project, catalog, assets):
     guids = {p["Guid"] for p in imported.values()}
     if len(guids) != len(imported) or any(r["Guid"] not in guids for r in catalog["Scripts"]):
         raise ValueError("Catalog script is outside the selected DLL inputs")
-    migration = bindings.plan(project, record["BindingSources"], catalog["Scripts"], assets)
+    sources, seen_sources = catalog.get("SourceScripts", []), set()
+    for row in sources:
+        name = row["Type"]
+        path = SOURCE_SCRIPTS.get(name)
+        if path is None or name in seen_sources or row["Assembly"] != "Lustre.Player" or row["FileId"] != 11500000:
+            raise ValueError("Unexpected source MonoScript in the catalog: " + name)
+        meta = path_at(project, path + ".meta")
+        if meta_guid(meta).decode() != row["Guid"] or row["Guid"] in guids:
+            raise ValueError("Catalog source MonoScript GUID differs from the project: " + name)
+        seen_sources.add(name)
+    migration = bindings.plan(project, record["BindingSources"], catalog["Scripts"] + sources, assets)
     bindings.apply(migration, project, backup / "bindings")
     (backup / "BINDINGS_COMPLETE").touch()
     return migration

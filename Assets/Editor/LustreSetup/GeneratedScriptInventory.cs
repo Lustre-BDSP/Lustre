@@ -23,6 +23,7 @@ namespace Lustre.Editor.Setup
             public List<PluginRow> Plugins = new List<PluginRow>();
             public int TypeCount, ScriptCount;
             public List<ScriptRow> Scripts = new List<ScriptRow>();
+            public List<ScriptRow> SourceScripts = new List<ScriptRow>();
             public List<UnboundScript> UnboundScripts = new List<UnboundScript>();
             public List<string> Errors = new List<string>();
         }
@@ -87,7 +88,20 @@ namespace Lustre.Editor.Setup
         {
             var paths = (Environment.GetEnvironmentVariable("LUSTRE_PLUGIN_PATHS") ?? "Assets/LustreGenerated/Assembly-CSharp.dll")
                 .Split(';').Select(s => s.Trim()).ToArray();
-            WritePrivate(Environment.GetEnvironmentVariable("LUSTRE_SCRIPT_INVENTORY") ?? "SetupWork/generated/dll-scripts.json", CaptureCatalog(paths));
+            var catalog = CaptureCatalog(paths);
+            var sources = (Environment.GetEnvironmentVariable("LUSTRE_SOURCE_SCRIPT_PATHS") ?? "")
+                .Split(';', StringSplitOptions.RemoveEmptyEntries);
+            foreach (string path in sources)
+            {
+                var script = AssetDatabase.LoadAssetAtPath<MonoScript>(path);
+                var type = script != null ? script.GetClass() : null;
+                if (type == null || !typeof(MonoBehaviour).IsAssignableFrom(type) ||
+                    !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(script, out string guid, out long id) || id != 11500000)
+                    throw new InvalidOperationException("Missing source MonoBehaviour binding: " + path);
+                catalog.SourceScripts.Add(new ScriptRow { Assembly = type.Assembly.GetName().Name, Type = type.FullName,
+                    Guid = guid, FileId = id });
+            }
+            WritePrivate(Environment.GetEnvironmentVariable("LUSTRE_SCRIPT_INVENTORY") ?? "SetupWork/generated/dll-scripts.json", catalog);
         }
 
         static string Hash(string path)
