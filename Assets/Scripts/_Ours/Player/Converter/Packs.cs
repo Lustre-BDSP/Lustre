@@ -200,6 +200,16 @@ namespace PcConvert
         const string LegacyLifecycleKey = "DOTweenPro|DG.Tweening|DOTweenVisualManager";
         const string SceneLifecycleKey = "Lustre.Player|Lustre.Animation|SceneTweenLifecycle";
 
+        // Serialized SceneTween.property values, also used by the Editor YAML migration.
+        enum SceneProperty
+        {
+            AnchoredPosition = 0, LocalScale = 1, CanvasOpacity = 2, ImageColor = 3, ImageOpacity = 4,
+            LocalPosition = 5, WorldRotation = 6, LocalRotation = 7, AnchoredShake = 8,
+        }
+
+        // DOTween Standard 1.3.055 serializes Ease through INTERNAL_Custom. The converter reads the integer.
+        const int CustomEase = 37;
+
         readonly Dictionary<string, Entry> scripts = new Dictionary<string, Entry>();
         /// <summary>Engine classes in our layout (optional "classes" section, 2026-11-21): class ID -> tree + hashes. 74 AnimationClip:
         /// ClipUpgrade writes converted clips in it (the muscle clip as Unity 7's blob).</summary>
@@ -434,7 +444,7 @@ namespace PcConvert
         }
 
         // These input codes are scoped to observed Switch asset bindings. The destination uses its own property enum.
-        static Dictionary<string, object> SceneAnimation(Dictionary<string, object> old, string file, long path)
+        internal static Dictionary<string, object> SceneAnimation(Dictionary<string, object> old, string file, long path)
         {
             int Integer(string key) => Convert.ToInt32(old[key]);
             bool Flag(string key) => Integer(key) != 0;
@@ -443,25 +453,26 @@ namespace PcConvert
                 new ConvertException($"{file}: scene animation {path} (binding {mode}): {reason}");
             var property = mode switch
             {
-                (1, 5, 0) when !Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.AnchoredPosition,
-                (2, 11, 0) when !Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.LocalPosition,
-                (3, 11, 0) => Lustre.Animation.SceneTween.Property.WorldRotation,
-                (4, 11, 0) => Lustre.Animation.SceneTween.Property.LocalRotation,
-                (5, 11, 0) when Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.LocalScale,
+                (1, 5, 0) when !Flag("optionalBool0") => SceneProperty.AnchoredPosition,
+                (2, 11, 0) when !Flag("optionalBool0") => SceneProperty.LocalPosition,
+                (3, 11, 0) => SceneProperty.WorldRotation,
+                (4, 11, 0) => SceneProperty.LocalRotation,
+                (5, 11, 0) when Flag("optionalBool0") => SceneProperty.LocalScale,
                 // Both values of the stored color option produce the same Image RGBA tween.
-                (6, 3, 0) => Lustre.Animation.SceneTween.Property.ImageColor,
-                (7, 2, 0) or (7, 3, 2) => Lustre.Animation.SceneTween.Property.CanvasOpacity,
-                (7, 3, 0) or (7, 3, 3) => Lustre.Animation.SceneTween.Property.ImageOpacity,
+                (6, 3, 0) => SceneProperty.ImageColor,
+                (7, 2, 0) or (7, 3, 2) => SceneProperty.CanvasOpacity,
+                (7, 3, 0) or (7, 3, 3) => SceneProperty.ImageOpacity,
                 (12, 5, 0) when !Flag("isFrom") && !Flag("isRelative") && Integer("optionalInt0") >= 2 =>
-                    Lustre.Animation.SceneTween.Property.AnchoredShake,
+                    SceneProperty.AnchoredShake,
                 _ => throw Unverified("unsupported animation kind or options"),
             };
             if (!Flag("isActive") || !Flag("isValid") || !Flag("tweenTargetIsTargetGO")
                 || Flag("isSpeedBased") || Flag("useTargetAsV3") || Integer("updateType") != 0)
                 throw Unverified("unsupported timing or target settings");
-            if (!Enum.IsDefined(typeof(DG.Tweening.Ease), Integer("easeType")) ||
-                !Enum.IsDefined(typeof(DG.Tweening.LoopType), Integer("loopType")) ||
-                !Enum.IsDefined(typeof(DG.Tweening.RotateMode), Integer("optionalRotationMode")))
+            // These are the contiguous Ease, LoopType and RotateMode values in the pinned Standard ZIP.
+            int easing = Integer("easeType");
+            if (easing is < 0 or > CustomEase || Integer("loopType") is < 0 or > 2 ||
+                Integer("optionalRotationMode") is < 0 or > 3)
                 throw Unverified("unknown standard DOTween enum value");
             foreach (var name in new[] { "hasOnStart", "hasOnPlay", "hasOnUpdate", "hasOnStepComplete", "hasOnTweenCreated" })
                 if (Flag(name)) throw Unverified("unsupported UnityEvent " + name);
@@ -472,12 +483,12 @@ namespace PcConvert
                 throw Unverified("missing external target GameObject");
 
             var vector = old["endValueV3"];
-            if (property == Lustre.Animation.SceneTween.Property.LocalScale)
+            if (property == SceneProperty.LocalScale)
             {
                 var scale = old["endValueFloat"];
                 vector = new Dictionary<string, object> { ["x"] = scale, ["y"] = scale, ["z"] = scale };
             }
-            bool shake = property == Lustre.Animation.SceneTween.Property.AnchoredShake;
+            bool shake = property == SceneProperty.AnchoredShake;
             return new Dictionary<string, object>
             {
                 ["m_GameObject"] = old["m_GameObject"], ["m_Enabled"] = old["m_Enabled"],
@@ -485,7 +496,7 @@ namespace PcConvert
                 ["property"] = (int)property, ["subject"] = target, ["vectorDestination"] = vector,
                 ["opacityDestination"] = old["endValueFloat"], ["colorDestination"] = old["endValueColor"],
                 ["seconds"] = old["duration"], ["wait"] = old["delay"], ["easing"] = old["easeType"],
-                ["useEasingCurve"] = Integer("easeType") == (int)DG.Tweening.Ease.INTERNAL_Custom,
+                ["useEasingCurve"] = easing == CustomEase,
                 ["easingCurve"] = old["easeCurve"],
                 ["rotationMode"] = old["optionalRotationMode"], ["playOnStart"] = old["autoPlay"],
                 ["shakeVibrato"] = shake ? old["optionalInt0"] : null,

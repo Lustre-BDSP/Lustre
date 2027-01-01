@@ -166,6 +166,51 @@ static class ImportChecks
         Check(none == null && problem == "Stopped." && !asked, "stopped at the table of contents: " + problem + (asked ? ", after the room was asked for" : ""));
     }
 
+    // A serialized Image color binding with the last supported ease, loop and rotation values.
+    static void Animation()
+    {
+        var target = new Dictionary<string, object> { ["m_PathID"] = 42L };
+        var vector = new Dictionary<string, object> { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f };
+        var color = new Dictionary<string, object> { ["r"] = 1f, ["g"] = 0f, ["b"] = 0f, ["a"] = 1f };
+        var completion = new Dictionary<string, object> { ["m_PersistentCalls"] = new List<object>() };
+        var original = new Dictionary<string, object>
+        {
+            ["animationType"] = 6, ["targetType"] = 3, ["forcedTargetType"] = 0,
+            ["isActive"] = 1, ["isValid"] = 1, ["tweenTargetIsTargetGO"] = 1, ["isSpeedBased"] = 0,
+            ["useTargetAsV3"] = 0, ["updateType"] = 0, ["easeType"] = 37, ["loopType"] = 2,
+            ["optionalRotationMode"] = 3, ["hasOnStart"] = 0, ["hasOnPlay"] = 0, ["hasOnUpdate"] = 0,
+            ["hasOnStepComplete"] = 0, ["hasOnTweenCreated"] = 0, ["target"] = target, ["targetIsSelf"] = 1,
+            ["m_GameObject"] = target, ["m_Enabled"] = 1, ["m_Script"] = target, ["m_Name"] = "",
+            ["endValueV3"] = vector, ["endValueFloat"] = 0f, ["endValueColor"] = color, ["duration"] = .5f,
+            ["delay"] = .25f, ["easeCurve"] = new Dictionary<string, object>(), ["autoPlay"] = 1,
+            ["isRelative"] = 0, ["isFrom"] = 0, ["isIndependentUpdate"] = 0, ["autoKill"] = 1,
+            ["id"] = "", ["loops"] = 2, ["hasOnComplete"] = 1, ["onComplete"] = completion, ["hasOnRewind"] = 0,
+        };
+        var migrated = ScriptPack.SceneAnimation(original, "CAB-animation", 1);
+        Check((int)migrated["property"] == 3 && ReferenceEquals(migrated["subject"], target)
+            && ReferenceEquals(migrated["colorDestination"], color), "migration keeps the Image color and subject");
+        Check((bool)migrated["useEasingCurve"] && (int)migrated["easing"] == 37
+            && (int)migrated["loopType"] == 2 && (int)migrated["rotationMode"] == 3
+            && ReferenceEquals(migrated["completed"], completion), "migration keeps playback settings and callbacks");
+
+        foreach (var (field, upper) in new[] { ("easeType", 38), ("loopType", 3), ("optionalRotationMode", 4) })
+        {
+            foreach (int value in new[] { -1, upper })
+            {
+                var invalid = new Dictionary<string, object>(original) { [field] = value };
+                try
+                {
+                    ScriptPack.SceneAnimation(invalid, "CAB-animation", 1);
+                    Check(false, $"migration accepted {field}={value}");
+                }
+                catch (ConvertException error)
+                {
+                    Check(error.Message.EndsWith("unknown standard DOTween enum value"), $"migration refused {field}={value} for the right reason");
+                }
+            }
+        }
+    }
+
     static int Main(string[] a)
     {
         string root = a[0]; DataPlaces.Data = root + "/data"; DataPlaces.Mods = root + "/mods"; DataPlaces.Cache = root + "/cache";
@@ -184,6 +229,7 @@ static class ImportChecks
         Steps();
         Stopped(root);
         Watch();
+        Animation();
         Console.WriteLine(failed == 0 ? "OK" : failed + " failed");
         return failed == 0 ? 0 : 1;
     }
