@@ -342,6 +342,8 @@ namespace PcConvert
 
     public sealed class ModImport
     {
+        internal const string HomeColorsDir = "HomeColors";
+
         public const int Format = 1;
 
         public static readonly KnownCode[] Known =
@@ -945,7 +947,7 @@ namespace PcConvert
                     byte[] graded = BundleConverter.ConvertBundle(src.Read(aa + rel), rel, homeCtx, hs, strictStreams: false);
                     if (hs.ContainsKey("home_colors"))
                     {
-                        string gdst = Under(work, Path.Combine(work, PcPlatform.PcMods.HomeColorsDir, "AssetAssistant", rel.Replace('/', Path.DirectorySeparatorChar)));
+                        string gdst = Under(work, Path.Combine(work, HomeColorsDir, "AssetAssistant", rel.Replace('/', Path.DirectorySeparatorChar)));
                         Directory.CreateDirectory(Path.GetDirectoryName(gdst));
                         File.WriteAllBytes(gdst, graded);
                     }

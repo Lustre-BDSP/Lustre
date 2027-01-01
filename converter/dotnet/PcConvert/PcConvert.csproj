@@ -1,10 +1,10 @@
-<!-- The in-player converter (Assets/Scripts/_Ours/Player/Converter) built outside Unity for fast checks: C# 9 as the player's
-     scripts. net10.0, not netstandard2.1: ScriptTrees compiles against the generator's AsmResolver build (net10.0), as
+<!-- The in-player converter (Assets/Scripts/_Ours/Player/Converter) built outside Unity for fast checks: C# 12 for the shared
+     converter scripts. net10.0, not netstandard2.1: ScriptTrees compiles against the generator's AsmResolver build (net10.0), as
      Lustre.Player does in the CoreCLR player. -->
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <LangVersion>9.0</LangVersion>
+    <LangVersion>12.0</LangVersion>
     <Nullable>disable</Nullable>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
