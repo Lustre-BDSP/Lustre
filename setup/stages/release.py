@@ -154,14 +154,20 @@ def shader_convert_stage():
     return sc
 
 
-def add_licences(folder, target=None):
+def add_licences(folder, target=None, *, dotween_readme=None):
     """The licence texts of everything a package contains, into its licenses folder: docs/licenses and the shader converter's notices."""
     shutil.copytree(os.path.join(paths.PROJECT, "docs", "licenses"), folder, dirs_exist_ok=True, copy_function=copy_replacing)
-    dotween_readme = os.path.join(paths.PROJECT, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
-    if os.path.isfile(dotween_readme):
-        destination = os.path.join(folder, "DOTween")
-        os.makedirs(destination, exist_ok=True)
-        copy_replacing(dotween_readme, os.path.join(destination, "readme.txt"))
+    if dotween_readme is None:  # development players built directly in this Unity project
+        dotween_readme = os.path.join(paths.PROJECT, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
+        if not os.path.isfile(dotween_readme):
+            dotween_readme = None
+    if dotween_readme is not None:
+        if not os.path.isfile(dotween_readme):
+            sys.exit("release: the product has no DOTween notice; rebuild it from its installed project")
+        destination = os.path.join(folder, "DOTween", "readme.txt")
+        if os.path.abspath(dotween_readme) != os.path.abspath(destination):
+            os.makedirs(os.path.dirname(destination), exist_ok=True)
+            copy_replacing(dotween_readme, destination)
     for name, f in shader_convert_stage().notices((target or TARGET) == "win64").items():
         copy_replacing(str(f), os.path.join(folder, name))
 
@@ -747,7 +753,7 @@ def make_mac_package(a, player, aa, out, staging, name):
     resources = os.path.join(app, "Contents", "Resources")
     for f in ("LICENSE", "THIRD_PARTY.md"):
         copy_replacing(os.path.join(paths.PROJECT, f), os.path.join(resources, f))
-    add_licences(os.path.join(resources, "licenses"))
+    add_licences(os.path.join(resources, "licenses"), dotween_readme=product_stage.product_notice(player, "macos"))
     write_launcher_file(out, a.without_edition)                   # (beside the app: outside its seal)
     generator = os.path.join(targets.data(out), "StreamingAssets", "Lustre", "generator")
     if a.without_edition:
@@ -832,7 +838,7 @@ def make_package(a, product, player, aa, out, staging, name):
         src = os.path.join(paths.PROJECT, f)
         if os.path.exists(src):
             copy_replacing(src, os.path.join(out, f))
-    add_licences(os.path.join(out, "licenses"))
+    add_licences(os.path.join(out, "licenses"), dotween_readme=product_stage.product_notice(player, TARGET) if product else None)
     if product:
         write_launcher_file(out, a.without_edition)
         product_stage.check_pads(out, licence=True)

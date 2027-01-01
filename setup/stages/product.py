@@ -483,13 +483,30 @@ def ios_sound(root, folder):
 ANDROID_LIBS = "Assets/Plugins/Android/libs/arm64-v8a"
 
 
+def product_notice(player, target):
+    """The Standard notice staged with the exact Unity project that supplied the player."""
+    data = os.path.join(player, targets.DATA[target])
+    location = {"android": "Lustre", "ios": "Raw/Lustre"}.get(target, "StreamingAssets/Lustre")
+    return os.path.join(data, location, "licenses", "DOTween", "readme.txt")
+
+
+def keep_product_notice(project, player, target):
+    source = os.path.join(project, "Assets", "Plugins", "Demigiant", "DOTween", "readme.txt")
+    if not os.path.isfile(source):
+        sys.exit("product: no DOTween notice in the staged project; install the official Standard ZIP")
+    notice = product_notice(player, target)
+    os.makedirs(os.path.dirname(notice), exist_ok=True)
+    shutil.copyfile(source, notice)
+
+
 def phone_licences(folder):
     """The licence texts of what the app contains, into its own files (folder: the Lustre folder of them), as a computer's package has them."""
     sys.path.insert(0, HERE)
     import release  # noqa: E402
     for name in ("LICENSE", "THIRD_PARTY.md"):
         shutil.copyfile(os.path.join(paths.PROJECT, name), os.path.join(folder, name))
-    release.add_licences(os.path.join(folder, "licenses"), TARGET)
+    licences = os.path.join(folder, "licenses")
+    release.add_licences(licences, TARGET, dotween_readme=os.path.join(licences, "DOTween", "readme.txt"))
     if TARGET == "android":                                  # (C++'s runtime in our libraries, from Android's NDK)
         shutil.copyfile(os.path.join(paths.PROJECT, "native", "shader_compiler", "notices", "llvm-mingw", "LICENSE.llvm.txt"),
                         os.path.join(folder, "licenses", "LLVM-LICENSE.txt"))
@@ -842,6 +859,7 @@ def build_player(root):
             if "error CS" in line or "LUSTRE_PRODUCT_BUILD FAILED" in line:
                 print("  " + line[:300])
         sys.exit("product: the player build failed - " + log)
+    keep_product_notice(root, out, TARGET)
     return out
 
 
