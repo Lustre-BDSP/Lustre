@@ -22,7 +22,7 @@ AnimationClip, which the player's converter writes with Unity's own muscle-clip 
 
   python -m udpr_convert.scripts make <our AssetAssistant> <switch AssetAssistant> <out.pack>
   python -m udpr_convert.scripts add-classes <pack> <a bundle of our build holding the classes>   (patch a pack)
-  python -m udpr_convert.scripts relayout <pack> <layouts bundle>   (the pack in another Unity version's layouts, below)
+  python -m udpr_convert.scripts relayout <pack> <layouts bundle> [required script key ...]
 
 relayout (2026-12-19, Unity 7000.0.0b2): a pack made from a development build carries THAT build's Unity layouts; a product
 player built by a newer Unity reads its own (b2 added TMP_FontAsset.m_DynamicDataPersistence). The product build writes a bundle
@@ -124,7 +124,7 @@ def _switch_layouts(path):
     return out
 
 
-def _our_layouts(path):
+def _our_layouts(path, identities=None):
     out = {}
     try:
         sfs = sf28.read_bundle(path)
@@ -139,6 +139,11 @@ def _our_layouts(path):
                 continue
             m = sf.objects[lid].read()
             key = script_key(m['m_AssemblyName'], m['m_Namespace'], m['m_ClassName'])
+            if identities is not None and key in identities:
+                previous = identities[key]
+                if previous is not None and previous != m:
+                    raise ScriptPackError(f'{key}: conflicting MonoScript identities in {path}')
+                identities[key] = m
             nodes = flat_of(sf.type_tree(i))
             objs = [o for o in sf.objects.values() if o.type_index == i]
             vals = []
@@ -249,17 +254,32 @@ def _node_paths(nodes):
     return out
 
 
-def relayout(pack_path, bundle_path):
+def relayout(pack_path, bundle_path, include_keys=()):
     """The pack's scripts and classes in the layouts of the bundle (see the module notes). Returns the changed entries."""
     with open(pack_path, 'rb') as f:
         raw = f.read()
     d = json.loads(zlib.decompress(raw) if raw[:1] == b'x' else raw)
-    ours = _our_layouts(bundle_path)
-    missing = sorted(k for k in d['scripts'] if k not in ours)
+    identities = dict.fromkeys(include_keys)
+    ours = _our_layouts(bundle_path, identities)
+    missing = sorted((set(d['scripts']) | set(include_keys)) - ours.keys())
     if missing:
         raise ScriptPackError(f'{bundle_path}: no layout for ' + ', '.join(missing))
     changed = []
+    for key in sorted(set(include_keys) - d['scripts'].keys()):
+        nodes, hashes, vals = ours[key][0]
+        if not vals:
+            raise ScriptPackError(f'{key}: the layouts bundle\'s object does not read')
+        defaults = collections.defaultdict(collections.Counter)
+        _leaf_values(vals[0], '', defaults)
+        d['scripts'][key] = {
+            'nodes': nodes, 'hashes': hashes,
+            'defaults': {path: json.loads(count.most_common(1)[0][0]) for path, count in defaults.items()},
+        }
+        changed.append(f'{key}: added migration destination layout')
     for key, e in sorted(d['scripts'].items()):
+        if key in identities and e.get('mono_script') != identities[key]:
+            e['mono_script'] = identities[key]
+            changed.append(f'{key}: updated destination MonoScript identity')
         nodes, hashes, vals = ours[key][0]
         if nodes == e['nodes'] and hashes == e['hashes']:
             continue
@@ -460,8 +480,8 @@ def main(argv):
         c = add_classes(argv[1], argv[2])
         print(f'{argv[1]}: classes ' + ', '.join(f'{k} ({len(v["nodes"])} nodes)' for k, v in c.items()))
         return 0 if c else 1
-    if argv[:1] == ['relayout'] and len(argv) == 3:
-        c = relayout(argv[1], argv[2])
+    if argv[:1] == ['relayout'] and len(argv) >= 3:
+        c = relayout(argv[1], argv[2], argv[3:])
         print(f'{argv[1]}: ' + (f'{len(c)} entries in the layouts of {argv[2]}' if c else 'already in those layouts'))
         for x in c:
             print('  ' + x)

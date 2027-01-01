@@ -187,7 +187,18 @@ namespace PcConvert
 
     public sealed class ScriptPack
     {
-        public sealed class Entry { public List<object> Nodes; public byte[] Hashes; public Dictionary<string, object> Defaults; public TypeNode Tree; }
+        public sealed class Entry
+        {
+            public List<object> Nodes;
+            public byte[] Hashes;
+            public Dictionary<string, object> Defaults, MonoScript;
+            public TypeNode Tree;
+        }
+
+        const string LegacyAnimationKey = "Assembly-CSharp|DG.Tweening|DOTweenAnimation";
+        const string SceneTweenKey = "Lustre.Player|Lustre.Animation|SceneTween";
+        const string LegacyLifecycleKey = "DOTweenPro|DG.Tweening|DOTweenVisualManager";
+        const string SceneLifecycleKey = "Lustre.Player|Lustre.Animation|SceneTweenLifecycle";
 
         readonly Dictionary<string, Entry> scripts = new Dictionary<string, Entry>();
         /// <summary>Engine classes in our layout (optional "classes" section, 2026-11-21): class ID -> tree + hashes. 74 AnimationClip:
@@ -214,6 +225,7 @@ namespace PcConvert
                 scripts[kv.Key] = new Entry
                 {
                     Nodes = (List<object>)e["nodes"], Hashes = PackUtil.Hex((string)e["hashes"]), Defaults = (Dictionary<string, object>)e["defaults"],
+                    MonoScript = e.TryGetValue("mono_script", out var identity) ? (Dictionary<string, object>)identity : null,
                 };
             }
             if (d.TryGetValue("classes", out var cl) && cl is Dictionary<string, object> cd)
@@ -322,11 +334,13 @@ namespace PcConvert
             Func<string, Dictionary<(string, long), (string key, string cls)>> otherFile = null)
         {
             var mine = MonoScripts(sf);
+            bool migrateAnimation = scripts.TryGetValue(SceneTweenKey, out var animation);
+            scripts.TryGetValue(SceneLifecycleKey, out var lifecycle);
             int n = 0;
             for (int ti = 0; ti < sf.Types.Count; ti++)
             {
                 var st = sf.Types[ti];
-                if (st.ClassId != 114 || st.ScriptTypeIndex < 0 || st.Tree == null) continue;
+                if (st.ClassId != 114 || st.ScriptTypeIndex < 0) continue;
                 var (fi, lid) = sf.ScriptTypes[st.ScriptTypeIndex];
                 string owner = sf.ExternalFileName(fi);
                 if (!mine.TryGetValue((owner, lid), out var script) && (index == null || !index.TryGetValue((owner, lid), out script)))
@@ -335,7 +349,22 @@ namespace PcConvert
                     var other = otherFile?.Invoke(owner);
                     if (other == null || !other.TryGetValue((owner, lid), out script)) continue;
                 }
-                if (!scripts.TryGetValue(script.key, out var entry)) continue;
+                bool migrateTween = migrateAnimation && script.key == LegacyAnimationKey;
+                bool migrateLifecycle = migrateAnimation && script.key == LegacyLifecycleKey;
+                bool migrate = migrateTween || migrateLifecycle;
+                if (migrateAnimation && !migrateLifecycle &&
+                    (script.key.EndsWith("|DG.Tweening|DOTweenVisualManager", StringComparison.Ordinal) ||
+                    script.key.EndsWith("|DG.Tweening|DOTweenPath", StringComparison.Ordinal)))
+                    throw new ConvertException($"{sf.Name}: no verified migration for {script.key}");
+                if (st.Tree == null)
+                {
+                    if (migrate) throw new ConvertException($"{sf.Name}: missing original scene animation layout");
+                    continue;
+                }
+                var entry = migrateLifecycle ? lifecycle : animation;
+                if (migrate && entry == null)
+                    throw new ConvertException($"scripts.pack has no Unity-generated destination for {script.key}");
+                if (!migrate && !scripts.TryGetValue(script.key, out entry)) continue;
                 var objs = new List<SerializedObject>();
                 foreach (var o in sf.TableOrder) if (o.TypeIndex == ti) objs.Add(o);
                 var oldFields = new HashSet<string>();
@@ -347,7 +376,17 @@ namespace PcConvert
                 var olds = new List<Dictionary<string, object>>();
                 foreach (var o in objs)
                 {
-                    try { olds.Add(TypeValue.ReadObject(o)); } catch (TrailingBytesException x) { olds.Add(x.Value); }
+                    try
+                    {
+                        var old = TypeValue.ReadObject(o);
+                        olds.Add(migrateTween ? SceneAnimation(old, sf.Name, o.PathId) :
+                            migrateLifecycle ? SceneLifecycle(old, sf.Name, o.PathId) : old);
+                    }
+                    catch (TrailingBytesException x) when (!migrate) { olds.Add(x.Value); }
+                    catch (KeyNotFoundException x) when (migrate)
+                    {
+                        throw new ConvertException($"{sf.Name}: scene animation {o.PathId} has an incomplete source layout ({x.Message})");
+                    }
                 }
                 entry.Tree = entry.Tree ?? PackUtil.TreeOf(entry.Nodes);
                 st.Tree = entry.Tree;
@@ -365,7 +404,100 @@ namespace PcConvert
                 }
                 Stats.Add(stats, "migrated " + script.cls, objs.Count);
             }
+            if (migrateAnimation)
+            {
+                foreach (var o in sf.TableOrder)
+                {
+                    if (o.ClassId != 115 || !mine.TryGetValue((sf.Name, o.PathId), out var script)) continue;
+                    if (script.key != LegacyAnimationKey && script.key != LegacyLifecycleKey) continue;
+                    var replacement = script.key == LegacyLifecycleKey ? lifecycle : animation;
+                    if (replacement?.MonoScript == null)
+                        throw new ConvertException($"scripts.pack has no Unity-generated MonoScript identity for {script.key}");
+                    var value = TypeValue.ReadObject(o);
+                    foreach (var field in replacement.MonoScript) value[field.Key] = field.Value;
+                    o.Data = TypeValue.WriteObject(value, o.Type.Tree, sf.BigEndianData);
+                }
+            }
             return n;
+        }
+
+        static Dictionary<string, object> SceneLifecycle(Dictionary<string, object> old, string file, long path)
+        {
+            if (Convert.ToInt32(old["preset"]) != 0 || Convert.ToInt32(old["onEnableBehaviour"]) != 0 ||
+                Convert.ToInt32(old["onDisableBehaviour"]) != 0)
+                throw new ConvertException($"{file}: scene lifecycle {path} has unverified activation settings");
+            return new Dictionary<string, object>
+            {
+                ["m_GameObject"] = old["m_GameObject"], ["m_Enabled"] = old["m_Enabled"],
+                ["m_Script"] = old["m_Script"], ["m_Name"] = old["m_Name"],
+            };
+        }
+
+        // These input codes are scoped to observed Switch asset bindings. The destination uses its own property enum.
+        static Dictionary<string, object> SceneAnimation(Dictionary<string, object> old, string file, long path)
+        {
+            int Integer(string key) => Convert.ToInt32(old[key]);
+            bool Flag(string key) => Integer(key) != 0;
+            var mode = (Integer("animationType"), Integer("targetType"), Integer("forcedTargetType"));
+            ConvertException Unverified(string reason) =>
+                new ConvertException($"{file}: scene animation {path} (binding {mode}): {reason}");
+            var property = mode switch
+            {
+                (1, 5, 0) when !Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.AnchoredPosition,
+                (2, 11, 0) when !Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.LocalPosition,
+                (3, 11, 0) => Lustre.Animation.SceneTween.Property.WorldRotation,
+                (4, 11, 0) => Lustre.Animation.SceneTween.Property.LocalRotation,
+                (5, 11, 0) when Flag("optionalBool0") => Lustre.Animation.SceneTween.Property.LocalScale,
+                // Both values of the stored color option produce the same Image RGBA tween.
+                (6, 3, 0) => Lustre.Animation.SceneTween.Property.ImageColor,
+                (7, 2, 0) or (7, 3, 2) => Lustre.Animation.SceneTween.Property.CanvasOpacity,
+                (7, 3, 0) or (7, 3, 3) => Lustre.Animation.SceneTween.Property.ImageOpacity,
+                (12, 5, 0) when !Flag("isFrom") && !Flag("isRelative") && Integer("optionalInt0") >= 2 =>
+                    Lustre.Animation.SceneTween.Property.AnchoredShake,
+                _ => throw Unverified("unsupported animation kind or options"),
+            };
+            if (!Flag("isActive") || !Flag("isValid") || !Flag("tweenTargetIsTargetGO")
+                || Flag("isSpeedBased") || Flag("useTargetAsV3") || Integer("updateType") != 0)
+                throw Unverified("unsupported timing or target settings");
+            if (!Enum.IsDefined(typeof(DG.Tweening.Ease), Integer("easeType")) ||
+                !Enum.IsDefined(typeof(DG.Tweening.LoopType), Integer("loopType")) ||
+                !Enum.IsDefined(typeof(DG.Tweening.RotateMode), Integer("optionalRotationMode")))
+                throw Unverified("unknown standard DOTween enum value");
+            foreach (var name in new[] { "hasOnStart", "hasOnPlay", "hasOnUpdate", "hasOnStepComplete", "hasOnTweenCreated" })
+                if (Flag(name)) throw Unverified("unsupported UnityEvent " + name);
+            if (old["target"] is not Dictionary<string, object> target || Convert.ToInt64(target["m_PathID"]) == 0)
+                throw Unverified("missing animation target");
+            if (!Flag("targetIsSelf") && (old["targetGO"] is not Dictionary<string, object> targetObject ||
+                Convert.ToInt64(targetObject["m_PathID"]) == 0))
+                throw Unverified("missing external target GameObject");
+
+            var vector = old["endValueV3"];
+            if (property == Lustre.Animation.SceneTween.Property.LocalScale)
+            {
+                var scale = old["endValueFloat"];
+                vector = new Dictionary<string, object> { ["x"] = scale, ["y"] = scale, ["z"] = scale };
+            }
+            bool shake = property == Lustre.Animation.SceneTween.Property.AnchoredShake;
+            return new Dictionary<string, object>
+            {
+                ["m_GameObject"] = old["m_GameObject"], ["m_Enabled"] = old["m_Enabled"],
+                ["m_Script"] = old["m_Script"], ["m_Name"] = old["m_Name"],
+                ["property"] = (int)property, ["subject"] = target, ["vectorDestination"] = vector,
+                ["opacityDestination"] = old["endValueFloat"], ["colorDestination"] = old["endValueColor"],
+                ["seconds"] = old["duration"], ["wait"] = old["delay"], ["easing"] = old["easeType"],
+                ["useEasingCurve"] = Integer("easeType") == (int)DG.Tweening.Ease.INTERNAL_Custom,
+                ["easingCurve"] = old["easeCurve"],
+                ["rotationMode"] = old["optionalRotationMode"], ["playOnStart"] = old["autoPlay"],
+                ["shakeVibrato"] = shake ? old["optionalInt0"] : null,
+                ["shakeRandomness"] = shake ? old["optionalFloat0"] : null,
+                ["shakeSnapping"] = shake && Flag("optionalBool0"),
+                ["relative"] = old["isRelative"], ["from"] = old["isFrom"],
+                ["unscaledTime"] = old["isIndependentUpdate"], ["autoKill"] = old["autoKill"],
+                ["tweenId"] = old["id"],
+                ["loops"] = old["loops"], ["loopType"] = old["loopType"],
+                ["completed"] = Flag("hasOnComplete") ? old["onComplete"] : null,
+                ["rewound"] = Flag("hasOnRewind") ? old["onRewind"] : null,
+            };
         }
     }
 

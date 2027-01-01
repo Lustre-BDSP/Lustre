@@ -25,7 +25,8 @@ namespace LustreProduct
         static readonly Type[] UiComponents = {
             typeof(Button), typeof(Image), typeof(LayoutElement), typeof(RawImage), typeof(RectMask2D), typeof(ScrollRect),
             typeof(Scrollbar), typeof(Slider), typeof(Text), typeof(HorizontalLayoutGroup), typeof(VerticalLayoutGroup),
-            typeof(TMPro.TextMeshProUGUI), typeof(TMPro.TMP_SubMeshUI) };
+            typeof(TMPro.TextMeshProUGUI), typeof(TMPro.TMP_SubMeshUI), typeof(Lustre.Animation.SceneTween),
+            typeof(Lustre.Animation.SceneTweenLifecycle) };
 
         internal static string Build(string playerDir, BuildTarget target)
         {
