@@ -21,6 +21,22 @@ class WwiseMetaTests(unittest.TestCase):
                     "Deployment/Plugins/Linux/x86_64/DSP/libResonanceAudio.so", "Deployment/Plugins/Windows/x86_64/DSP/ASIO.dll"):
             self.assertFalse(wwise.wanted(rel), rel)
 
+    def test_desktop_setup_requires_the_editor_and_target_but_not_unrelated_platforms(self):
+        windows = "Deployment/Plugins/Windows/x86_64/Release/AkSoundEngine.dll"
+        linux = "Deployment/API/Generated/Linux/AkSoundEngine_Linux.cs"
+        mac = "Deployment/API/Generated/Mac/AkSoundEngine_Mac.cs"
+        common = "Deployment/API/Generated/Common/AkSoundEngine.cs"
+        needed = wwise.needs_integration_file
+        self.assertTrue(needed(common, "win64", "win32"))
+        self.assertTrue(needed(windows, "win64", "win32"))
+        self.assertFalse(needed(linux, "win64", "win32"))
+        self.assertTrue(needed(windows, "linux64", "win32"))
+        self.assertTrue(needed(linux, "linux64", "win32"))
+        self.assertFalse(needed(mac, "linux64", "win32"))
+        self.assertTrue(needed(linux, "linux64", "linux"))
+        self.assertFalse(needed(windows, "linux64", "linux"))
+        self.assertTrue(needed("Deployment/API/Generated/Android/AkSoundEngine_Android.cs", "android", "win32"))
+
     def test_android_check_only_needs_windows_sdk_on_windows(self):
         with tempfile.TemporaryDirectory() as folder:
             deployment = Path(folder) / "Deployment"

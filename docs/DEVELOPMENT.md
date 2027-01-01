@@ -35,7 +35,8 @@ converter. See [player packaging](PLAYER_PACKAGING.md).
 1. **Unity 7000.0.0b2** (Unity Hub; a free Personal licence is enough) with the Windows, Linux or Android build module for the
    player you want. The setup refuses an editor that is not the project's version (`ProjectSettings/ProjectVersion.txt`).
 2. **Audiokinetic Wwise 2019.2.5** through the Audiokinetic Launcher (free account) - the setup copies its Unity integration in
-   from your install. The integration is never committed. Built players carry its runtime under Audiokinetic's Free Trial
+   from your install. Include the integration for the Editor's platform and your selected player target. The integration is
+   never committed. Built players carry its runtime under Audiokinetic's Free Trial
    (non-commercial titles, at most 200 media assets in the project's SoundBanks). Lustre builds no SoundBanks - the game's banks
    come unaltered from the player's dump - so the limit is never reached; registering for the free Non-Commercial licence is
    optional. Keep Lustre free with no monetisation (commercialising it would need a Wwise Commercial licence) and never offer the
@@ -69,8 +70,9 @@ or with a local clone of uDPR: `python setup/stages/lustre_base.py --git <uDPR c
 
 ### Local free DOTween archive
 
-Download the official `DOTween_1_3_055.zip` from [Demigiant](https://dotween.demigiant.com/download). Leave it in Downloads or
-pass its path with `setup.py --dotween <archive.zip>` (the Unity setup window has the same option). The standard stage verifies
+Setup downloads the pinned `DOTween_1_3_055.zip` from [Demigiant](https://dotween.demigiant.com/download) into its work
+folder when no local archive is available. For offline setup, leave the original in Downloads or pass its path with
+`setup.py --dotween <archive.zip>` (the Unity setup window has the same option). The standard stage verifies
 the archive and stages the unchanged engine, modules and notice before asset normalisation. Run
 `python setup/setup.py --dotween <archive.zip> --only dotween_standard` when preparing just the product player.
 

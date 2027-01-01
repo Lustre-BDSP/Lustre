@@ -1,3 +1,4 @@
+from io import BytesIO
 from pathlib import Path
 import hashlib
 import importlib.util
@@ -53,6 +54,22 @@ class StandardDotweenTests(unittest.TestCase):
         self.assertFalse((destination / "Editor").exists())
         self.assertFalse((destination / "DOTweenPro").exists())
         self.assertEqual(dotween.install(self.root, self.archive), 0)
+
+    def test_missing_local_zip_is_downloaded_once_and_verified_before_caching(self):
+        default = self.root / "no-copy.zip"
+        with patch.object(dotween, "standard_archive", return_value=default), \
+                patch.object(dotween, "urlopen", return_value=BytesIO(self.archive.read_bytes())) as request:
+            cached = dotween.local_archive(None, self.root)
+            self.assertEqual(cached.read_bytes(), self.archive.read_bytes())
+            self.assertEqual(dotween.local_archive(None, self.root), cached)
+            request.assert_called_once_with(dotween.ARCHIVE_URL, timeout=60)
+
+    def test_incorrect_download_is_not_cached(self):
+        with patch.object(dotween, "standard_archive", return_value=self.root / "no-copy.zip"), \
+                patch.object(dotween, "urlopen", return_value=BytesIO(b"wrong ZIP")):
+            with self.assertRaisesRegex(ValueError, "official"):
+                dotween.local_archive(None, self.root)
+        self.assertFalse((self.root / "downloads").exists())
 
     def test_bad_archive_and_legacy_checkout_are_rejected_before_publication(self):
         with patch.object(dotween, "ARCHIVE_SHA256", "0" * 64):

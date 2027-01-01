@@ -193,7 +193,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("dump", "unity", "wwise", "assetripper", "work"):
         ap.add_argument("--" + k)
-    ap.add_argument("--dotween", help="official free DOTween ZIP (default: the pinned archive in Downloads)")
+    ap.add_argument("--dotween", help="local free DOTween ZIP (setup can download the pinned archive)")
     ap.add_argument("--from", dest="start", choices=NAMES)
     ap.add_argument("--only", choices=NAMES)
     ap.add_argument("--until", choices=NAMES)

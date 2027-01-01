@@ -6,14 +6,17 @@ import hashlib
 import io
 from pathlib import Path
 import sys
+from urllib.request import urlopen
 import zipfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
 from identity_transaction import atomic_bytes
-from paths import CFG, PROJECT
+from paths import CFG, PROJECT, WORK
 from script_identity import meta_guid
 from tween_inputs import STANDARD_ARCHIVE as ARCHIVE, reject_legacy_tween_inputs, standard_archive
 ARCHIVE_SHA256 = "be66a54805935f18b5c862d9eb1a79cbc8cf372d0c0d4b27ad0cb415441a7c6d"
+ARCHIVE_URL = "https://dotween.demigiant.com/downloads/" + ARCHIVE
+MAX_ARCHIVE_BYTES = 16 * 1024 * 1024
 DESTINATION = Path("Assets/Plugins/Demigiant/DOTween")
 MEMBERS = (
     "DOTween.dll",
@@ -31,10 +34,29 @@ MEMBERS = (
 )
 
 
+def verify_archive(content, name):
+    if hashlib.sha256(content).hexdigest() != ARCHIVE_SHA256:
+        raise ValueError(f"{name}: expected the official {ARCHIVE} (SHA-256 {ARCHIVE_SHA256})")
+
+
+def local_archive(configured, work):
+    archive = standard_archive({"dotween": configured})
+    if configured or archive.exists():
+        return archive
+    cache = Path(work) / "downloads" / ARCHIVE
+    if not cache.exists():
+        with urlopen(ARCHIVE_URL, timeout=60) as response:
+            content = response.read(MAX_ARCHIVE_BYTES + 1)
+        if len(content) > MAX_ARCHIVE_BYTES:
+            raise ValueError(f"{ARCHIVE_URL}: download exceeds the archive size limit")
+        verify_archive(content, ARCHIVE_URL)
+        atomic_bytes(cache, content)
+    return cache
+
+
 def standard_entries(archive):
     content = Path(archive).read_bytes()
-    if hashlib.sha256(content).hexdigest() != ARCHIVE_SHA256:
-        raise ValueError(f"{archive}: expected the official {ARCHIVE} (SHA-256 {ARCHIVE_SHA256})")
+    verify_archive(content, archive)
     with zipfile.ZipFile(io.BytesIO(content)) as package:
         for member in MEMBERS:
             target = DESTINATION / member
@@ -77,10 +99,10 @@ def install(project, archive):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", default=PROJECT)
-    parser.add_argument("--dotween", default=standard_archive(CFG))
+    parser.add_argument("--dotween", default=CFG.get("dotween"))
     args = parser.parse_args()
     try:
-        changed = install(args.project, args.dotween)
+        changed = install(args.project, local_archive(args.dotween, WORK))
     except (OSError, ValueError, zipfile.BadZipFile) as error:
         parser.exit(1, f"DOTween: {error}\n")
     print(f"Standard DOTween {ARCHIVE} staged ({changed} files written)")
