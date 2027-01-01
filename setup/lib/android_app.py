@@ -1,7 +1,7 @@
 """The Android app from the Gradle project Unity exported (setup/stages/product.py, docs/PORTING_ANDROID.md):
 
   finish(project, ...)   what Unity does not know about: native/android_app (the log, "Share log", the file chooser), the permissions
-  build(project, ...)    the APK, with Unity's own Gradle, NDK and SDK; Gradle gets no network, so nothing is downloaded; aligned and signed
+  build(project, ...)    the APK, with Unity's own Gradle, NDK and SDK; offline, aligned and signed
   check(apk, ...)        what is wrong with an APK, or []: libraries, 16 KB pages, permissions, the game's files, this machine's names
 """
 import getpass
@@ -39,6 +39,25 @@ def player_folder(unity):
     return os.path.join(os.path.dirname(unity), "Data", "PlaybackEngines", "AndroidPlayer")
 
 
+def native_tool(folder, name):
+    return os.path.join(folder, name + (".exe" if os.name == "nt" else ""))
+
+
+def ndk_clang(unity):
+    host = "windows-x86_64" if os.name == "nt" else "linux-x86_64"
+    toolchain = os.path.join(player_folder(unity), "NDK", "toolchains", "llvm", "prebuilt", host, "bin")
+    target = "aarch64-linux-android%d" % API
+    if os.name == "nt":
+        return [native_tool(toolchain, "clang"), "--target=" + target]
+    return [native_tool(toolchain, target + "-clang")]
+
+
+def apk_signer(tools, java):
+    if os.name == "nt":
+        return [native_tool(os.path.join(java, "bin"), "java"), "-jar", os.path.join(tools, "lib", "apksigner.jar")]
+    return [os.path.join(tools, "apksigner")]
+
+
 def newest(folder):
     return os.path.join(folder, sorted(os.listdir(folder), key=lambda n: [int(x) for x in re.findall(r"\d+", n)])[-1])
 
@@ -67,10 +86,11 @@ def finish(project, unity, app_id, debuggable=False):
             os.makedirs(os.path.dirname(to), exist_ok=True)
             with open(os.path.join(d, f), encoding="utf-8") as i, open(to, "w", encoding="utf-8", newline="\n") as o:
                 o.write(i.read().replace("APPLICATION_ID", app_id))
-    ndk = os.path.join(player_folder(unity), "NDK", "toolchains", "llvm", "prebuilt", "linux-x86_64", "bin")
+    icon_tool = os.path.join(HERE, "..", "..", "tools", "icon", "make_icon.py")
+    run([sys.executable, "-B", icon_tool, "--android-res", os.path.join(launcher, "res")])
     libs = os.path.join(library, "jniLibs", ABI)
     os.makedirs(libs, exist_ok=True)
-    run([os.path.join(ndk, "aarch64-linux-android%d-clang" % API), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared", "-funwind-tables", "-fvisibility=hidden",
+    run([*ndk_clang(unity), "-std=c11", "-O2", "-Wall", "-Wextra", "-Werror", "-fPIC", "-shared", "-funwind-tables", "-fvisibility=hidden",
          "-Wl,-z,max-page-size=16384", "-Wl,--build-id=none", "-o", os.path.join(libs, "liblustre_phone.so"), "lustre_phone.c"], cwd=OWN)
 
     def of_library(root):
@@ -100,6 +120,8 @@ def finish(project, unity, app_id, debuggable=False):
     def of_launcher(root):
         application = root.find("application")
         application.set(A + "name", "org.lustre.app.LustreApp")
+        application.set(A + "icon", "@mipmap/lustre_launcher")
+        application.set(A + "roundIcon", "@mipmap/lustre_launcher_round")
         application.set(A + "allowBackup", "false")            # (the game file is far over Android's limit, and a save should not leave the phone unasked)
         application.set(A + "hasFragileUserData", "true")      # (removing the app asks whether its data, the saves among them, shall stay)
         application.set(T + "replace", "android:allowBackup")
@@ -124,15 +146,10 @@ def finish(project, unity, app_id, debuggable=False):
     gradle = os.path.join(project, "unityLibrary", "build.gradle")
     with open(gradle, encoding="utf-8") as f:
         text = f.read()
-    flags, compiler = '-fno-strict-aliasing', re.search(r'def command = "([^"$]+?)/(?:il2cpp/bin/Release/|build/deploy)', text)
-    if compiler is None or text.count(flags) != 1:
-        sys.exit("android_app: this Unity writes unityLibrary/build.gradle differently")
-    if "-DIL2CPP_ENABLE_PLATFORM_THREAD_STACKSIZE=1" not in text:      # (ProjectSettings: else IL2CPP ignores the stack a thread asks for on Android, and the code generator's big methods end the app)
-        sys.exit("android_app: the threads' stack sizes are off (ProjectSettings, additionalIl2CppArgs)")
-    if "-ffile-prefix-map" not in text:
-        text = text.replace(flags, flags + " -ffile-prefix-map=%s=il2cpp -ffile-prefix-map=${workingDir}=app" % compiler.group(1))
+    changed = remap_il2cpp_paths(text)
+    if changed != text:
         with open(gradle, "w", encoding="utf-8", newline="\n") as f:
-            f.write(text)
+            f.write(changed)
 
     properties = os.path.join(project, "gradle.properties")
     with open(properties, encoding="utf-8") as f:
@@ -145,13 +162,33 @@ def finish(project, unity, app_id, debuggable=False):
     print("android_app: %s finished%s" % (project, " (debuggable: a test build)" if debuggable else ""), flush=True)
 
 
+def remap_il2cpp_paths(text):
+    flags = "-fno-strict-aliasing"
+    compiler = re.search(r'def command = "((?:\$\{workingDir\}/)?[^"$]+?)/(?:il2cpp/bin/Release/|build/deploy)', text)
+    if compiler is None or text.count(flags) != 1:
+        sys.exit("android_app: this Unity writes unityLibrary/build.gradle differently")
+    if "-DIL2CPP_ENABLE_PLATFORM_THREAD_STACKSIZE=1" not in text:      # (ProjectSettings: else IL2CPP ignores the stack a thread asks for on Android, and the code generator's big methods end the app)
+        sys.exit("android_app: the threads' stack sizes are off (ProjectSettings, additionalIl2CppArgs)")
+    prefix = compiler.group(1)
+    maps = [f"-ffile-prefix-map={prefix}=il2cpp", "-ffile-prefix-map=${workingDir}=app"]
+    plain = " ".join(maps)
+    if os.name == "nt" or prefix.startswith("${workingDir}/") or any(c.isspace() for c in prefix):
+        # The absolute runtime path and the Gradle working directory can both contain spaces.
+        maps = [r'\"' + argument + r'\"' for argument in maps]
+    mapped = " ".join(maps)
+    changed = text.replace(flags + " " + plain, flags + " " + mapped) if "-ffile-prefix-map" in text else (
+        text.replace(flags, flags + " " + mapped))
+    return changed
+
+
 def test_key(path, java):
     """A key of our own for test builds. A release needs one that is kept safe: every update must have the same one."""
     if not os.path.isfile(path):
         os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-        run([os.path.join(java, "bin", "keytool"), "-genkeypair", "-keystore", path, "-storepass", "lustre-test", "-alias", "lustre-test", "-keyalg", "RSA", "-keysize", "3072",
+        run([native_tool(os.path.join(java, "bin"), "keytool"), "-genkeypair", "-keystore", path, "-storepass", "lustre-test", "-alias", "lustre-test", "-keyalg", "RSA", "-keysize", "3072",
              "-validity", "10000", "-dname", "CN=Lustre test build"])
-        os.chmod(path, 0o600)
+        if os.name != "nt":
+            os.chmod(path, 0o600)
     return path
 
 
@@ -165,23 +202,34 @@ def signing(key, password_file, java):
     return ["--ks", key, "--ks-pass", "file:" + password_file]
 
 
-def build(project, unity, out, key, password_file=None):
+def assemble(project, unity, *, gradle_home=None, hydrate=False):
     base = player_folder(unity)
-    java, tools = os.path.join(base, "OpenJDK"), newest(os.path.join(base, "SDK", "build-tools"))
-    launcher = next(os.path.join(base, "Tools", "gradle", "lib", n) for n in os.listdir(os.path.join(base, "Tools", "gradle", "lib")) if n.startswith("gradle-launcher-"))
+    java = os.path.join(base, "OpenJDK")
+    gradle_lib = os.path.join(base, "Tools", "gradle", "lib")
+    launcher = next(os.path.join(gradle_lib, n) for n in os.listdir(gradle_lib) if n.startswith("gradle-launcher-"))
     env = dict(os.environ, JAVA_HOME=java, ANDROID_HOME=os.path.join(base, "SDK"), ANDROID_SDK_ROOT=os.path.join(base, "SDK"),
-               ANDROID_USER_HOME=os.path.join(project, "build", "android_home"))      # (~/.android stays untouched)
+               ANDROID_USER_HOME=os.path.join(project, "build", "android_home"))
+    if gradle_home is not None:
+        env["GRADLE_USER_HOME"] = os.path.abspath(gradle_home)
+    elif os.name == "nt":
+        env.setdefault("GRADLE_USER_HOME", os.path.join(project, "build", "gradle_home"))
     os.makedirs(env["ANDROID_USER_HOME"], exist_ok=True)
-    cmd = [os.path.join(java, "bin", "java"), "-cp", launcher, "org.gradle.launcher.GradleMain", "--offline", "--no-daemon", "--console=plain", ":launcher:assembleRelease"]
-    if shutil.which("bwrap"):
-        cmd = ["bwrap", "--dev-bind", "/", "/", "--unshare-net"] + cmd
+    cmd = [native_tool(os.path.join(java, "bin"), "java"), "-cp", launcher, "org.gradle.launcher.GradleMain",
+           "--no-daemon", "--console=plain"]
+    if hydrate:
+        cmd.extend(["--write-verification-metadata", "sha256"])
+    else:
+        cmd.extend(["--offline", "--dependency-verification", "strict"])
+        if os.name != "nt" and shutil.which("bwrap"):
+            cmd = ["bwrap", "--dev-bind", "/", "/", "--unshare-net"] + cmd
+    cmd.append(":launcher:assembleRelease")
     # (built before, for another key say: from the start, since Unity's script moves files away that a second run would look for)
     for part in ("launcher", "unityLibrary"):
         shutil.rmtree(os.path.join(project, part, "build"), ignore_errors=True)
     linked = os.path.join(project, "unityLibrary", "src", "main", "jniLibs", ABI, "libil2cpp.so")
     if os.path.exists(linked):
         os.remove(linked)
-    log = os.path.join(project, "gradle_build.log")
+    log = os.path.join(project, "gradle_hydrate.log" if hydrate else "gradle_build.log")
     with open(log, "w") as f:
         rc = subprocess.run(cmd, cwd=project, env=env, stdin=subprocess.DEVNULL, stdout=f, stderr=subprocess.STDOUT).returncode
     if rc:
@@ -190,13 +238,24 @@ def build(project, unity, out, key, password_file=None):
     made = [os.path.join(d, f) for d, _, fs in os.walk(os.path.join(project, "launcher", "build", "outputs", "apk", "release")) for f in fs if f.endswith(".apk")]
     if len(made) != 1:
         sys.exit("android_app: %d APKs in the project" % len(made))
+    return made[0]
+
+
+def build(project, unity, out, key, password_file=None, *, gradle_home=None):
+    out = os.fspath(out)
+    base = player_folder(unity)
+    java = os.path.join(base, "OpenJDK")
+    tools = newest(os.path.join(base, "SDK", "build-tools"))
+    made = assemble(project, unity, gradle_home=gradle_home)
+    signer = apk_signer(tools, java)
+    env = dict(os.environ, JAVA_HOME=java)
     aligned = out + ".aligned"
-    run([os.path.join(tools, "zipalign"), "-f", "-P", "16", "4", made[0], aligned])
-    run([os.path.join(tools, "apksigner"), "sign", *signing(key, password_file, java), "--out", out, aligned], env=env)
+    run([native_tool(tools, "zipalign"), "-f", "-P", "16", "4", made, aligned])
+    run([*signer, "sign", *signing(key, password_file, java), "--out", out, aligned], env=env)
     os.remove(aligned)
     if os.path.exists(out + ".idsig"):
         os.remove(out + ".idsig")
-    certs = run([os.path.join(tools, "apksigner"), "verify", "--print-certs", out], env=env)
+    certs = run([*signer, "verify", "--print-certs", out], env=env)
     digest = re.search(r"certificate SHA-256 digest: ([0-9a-f]+)", certs)
     print("android_app: %s, %.1f MB, signed with the %s key, certificate SHA-256 %s" % (out, os.path.getsize(out) / 1e6, "TEST" if password_file is None else "release",
           digest.group(1) if digest else "?"), flush=True)
@@ -238,7 +297,7 @@ def machine_names():
 def check(apk, unity, debuggable=False):
     tools, bad = newest(os.path.join(player_folder(unity), "SDK", "build-tools")), []
     names = machine_names()
-    tree = run([os.path.join(tools, "aapt2"), "dump", "xmltree", "--file", "AndroidManifest.xml", apk])
+    tree = run([native_tool(tools, "aapt2"), "dump", "xmltree", "--file", "AndroidManifest.xml", apk])
     extracted = bool(re.search(r"extractNativeLibs\([^)]*\)=true", tree))      # (Android copies the libraries out when it installs: where they lie in the APK does not matter)
     with zipfile.ZipFile(apk) as z:
         libs = [i for i in z.infolist() if i.filename.startswith("lib/")]
@@ -276,7 +335,7 @@ def check(apk, unity, debuggable=False):
                             continue                                    # (the licence names its author)
                         bad.append("%s names this machine or its user: %r" % (i.filename, around))
                         break
-    text = run([os.path.join(tools, "aapt2"), "dump", "badging", apk])
+    text = run([native_tool(tools, "aapt2"), "dump", "badging", apk])
     asked = set(re.findall(r"uses-permission: name='([^']+)'", text))
     bad += ["permission not expected: " + p for p in sorted(asked - PERMISSIONS)]
     if ("application-debuggable" in text) != debuggable:

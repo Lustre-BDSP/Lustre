@@ -12,10 +12,13 @@ Setup config: `dump` (the developer's own ExeFS + RomFS). The edit layer's porte
 the build reads no uDPR or game source. Desktop (CoreCLR) players only.
 """
 import argparse
+import filecmp
 import glob
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
@@ -57,9 +60,25 @@ def main():
     cmd = [os.path.join(player, exe), "-batchmode", "-nographics", "-logFile", log, "--build-editlayer", "--project", paths.PROJECT,
            "--dump", paths.DUMP, "--work", work, "--refpack", packs[-1]]
     print(">> " + " ".join(cmd), flush=True)
-    r = subprocess.run(cmd, stdin=subprocess.DEVNULL)
-    if r.returncode:
-        sys.exit("editlayer: the player's --build-editlayer failed (exit %d) - %s" % (r.returncode, log))
+    if os.name == "nt" and exe == "Lustre.exe":
+        # CoreCLR locks DLLs beside the executable until the player exits.
+        managed = targets.managed(player)
+        if managed is None:
+            sys.exit("editlayer: the player has no Managed/ directory")
+        with tempfile.TemporaryDirectory(prefix=".lustre-editlayer-", dir=player) as temporary:
+            staged = os.path.join(temporary, "Managed")
+            shutil.copytree(managed, staged)
+            env = dict(os.environ, LUSTRE_EDITLAYER_MANAGED_STAGING=staged)
+            result = subprocess.run(cmd, env=env, stdin=subprocess.DEVNULL)
+            if result.returncode == 0:
+                for name in sorted(glob.glob(os.path.join(staged, "*.dll"))):
+                    target = os.path.join(managed, os.path.basename(name))
+                    if not os.path.isfile(target) or not filecmp.cmp(name, target, shallow=False):
+                        os.replace(name, target)
+    else:
+        result = subprocess.run(cmd, stdin=subprocess.DEVNULL)
+    if result.returncode:
+        sys.exit("editlayer: the player's --build-editlayer failed (exit %d) - %s" % (result.returncode, log))
     return 0
 
 

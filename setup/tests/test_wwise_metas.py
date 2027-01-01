@@ -1,6 +1,7 @@
 """setup/stages/wwise.py: what of the Launcher's integration is copied, and the .meta files it writes with this project's GUIDs."""
 import hashlib
 from pathlib import Path
+import struct
 import sys
 import tempfile
 import unittest
@@ -19,6 +20,29 @@ class WwiseMetaTests(unittest.TestCase):
                     "Deployment/Plugins/Windows/x86_64/Profile/AkSoundEngine.pdb",
                     "Deployment/Plugins/Linux/x86_64/DSP/libResonanceAudio.so", "Deployment/Plugins/Windows/x86_64/DSP/ASIO.dll"):
             self.assertFalse(wwise.wanted(rel), rel)
+
+    def test_android_check_only_needs_windows_sdk_on_windows(self):
+        with tempfile.TemporaryDirectory() as folder:
+            deployment = Path(folder) / "Deployment"
+            for part in ("Generated", "Handwritten"):
+                api = deployment / "API" / part / "Android"
+                api.mkdir(parents=True)
+                (api / "Fixture.cs").touch()
+            elf = bytearray(120)
+            elf[:6] = b"\x7fELF\x02\x01"
+            struct.pack_into("<H", elf, 18, 183)
+            struct.pack_into("<Q", elf, 32, 64)
+            struct.pack_into("<HH", elf, 54, 56, 1)
+            struct.pack_into("<I", elf, 64, 1)
+            struct.pack_into("<Q", elf, 112, 16384)
+            for relative in ("Release/libAkSoundEngine.so", "DSP/libAkFlanger.so"):
+                plugin = deployment / "Plugins/Android/arm64-v8a" / relative
+                plugin.parent.mkdir(parents=True)
+                plugin.write_bytes(elf)
+            version = "Unity Integration Bundle: 2019.2.5.1831"
+            wwise.check_android(folder, version, windows_host=False)
+            with self.assertRaisesRegex(SystemExit, r"Generated[/\\]Windows"):
+                wwise.check_android(folder, version, windows_host=True)
 
     def test_meta_guid_is_the_product_rule_and_an_existing_meta_is_kept(self):
         with tempfile.TemporaryDirectory() as folder:

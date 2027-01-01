@@ -107,6 +107,18 @@ namespace PcPlatform
                     Taken.Add(done.Title);
                     Copied |= done.Source == copy;
                     done.InPlaceOnPhone();
+#if UNITY_ANDROID && !UNITY_EDITOR
+                    // Moving a game can also move the selected update from the picker directory.
+                    if (done.Companion is string companion && !File.Exists(companion))
+                    {
+                        for (int remaining = chosen.Count; remaining > 0; remaining--)
+                        {
+                            string file = chosen.Dequeue();
+                            if (file != companion) chosen.Enqueue(file);
+                        }
+                        held.RemoveAll(item => item.file == companion);
+                    }
+#endif
                     UnityEngine.Debug.Log("[PcPhoneTaking] " + done.Title + " is in place" + (done.Later ? " from the next start on" : ""));
                 }
                 else

@@ -144,7 +144,7 @@ PHONES_ONLY = {"base", "shaders"}    # only with setup config phones: true (the 
 # shaders 4: installed for the project's render pipeline (URP: pass tags UniversalForward / ShadowCaster)
 # dotween_pro 2: local Unity 7 Editor API compatibility must also reach already installed purchases.
 # atlas_index 2: after editor_mode the indexes name the generated DLL's PcSpriteAtlasIndex (the source is switched off there)
-VERSIONS = {"wwise": 3, "shaders": 13, "dotween_pro": 2, "atlas_index": 2}
+VERSIONS = {"wwise": 4, "shaders": 13, "dotween_pro": 2, "atlas_index": 2}
 RERUNNABLE = {"fix_arrays", "wwise", "dotween_pro", "startup", "shaders", "atlas_index", "verify"}
 
 

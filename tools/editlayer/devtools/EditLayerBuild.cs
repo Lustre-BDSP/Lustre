@@ -74,6 +74,13 @@ namespace Lustre.DevTools
             string project = Need("--project"), dump = Need("--dump"), work = Need("--work"), refpack = Need("--refpack");
             SetPathMap(project, work);
             string managed = Path.Combine(Application.dataPath, "Managed");
+            // Windows CoreCLR puts the managed assemblies next to the executable.
+            if (!File.Exists(Path.Combine(managed, "Lustre.Player.dll")))
+                managed = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Managed"));
+
+            string staged = Environment.GetEnvironmentVariable("LUSTRE_EDITLAYER_MANAGED_STAGING");
+            if (!string.IsNullOrEmpty(staged))
+                managed = Path.GetFullPath(staged);
             string sa = Path.Combine(PcShipped.Dir, "editlayer");
             string tools = Path.Combine(project, "tools", "editlayer");
             if (!File.Exists(Path.Combine(managed, "Lustre.Player.dll"))) throw new Failed("not a desktop (CoreCLR) player: " + managed);
