@@ -50,7 +50,7 @@ public static class TrainerMovesChecks
     {
         var original = new TrainerSystem.PokeParamForCreate {
             MonsNo = 129, FormNo = 1, Level = 5, TokuseiNo = Pml.TokuseiNo.Custom,
-            Waza1 = 150, Waza2 = 33, Waza3 = 0, Waza4 = 0
+            Waza1 = 150, Waza2 = 33, Waza3 = 45, Waza4 = 46
         };
         void Run()
         {
@@ -66,14 +66,14 @@ public static class TrainerMovesChecks
             Check(Moves(row, 0, 0, 0, 0), "replacement must use its own level-up moves");
             Check(row.TokuseiNo == Pml.TokuseiNo.Default, "replacement ability");
         }
-        Check(original.MonsNo == 129 && Moves(original, 150, 33, 0, 0), "source row remains unchanged");
+        Check(original.MonsNo == 129 && Moves(original, 150, 33, 45, 46), "source row remains unchanged");
         PcRandomizer.Species = 0;
         PcRandomizer.Level = 10;
         Run();
         foreach (var row in new[] { TrainerSystem.Spec, TrainerSystem.Pokemon })
         {
             Check(row.MonsNo == 129 && row.Level == 10, "level-only change");
-            Check(Moves(row, 150, 33, 0, 0), "unchanged species retains custom moves");
+            Check(Moves(row, 150, 33, 45, 46), "unchanged species retains custom moves");
             Check(row.TokuseiNo == Pml.TokuseiNo.Custom, "unchanged species retains ability");
         }
         Console.Write("ok");
