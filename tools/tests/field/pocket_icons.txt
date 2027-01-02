@@ -1,0 +1,46 @@
+# save: t_turtwig_outside.bin
+# Picking up items: the Bag's pocket icon stands in the second message (Medicine, Poke Balls, Other Items twice); the game's own, no square and no letter.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 90
+waitidle 60
+randomencounters off
+config MessageSpeed 2
+label ev_fld_item_0
+wait 3
+press A
+wait 2
+logtext
+shot pocket_0
+press A
+wait 1
+advance 30
+label ev_fld_item_20
+wait 3
+press A
+wait 2
+logtext
+shot pocket_20
+press A
+wait 1
+advance 30
+label ev_fld_item_1
+wait 3
+press A
+wait 2
+logtext
+shot pocket_1
+press A
+wait 1
+advance 30
+label ev_fld_item_7
+wait 3
+press A
+wait 2
+logtext
+shot pocket_7
+press A
+wait 1
+advance 30
+quit

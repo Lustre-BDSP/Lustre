@@ -4,7 +4,7 @@ One line for each source file, made by `tools/code_map.py` from the files' own d
 
 | Page | Folder | Files |
 |---|---|---|
-| [The game's PC and phone layer](platform.md) | `Assets/Scripts/_Ours/PcPlatform` | 166 |
+| [The game's PC and phone layer](platform.md) | `Assets/Scripts/_Ours/PcPlatform` | 167 |
 | [The player around the game: first start, data files, settings](player.md) | `Assets/Scripts/_Ours/Player/PcPlatform` | 130 |
 | [Joining our code to the game's generated code](graft.md) | `Assets/Scripts/_Ours/Player/Graft` | 17 |
 | [The converter that reads the user's own game files](converter.md) | `Assets/Scripts/_Ours/Player/Converter` | 142 |

@@ -222,6 +222,7 @@ namespace PcConvert
         static readonly Dictionary<string, Dictionary<string, string>> Renames = new Dictionary<string, Dictionary<string, string>>
         {
             { "TMP_FontAsset", new Dictionary<string, string> { { "material", "m_Material" } } },
+            { "TMP_SpriteAsset", new Dictionary<string, string> { { "material", "m_Material" }, { "m_SpriteGlyphTable", "m_GlyphTable" } } },
             { "*TMP_Text", new Dictionary<string, string> { { "m_enableWordWrapping", "m_TextWrappingMode" }, { "m_isRightToLeft", "m_TextDirection" } } },
         };
 
@@ -343,6 +344,26 @@ namespace PcConvert
             return outd;
         }
 
+        /// <summary>A type's own tree with today's names of its renamed fields (a player does not know a field's former name:
+        /// FormerlySerializedAs works in the Editor only). The data stays as it is.</summary>
+        internal static bool RenameFields(SerializedType st, Dictionary<string, string> names)
+        {
+            var flat = new List<TypeNode>();
+            bool any = false;
+            foreach (var n in st.Tree.Walk())
+            {
+                var c = new TypeNode
+                {
+                    Type = n.Type, Name = n.Name, Level = n.Level, ByteSize = n.ByteSize, Index = n.Index, Version = n.Version, TypeFlags = n.TypeFlags,
+                    MetaFlag = n.MetaFlag, RefTypeHash = n.RefTypeHash,
+                };
+                if (n.Level == st.Tree.Level + 1 && names.TryGetValue(n.Name, out string today) && st.Tree.Child(today) == null) { c.Name = today; any = true; }
+                flat.Add(c);
+            }
+            if (any) st.Tree = TypeNode.FromFlat(flat);
+            return any;
+        }
+
         /// <summary>Rebuilds, in our layout, the MonoBehaviours whose script the pack lists. index: MonoScripts of the bundle's
         /// other files and of other bundles.</summary>
         public int Apply(SerializedFile sf, Dictionary<(string, long), (string key, string cls)> index, Dictionary<string, int> stats,
@@ -399,7 +420,13 @@ namespace PcConvert
                 var entry = migrateLifecycle ? lifecycle : animation;
                 if (migrate && entry == null)
                     throw new ConvertException($"scripts.pack has no Unity-generated destination for {script.key}");
-                if (!migrate && !scripts.TryGetValue(script.key, out entry)) continue;
+                if (!migrate && !scripts.TryGetValue(script.key, out entry))
+                {
+                    // (no layout of ours: the player reads it by its own, by field names, so those must be today's)
+                    if (script.cls != null && Renames.TryGetValue(script.cls, out var names) && RenameFields(st, names))
+                        Stats.Add(stats, "fields renamed " + script.cls, 1);
+                    continue;
+                }
                 var objs = new List<SerializedObject>();
                 foreach (var o in sf.TableOrder) if (o.TypeIndex == ti) objs.Add(o);
                 var oldFields = new HashSet<string>();

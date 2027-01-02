@@ -47,6 +47,9 @@ legal notice is in the [README](../README.md#legal).
   birthday, which someone in Jubilife City asks for. Thanks to LinkIsNotZelda23.
 - **Typing on Linux**: a session's password, a join code, an address, a port and your birthday could only be entered with the buttons on the screen. The
   keyboard works there now. A session's password also no longer stands in the log.
+- **The icons of the Bag's pockets** in messages, as in "You put the Potion in your Bag's Medicine pocket.", are the game's own again. So far another sign
+  stood there, on Windows a magnifying glass, a tick or an empty square. For this, Lustre asks once more for your own
+  copy of the game. You can also go on without it.
 - With animations from your other games, a bird that took off after standing with folded wings could show both pairs of wings for a moment.
 - **Bag**: after a click or a tap on the first or last tab, the first press of Left or Right did nothing. Messages such as "HP was restored" now go on with
   a click or a tap.

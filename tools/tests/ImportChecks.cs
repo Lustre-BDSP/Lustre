@@ -306,6 +306,31 @@ static class ImportChecks
         return node;
     }
 
+    // A class the pack has no layout of keeps its own, with today's names of the renamed fields: the player reads it by them.
+    static void RenamedFields()
+    {
+        var pack = new ScriptPack(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new { version = 1, scripts = new Dictionary<string, object>() }));
+        Dictionary<string, object> Applied(string cls)
+        {
+            var data = new Dictionary<string, object>
+            {
+                ["material"] = 5, ["m_SpriteGlyphTable"] = new Dictionary<string, object> { ["material"] = 6, ["m_Index"] = 7 }, ["last"] = 8,
+            };
+            var tree = FixtureTree("Base", data);
+            var sf = new SerializedFile { Name = "CAB-sheet" };
+            sf.Externals.Add(new FileIdentifier { Path = "archive:/CAB-below/CAB-below" });
+            sf.ScriptTypes.Add((1, 17));
+            sf.Types.Add(new SerializedType { ClassId = 114, ScriptTypeIndex = 0, Tree = tree });
+            sf.Add(new SerializedObject { PathId = 1, Data = TypeValue.WriteObject(data, tree, false) });
+            pack.Apply(sf, null, null, cab => new Dictionary<(string, long), (string, string)> { [(cab, 17)] = ("Unity.TextMeshPro|TMPro|" + cls, cls) });
+            return TypeValue.ReadObject(sf.TableOrder[0]);
+        }
+        var sheet = Applied("TMP_SpriteAsset");
+        Check(string.Join(" ", sheet.Keys) == "m_Material m_GlyphTable last" && (int)sheet["m_Material"] == 5 && (int)sheet["last"] == 8, "a picture sheet's fields have today's names: " + string.Join(" ", sheet.Keys));
+        Check(sheet.TryGetValue("m_GlyphTable", out var places) && places is Dictionary<string, object> p && (int)p["material"] == 6 && (int)p["m_Index"] == 7, "and what they hold stays as it is");
+        Check(string.Join(" ", Applied("Other").Keys) == "material m_SpriteGlyphTable last", "another class keeps its names");
+    }
+
     static void LayeredAnimation()
     {
         var old = AnimationSource();
@@ -381,6 +406,7 @@ static class ImportChecks
         Animation();
         PersistentCallbacks();
         LayeredAnimation();
+        RenamedFields();
         Console.WriteLine(failed == 0 ? "OK" : failed + " failed");
         return failed == 0 ? 0 : 1;
     }

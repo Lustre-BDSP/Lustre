@@ -32,6 +32,7 @@
 - `PcFieldIdle.cs`: When a box of ours may open in the field (FieldManager.postLateUpdate, hook 0357
 - `PcFieldOrbit.cs`: the Field Camera option (PcCameraOptions, Controls page
 - `PcFieldTrace.cs`: (tests) fieldtrace - the field characters at the start (name, grid, walk and idle clips, model scale) and, until the end, the frames each one turned on the spot (yaw ...
+- `PcFontFallback.cs`: the characters the game draws its own pictures with never come from the computer's fonts
 - `PcFrameProfile.cs`: what a long frame spent its time on, from Unity's own profiler markers - for players where no profiler can be attached (2026-11-28: the Pixel 9's start-up had frames of ...
 - `PcFriends.cs`: nn::friends with no friends and no network
 - `PcFs.cs`: nn::fs on the host file system. Mount names map to host directories

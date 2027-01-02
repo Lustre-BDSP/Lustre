@@ -957,14 +957,23 @@ namespace PcPlatform
                 string lacks = !PcData.Ready ? "it is not finished for this version" : PcTarget.Other || platform == 9 || platform == 13 ? "it is for another device" :
                                PackUpdate.Of(PcData.Root) != null ? "it came from another computer" :
                                !Out.TryGet(KeptMain, out _) || !Out.TryGet(KeptMetadata, out _) ? "it was made before the files for this were kept" :
-                               !ResourcesCurrent ? "its start-up assets are of another version (" + Out.Fact(PcResources.Stamp) + "; now " + ResourcesWant + ")" : null;
+                               !ResourcesUsable ? "its start-up assets are of another version (" + Out.Fact(PcResources.Stamp) + "; now " + ResourcesWant + ")" : null;
                 if (lacks != null) Log("the prepared game cannot be brought up to date by itself: " + lacks);
                 return lacks == null;
             }
         }
 
         /// <summary>What this version would make better in the prepared game, but only from the player's copy; null: nothing.</summary>
-        public string Improves => Out.Fact(HomeFact) == HomeVersion ? null : "the colours of Pokemon";
+        public string Improves
+        {
+            get
+            {
+                var what = new List<string>();
+                if (Out.Fact(HomeFact) != HomeVersion) what.Add("the colours of Pokemon");
+                if (!ResourcesCurrent) what.Add("the Bag's icons in messages");
+                return what.Count == 0 ? null : string.Join(" and ", what);
+            }
+        }
 
         void Renew()
         {
@@ -1354,7 +1363,8 @@ namespace PcPlatform
         // ------------------------------------------------------------------ the game's Resources (ResourcesBundle, PcResources)
 
         string ClassTreesPath => Path.Combine(outRoot, "Lustre", "class_trees.bin");
-        const int ResourcesFormat = 1;
+        // 2 (1.2.0): the game's sheet of signs (TMP_SpriteAsset) keeps the places of its pictures. A bundle of format 1 works without them.
+        const int ResourcesFormat = 2, ResourcesOldest = 1;
         const string ResourcesRel = "Lustre/" + PcResources.FileName;
 
         /// <summary>This player ships no game content (StreamingAssets/Lustre/bootstrap.txt): it converts the game's Resources too.</summary>
@@ -1362,12 +1372,16 @@ namespace PcPlatform
 
         // what the Resources bundle is made with: the data file's fact PcResources.Stamp says it once the bundle is whole
         string ResourcesWant => ResourcesBy(ShaderIdentity);
-        string ResourcesBy(string shaders) => "resources " + ResourcesFormat + ", platform " + platform + ", " + (gpuHasAstc ? "astc" : "rgba") + (gpuHasBc ? "" : ", etc2") +
+        string ResourcesBy(string shaders, int format = ResourcesFormat) => "resources " + format + ", platform " + platform + ", " + (gpuHasAstc ? "astc" : "rgba") + (gpuHasBc ? "" : ", etc2") +
                                 (shaders == null ? "" : ", shaders " + shaders);
-        bool ResourcesMadeAsHere(string stamp) => stamp == ResourcesWant ||
-            ShaderRewriters.IsDefault(shaderRewriter) && ShaderRewriters.SameOutput != null && ShaderRewriters.SameOutput.Any(i => stamp == ResourcesBy(i));
+        bool ResourcesMadeAsHere(string stamp, int format = ResourcesFormat) => stamp == ResourcesBy(ShaderIdentity, format) ||
+            ShaderRewriters.IsDefault(shaderRewriter) && ShaderRewriters.SameOutput != null && ShaderRewriters.SameOutput.Any(i => stamp == ResourcesBy(i, format));
 
-        bool ResourcesCurrent => !Product || ResourcesMadeAsHere(Out.Fact(PcResources.Stamp)) && PcResources.Whole(PcResources.PathIn(outRoot), out _);
+        bool ResourcesOf(int format) => ResourcesMadeAsHere(Out.Fact(PcResources.Stamp), format) && PcResources.Whole(PcResources.PathIn(outRoot), out _);
+        bool ResourcesCurrent => !Product || ResourcesOf(ResourcesFormat);
+
+        /// <summary>Good enough to play with when the player's copy is gone: this format's, or an earlier one's that lacks only what Improves names.</summary>
+        bool ResourcesUsable => !Product || Enumerable.Range(ResourcesOldest, ResourcesFormat - ResourcesOldest + 1).Any(ResourcesOf);
 
         /// <summary>The dump's romfs/Data/resources.assets -> Lustre/resources.bundle in the data file, for a player that ships none (a
         /// development player has the game's Resources built in). Kept when made by this format for this platform already.
