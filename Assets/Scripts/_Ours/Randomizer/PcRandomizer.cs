@@ -46,6 +46,7 @@ public static class PcRandomizer
 		public RStarters Starters = RStarters.Off;
 		public bool Statics;
 		public bool Gifts;
+		public bool FieldItems;
 		public ulong Seed;
 		// the level options (as in the usual ROM randomizers): wild and
 		// trainer Pokemon levels +-percent, and Pokemon at or above a level come fully evolved (0 = off). They work with the
@@ -61,9 +62,9 @@ public static class PcRandomizer
 		/// <summary>The same Pokemon appear with these settings as with the others (what is set but has no effect may differ).</summary>
 		public bool PlaysAs(Settings o)
 		{
-			if (Mode != o.Mode || WildLevelPct != o.WildLevelPct || TrainerLevelPct != o.TrainerLevelPct || FullyEvolvedLevel != o.FullyEvolvedLevel) return false;
+			if (FieldItems != o.FieldItems || Mode != o.Mode || WildLevelPct != o.WildLevelPct || TrainerLevelPct != o.TrainerLevelPct || FullyEvolvedLevel != o.FullyEvolvedLevel) return false;
 			// (the seed also picks the branch a line evolves into: FinalOf)
-			if ((Mode != RMode.Off || FullyEvolvedLevel > 0) && Seed != o.Seed) return false;
+			if ((FieldItems || Mode != RMode.Off || FullyEvolvedLevel > 0) && Seed != o.Seed) return false;
 			return Mode == RMode.Off || Degree == o.Degree && KeepStage == o.KeepStage && Legendaries == o.Legendaries && Starters == o.Starters && Statics == o.Statics && Gifts == o.Gifts;
 		}
 
@@ -78,6 +79,7 @@ public static class PcRandomizer
 				l.Add(W(Mode == RMode.Global ? "Global" : "Per area"));
 				l.Add(Degree >= Anything ? W("any stats") : W("±{0} stats", Degree));
 			}
+			if (FieldItems) l.Add(W("Randomize items"));
 			if (WildLevelPct != 0) l.Add(W("wild levels {0}", Percent(WildLevelPct)));
 			if (TrainerLevelPct != 0) l.Add(W("trainer levels {0}", Percent(TrainerLevelPct)));
 			if (FullyEvolvedLevel > 0) l.Add(W("fully evolved from Lv. {0}", FullyEvolvedLevel));
@@ -89,7 +91,8 @@ public static class PcRandomizer
 			string lv = (WildLevelPct != 0 ? ", wild levels " + (WildLevelPct > 0 ? "+" : "") + WildLevelPct + "%" : "")
 				+ (TrainerLevelPct != 0 ? ", trainer levels " + (TrainerLevelPct > 0 ? "+" : "") + TrainerLevelPct + "%" : "")
 				+ (FullyEvolvedLevel > 0 ? ", fully evolved from Lv. " + FullyEvolvedLevel : "");
-			if (Mode == RMode.Off) return LevelsOn ? "Species off" + lv : "Off";
+			if (FieldItems) lv += ", field_items";
+			if (Mode == RMode.Off) return LevelsOn || FieldItems ? "Wild off" + lv : "Off";
 			string d = Degree >= Anything ? "any stats" : "±" + Degree + " stats";
 			return (Mode == RMode.Global ? "Global" : "Per area") + ", " + d + lv;
 		}
@@ -98,7 +101,8 @@ public static class PcRandomizer
 		{
 			return "# the wild Pokemon randomizer for this game's save (the start menu's Randomizer page)\n"
 				+ "mode=" + (int)Mode + "\ndegree=" + Degree + "\nkeep_stage=" + (KeepStage ? 1 : 0) + "\nlegendaries=" + (Legendaries ? 1 : 0)
-				+ "\nstarters=" + (int)Starters + "\nstatics=" + (Statics ? 1 : 0) + "\ngifts=" + (Gifts ? 1 : 0) + "\nseed=" + Seed.ToString("X16")
+				+ "\nstarters=" + (int)Starters + "\nstatics=" + (Statics ? 1 : 0) + "\ngifts=" + (Gifts ? 1 : 0)
+				+ "\nfield_items=" + (FieldItems ? 1 : 0) + "\nseed=" + Seed.ToString("X16")
 				+ "\nwild_level=" + WildLevelPct + "\ntrainer_level=" + TrainerLevelPct + "\nfully_evolved=" + FullyEvolvedLevel + "\n" + others;
 		}
 
@@ -121,6 +125,7 @@ public static class PcRandomizer
 					case "starters": s.Starters = (RStarters)Math.Max(0, Math.Min(2, n)); break;
 					case "statics": s.Statics = n != 0; break;
 					case "gifts": s.Gifts = n != 0; break;
+					case "field_items": s.FieldItems = n != 0; break;
 					case "seed": ulong.TryParse(v, System.Globalization.NumberStyles.HexNumber, null, out s.Seed); break;
 					case "wild_level": s.WildLevelPct = ClampPct(n); break;
 					case "trainer_level": s.TrainerLevelPct = ClampPct(n); break;
@@ -153,7 +158,7 @@ public static class PcRandomizer
 	{
 		try
 		{
-			if (s.Mode != RMode.Off && s.Seed == 0) s.Seed = NewSeed();
+			if ((s.Mode != RMode.Off || s.FieldItems) && s.Seed == 0) s.Seed = NewSeed();
 			string p = FileOf(gameId);
 			using var _ = global::PcPlatform.PcClosing.Writing();
 			Directory.CreateDirectory(Path.GetDirectoryName(p));
@@ -197,7 +202,7 @@ public static class PcRandomizer
 	{
 		var own = s_current;
 		string p = FileOf(global::PcPlatform.PcMods.Game);
-		if (own == null || !File.Exists(p) && own.Mode == RMode.Off && !own.LevelsOn) return;
+		if (own == null || !File.Exists(p) && own.Mode == RMode.Off && !own.LevelsOn && !own.FieldItems) return;
 		try { File.WriteAllText(p, own.ToText()); }
 		catch (Exception e) { UnityEngine.Debug.LogWarning("PcRandomizer: " + e.Message); }
 	}
@@ -213,14 +218,14 @@ public static class PcRandomizer
 	public const int RecordSize = 17;
 
 	/// <summary>The settings as a fixed 17-byte record (MpRandomizer's wire): u8 format 2, u8 mode, u16 degree, u8 flags
-	/// (1 keep stage, 2 legendaries, 4 statics, 8 gifts), u8 starters, u64 seed, s8 wild level %, s8 trainer level %, u8 fully
+	/// (1 keep stage, 2 legendaries, 4 statics, 8 gifts, 32 field_items), u8 starters, u64 seed, s8 wild level %, s8 trainer level %, u8 fully
 	/// evolved level.</summary>
 	public static byte[] Pack(Settings s)
 	{
 		var b = new byte[RecordSize];
 		b[0] = 2; b[1] = (byte)s.Mode;
 		b[2] = (byte)(s.Degree & 0xFF); b[3] = (byte)(s.Degree >> 8);
-		b[4] = (byte)((s.KeepStage ? 1 : 0) | (s.Legendaries ? 2 : 0) | (s.Statics ? 4 : 0) | (s.Gifts ? 8 : 0));
+		b[4] = (byte)((s.KeepStage ? 1 : 0) | (s.Legendaries ? 2 : 0) | (s.Statics ? 4 : 0) | (s.Gifts ? 8 : 0) | (s.FieldItems ? 32 : 0));
 		b[5] = (byte)s.Starters;
 		for (int i = 0; i < 8; i++) b[6 + i] = (byte)(s.Seed >> (8 * i));
 		b[14] = (byte)(sbyte)s.WildLevelPct; b[15] = (byte)(sbyte)s.TrainerLevelPct; b[16] = (byte)s.FullyEvolvedLevel;
@@ -233,16 +238,16 @@ public static class PcRandomizer
 		if (b == null || b.Length != RecordSize || b[0] != 2) return null;
 		int wl = (sbyte)b[14], tl = (sbyte)b[15], fe = b[16];
 		if (wl < PctMin || wl > PctMax || tl < PctMin || tl > PctMax || (fe != 0 && (fe < FullyMin || fe > 100))) return null;
-		if (b[1] > 2 || b[5] > 2 || (b[4] & ~0x0F) != 0) return null;
+		if (b[1] > 2 || b[5] > 2 || (b[4] & ~0x2F) != 0) return null;
 		int deg = b[2] | (b[3] << 8);
 		if (deg != Anything && (deg < CustomMin || deg > CustomMax)) return null;
 		ulong seed = 0;
 		for (int i = 0; i < 8; i++) seed |= (ulong)b[6 + i] << (8 * i);
-		if (b[1] != 0 && seed == 0) return null;
+		if ((b[1] != 0 || (b[4] & 32) != 0) && seed == 0) return null;
 		return new Settings
 		{
 			Mode = (RMode)b[1], Degree = deg, KeepStage = (b[4] & 1) != 0, Legendaries = (b[4] & 2) != 0, Statics = (b[4] & 4) != 0,
-			Gifts = (b[4] & 8) != 0, Starters = (RStarters)b[5], Seed = seed,
+			FieldItems = (b[4] & 32) != 0, Gifts = (b[4] & 8) != 0, Starters = (RStarters)b[5], Seed = seed,
 			WildLevelPct = wl, TrainerLevelPct = tl, FullyEvolvedLevel = fe,
 		};
 	}
@@ -580,6 +585,37 @@ public static class PcRandomizer
 			return 0;
 		}
 	}
+
+	// Only common BDSP items are eligible. Keep key items, fossils, special balls,
+	// mod IDs and unknown IDs out of both sides of the draw.
+	static bool CommonItem(int id) =>
+		id is >= 1 and <= 4 or >= 6 and <= 15 or >= 17 and <= 41 or >= 45 and <= 63
+			or >= 72 and <= 94 or >= 106 and <= 110 or >= 149 and <= 215
+			or >= 217 and <= 224 or >= 226 and <= 259 or >= 265 and <= 327;
+
+	internal static int RollItem(int id, ulong seed, int zone)
+	{
+		// Keep TM01-TM92 in their own pool so the script can still name the move.
+		bool tm = id >= 328 && id <= 419;
+		if (!tm && !CommonItem(id)) return id;
+		var rng = new Rng(seed ^ ((ulong)(uint)zone << 32) ^ (uint)id);
+		if (tm) return 328 + (id - 328 + 1 + rng.Next(91)) % 92;
+		int pick;
+		do { pick = 1 + rng.Next(327); } while (pick == id || !CommonItem(pick));
+		return pick;
+	}
+
+	// The bag check, award and following message must refer to the same item.
+	// Limit substitutions in dialogue to the last reward in this event.
+	static int rewardFrom, rewardTo;
+	public static int ScriptReward(int id)
+	{
+		var s = Current;
+		rewardFrom = id;
+		return rewardTo = s.FieldItems ? RollItem(id, s.Seed, (int)PlayerWork.zoneID) : id;
+	}
+	public static int RewardName(int id) => id != 0 && id == rewardFrom ? rewardTo : id;
+	public static void EndReward() => rewardFrom = 0;
 
 	// a small seeded generator (splitmix64): the same seed gives the same tables on every PC and version
 	sealed class Rng

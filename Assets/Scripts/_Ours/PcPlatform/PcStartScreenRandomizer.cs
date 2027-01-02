@@ -31,6 +31,8 @@ namespace PcPlatform
             {
                 Make("Wild Pokémon", "Global: each species becomes one other species everywhere. Per area: every place's Pokémon are drawn on their own.",
                     s.Mode == R.RMode.Off ? 0 : s.Mode == R.RMode.Global ? 1 : 2, ("Off", x => x.Mode = R.RMode.Off), ("Global", x => x.Mode = R.RMode.Global), ("Per area", x => x.Mode = R.RMode.Area)),
+                Make("Randomize items", "Shuffle common pickups and scripted gifts by area. Key items stay unchanged.",
+                    s.FieldItems ? 1 : 0, ("Off", x => x.FieldItems = false), ("On", x => x.FieldItems = true)),
             };
             if (s.Mode != R.RMode.Off)
             {
@@ -104,7 +106,7 @@ namespace PcPlatform
             int at = Cursor != null && Cursor.StartsWith("r ", StringComparison.Ordinal) && int.TryParse(Cursor.Substring(2), out int n) && n < list.Count ? n : 0;
             Strip(W(list[at].Label), 24f);
             BoxWords(note ?? W(list[at].Help));
-            BoxButtons((W("Reshuffle"), "again", MenuLayer.Tone.Light, s.Mode == R.RMode.Off ? null : (Action)(() =>
+            BoxButtons((W("Reshuffle"), "again", MenuLayer.Tone.Light, s.Mode == R.RMode.Off && !s.FieldItems ? null : (Action)(() =>
             {
                 R.Reshuffle(id);
                 note = W("Reshuffled: the wild Pokémon are drawn again when the game starts.");
