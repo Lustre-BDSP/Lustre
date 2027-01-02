@@ -998,7 +998,7 @@ namespace PcPlatform
                 case RowKind.Stick: return W(Word.Stick) + ": " + W(minimalStick ? Word.On : Word.Off);
                 case RowKind.Gamepad: return W(Word.Gamepad);
                 case RowKind.Simple: return W(Word.Simple);
-                case RowKind.FastForward: return W(Word.FastForward) + ": " + (PcGameSpeed.HasRoom ? W(PcGameSpeed.On ? Word.On : Word.Off) : W(Word.Needs60));
+                case RowKind.FastForward: return W(Word.FastForward) + ": " + (PcGameSpeed.Enabled && !PcGameSpeed.HasRoom ? W(Word.Needs60) : W(PcGameSpeed.On ? Word.On : Word.Off));
                 case RowKind.NextSong: return W(Word.NextSong);
                 case RowKind.Photo: return W(Word.Photo);
                 case RowKind.SoftReset: return W(resetAsked ? Word.Sure : Word.SoftReset);

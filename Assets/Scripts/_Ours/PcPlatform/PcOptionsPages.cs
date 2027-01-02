@@ -193,6 +193,9 @@ namespace PcPlatform
                 BuildHeader(window);
                 ShowTabs();
             }
+            var rows = pages[current];
+            if (!PcControlsOptions.OnPage && window.PcSelectIndex >= 0 && window.PcSelectIndex < rows.Count)
+                PcDisplayOptions.RefreshRateDescription(window, rows[window.PcSelectIndex]);
             MatchTitleFont();
             if (stale && !PcControlsOptions.OnPage) ShowSeen(window);
             // the key icons for a pad / keyboard; a touch taps the tabs

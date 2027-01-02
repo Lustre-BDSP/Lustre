@@ -123,6 +123,35 @@ class AndroidAppTests(unittest.TestCase):
         whole = "%d true true" % (3 << 20)
         self.assertEqual(said.stdout.splitlines(), [whole, whole, whole, "it is larger than it is said to be", "there is not enough room on the phone", whole, "%d true true" % (1 << 20)], said.stderr)
 
+    def test_android_window_refresh_mode_prefers_a_supported_matching_cadence(self):
+        javac, java = shutil.which("javac"), shutil.which("java")
+        if not javac or not java:
+            self.skipTest("Needs an already installed JDK")
+        fixture = '''
+package org.lustre.app;
+class TryRefresh {
+    private static void check(int fps, int expected, float... rates) {
+        int result = LustreRefreshMode.choose(fps, rates);
+        if (result != expected) throw new AssertionError(fps + " selected " + result);
+    }
+    public static void main(String[] args) {
+        check(120, 1, 60, 119.88f, 90);
+        check(90, -1, 60, 120);
+        check(90, 2, 0, 180, 90);
+        check(60, 1, 120, 59.94f, 90);
+        check(30, 0, 60, 120);
+        check(0, 1, 60, 120, 90, 0);
+        check(0, -1, 0, 0);
+    }
+}
+'''
+        source = Path(android_app.OWN, "java/org/lustre/app/LustreRefreshMode.java")
+        with tempfile.TemporaryDirectory() as folder:
+            fixture_path = Path(folder, "TryRefresh.java")
+            fixture_path.write_text(fixture, encoding="utf-8")
+            subprocess.run([javac, "-d", folder, str(source), str(fixture_path)], check=True)
+            subprocess.run([java, "-cp", folder, "org.lustre.app.TryRefresh"], check=True)
+
     def test_a_key_beside_the_builder(self):
         """--android-key test.keystore: a name without a folder."""
         with mock.patch.object(android_app, "run") as run, mock.patch.object(android_app.os, "chmod"):

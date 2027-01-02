@@ -184,7 +184,7 @@ namespace PcConvert
                     for (int by = 0; by < bh; by++)
                     {
                         Bc.DecodeBlockRow(data, src, lw, lh, by, fmt, strip, by * 4, bpx, ba);
-                        Etc2Enc.EncodeBlockRow(strip, lw, Math.Min(4, lh - by * 4), 0, target, epx, ech, result, o + by * bw * ob);
+                        Etc2Enc.EncodeBlockRow(strip, lw, Math.Min(4, lh - by * 4), 0, target, epx, ech, result, o + by * bw * ob, padTransparentRgb: fmt == Bc.DXT1);
                     }
                     o += bw * bh * ob;
                     src += bw * bh * bb;

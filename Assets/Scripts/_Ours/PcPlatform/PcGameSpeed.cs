@@ -19,9 +19,11 @@ namespace PcPlatform
     public class PcGameSpeed : MonoBehaviour
     {
         static readonly int[] Speeds = { 2, 3, 4, 6, 8 };
+        static readonly int[] PhoneSpeeds = { 1, 2, 3, 4 };
         public const int DefaultSpeed = 4;
+        public static bool Enabled => Speed > 1;
         public const bool DefaultToggle = true;
-        const string IniComment = "# fast-forward: ff_speed = 2 | 3 | 4 | 6 | 8; ff_key = toggle | hold (Options > Fast-Forward Speed / Key)";
+        const string IniComment = "# fast-forward: ff_speed = 2 | 3 | 4 | 6 | 8 (Android: 1 = off, 2 | 3 | 4); ff_key = toggle | hold (Options > Fast-Forward Speed / Key)";
 
         public static int Speed { get; private set; }
         public static bool ToggleMode { get; private set; }
@@ -36,20 +38,25 @@ namespace PcPlatform
         static float avgDt;
         static float written = 1f;
 
-        public static int[] AllSpeeds { get { return (int[])Speeds.Clone(); } }
-
-        /// <summary>The speeds a frame rate (0: unlimited) has room for. On a computer all of them, as ever. A phone shows no more frames than its screen does, and
-        /// every 30 of them are one step of speed: at 60 only 2x, at 30 none.</summary>
-        public static int[] SpeedsAt(int cap)
+        public static int[] SpeedOptions(int cap)
         {
+            if (PcTarget.Android)
+                return (int[])PhoneSpeeds.Clone();
             if (!PcTarget.Phone)
-                return AllSpeeds;
-            int refresh = PcFrameRate.Refresh(), most = (cap > 0 ? Mathf.Min(cap, refresh) : refresh) + 1;      // (+ 1: a screen of 59.94)
-            return Array.FindAll(Speeds, s => s * PcFrameClock.LogicRate <= most);
+                return (int[])Speeds.Clone();
+            return Array.FindAll(Speeds, speed => speed * PcFrameClock.LogicRate <= DisplayBudget(cap));
         }
 
-        /// <summary>Fast-forward can do something at the frame rate now set.</summary>
-        public static bool HasRoom => SpeedsAt(PcFrameRate.Cap).Length > 0;
+        static int DisplayBudget(int cap)
+        {
+            int refresh = PcFrameRate.Refresh();
+            return (cap > 0 ? Mathf.Min(cap, refresh) : refresh) + 1;   // (59.94 Hz counts as 60)
+        }
+
+        /// <summary>Whether the current cap and display can yield a useful mobile speed-up for the touch toggle.</summary>
+        public static bool HasRoom => !PcTarget.Phone || (PcTarget.Android
+            ? PcFrameRate.MobileLimit(PcFrameRate.Cap, PcFrameRate.Refresh()) >= 60f
+            : DisplayBudget(PcFrameRate.Cap) >= 60);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Install()
@@ -71,8 +78,10 @@ namespace PcPlatform
             if (v == null)
                 return DefaultSpeed;
             v = v.Trim().TrimEnd('x', 'X');
-            return int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && Array.IndexOf(Speeds, s) >= 0 ? s : DefaultSpeed;
+            return int.TryParse(v, NumberStyles.Integer, CultureInfo.InvariantCulture, out int s) && Allowed(s) ? s : DefaultSpeed;
         }
+
+        static bool Allowed(int speed) => Array.IndexOf(PcTarget.Android ? PhoneSpeeds : Speeds, speed) >= 0;
 
         static bool ReadToggle()
         {
@@ -80,7 +89,7 @@ namespace PcPlatform
             return v == null || v.Trim().ToLowerInvariant() != "hold";
         }
 
-        // Test scripts (PcTest `ff`): fast-forward at that speed (one of AllSpeeds), or off for 1 or less.
+        // Test scripts (PcTest `ff`): fast-forward at that speed (one of the accelerated speeds), or off for 1 or less.
         public static void ScriptSet(int speed)
         {
             if (speed <= 1)
@@ -96,6 +105,8 @@ namespace PcPlatform
         /// <summary>On or off, from the touch controls.</summary>
         public static void Toggle()
         {
+            if (!Enabled)
+                return;
             if (ToggleMode)
                 On = !On;
             else
@@ -110,7 +121,9 @@ namespace PcPlatform
 
         public static void SetSpeed(int speed, bool save)
         {
-            Speed = Array.IndexOf(Speeds, speed) >= 0 ? speed : DefaultSpeed;
+            Speed = Allowed(speed) ? speed : DefaultSpeed;
+            if (!Enabled)
+                On = scripted = touched = false;
             PcConfig.Log("fast-forward speed: " + Speed + "x" + (save ? " (saved to settings.ini)" : ""));
             if (save)
                 PcSettingsIni.Set(IniComment, "ff_speed=" + Speed);
@@ -127,14 +140,14 @@ namespace PcPlatform
 
         void Update()
         {
-            bool held = PcHid.FastForward;
+            bool held = Enabled && PcHid.FastForward;
             if (!ToggleMode)
                 On = held || scripted || touched;
             else if (held && !lastHeld)
                 On = !On;
             lastHeld = held;
             int capture = Time.captureFramerate;
-            bool auto = AutoWanted();
+            bool auto = Enabled && AutoWanted();
             if (auto != autoOn)
             {
                 autoOn = auto;

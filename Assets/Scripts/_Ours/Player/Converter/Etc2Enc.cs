@@ -59,7 +59,7 @@ namespace PcConvert
         /// <summary>Rows y0 .. y0 + 3 of `rgba` (w x h RGBA32; rows past h repeat the last one) -> one row of blocks at outp[o..].
         /// px (64) / ch (16) are the caller's scratch. The transcoder calls it on a 4-row strip (h = the strip's rows, y0 = 0), so
         /// no level is ever held whole as RGBA (2026-11-29: the Pixel 9's conversion ran 5634 collections on those arrays).</summary>
-        public static void EncodeBlockRow(byte[] rgba, int w, int h, int y0, int fmt, int[] px, int[] ch, byte[] outp, int o)
+        public static void EncodeBlockRow(byte[] rgba, int w, int h, int y0, int fmt, int[] px, int[] ch, byte[] outp, int o, bool padTransparentRgb = false)
         {
             int bw = (w + 3) / 4, bb = BlockBytes(fmt);
             // (no bounds checks below: the rows read are y0 .. min(y0 + 3, h - 1), the blocks written o .. o + bw * bb)
@@ -84,7 +84,7 @@ namespace PcConvert
                         case Etc.ETC2_RGBA8:
                             for (int k = 0; k < 16; k++) ch[k] = px[k * 4 + 3];
                             PutBE(outp, o, Eac(ch, false));
-                            HideInvisible(px);
+                            if (padTransparentRgb) PadTransparentRgb(px);
                             PutBE(outp, o + 8, Colour(px));
                             break;
                         case EAC_R:
@@ -103,10 +103,9 @@ namespace PcConvert
                 }
         }
 
-        /// <summary>Fully transparent pixels get the alpha-weighted mean colour of the block's visible ones: what is under alpha 0
-        /// is never seen, but would pull the base colours and count as error (a DXT5 icon's thin red outline turned dark red
-        /// over its black transparent surroundings). A block with nothing visible becomes one colour (exact, fast).</summary>
-        static void HideInvisible(int[] px)
+        /// <summary>Fill the transparent index of DXT1 with adjacent colour to reduce bleeding. DXT1 has no authored RGB
+        /// for that index. DXT5 and BC7 can store material data in RGB independently of alpha and must keep it.</summary>
+        static void PadTransparentRgb(int[] px)
         {
             long sr = 0, sg = 0, sb = 0, sw = 0;
             bool any0 = false;

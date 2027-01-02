@@ -15,6 +15,19 @@ namespace PcPlatform
             return unity.GetStatic<AndroidJavaObject>("currentActivity");
         }
 
+        public static void RequestRefreshRate(int cap)
+        {
+            try
+            {
+                using var activity = Activity();
+                activity?.Call("requestRefreshRate", cap);
+            }
+            catch (System.Exception e)
+            {
+                UnityEngine.Debug.LogWarning("[PcAndroid] refresh preference: " + e.Message);
+            }
+        }
+
         /// <summary>Ends this run and opens the app again, with these arguments (PcArgs reads and removes the file).</summary>
         public static void StartAnew(System.Collections.Generic.IList<string> args = null)
         {

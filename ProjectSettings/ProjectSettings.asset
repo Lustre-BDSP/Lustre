@@ -821,7 +821,7 @@ PlayerSettings:
   webWasm2023: 0
   webEnableSubmoduleStrippingCompatibility: 0
   scriptingDefineSymbols:
-    Android: DOTWEEN;DOTWEENPRO
+    Android: PC_UNLOCKED_FPS;DOTWEEN;DOTWEENPRO
     EmbeddedLinux: DOTWEEN;DOTWEENPRO
     GameCoreScarlett: DOTWEEN;DOTWEENPRO
     GameCoreXboxOne: DOTWEEN;DOTWEENPRO

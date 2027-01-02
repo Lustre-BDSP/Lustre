@@ -316,12 +316,14 @@ namespace PcPlatform
         static List<int> Rates()
         {
 #if PC_UNLOCKED_FPS
+            if (PcTarget.Android)
+                return new List<int> { 30, 60, 90, 120, 0 };
             var set = new HashSet<int> { 30, 60, 120, 144, 165, 240 };
             int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
             if (refresh > 30)
                 set.Add(refresh);
             if (PcTarget.Phone)
-                set.RemoveWhere(r => r > Mathf.Max(60, refresh));      // (more than its screen shows does nothing there)
+                set.RemoveWhere(r => r > Mathf.Max(60, refresh));
             if (PcFrameRate.Cap > 0)
                 set.Add(PcFrameRate.Cap);
             var list = set.OrderBy(x => x).ToList();
@@ -495,7 +497,17 @@ namespace PcPlatform
             Strings.Key k1, k2;
             if (item.configId == ModeRow) { k1 = Strings.Key.DescMode1; k2 = Strings.Key.DescMode2; }
             else if (item.configId == SizeRow) { k1 = Strings.Key.DescRes1; k2 = Strings.Key.DescRes2; }
-            else if (item.configId == FpsRow) { k1 = Strings.Key.DescFps1; k2 = Strings.Key.DescFps2; }
+            else if (item.configId == FpsRow)
+            {
+                if (PcTarget.Android)
+                {
+                    describedRefresh = PcFrameRate.Refresh();
+                    return TextModel(item, optionFile, string.Format(Strings.Get(lang, Strings.Key.DescScreenRate), describedRefresh),
+                        string.Format(Strings.Get(lang, Strings.Key.DescRateLimit), PcFrameRate.MobileLimit(RateWanted, describedRefresh).ToString("0.#")));
+                }
+                k1 = Strings.Key.DescFps1;
+                k2 = Strings.Key.DescFps2;
+            }
             else if (item.configId == HdrRow)
             {
                 if (item.isPcLocked) { k1 = Strings.Key.DescHdrNone1; k2 = Strings.Key.DescHdrNone2; }
@@ -504,6 +516,16 @@ namespace PcPlatform
             else { k1 = Strings.Key.DescVSync1; k2 = Strings.Key.DescVSync2; }
             return TextModel(item, optionFile, Strings.Get(lang, k1), Strings.Get(lang, k2));
         }
+
+        static int describedRefresh;
+
+        internal static void RefreshRateDescription(SettingWindow window, SettingMenuItem item)
+        {
+            if (PcTarget.Android && item != null && item.configId == FpsRow && describedRefresh != PcFrameRate.Refresh())
+                window.PcRefreshDescription();
+        }
+
+        internal static string OffLabel => Strings.Get(Strings.Lang(), Strings.Key.Off);
 
         // the shipped description the PC rows' ones are made like: its text size, width and attributes
         static LabelData Shipped(MessageMsgFile optionFile)
@@ -589,6 +611,7 @@ namespace PcPlatform
                 TitleFps, Unlimited, DescFps1, DescFps2,
                 TitleVSync, On, Off, DescVSync1, DescVSync2,
                 TitleHdr, DescHdr1, DescHdr2, DescHdrNone1, DescHdrNone2,
+                DescScreenRate, DescRateLimit,                                // (Android: the screen's rate now, and what it leaves of the choice)
             }
 
             static readonly Dictionary<string, string[]> table = new Dictionary<string, string[]>
@@ -600,7 +623,8 @@ namespace PcPlatform
                                 "Choose the frame rate limit. 30 FPS matches", "the original game; higher rates look smoother.",
                                 "V-Sync", "On", "Off",
                                 "On: the picture never tears when things move.", "Off: the game answers a little faster.",
-                                "HDR", "Uses the HDR mode of your display.", "Applies when you save settings.", "Not available: the system reports", "no HDR display support." } },
+                                "HDR", "Uses the HDR mode of your display.", "Applies when you save settings.", "Not available: the system reports", "no HDR display support.",
+                                "The screen now runs at {0} Hz.", "The game can reach {0} FPS at this setting." } },
                 { "jp_kanji", new[] { "画面モード", "解像度", "ウィンドウ", "ボーダーレスウィンドウ", "フルスクリーン",
                                 "ウィンドウ、ボーダーレス、フルスクリーンの", "どれで　表示するか　選べます。",
                                 "ゲーム画面の　解像度を　選べます。", "設定を　保存すると　画面に　反映されます。",
@@ -608,7 +632,8 @@ namespace PcPlatform
                                 "フレームレートの　上限を　選べます。", "30 FPSが　もとの　ゲームと　同じです。",
                                 "垂直同期", "オン", "オフ",
                                 "モニターに　合わせて　表示し　画面の", "ずれ（ティアリング）を　防ぎます。",
-                                "HDR", "ディスプレイの　HDRモードを　使います。", "設定を　保存すると　反映されます。", "使用できません：　システムが", "HDR表示に　対応していません。" } },
+                                "HDR", "ディスプレイの　HDRモードを　使います。", "設定を　保存すると　反映されます。", "使用できません：　システムが", "HDR表示に　対応していません。",
+                                "現在の　画面は　{0} Hzです。", "この設定では　最大{0} FPSです。" } },
                 { "jp_kana", new[] { "がめんモード", "かいぞうど", "ウィンドウ", "ボーダーレスウィンドウ", "フルスクリーン",
                                 "ウィンドウ、ボーダーレス、フルスクリーンの", "どれで　ひょうじするか　えらべます。",
                                 "がめんの　かいぞうどを　えらべます。", "せっていを　ほぞんすると　かわります。",
@@ -616,7 +641,8 @@ namespace PcPlatform
                                 "フレームレートの　じょうげんです。", "30 FPSが　もとの　ゲームと　おなじ。",
                                 "すいちょくどうき", "オン", "オフ",
                                 "モニターに　あわせて　ひょうじし、", "がめんの　ずれを　ふせぎます。",
-                                "HDR", "がめんの　HDRモードを　つかいます。", "せっていを　ほぞんすると　かわります。", "つかえません：　システムが", "HDRひょうじに　たいおうしていません。" } },
+                                "HDR", "がめんの　HDRモードを　つかいます。", "せっていを　ほぞんすると　かわります。", "つかえません：　システムが", "HDRひょうじに　たいおうしていません。",
+                                "いまの　がめんは　{0} Hzです。", "この　せっていでは　さいだい{0} FPSです。" } },
                 { "fr", new[] { "Mode d'affichage", "Résolution", "Fenêtré", "Fenêtre sans bordure", "Plein écran",
                                 "Choisissez d'afficher le jeu dans une fenêtre,", "une fenêtre sans bordure ou en plein écran.",
                                 "Choisissez la résolution d'affichage du jeu.", "Appliquée à l'enregistrement des réglages.",
@@ -624,7 +650,8 @@ namespace PcPlatform
                                 "Choisissez la fréquence d'images maximale.", "30 FPS correspond au jeu d'origine.",
                                 "Synchro verticale", "Activée", "Désactivée",
                                 "Synchronise l'image avec l'écran pour", "éviter les déchirures d'image.",
-                                "HDR", "Utilise le mode HDR de l'écran.", "Appliqué à l'enregistrement des réglages.", "Indisponible : le système ne signale", "aucune prise en charge de l'affichage HDR." } },
+                                "HDR", "Utilise le mode HDR de l'écran.", "Appliqué à l'enregistrement des réglages.", "Indisponible : le système ne signale", "aucune prise en charge de l'affichage HDR.",
+                                "L'écran est actuellement à {0} Hz.", "Le jeu peut atteindre {0} FPS avec ce réglage." } },
                 { "it", new[] { "Modalità schermo", "Risoluzione", "In finestra", "Finestra senza bordi", "Schermo intero",
                                 "Scegli se mostrare il gioco in una finestra,", "in una finestra senza bordi o a schermo intero.",
                                 "Scegli la risoluzione del gioco.", "Le modifiche si applicano al salvataggio.",
@@ -632,7 +659,8 @@ namespace PcPlatform
                                 "Scegli la frequenza massima dei fotogrammi.", "30 FPS corrisponde al gioco originale.",
                                 "V-Sync", "Attivo", "Disattivo",
                                 "Sincronizza le immagini con lo schermo", "per evitare lo screen tearing.",
-                                "HDR", "Usa la modalità HDR dello schermo.", "Le modifiche si applicano al salvataggio.", "Non disponibile: il sistema non segnala", "il supporto per gli schermi HDR." } },
+                                "HDR", "Usa la modalità HDR dello schermo.", "Le modifiche si applicano al salvataggio.", "Non disponibile: il sistema non segnala", "il supporto per gli schermi HDR.",
+                                "Lo schermo è ora a {0} Hz.", "Con questa opzione il gioco arriva a {0} FPS." } },
                 { "de", new[] { "Anzeigemodus", "Auflösung", "Fenster", "Randloses Fenster", "Vollbild",
                                 "Wähle, ob das Spiel in einem Fenster, in einem", "randlosen Fenster oder im Vollbild läuft.",
                                 "Wähle die Auflösung, in der das Spiel läuft.", "Änderungen gelten nach dem Speichern.",
@@ -640,7 +668,8 @@ namespace PcPlatform
                                 "Wähle die maximale Bildrate.", "30 FPS entspricht dem Originalspiel.",
                                 "V-Sync", "An", "Aus",
                                 "Gleicht die Bilder an den Monitor an,", "damit kein Screen-Tearing entsteht.",
-                                "HDR", "Nutzt den HDR-Modus des Bildschirms.", "Änderungen gelten nach dem Speichern.", "Nicht verfügbar: Das System meldet", "keine Unterstützung für HDR-Anzeige." } },
+                                "HDR", "Nutzt den HDR-Modus des Bildschirms.", "Änderungen gelten nach dem Speichern.", "Nicht verfügbar: Das System meldet", "keine Unterstützung für HDR-Anzeige.",
+                                "Der Bildschirm läuft gerade mit {0} Hz.", "Damit sind bis zu {0} FPS möglich." } },
                 { "es", new[] { "Modo de pantalla", "Resolución", "Ventana", "Ventana sin bordes", "Pantalla completa",
                                 "Elige si quieres ver el juego en una ventana,", "en una ventana sin bordes o a pantalla completa.",
                                 "Elige la resolución con la que se ve el juego.", "Los cambios se aplican al guardar los ajustes.",
@@ -648,7 +677,8 @@ namespace PcPlatform
                                 "Elige la tasa máxima de fotogramas.", "30 FPS es la del juego original.",
                                 "V-Sync", "Activada", "Desactivada",
                                 "Sincroniza la imagen con el monitor", "para evitar cortes en la pantalla.",
-                                "HDR", "Usa el modo HDR de la pantalla.", "Los cambios se aplican al guardar los ajustes.", "No disponible: el sistema no indica", "compatibilidad con pantallas HDR." } },
+                                "HDR", "Usa el modo HDR de la pantalla.", "Los cambios se aplican al guardar los ajustes.", "No disponible: el sistema no indica", "compatibilidad con pantallas HDR.",
+                                "La pantalla funciona ahora a {0} Hz.", "Con este ajuste el juego llega a {0} FPS." } },
                 { "ko", new[] { "화면 모드", "해상도", "창 모드", "테두리 없는 창", "전체 화면",
                                 "창 모드, 테두리 없는 창, 전체 화면 중", "어떻게 표시할지 선택할 수 있습니다.",
                                 "게임 화면의 해상도를 선택할 수 있습니다.", "설정을 저장하면 변경 사항이 적용됩니다.",
@@ -656,7 +686,8 @@ namespace PcPlatform
                                 "프레임 레이트의 상한을 선택할 수 있습니다.", "30 FPS가 원래 게임과 같습니다.",
                                 "수직 동기화", "켜기", "끄기",
                                 "모니터와 화면을 동기화하여", "화면 찢어짐을 방지합니다.",
-                                "HDR", "디스플레이의 HDR 모드를 사용합니다.", "설정을 저장하면 변경 사항이 적용됩니다.", "사용할 수 없음: 시스템에서", "HDR 디스플레이 지원이 확인되지 않습니다." } },
+                                "HDR", "디스플레이의 HDR 모드를 사용합니다.", "설정을 저장하면 변경 사항이 적용됩니다.", "사용할 수 없음: 시스템에서", "HDR 디스플레이 지원이 확인되지 않습니다.",
+                                "현재 화면은 {0} Hz입니다.", "이 설정에서는 최대 {0} FPS입니다." } },
                 { "sch", new[] { "显示模式", "分辨率", "窗口", "无边框窗口", "全屏",
                                 "可以选择以窗口、无边框窗口或全屏", "的方式显示游戏。",
                                 "可以选择游戏画面的分辨率。", "保存设置后即会生效。",
@@ -664,7 +695,8 @@ namespace PcPlatform
                                 "可以选择帧率上限。", "30 FPS与原版游戏相同。",
                                 "垂直同步", "开", "关",
                                 "使画面与显示器同步，", "防止画面撕裂。",
-                                "HDR", "使用显示器的HDR模式。", "保存设置后即会生效。", "无法使用：系统未报告", "支持HDR显示。" } },
+                                "HDR", "使用显示器的HDR模式。", "保存设置后即会生效。", "无法使用：系统未报告", "支持HDR显示。",
+                                "屏幕当前为{0} Hz。", "此设置下最高可达{0} FPS。" } },
                 { "tch", new[] { "顯示模式", "解析度", "視窗", "無邊框視窗", "全螢幕",
                                 "可以選擇以視窗、無邊框視窗或全螢幕", "的方式顯示遊戲。",
                                 "可以選擇遊戲畫面的解析度。", "儲存設定後即會生效。",
@@ -672,7 +704,8 @@ namespace PcPlatform
                                 "可以選擇幀率上限。", "30 FPS與原版遊戲相同。",
                                 "垂直同步", "開", "關",
                                 "使畫面與螢幕同步，", "防止畫面撕裂。",
-                                "HDR", "使用螢幕的HDR模式。", "儲存設定後即會生效。", "無法使用：系統未回報", "支援HDR顯示。" } },
+                                "HDR", "使用螢幕的HDR模式。", "儲存設定後即會生效。", "無法使用：系統未回報", "支援HDR顯示。",
+                                "螢幕目前為{0} Hz。", "此設定下最高可達{0} FPS。" } },
             };
 
             public static MessageEnumData.MsgLangId Lang()

@@ -6,6 +6,27 @@ static class ImportChecks
     static int failed;
     static void Check(bool ok, string what) { if (!ok) { failed++; Console.WriteLine("FAILED " + what); } }
 
+    // BC3 alpha is independent of RGB. Material maps can have useful colour even in an entirely transparent block.
+    static void TranscodeTextureMasks()
+    {
+        var bc3 = new byte[16];
+        bc3[8] = 0xff; bc3[9] = 0x07;                    // cyan in RGB565, alpha endpoints both 0
+        var mobile = Textures.Convert(Bc.DXT5, 4, 4, 1, 1, bc3, true, false);
+        byte[] rgba = Etc.Decode(mobile.data, 0, 4, 4, mobile.fmt);
+        Check(mobile.fmt == Etc.ETC2_RGBA8 && Enumerable.Range(0, 16).All(i =>
+            rgba[i * 4] < 8 && rgba[i * 4 + 1] > 247 && rgba[i * 4 + 2] > 247 && rgba[i * 4 + 3] == 0),
+            "BC3 to ETC2 preserves colour in an all-zero alpha block");
+        var desktop = Textures.Convert(Bc.DXT5, 4, 4, 1, 1, bc3, false);
+        Check(desktop.fmt == Bc.DXT5 && desktop.data.SequenceEqual(bc3), "desktop BC3 stays unchanged");
+
+        bc3[1] = 255; bc3[2] = 1;                       // only the first pixel uses alpha endpoint 1
+        bc3[11] = 0xf8; bc3[12] = 0x55;                // first row uses a red second endpoint
+        mobile = Textures.Convert(Bc.DXT5, 4, 4, 1, 1, bc3, true, false);
+        rgba = Etc.Decode(mobile.data, 0, 4, 4, mobile.fmt);
+        Check(rgba[3] > 240 && rgba[7] < 16 && rgba[63] < 16 && rgba[61] > rgba[60] && rgba[62] > rgba[60],
+            "BC3 to ETC2 preserves RGB outside the visible pixels without changing their alpha");
+    }
+
     static string DataFile(string path)
     {
         using var p = PackFile.Write(path);
@@ -340,6 +361,7 @@ static class ImportChecks
 
     static int Main(string[] a)
     {
+        TranscodeTextureMasks();
         string root = a[0]; DataPlaces.Data = root + "/data"; DataPlaces.Mods = root + "/mods"; DataPlaces.Cache = root + "/cache";
         foreach (var d in new[] { DataPlaces.Data, DataPlaces.Mods, DataPlaces.Cache, root + "/elsewhere" }) Directory.CreateDirectory(d);
         string installed = DataFile(DataPlaces.DataFile("Mine")), copy = DataFile(root + "/elsewhere/Mine.lustre"), made = DataFile(DataPlaces.Work("made") + "/Mine.lustre");
