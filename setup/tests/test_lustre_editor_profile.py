@@ -28,7 +28,7 @@ class LustreEditorProfileTests(unittest.TestCase):
         self.originals = {}
         # the project's own sources only: no game source (the game's types come from the export's table)
         files = ["Assets/Editor/PcPlatform/PcStaticReset.cs", "Assets/Editor/PcPlatform/PcSwkbdWindow.cs",
-                 "Assets/Scripts/_Ours/PcPlatform/PcFeature.cs",
+                 "Assets/Scripts/_Ours/PcPlatform/PcFeature.cs", "Assets/DOTweenProSources/DOTweenAnimation.cs",
                  "Assets/Plugins/Demigiant/DOTween/Modules/DOTweenModuleUI.cs"]
         for index, name in enumerate(files, 1):
             self.put(name, ("// Authored input %d\nclass %s { }\n" % (index, Path(name).stem)).encode())
@@ -74,17 +74,27 @@ class LustreEditorProfileTests(unittest.TestCase):
             workflow.prepare(self.project, work, self.generated, self.switch, self.firstpass, self.player_firstpass,
                              self.root / "export")
 
+    def test_policy_of_a_checkout_with_the_free_dotween(self):
+        shutil.rmtree(self.project / "Assets/DOTweenProSources")
+        self.put("Assets/Plugins/Demigiant/DOTween/DOTween.dll", b"made up")
+        profile = self.create()
+        self.assertEqual([s["Root"] for s in profile["Scopes"]], ["Assets/Scripts", "Assets/Plugins/Demigiant/DOTween/Modules"])
+        editor, = profile["EditorDefinitions"]
+        self.assertIn("Unity.Timeline", editor["Document"]["references"])
+        self.assertEqual(editor["Document"]["precompiledReferences"],
+                         ["Assembly-CSharp.dll", "DOTween.dll", "UnityEngine.SwitchModule.dll", "Assembly-CSharp-firstpass.dll"])
+        record = cutover.plan(self.project, profile, self.table)
+        self.assertEqual([r["Guid"] for r in record["BindingSources"]], [self.game_guid, "3" * 32, "5" * 32])
+
     def test_policy_composes_source_exclusion_and_restoration(self):
         profile = self.create()
         record = cutover.plan(self.project, profile, self.table)
-        self.assertEqual([r["Guid"] for r in record["BindingSources"]], [self.game_guid, "3" * 32, "4" * 32])
+        self.assertEqual([r["Guid"] for r in record["BindingSources"]], [self.game_guid, "3" * 32, "4" * 32, "5" * 32])
         backup = self.project / "SetupWork/backup"
         cutover.apply(record, self.project, backup)
         self.assertTrue((self.project / "Assets/Editor/PcPlatform/PcStaticReset.cs").exists())     # Editor-only: outside every scope
         self.assertTrue((self.project / "Assets/Scripts/_Ours/Player/Player.cs").exists())
         self.assertTrue((self.project / "Assets/Scripts/Lustre.RestoredSources.asmdef").exists())
-        editor = json.loads((self.project / "Assets/Editor/Lustre.Game.Editor.asmdef").read_text())
-        self.assertIn("Unity.Timeline", editor["references"])
         cutover.rollback(backup, self.project)
         for name, value in self.originals.items():
             self.assertEqual((self.project / name).read_bytes(), value)
@@ -281,11 +291,11 @@ class CleanCheckoutTests(unittest.TestCase):
         settings = (ROOT / "ProjectSettings/ProjectSettings.asset").read_text()
         # a fresh export's assets have their own GUIDs: a preloaded one would be a missing reference, which a build saves away
         self.assertIn("  preloadedAssets: []\n", settings)
-        # The standard engine uses only the DOTWEEN define.
+        # DOTween's import adds its two defines to every build target group that lacks them
         block = re.search(r"(?m)^  scriptingDefineSymbols:\n((?:    .*\n)+)", settings)[1]
         groups = dict(line.strip().split(": ", 1) for line in block.splitlines())
         self.assertEqual(len(groups), 17)
-        self.assertEqual([g for g, defines in groups.items() if "DOTWEEN" not in defines.split(";") or "DOTWEENPRO" in defines.split(";")], [])
+        self.assertEqual([g for g, defines in groups.items() if not {"DOTWEEN", "DOTWEENPRO"} <= set(defines.split(";"))], [])
         # files Unity writes or deletes on its own: ignored, never tracked
         written = ["ProjectSettings/PackageManager.policy", "Assets/Editor/EditorAssetAssistant/bundle_map.tsv.meta"]
         result = subprocess.run(["git", "-C", str(ROOT), "check-ignore", "--no-index", "--verbose", "--non-matching", *written],

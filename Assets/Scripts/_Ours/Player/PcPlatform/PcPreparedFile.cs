@@ -59,7 +59,7 @@ namespace PcPlatform
                 }
                 // (by itself, or with a small file that lies beside it: that one comes along)
                 string problem = OtherVersion(path);
-                if (problem == null || PcData.MadeByNewer(path) || !Brought && PackUpdate.Of(own) == null) return problem;
+                if (problem == null || PcData.MadeByNewer(path) || !PcData.OurTweens(path) || !Brought && PackUpdate.Of(own) == null) return problem;
                 string there = PackUpdate.Of(own);
                 if (there == null || PackFile.Damage(there) != null || OtherVersion(there) != null) return null;         // (Wanted asks for the small one)
                 return PackUpdate.Matches(path, there) == PackUpdate.Match.Fits ? null : Strange(path, there);
@@ -138,7 +138,7 @@ namespace PcPlatform
         {
             const string Update = "This file was prepared by a newer version of Lustre. Please update Lustre to use it.";
             bool newer = PcData.MadeByNewer(path), small = DataPlaces.Fact(path, DataPlaces.Kind) == PackUpdate.Kind;
-            if (DataPlaces.Fact(path, "format") == PcData.Format.ToString() && ShaderRewriters.Current(DataPlaces.Fact(path, "shaders")) && PcGenerate.Fits(PcGameAssembly.CodeDirOf(path))) return null;
+            if (DataPlaces.Fact(path, "format") == PcData.Format.ToString() && ShaderRewriters.Current(DataPlaces.Fact(path, "shaders")) && PcData.OurTweens(path) && PcGenerate.Fits(PcGameAssembly.CodeDirOf(path))) return null;
             if (PcTarget.Phone && !newer) return PcSaid.Of("{0} belongs to another version of Lustre. This one and the computer's have to be the same; then make it again: Options, Prepare for a phone.", Path.GetFileName(path));
             return newer ? PcTarget.Phone ? NewerVersion : Update : small ? Path.GetFileName(path) + " belongs to another version of Lustre. Choose one that was made with this version."
                 : "This file was prepared by another version of Lustre. Prepare the game again with this one.";

@@ -3,7 +3,7 @@
 
   python setup/setup.py --dump <folder with exefs\\ and romfs\\> [--unity <Unity.exe of the project's version>] [--wwise <project with the
                         Launcher's Wwise integration>] [--assetripper <AssetRipper.GUI.Free.exe>] [--work <folder>]
-                        [--dotween <official DOTween Standard ZIP>]
+                        [--dotween-pro <your DOTween Pro.unitypackage> | --dotween <the free DOTween's ZIP> | --download-dotween]
                         [--from STAGE] [--only STAGE] [--until STAGE] [--keep-backups] [--list] [--phones]
 
 The project never holds game source: it opens on the game DLL the player generates from the dump (stage gamecode: the product
@@ -12,6 +12,10 @@ first Unity import).
 
 The player converts the game's shaders itself at first start: stage converter installs the shader converter this checkout
 pins (setup/data/shader_converter.json); the product player is not built without it.
+
+DOTween: with your own purchase of DOTween Pro (--dotween-pro, or found in the Unity Asset Store's cache) the project is built as
+the released Lustre is. Without one it is built with the free DOTween; no release can be made from it. Setup decides before its
+first stage and says so, and a checkout stays what it is (setup/lib/tween_route.py).
 
 Phones (setup config "phones": true, or --phones once): stages base and shaders also run - the recovered shaders the phones'
 shader pack is built from, which only uDPR's published base carries (setup config "base_git": a local uDPR clone holding the
@@ -34,6 +38,8 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 import paths  # noqa: E402
+import tween_route  # noqa: E402
+from tween_inputs import STANDARD_ARCHIVE  # noqa: E402
 
 PY = [sys.executable, "-I"]
 STAGES_DIR = os.path.join(paths.SETUP, "stages")
@@ -62,11 +68,12 @@ def unity_cmd(method, marker=None, *extra):
         + list(extra)
 
 
-def build_stages():
+def build_stages(route=tween_route.PRO, download_dotween=False):
     """(name, what it does, [command, ...] or None while not ported yet) - built after the config is written, so the paths in
-    the commands are the configured ones."""
+    the commands are the configured ones. route: which DOTween (tween_route); each has a stage of its own, in its own place:
+    the free one's library has to be there before normalise, Pro's package is installed over the merged assets."""
     W, AA, P = paths.work, paths.AA, paths.PROJECT
-    return [
+    stages = [
         ("base", "PHONES: the recovered shaders from upstream uDPR (setup/data/shaders): download, check, apply this project's edits",
          [stage_cmd("lustre_base.py", "--project", P, *(["--git", paths.CFG["base_git"]] if paths.CFG.get("base_git") else []))]),
         ("generator", "the code generator the player runs at first start: our Cpp2IL fork built at the pinned commit "
@@ -79,11 +86,13 @@ def build_stages():
         ("fix_arrays", "repair the negative values the free AssetRipper export damages in hex arrays", [stage_cmd("fix_arrays.py")]),
         ("wwise", "copy the Wwise integration files in (this project's .meta GUIDs); AkInitializer.LateUpdate / "
          "AkGameObj.SetPosition public", [stage_cmd("wwise.py")]),
-        ("dotween_standard", "stage the pinned official free DOTween archive",
-         [stage_cmd("dotween_standard.py")]),
+        ("dotween_standard", "FREE DOTWEEN: install the pinned official archive (your copy; fetched only with --download-dotween)",
+         [stage_cmd("dotween_standard.py", *(["--download"] if download_dotween else []))]),
         ("normalise", "the export's random asset GUIDs -> this project's GUIDs; package/Wwise/DOTween script references",
          [stage_cmd("normalise_guids.py")]),
         ("merge", "move the exported asset folders into Assets/ (sound banks Switch -> Windows)", [stage_cmd("merge.py")]),
+        ("dotween_pro", "DOTWEEN PRO: install the builder's local purchased package (no download); preserve component GUIDs",
+         [stage_cmd("dotween_pro.py")]),
         ("startup", "StartupSettings: load assets from the project in the editor", [stage_cmd("startup.py")]),
         ("shaders", "PHONES: install the recovered shaders over the exported placeholders", [stage_cmd("shaders.py")]),
         ("containers", "scan the shipped bundles' container tables; map them to project files", [
@@ -127,6 +136,7 @@ def build_stages():
             PY + [GENERATED_EDITOR, "play-check", "--play-dir", W("play"), "--since", "%.0f" % STARTED, "--project", P]]),
         ("build", "OPTIONAL (--build): standalone desktop game in Builds/ (bundles + CoreCLR player)", [stage_cmd("build.py")]),
     ]
+    return [stage for stage in stages if stage[0] in names_of(route)]
 
 
 OPTIONAL = {"build"}       # runs only when asked for (--build / setup.cmd -Build) - and then every time: a rebuild
@@ -142,14 +152,31 @@ PHONES_ONLY = {"base", "shaders"}    # only with setup config phones: true (the 
 # wwise 2: Unity 6.7 - an EntityId version of each Wwise file that uses Object.GetInstanceID / EditorUtility.InstanceIDToObject
 # wwise 3: AkCommonPlatformSettings tests IntPtr.Size instead of the deprecated UNITY_64
 # shaders 4: installed for the project's render pipeline (URP: pass tags UniversalForward / ShadowCaster)
+# dotween_pro 2: local Unity 7 Editor API compatibility must also reach already installed purchases.
 # atlas_index 2: after editor_mode the indexes name the generated DLL's PcSpriteAtlasIndex (the source is switched off there)
-VERSIONS = {"wwise": 4, "shaders": 13, "atlas_index": 2}
-RERUNNABLE = {"fix_arrays", "wwise", "dotween_standard", "startup", "shaders", "atlas_index", "verify"}
+VERSIONS = {"wwise": 4, "shaders": 13, "dotween_pro": 2, "atlas_index": 2}
+RERUNNABLE = {"fix_arrays", "wwise", "dotween_standard", "dotween_pro", "startup", "shaders", "atlas_index", "verify"}
 
 
 NAMES = ["base", "generator", "converter", "check", "export", "fix_arrays", "wwise", "dotween_standard", "normalise", "merge",
-         "startup", "shaders", "containers", "atlas_spec", "sprite_bake", "gamecode", "editor_mode", "atlases", "placeholders", "sprite_restore", "d7",
+         "dotween_pro", "startup", "shaders", "containers", "atlas_spec", "sprite_bake", "gamecode", "editor_mode", "atlases", "placeholders", "sprite_restore", "d7",
          "untag", "atlas_index", "verify", "build"]
+
+
+def names_of(route):
+    """The stages of a checkout with this DOTween: without the other one's."""
+    return [n for n in NAMES if n not in tween_route.STAGES.values() or n == tween_route.STAGES[route]]
+
+
+def route_of(cfg, a):
+    """tween_route.decide for this run: a package or archive named on the command line asks for its route, Pro when both are."""
+    wanted = tween_route.PRO if a.dotween_pro else tween_route.FREE if a.dotween or a.download_dotween else None
+    state_path = os.path.join(os.path.abspath(cfg.get("work") or paths.DEFAULT_WORK), "state.json")
+    state = json.load(open(state_path, encoding="utf-8")) if os.path.exists(state_path) else {}
+    try:
+        return tween_route.decide(paths.PROJECT, cfg, state, wanted)
+    except ValueError as error:
+        sys.exit("DOTween: %s" % error)
 
 
 def editor_dll_changed():
@@ -193,7 +220,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("dump", "unity", "wwise", "assetripper", "work"):
         ap.add_argument("--" + k)
-    ap.add_argument("--dotween", help="local free DOTween ZIP (setup can download the pinned archive)")
+    ap.add_argument("--dotween-pro", dest="dotween_pro", help="your own DOTween Pro.unitypackage (default: the Asset Store cache): the way releases are built")
+    ap.add_argument("--dotween", help="development without DOTween Pro: the free DOTween's ZIP, %s" % STANDARD_ARCHIVE)
+    ap.add_argument("--download-dotween", action="store_true", help="development without DOTween Pro: fetch that ZIP from its maker's site")
     ap.add_argument("--from", dest="start", choices=NAMES)
     ap.add_argument("--only", choices=NAMES)
     ap.add_argument("--until", choices=NAMES)
@@ -205,11 +234,11 @@ def main():
     a = ap.parse_args()
     global paths
     if a.list:
-        for n, what, cmds in build_stages():
+        for n, what, cmds in build_stages(route_of(paths.CFG, a)):
             print("%-15s %s%s" % (n, what, "" if cmds else "   [not ported yet]"))
         return
     cfg = {k: v for k, v in paths.CFG.items() if k not in paths.DEFAULTS or k in paths.load_config()}   # defaults stay unsaved
-    for k in ("dump", "unity", "wwise", "assetripper", "work", "dotween"):
+    for k in ("dump", "unity", "wwise", "assetripper", "work", "dotween_pro", "dotween"):
         v = getattr(a, k)
         if v:
             cfg[k] = os.path.abspath(v)
@@ -217,6 +246,8 @@ def main():
         cfg["keep_backups"] = True
     if a.phones:
         cfg["phones"] = True
+    route = cfg[tween_route.KEY] = route_of(cfg, a)
+    print(tween_route.describe(route, cfg), flush=True)
     os.makedirs(os.path.dirname(paths.CONFIG_PATH), exist_ok=True)
     with open(paths.CONFIG_PATH, "w", encoding="utf-8") as f:
         json.dump(cfg, f, indent=1)
@@ -238,10 +269,12 @@ def main():
         os.environ["TMPDIR"] = tmp
     paths = importlib.reload(paths)              # the configured paths, for the stage commands built below
     state_path = paths.work("state.json")
-    stages = build_stages()
-    assert [s[0] for s in stages] == NAMES
+    stages, names = build_stages(route, a.download_dotween), names_of(route)
+    assert [s[0] for s in stages] == names
+    for n in (a.only, a.start, a.until):
+        if n and n not in names:
+            sys.exit("stage %s is not for this checkout, which is built with %s" % (n, tween_route.NAMES[route]))
     state = json.load(open(state_path, encoding="utf-8")) if os.path.exists(state_path) else {}
-    names = NAMES
     if a.only:
         names = [a.only]
     else:

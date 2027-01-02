@@ -32,6 +32,9 @@ namespace PcPlatform
         public static string Why(Dictionary<string, object> mod, bool strict, string name = null)
         {
             Look();
+            if (mod != null && Text(mod, "id") != DataPlaces.NationalId && !PcData.BuiltIn && (Text(mod, "dotween") ?? Lustre.Graft.EditLayer.Pro) != PcGenerate.Tweens)
+                return PcTarget.Phone ? PcSaid.Of("{0} was made by an older version of Lustre. Make it again on the computer: Options, Prepare for a phone.", name ?? Text(mod, "title") ?? "")
+                    : "please import it again, this version of Lustre needs it in another form.";          // (a player with the other DOTween made it)
             if (mod == null || !mod.TryGetValue("platform", out var v) || v == null) return null;
             int made = Convert.ToInt32(v);
             bool Has(string key, bool without) => mod.TryGetValue(key, out var b) && b is bool yes ? yes : without;

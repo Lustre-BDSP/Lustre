@@ -33,7 +33,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import assetripper_settings as ars  # noqa: E402
 import export_provenance  # noqa: E402
 import osutil  # noqa: E402
-import paths
+import paths  # noqa: E402
 from tween_inputs import standard_archive  # noqa: E402
 
 # the s3 export's settings (notes/assetripper_settings_before.html); SaveSettingsToDisk off = nothing written next to the exe
@@ -167,7 +167,9 @@ def checked_output_path(output, game, executable, project, config, config_path=N
         protected.append(("project source " + name, (project / name).resolve()))
     if config.get("wwise"):
         protected.append(("Wwise provider", (Path(config["wwise"]) / "Assets/Wwise").resolve()))
-    protected.append(("DOTween Standard archive", standard_archive(config).resolve()))
+    if config.get("dotween_pro"):
+        protected.append(("DOTween purchase", Path(config["dotween_pro"]).resolve()))
+    protected.append(("free DOTween archive", standard_archive(config).resolve()))
     for layer in config.get("dump_layers") or ():
         protected.append(("dump layer list", Path(layer["list"]).resolve()))
     if config_path:

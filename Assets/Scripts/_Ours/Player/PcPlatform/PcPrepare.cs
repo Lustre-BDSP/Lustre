@@ -288,7 +288,7 @@ namespace PcPlatform
                 Platform = platform, GpuHasAstc = astc, GpuHasBc = bc, WwisePlatform = wwise, Workers = workers,
                 Shaders = shaderRewriter == null ? new ShaderPack(File.ReadAllBytes(Path.Combine(conv, "shaders.pack"))) : null,
                 ShaderRewriter = shaderRewriter,
-                Scripts = new ScriptPack(File.ReadAllBytes(Path.Combine(conv, "scripts.pack"))),
+                Scripts = PcGenerate.Scripts(conv),
                 Log = Log, Room = PcPhoneWays.NoRoom,
                 AsFile = PcTarget.Phone,                            // (as the computer's file for a phone)
                 ClipBlobs = PcClipBlobs.CaptureFromWorker,
@@ -604,7 +604,7 @@ namespace PcPlatform
         volatile bool keeps;
 
         /// <summary>The same for the page that asks for the player's copy: whether what lies in this file is of the kind this player makes.</summary>
-        public static bool WouldKeep(string file) => DataPlaces.Fact(file, "source") == new PcPrepare(file).Source;
+        public static bool WouldKeep(string file) => DataPlaces.Fact(file, "source") == new PcPrepare(file).Source && PcData.OurTweens(file);
 
         const string Opening = "opening the data file";
         volatile string step = "starting";      // what the prepare thread does (the log names it when an exception stops it)
@@ -712,7 +712,7 @@ namespace PcPlatform
                     Out.Commit();
                 }
                 if (Out.Recovered > 0) Log("the last run stopped: " + Out.Recovered + " finished files taken over");
-                keeps = ready || Out.Fact("source") == Source;
+                keeps = ready || Out.Fact("source") == Source && PcData.OurTweens(outRoot);
                 if (!ready) StartOver();
                 // the game's code: generated from the user's ExeFS + metadata before the long data conversion, so a missing or
                 // mismatched ExeFS fails within a minute or two
@@ -1037,8 +1037,8 @@ namespace PcPlatform
 
         void StartOver()
         {
-            if (Out.Fact("source") == null || Out.Fact("source") == Source) return;
-            Log("the data was made for " + Out.Fact("source") + ", this player needs " + Source + ": from the start");
+            if (Out.Fact("source") == null || Out.Fact("source") == Source && PcData.OurTweens(outRoot)) return;
+            Log("the data was made for " + Out.Fact("source") + ", this player needs " + Source + (PcData.OurTweens(outRoot) ? "" : ", with the other DOTween") + ": from the start");
             PackFiles.Delete(outRoot);
             PackFiles.MountForWriting(outRoot);
         }
@@ -1065,6 +1065,7 @@ namespace PcPlatform
             // brought up to date there: another shader writer changes the bundles with shaders. Anything else starts over.
             // (StartOver: before the game's code was put into it)
             Out.SetFact("source", Source);
+            if (PcGenerate.Tweens == Lustre.Graft.EditLayer.Free) Out.SetFact(PcData.TweensFact, Lustre.Graft.EditLayer.Free);
             StampRelease();
             Out.SetFact(DataPlaces.Kind, DataPlaces.KindGame);
             Out.SetFact("title", Pearl ? PcData.ShiningPearl : PcData.BrilliantDiamond);
@@ -1101,7 +1102,7 @@ namespace PcPlatform
             PcStageLog.Next("reading the bundles' lists", workers);
             var shaders = shaderRewriter == null ? new ShaderPack(File.ReadAllBytes(Path.Combine(conv, "shaders.pack"))) : null;
             step = "reading converter/scripts.pack";
-            var scripts = new ScriptPack(File.ReadAllBytes(Path.Combine(conv, "scripts.pack")));
+            var scripts = PcGenerate.Scripts(conv);
             // (on a phone, which ends an app that is not in front: the shader bundles are the longest jobs)
             var keptShaders = PcTarget.Phone && PcShipped.Build != null ? KeptShaders.Open(shaderRewriter, ShaderIdentity + "|" + PcShipped.Build + "|" + Source) as KeptShaders : null;
             var ctx = new ConvertContext { Platform = platform, GpuHasAstc = gpuHasAstc, GpuHasBc = gpuHasBc, Shaders = shaders, ShaderRewriter = keptShaders ?? shaderRewriter, Scripts = scripts };
@@ -1389,7 +1390,7 @@ namespace PcPlatform
                 {
                     Platform = platform, GpuHasAstc = gpuHasAstc, GpuHasBc = gpuHasBc, ShaderRewriter = shaderRewriter,
                     Shaders = shaderRewriter == null ? new ShaderPack(File.ReadAllBytes(Path.Combine(conv, "shaders.pack"))) : null,
-                    Scripts = new ScriptPack(File.ReadAllBytes(Path.Combine(conv, "scripts.pack"))),
+                    Scripts = PcGenerate.Scripts(conv),
                 };
             }
             var classes = ctx.ClassTrees ?? ClassTrees.Load(ClassTreesPath);

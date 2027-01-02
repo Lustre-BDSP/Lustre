@@ -1,4 +1,5 @@
-"""Reject legacy vendor inputs before copying product or reference data."""
+"""The files of the free DOTween and of DOTween Pro by name: what a checkout or player with the free one must not hold
+(setup/lib/tween_route.py decides which of the two it is)."""
 from pathlib import Path
 
 
@@ -23,4 +24,4 @@ def legacy_tween_input(name):
 def reject_legacy_tween_inputs(root):
     for item in Path(root).rglob("*"):
         if legacy_tween_input(item.name):
-            raise ValueError(f"legacy DOTween input in the free-only build: {item}")
+            raise ValueError(f"a file of DOTween Pro in a build with the free DOTween: {item}")

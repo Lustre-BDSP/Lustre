@@ -47,7 +47,7 @@ public static class Merge
     // the game, AssetAssistant and nn together (uDPR's layout, which the player's serialized scripts name): the others' types cloned into
     // the main one (a compiler-generated name both have, <PrivateImplementationDetails>, renamed in the other first), every reference to
     // an other's type pointed at the clone (scope = this module), and references to assemblies the player does not have
-    // (for example, DOTween.Modules) pointed at the player assembly that defines the type
+    // (DOTween.Modules / DOTweenPro.Scripts: the project's asmdefs) pointed at the player assembly that defines the type
     public static void Flatten(string mainPath, string outPath, string managed, string[] others)
     {
         var main = Modules.Load(mainPath);

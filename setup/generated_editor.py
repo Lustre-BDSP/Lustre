@@ -6,8 +6,8 @@ the developer's own dump, with the edit layer flattened in. The project never ho
                (setup/stages/editlayer.py): <setup work>/editlayer/check/{Assembly-CSharp,DebugLog}.dll and the Switch facade
   editor-mode  install those DLLs (and the product project's firstpass compiles) into Assets/LustreGenerated, disable this
                project's own game-side sources (the edit layer compiled them into the DLL), then bind every asset's script
-               reference to the imported MonoScripts. Legacy animations become Lustre-owned components. The first Unity
-               import of the project happens here, with the DLLs in place:
+               reference to the DLL's MonoScripts (in a checkout with the free DOTween the game's animations become
+               Lustre's own components: setup/lib/tween_route.py). The first Unity import of the project happens here, with the DLLs in place:
                it creates the Wwise settings (setup/stages/wwise_settings.py). A newer DLL later replaces the installed ones
                in place (the same GUIDs; the references must all still resolve).
   play-check   the newest Editor Play report (setup/stages/verify.py) is from this run, advanced and had zero errors.
@@ -33,6 +33,7 @@ from paths import CFG, DEFAULTS, product_project
 import script_bindings as bindings
 import script_types
 from scene_tween_yaml import SOURCE_SCRIPTS
+import tween_route
 
 MARKER = ".lustre-generated-editor-workflow.json"
 EXPORTER = "Assets/Editor/LustreSetup/GeneratedScriptInventory.cs"
@@ -88,7 +89,7 @@ def capture(cli, project, work, phase, plugins):
     output, log = work / (phase + ".json"), work / (phase + ".log")
     if output.exists():
         raise FileExistsError("Refusing an earlier catalog: " + str(output))
-    sources = [path for path in SOURCE_SCRIPTS.values() if (project / path).is_file()]
+    sources = SOURCE_SCRIPTS.values() if tween_route.of_project(project) == tween_route.FREE else ()
     env = dict(os.environ, DO_NOT_TRACK="1", LUSTRE_SCRIPT_INVENTORY=str(output),
                LUSTRE_PLUGIN_PATHS=";".join(plugins), LUSTRE_SOURCE_SCRIPT_PATHS=";".join(sources))
     method = ["-executeMethod", "Lustre.Editor.Setup.GeneratedScriptInventory.ExportCatalog",
@@ -138,14 +139,14 @@ def prepare(project, work, game, switch, firstpass, player_firstpass, scripts):
     if work.exists():
         raise FileExistsError("Refusing existing workflow; keep its recovery data and use a new folder")
     work.mkdir(parents=True)
-    types = script_types.read(scripts)       # the game's per-type table from the export
+    types = script_types.read(scripts, tween_route.of_project(project) == tween_route.FREE)      # the game's per-type table from the export
     write(work / "script_types.json", {"Format": 1, "Export": str(scripts), "Rows": types})
     profile = lustre_editor_profile.create(project, firstpass, player_firstpass, game, switch, work / "profile-inputs")
     write(work / "profile.json", profile)
     record = cutover.plan(project, profile, types)
     write(work / "plan.json", record)
     tools = [Path(__file__).resolve(), SETUP / "lib/editor_cutover.py", SETUP / "lib/script_bindings.py", SETUP / "lib/script_types.py",
-             SETUP / "lib/scene_tween_yaml.py", project / EXPORTER, Path(lustre_editor_profile.__file__).resolve(),
+             SETUP / "lib/scene_tween_yaml.py", SETUP / "lib/tween_route.py", project / EXPORTER, Path(lustre_editor_profile.__file__).resolve(),
              lustre_editor_profile.POLICY]
     state = {"Format": 2, "ProjectRoot": str(project), "Tools": {str(p): digest(p) for p in tools},
              "Inputs": {name: digest(work / name) for name in INPUTS}}

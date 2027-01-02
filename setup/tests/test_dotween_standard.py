@@ -3,8 +3,6 @@ from pathlib import Path
 import hashlib
 import importlib.util
 import tempfile
-import subprocess
-import sys
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -14,17 +12,6 @@ STAGE = Path(__file__).resolve().parents[1] / "stages" / "dotween_standard.py"
 SPEC = importlib.util.spec_from_file_location("dotween_standard", STAGE)
 dotween = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(dotween)
-
-
-class SetupStageTests(unittest.TestCase):
-    def test_default_setup_registers_free_stage_before_asset_normalisation(self):
-        setup = STAGE.parents[1] / "setup.py"
-        result = subprocess.run([sys.executable, "-B", str(setup), "--list"],
-                                check=True, capture_output=True, text=True)
-        stages = [line.split()[0] for line in result.stdout.splitlines() if line.strip()]
-        self.assertIn("dotween_standard", stages)
-        self.assertNotIn("dotween_pro", stages)
-        self.assertLess(stages.index("dotween_standard"), stages.index("normalise"))
 
 
 class StandardDotweenTests(unittest.TestCase):
@@ -55,11 +42,18 @@ class StandardDotweenTests(unittest.TestCase):
         self.assertFalse((destination / "DOTweenPro").exists())
         self.assertEqual(dotween.install(self.root, self.archive), 0)
 
-    def test_missing_local_zip_is_downloaded_once_and_verified_before_caching(self):
+    def test_a_missing_archive_is_named_and_never_fetched_unasked(self):
+        with patch.object(dotween, "standard_archive", return_value=self.root / "no-copy.zip"), patch.object(dotween, "urlopen") as request:
+            with self.assertRaisesRegex(ValueError, "--download-dotween"):
+                dotween.local_archive(None, self.root)
+        request.assert_not_called()
+        self.assertFalse((self.root / "downloads").exists())
+
+    def test_an_asked_for_zip_is_downloaded_once_and_verified_before_caching(self):
         default = self.root / "no-copy.zip"
         with patch.object(dotween, "standard_archive", return_value=default), \
                 patch.object(dotween, "urlopen", return_value=BytesIO(self.archive.read_bytes())) as request:
-            cached = dotween.local_archive(None, self.root)
+            cached = dotween.local_archive(None, self.root, download=True)
             self.assertEqual(cached.read_bytes(), self.archive.read_bytes())
             self.assertEqual(dotween.local_archive(None, self.root), cached)
             request.assert_called_once_with(dotween.ARCHIVE_URL, timeout=60)
@@ -68,7 +62,7 @@ class StandardDotweenTests(unittest.TestCase):
         with patch.object(dotween, "standard_archive", return_value=self.root / "no-copy.zip"), \
                 patch.object(dotween, "urlopen", return_value=BytesIO(b"wrong ZIP")):
             with self.assertRaisesRegex(ValueError, "official"):
-                dotween.local_archive(None, self.root)
+                dotween.local_archive(None, self.root, download=True)
         self.assertFalse((self.root / "downloads").exists())
 
     def test_bad_archive_and_legacy_checkout_are_rejected_before_publication(self):
@@ -85,7 +79,7 @@ class StandardDotweenTests(unittest.TestCase):
         stray = self.root / "Assets/Plugins/old-inputs"
         stray.mkdir(parents=True)
         (stray / "DemiLib.dll").touch()
-        with self.assertRaisesRegex(ValueError, "legacy DOTween input"):
+        with self.assertRaisesRegex(ValueError, "a file of DOTween Pro"):
             dotween.install(self.root, self.archive)
         self.assertFalse((self.root / dotween.DESTINATION).exists())
 

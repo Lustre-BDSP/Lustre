@@ -49,6 +49,7 @@ namespace PcPlatform
             { "--reference-dir", "<folder>", "(developers) extra assembly search directory for source export (repeatable)" },
             { "--project", "<folder>", "(developers) the Lustre checkout containing the command's own source" },
             { "--work", "<folder>", "(developers) command compilation and scratch folder" },
+            { "--dotween", "pro|free", "(developers) --build-editlayer: the DOTween the project has (default pro; setup/lib/tween_route.py)" },
             { "--refpack", "<folder>", "(developers) the .NET reference pack (its SDK's Roslyn compiles the command and the patch)" },
             { "--sdk", "<folder>", "(developers) with --build-editlayer: the .NET SDK folder (<dotnet>/sdk/<version>) whose C# compiler to use" },
             { "--generated", "<folder>", "(developers) --build-editlayer or --generate-only --graft on these generated assemblies (no generation)" },

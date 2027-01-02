@@ -576,7 +576,9 @@ before it (`SaveData.bin`). Mention your OS, CPU, GPU and driver.
 
 ## For developers
 
-Building Lustre from source needs Unity 7000.0.0b2, Audiokinetic Wwise and the official free DOTween Standard archive. The setup, the project's layout and how to contribute are in
+Building Lustre from source needs Unity 7000.0.0b2, Audiokinetic Wwise (used under its Free Trial) and DOTween: your own purchase
+of DOTween Pro, as the released Lustre is built with, or the free DOTween for development without it. The setup, the project's
+layout and how to contribute are in
 **[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)** and [CONTRIBUTING.md](CONTRIBUTING.md). What is planned, and where help is most welcome, is in
 the **[roadmap](docs/ROADMAP.md)**. The other documents in [docs/](docs/)
 cover the technical details.
@@ -636,7 +638,8 @@ Lustre stands on a lot of other people's work. Everything it used, built on, por
 - **NVIDIA DLSS** - Unity's DLSS on Windows; on Linux Lustre's DLSS module, built with **NVIDIA's DLSS SDK**
   ([NVIDIA/DLSS](https://github.com/NVIDIA/DLSS), NVIDIA RTX SDKs License - not part of this repository).
 - **Intel XeSS** - Unity's XeSS on Windows (Intel's XeSS runtime, Intel Simplified Software License).
-- **DOTween Standard** by **Demigiant** (Daniele Giardini) - the free tweening library used by Lustre's animation components.
+- **DOTween** and **DOTween Pro** by **Demigiant** (Daniele Giardini) - the tweening library the game ships with; DOTween Pro is
+  each builder's own purchase. Without it Lustre can be built with the free DOTween and animation components of its own.
 - **SharpCompress** by **Adam Hathcock** ([adamhathcock/sharpcompress](https://github.com/adamhathcock/sharpcompress), MIT) - reads
   mod archives; with Microsoft's **System.Text.Encoding.CodePages** and **Microsoft.Bcl.AsyncInterfaces**
   ([dotnet/runtime](https://github.com/dotnet/runtime), MIT).

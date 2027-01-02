@@ -1,8 +1,10 @@
 """Authored SDK/base metadata discovery and frozen-input boundaries; no SDK binaries or network required."""
+import os
 from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 LIB = Path(__file__).resolve().parents[1] / "lib"
 sys.path.insert(0, str(LIB))
@@ -73,7 +75,7 @@ class NormaliseInputTests(unittest.TestCase):
         frozen.verify()
 
     def test_project_wwise_fallback_and_installed_dotween_provider_bytes_are_frozen(self):
-        for relative in ("Assets/Wwise/Deployment/AkToy.cs",
+        for relative in ("Assets/Wwise/Deployment/AkToy.cs", "Assets/Plugins/DOTween/DOTween.dll",
                          "Assets/Plugins/Demigiant/DOTween/DOTween.dll"):
             with self.subTest(provider=relative):
                 provider = self.write(self.project / relative, "authored provider\n")
@@ -81,6 +83,11 @@ class NormaliseInputTests(unittest.TestCase):
                 provider.write_text("changed provider\n")
                 with self.assertRaisesRegex(ValueError, "roster changed"):frozen.verify()
 
+    def test_purchase_is_frozen_before_archive_parsing_and_changes_invalidate(self):
+        purchase = self.write(self.root / "purchase/Local.unitypackage", b"authored bytes before validation")
+        frozen = inputs.FrozenInputs(rosters=inputs.purchase_candidates({"dotween_pro": str(purchase)}))
+        frozen.verify(); purchase.write_bytes(b"changed archive bytes")
+        with self.assertRaisesRegex(ValueError, "roster changed"):frozen.verify()
 
     def test_producer_bytes_are_checked_and_combine_preserves_roster_specs(self):
         producer = self.write(self.root / "normalizer.py", "authored producer\n")
@@ -90,6 +97,14 @@ class NormaliseInputTests(unittest.TestCase):
         self.assertEqual(files, [str(producer.resolve())]); self.assertTrue(rosters)
         producer.write_text("changed producer\n")
         with self.assertRaisesRegex(ValueError, "producer/provider input changed"):inputs.combine([one, two])
+
+    def test_context_binds_default_purchase_search_roots_without_requiring_them(self):
+        with mock.patch.dict(os.environ, {"APPDATA": str(self.root / "profile-a")}):
+            a = inputs.context(self.project, self.editor, {}, {"recipe": "authored"})
+        with mock.patch.dict(os.environ, {"APPDATA": str(self.root / "profile-b")}):
+            b = inputs.context(self.project, self.editor, {}, {"recipe": "authored"})
+        self.assertNotEqual(a, b)
+        self.assertFalse((self.root / "profile-a").exists()); self.assertFalse((self.root / "profile-b").exists())
 
 
 if __name__ == "__main__":

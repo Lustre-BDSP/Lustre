@@ -472,7 +472,7 @@ namespace PcConvert
             var bundleScripts = new Dictionary<(string, long), (string, string)>();
             foreach (var (_, sf, _) in sfs) foreach (var kv in ScriptPack.MonoScripts(sf)) bundleScripts[kv.Key] = kv.Value;
             var components = new Dictionary<(string, long), (string file, long id)>();
-            if (ctx.Scripts != null)
+            if (ctx.Scripts?.MigratesAnimation == true)
                 foreach (var (_, sf, _) in sfs) ScriptPack.IndexComponents(sf, components);
             string TargetScript(string file, long id) =>
                 components.TryGetValue((file, id), out var pointer)

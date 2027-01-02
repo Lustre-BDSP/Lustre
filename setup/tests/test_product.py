@@ -38,6 +38,7 @@ class DotweenNoticeTests(unittest.TestCase):
             staged = root / "staged/Assets/Plugins/Demigiant/DOTween"
             staged.mkdir(parents=True)
             (staged / "readme.txt").write_bytes(b"selected vendor notice\r\n")
+            (staged / "DOTween.dll").write_bytes(b"made up")
             checkout = root / "checkout"
             docs = checkout / "docs/licenses"
             docs.mkdir(parents=True)
@@ -58,11 +59,18 @@ class DotweenNoticeTests(unittest.TestCase):
                     android = root / "android"
                     product.keep_product_notice(str(root / "staged"), str(android), "android")
                     notice = Path(product.product_notice(str(android), "android"))
-                    product.phone_licences(str(notice.parents[2]))
+                    product.phone_licences(str(notice.parents[2]), product.tween_route.FREE)
                     self.assertEqual(notice.read_bytes(), b"selected vendor notice\r\n")
                     notice.unlink()
-                    with self.assertRaisesRegex(SystemExit, "no DOTween notice"):
-                        product.phone_licences(str(notice.parents[2]))
+                    with self.assertRaisesRegex(SystemExit, "lost its notice"):
+                        product.phone_licences(str(notice.parents[2]), product.tween_route.FREE)
+                # DOTween Pro's package brings a readme.txt too: what is made with it stays as it was
+                pro = root / "staged/Assets/Plugins/Demigiant/DOTweenPro"
+                pro.mkdir()
+                product.keep_product_notice(str(root / "staged"), str(root / "released"), "win64")
+                release.add_licences(str(root / "released package"), "win64")
+                self.assertFalse((root / "released").exists())
+                self.assertFalse((root / "released package/DOTween").exists())
 
 
 class CheckPlayerTests(unittest.TestCase):

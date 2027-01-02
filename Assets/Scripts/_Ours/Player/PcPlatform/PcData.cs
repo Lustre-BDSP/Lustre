@@ -97,7 +97,13 @@ namespace PcPlatform
         /// <summary>A finished game file this player reads: its format, and the shader writer it was converted with (none: the pack).</summary>
         static bool Current(string file) =>
             PcConvert.DataPlaces.Fact(file, "format") == Format.ToString() && PcConvert.ShaderRewriters.Current(PcConvert.DataPlaces.Fact(file, "shaders")) &&
-            PcBrokenGame.ToRepair(file) == null;
+            OurTweens(file) && PcBrokenGame.ToRepair(file) == null;
+
+        /// <summary>The fact of a game or mod converted by a player with the free DOTween (setup/lib/tween_route.py). Without it: DOTween Pro.</summary>
+        public const string TweensFact = "dotween";
+
+        /// <summary>The game's animations in this file are the ones this player's code plays.</summary>
+        internal static bool OurTweens(string file) => (PcConvert.DataPlaces.Fact(file, TweensFact) ?? Lustre.Graft.EditLayer.Pro) == PcGenerate.Tweens;
 
         /// <summary>The fact with the release number (PcFolder.Release) of the newest Lustre that worked on a game file.</summary>
         public const string ReleaseFact = "release";

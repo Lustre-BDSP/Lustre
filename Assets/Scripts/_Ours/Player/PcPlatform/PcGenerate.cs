@@ -60,6 +60,30 @@ namespace PcPlatform
             return EditLayer.Load(Directory.Exists(dir) ? dir : null);
         }
 
+        static string tweens;
+
+        /// <summary>Which DOTween this player was built with (EditLayer.Bundle.Tweens): what it converts with one does not fit a player with the
+        /// other. Pro also without an edit layer, as every released Lustre is.</summary>
+        public static string Tweens
+        {
+            get
+            {
+                if (tweens != null) return tweens;
+                try { return tweens = EditLayerBundle()?.Tweens ?? EditLayer.Pro; }
+                catch (Exception) { return EditLayer.Pro; }              // (a broken edit layer: the step that needs it says so)
+            }
+        }
+
+        /// <summary>The converter's script layouts (converter/scripts.pack). They decide what becomes of the game's animation components, and
+        /// have to do it for the DOTween this player has. (A player with the game's bundles in it converts only mods, and its pack is its own.)</summary>
+        public static PcConvert.ScriptPack Scripts(string converterDir)
+        {
+            var pack = new PcConvert.ScriptPack(File.ReadAllBytes(Path.Combine(converterDir, "scripts.pack")));
+            if (!PcData.BuiltIn && pack.MigratesAnimation != (Tweens == EditLayer.Free))
+                throw new InvalidDataException("converter/scripts.pack and the edit layer of this player were built with different DOTweens");
+            return pack;
+        }
+
         /// <summary>The debug view table's texts (PcDebugViewText) from the user's metadata into <paramref name="outFile"/>, when the
         /// edit layer bundle lists them (dvt_literals.txt).</summary>
         public static void WriteDebugViewTexts(string metadata, string outFile, Action<string> log)

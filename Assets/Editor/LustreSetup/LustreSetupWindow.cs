@@ -95,7 +95,8 @@ namespace Lustre.Editor.Setup
             values["dump"] = PathField("Game dump folder", values["dump"], true);
             values["wwise"] = PathField("Wwise integration project", values["wwise"], true);
             values["assetripper"] = PathField("AssetRipper executable", values["assetripper"], false);
-            values["dotween"] = PathField("Free DOTween archive", values["dotween"], false, "zip");
+            values["dotween_pro"] = PathField("Purchased DOTween Pro", values["dotween_pro"], false, "unitypackage");
+            values["dotween"] = PathField("Or the free DOTween", values["dotween"], false, "zip");
             values["unity"] = PathField("Unity editor executable", values["unity"], false);
             values["work"] = PathField("Setup work folder", values["work"], true);
             bool windows = Application.platform == RuntimePlatform.WindowsEditor;

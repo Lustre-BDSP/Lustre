@@ -10,7 +10,7 @@ namespace Lustre.Editor.Setup
 {
     public static class SetupConfiguration
     {
-        public static readonly string[] Keys = { "dump", "unity", "wwise", "assetripper", "dotween", "work" };
+        public static readonly string[] Keys = { "dump", "unity", "wwise", "assetripper", "dotween_pro", "dotween", "work" };
 
         public static string ResolveTargetProject(string activeProject)
         {
@@ -57,7 +57,7 @@ namespace Lustre.Editor.Setup
                     throw new InvalidDataException("Choose an absolute local path for " + key + ".");
                 if ((key == "dump" || key == "wwise") && !Directory.Exists(value))
                     throw new InvalidDataException("Choose the existing local " + key + " folder.");
-                if ((key == "unity" || key == "assetripper" || (key == "dotween" && value.Length > 0)) && !File.Exists(value))
+                if ((key == "unity" || key == "assetripper" || ((key == "dotween_pro" || key == "dotween") && value.Length > 0)) && !File.Exists(value))
                     throw new InvalidDataException("Choose the existing local " + key + " file.");
             }
             foreach (string folder in new[] { pythonEnvironment, wheelhouse })
