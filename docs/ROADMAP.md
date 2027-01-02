@@ -44,6 +44,14 @@ have to be a programmer to help here: a good list of who should have what, and w
   play:** which Pokémon are too strong, too weak or dull? Say so in an issue, with what you would change and why.
 - A switch for playing with the official values instead.
 
+### More in the Pokédex
+
+For the next version, as options ([issue 24](https://github.com/Lustre-BDSP/Lustre/issues/24)):
+
+- **Pokédexes of the other regions**, beside Sinnoh's and the National one.
+- **Which forms you have caught:** a Rattata you caught no longer counts as its Alolan form, in the Pokédex and beside a wild Pokémon's name.
+- **Which ones you have caught as a shiny, an Alpha or a shiny Alpha.**
+
 ### More to discover
 
 - Riding Pokémon, mass outbreaks, wild Pokémon that call for help, a Poké Radar with more to find.
