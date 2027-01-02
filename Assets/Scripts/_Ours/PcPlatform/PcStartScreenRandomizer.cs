@@ -33,8 +33,10 @@ namespace PcPlatform
                     s.Mode == R.RMode.Off ? 0 : s.Mode == R.RMode.Global ? 1 : 2, ("Off", x => x.Mode = R.RMode.Off), ("Global", x => x.Mode = R.RMode.Global), ("Per area", x => x.Mode = R.RMode.Area)),
                 Make("Randomize items", "Shuffle common pickups and scripted gifts by area. Key items stay unchanged.",
                     s.FieldItems ? 1 : 0, ("Off", x => x.FieldItems = false), ("On", x => x.FieldItems = true)),
+                Make("Randomize trainer Pokémon", "Choose trainer species by area and original level. Levels are set separately.",
+                    s.TrainerSpecies ? 1 : 0, ("Off", x => x.TrainerSpecies = false), ("On", x => x.TrainerSpecies = true)),
             };
-            if (s.Mode != R.RMode.Off)
+            if (s.Mode != R.RMode.Off || s.TrainerSpecies)
             {
                 var degrees = new List<(string, Action<R.Settings>)>();
                 foreach (var (label, degree) in R.Presets.Select(p => (p.label, p.degree)))
@@ -52,7 +54,10 @@ namespace PcPlatform
                         Values = new (string, Action<R.Settings>)[] { (null, x => x.Degree = Math.Max(R.CustomMin, x.Degree - 5)), ("±" + s.Degree, _ => { }), (null, x => x.Degree = Math.Min(R.CustomMax, x.Degree + 5)) },
                     });
                 l.Add(Make("Keep evolution stage", "A first stage becomes a first stage, a fully evolved Pokémon a fully evolved one.", s.KeepStage ? 0 : 1, ("On", x => x.KeepStage = true), ("Off", x => x.KeepStage = false)));
-                l.Add(Make("Legendaries in the wild", "On: ordinary Pokémon can become legendary ones. Legendaries always become legendaries.", s.Legendaries ? 1 : 0, ("Off", x => x.Legendaries = false), ("On", x => x.Legendaries = true)));
+                l.Add(Make("Allow legendaries", "On: ordinary Pokémon can become legendary ones. Legendaries always become legendaries.", s.Legendaries ? 1 : 0, ("Off", x => x.Legendaries = false), ("On", x => x.Legendaries = true)));
+            }
+            if (s.Mode != R.RMode.Off)
+            {
                 l.Add(Make("Starters", "The Pokémon you get from the starter's bag.", s.Starters == R.RStarters.Off ? 0 : s.Starters == R.RStarters.FirstStage ? 1 : 2,
                     ("Off", x => x.Starters = R.RStarters.Off), ("First stage", x => x.Starters = R.RStarters.FirstStage), ("Any", x => x.Starters = R.RStarters.Any)));
                 l.Add(Make("Static encounters", "Pokémon you meet in the overworld and legendary battles.", s.Statics ? 1 : 0, ("Off", x => x.Statics = false), ("On", x => x.Statics = true)));
@@ -106,7 +111,7 @@ namespace PcPlatform
             int at = Cursor != null && Cursor.StartsWith("r ", StringComparison.Ordinal) && int.TryParse(Cursor.Substring(2), out int n) && n < list.Count ? n : 0;
             Strip(W(list[at].Label), 24f);
             BoxWords(note ?? W(list[at].Help));
-            BoxButtons((W("Reshuffle"), "again", MenuLayer.Tone.Light, s.Mode == R.RMode.Off && !s.FieldItems ? null : (Action)(() =>
+            BoxButtons((W("Reshuffle"), "again", MenuLayer.Tone.Light, s.Mode == R.RMode.Off && !s.FieldItems && !s.TrainerSpecies ? null : (Action)(() =>
             {
                 R.Reshuffle(id);
                 note = W("Reshuffled: the wild Pokémon are drawn again when the game starts.");
