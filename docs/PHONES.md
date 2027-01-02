@@ -1,7 +1,6 @@
 # Lustre on a phone
 
-**There is no phone version to download yet.** This page describes the state of the work: Lustre as an app on Android phones and on iPhones. The game has
-not been played on a real phone yet; [what was tested](#what-was-tested) says what was, and what was not.
+**There is no phone version to download yet.** This page describes the state of the work: Lustre as an app on Android phones and on iPhones. See [what was tested](#what-was-tested), including the [Android performance and texture tests](ANDROID_PERFORMANCE.md#validation).
 
 There are two ways to the game on a phone, and you can choose:
 
@@ -190,6 +189,8 @@ the host, the session is over for everybody.
 
 ## Updating
 
+**Using an Android export from before the texture fix?** [Regenerate the base and update files in an empty folder](ANDROID_PERFORMANCE.md#regenerate-your-android-game-files). The usual update steps below apply to subsequent updates.
+
 1. Update Lustre on the computer, and start your game there once.
 2. **Prepare for a phone** again, with the same folder in **Files go to**. For the game, a mod or the National Dex Lustre often makes a small file, whose name ends in
    `update`. A phone that has the big one from this folder needs only that.
@@ -213,8 +214,8 @@ the host, the session is over for everybody.
 | Sound | in the emulator | not yet |
 | Leaving the game for another app and coming back | on the start page only | not yet |
 | Multiplayer | a phone's kind of app together with a computer's Lustre, both on one Linux PC; between two devices not yet | not yet |
-| On a real phone | not yet | a small test app only |
-| How warm it gets, how long the battery lasts, how fast it runs | not measured | not measured |
+| On real hardware | Brilliant Diamond on an AYN Thor with freshly exported game files, see [Android validation](ANDROID_PERFORMANCE.md#validation) | a small test app only |
+| Performance and frame pacing | short [60 and 120 Hz benchmarks](ANDROID_PERFORMANCE.md#validation) on the AYN Thor | not measured |
 | Memory while other threads work (IL2CPP's garbage collector) | read in its source, not tried on a phone: the registers of a stopped thread lie on its stack (`pthread_stop_world.c`, `GC_stop_init` and `GC_suspend_handler_inner`) | read in its source, not tried on a phone: the system is asked for the registers (`darwin_stop_world.c`, `thread_get_state`) |
 
 Chromebooks and Android emulators are not supported, and files from a computer are no promise that Lustre runs there: they translate the app's code, and it can end at any moment.
