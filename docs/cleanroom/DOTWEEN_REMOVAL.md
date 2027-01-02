@@ -97,10 +97,8 @@ and [Unity animation fixture](../../tools/tests/SceneTweenMigrationFixture.cs).
 
 Demigiant's Standard terms permit use and local modification. Redistribution of the unmodified Standard source
 has notice and readme requirements, and the terms prohibit distributing modified versions.
-The phone build's [reference generator](../../setup/lib/References.cs) rewrites managed method bodies, including
-those in its copy of `DOTween.dll`. That stripped reference differs from the original DLL even when the runtime
-uses the unmodified engine. This change is published as Lustre source and build instructions. Builders obtain
-the official archive and generate the references locally. A public binary distribution containing the stripped
-reference would require separate permission or a packaging change followed by a review of the remaining terms.
+The phone build's [reference generator](../../setup/lib/References.cs) leaves the method bodies out of the other
+assemblies and copies DOTween's files unchanged, so a phone app holds no modified version of them either. Builders obtain
+the official archive; passing on what they build with it needs their own look at the remaining terms.
 Wwise remains a separate builder-supplied dependency. [Demigiant license](https://dotween.demigiant.com/license.php)
 [Lustre third-party notices](../../THIRD_PARTY.md)

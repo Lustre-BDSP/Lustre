@@ -1,5 +1,5 @@
 // The assemblies a phone's player builds the game's code against (setup/lib/references.py): the desktop player's own, with their types and signatures
-// but no code. The phone's player is compiled and has none of its own (docs/PORTING_ANDROID.md); the edit layer only reads names, signatures and
+// but no code; DOTween's files stay as their maker made them, whose terms allow no changed copies to be passed on. The phone's player is compiled and has none of its own (docs/PORTING_ANDROID.md); the edit layer only reads names, signatures and
 // attributes in them, so the game assembly comes out the same.
 using System;
 using System.IO;
@@ -11,7 +11,7 @@ using AsmResolver.PE.DotNet.Cil;
 static class References
 {
     // our own stand-ins for the Switch's types: their code goes into the game assembly (Lustre.Graft.PhoneReferences)
-    const string Whole = "UnityEngine.SwitchModule.dll";
+    static readonly string[] Whole = { "UnityEngine.SwitchModule.dll", "DOTween.dll", "DOTweenPro.dll", "DemiLib.dll" };
 
     static int Main(string[] args)
     {
@@ -21,7 +21,7 @@ static class References
         foreach (var file in Directory.GetFiles(args[0], "*.dll").OrderBy(f => f, StringComparer.Ordinal))
         {
             string to = Path.Combine(args[1], Path.GetFileName(file));
-            if (Path.GetFileName(file) == Whole)
+            if (Whole.Contains(Path.GetFileName(file)))
             {
                 File.Copy(file, to, true);
                 before += new FileInfo(file).Length;

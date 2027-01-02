@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The assemblies a phone's player builds the game's code against: the desktop player's Managed folder without the code, all but our
-stand-ins for the Switch's types (References.cs).
+stand-ins for the Switch's types and DOTween's files, which stay unchanged (References.cs).
 
   python -I setup/lib/references.py <Managed folder of the Linux product player> <output folder>
 
