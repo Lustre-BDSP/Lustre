@@ -31,7 +31,18 @@ namespace PcPlatform
         public static Vector2 Pointer => pos;
 
         // the left button is the touch screen here (a window that reads touch): no A from it
-        public static bool LeftIsTouch => false;
+        // The open Badge Case: rubbing polishes a badge, a long press takes it out, the clasp closes the case. Every press was an A as well,
+        // and that closed the case. Shut, a click opens it as before.
+        public static bool LeftIsTouch
+        {
+            get
+            {
+                var card = PcMouseUi.CurrentWindow as Dpr.UI.UICard;
+                if (card == null || card.modelViewController == null || !card.modelViewController.IsShowBadgeCase) return false;
+                var box = card.modelViewController.badgeCaseObject;
+                return box != null && box.IsReady && box.IsOpen;
+            }
+        }
 
         // a scene without windows whose choices the game places by numbers (the starter's three balls): the one under the pointer when
         // hover is due, else -1. `cursor` is what the game moves to `places`; the choice itself lies `below` it. A click or a tap beside

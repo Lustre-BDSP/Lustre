@@ -55,7 +55,7 @@ namespace PcPlatform
                     return;
                 }
             }
-            if (Input.touchCount > 0 || !Enabled || PcInput.Scripted)
+            if (Input.touchCount > 0 || !Enabled || PcInput.Scripted && !PcMouseUi.RealMouse)
             {
                 HandOff();
                 return;

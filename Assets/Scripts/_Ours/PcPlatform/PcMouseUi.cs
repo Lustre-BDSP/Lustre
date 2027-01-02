@@ -192,9 +192,11 @@ namespace PcPlatform
                 pressFrame = Time.frameCount;
                 pressWindow = CurrentWindow;
             }
+            if (leftHeldInUi && ui && PcMouseHover.LeftIsTouch)
+                leftHeldInUi = false;                           // (also not when that press closes the case)
             // A starts one sample after the press: the press made hover due, so the item under the pointer is selected first
             // whatever order a window checks hover and A in
-            if (leftHeldInUi && ui && !PcMouseHover.LeftIsTouch && !Stirring)     // (stirring: the button stirs, no A)
+            if (leftHeldInUi && ui && !Stirring)     // (stirring: the button stirs, no A)
             {
                 if (aDelay > 0)
                     aDelay--;
