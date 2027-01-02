@@ -11,6 +11,13 @@ legal notice is in the [README](../README.md#legal).
 
 ## New in 1.2.0
 
+**An Android version**
+
+- **Lustre for Android** 10 or later, for phones with a 64-bit processor and, better, 6 GB of memory or more. The app contains no game: make its files with Lustre on a computer
+  (**Options**, **Prepare for a phone**), or let the phone convert your own copy itself. How: [PHONES.md](PHONES.md).
+- **It is new and lightly tested:** the game was played on one real device so far, an AYN Thor. Please say how it runs on yours.
+- Frame rates up to what the screen can show, and fast-forward by touch. Thanks to maxiking913, who tested it there.
+
 **Playing together**
 
 - **Team Up**: two players fight wild Pokémon and Trainers side by side, each with their own Pokémon. Talk to a player, or choose them on the Players page.
@@ -47,6 +54,11 @@ legal notice is in the [README](../README.md#legal).
   birthday, which someone in Jubilife City asks for. Thanks to LinkIsNotZelda23.
 - **Typing on Linux**: a session's password, a join code, an address, a port and your birthday could only be entered with the buttons on the screen. The
   keyboard works there now. A session's password also no longer stands in the log.
+- **Fast-forward** reaches the speed it is set to, whatever the screen and the frame rate. So far it stayed at 2x on a 60 Hz screen or with the frame
+  rate limited to 60. Only a slow processor can still hold back the highest settings; the corner shows the speed it really runs at. On Android the
+  screen's rate still sets the limit.
+- **Online, doors open and close** for the other players you see walking through them.
+- **Badge Case:** you can polish the badges with the mouse or a finger without the case closing. Click the clasp, press A or use Close below to shut it.
 - **The icons of the Bag's pockets** in messages, as in "You put the Potion in your Bag's Medicine pocket.", are the game's own again. So far another sign
   stood there, on Windows a magnifying glass, a tick or an empty square. For this, Lustre asks once more for your own
   copy of the game. You can also go on without it.
@@ -253,6 +265,7 @@ the National Dex, and, once you turn on Mega Evolution, **Battle Bond Greninja**
 ## First start
 
 1. Unpack the download into a folder of its own and start `Lustre` (Linux) or `Lustre.exe` (Windows). On a Mac, unpack the ZIP and open **Lustre**.
+   On Android, [PHONES.md](PHONES.md) says how.
 2. Pick the folder that holds `exefs/` and `romfs/`, then press **Convert and play**.
 3. Lustre checks your copy, makes the game's code and data from it, and starts the game. It only reads your copy and changes nothing in it.
 
@@ -270,19 +283,21 @@ time, and the next start goes on where it stopped. After that, Lustre opens stra
 - **Linux, `.tar.gz`:** delete `program/` in your Lustre folder, then copy everything inside the new archive's folder into it.
 - **Linux, AppImage:** put the new AppImage beside the folder `Lustre`, where the old one was, and start it.
 - **Mac:** put the new **Lustre** where the old one was and choose **Replace**. Your data is in your Library folder and stays.
+- **Android:** install the new app over the old one, without removing it ([more](PHONES.md#updating)).
 
 Keep your dump: some versions ask for it once, to bring the prepared game up to date ([more](../README.md#updating)).
 
 ## How far it is tested
 
 - **Linux** is where Lustre is made and tested. Most of that was on one PC with an AMD graphics card.
-- **Windows is lightly tested.** Earlier builds ran in a Windows virtual machine; this one was tested through Wine on Linux, not on a real
-  Windows PC. Reports are very welcome.
+- **Windows is lightly tested:** in a virtual machine, through Wine on Linux and on a few PCs. Reports are very welcome.
 - **NVIDIA and Intel graphics cards**, and so DLSS and XeSS, have not been tested with this version.
-- **Multiplayer** was tested with several copies on one PC, not between two PCs or over the internet.
+- **Multiplayer:** two PCs have walked around together over the internet. Battles, trades, Team Up and raids were tested with several copies on one PC.
 - **The Mac version had limited testing,** on one Mac (M1, 8 GB): converting, mods, the National Dex and the first part of the game. Later places may be drawn wrongly.
   Reports are very welcome.
-- **There is no phone version yet.** What stands so far is in [PHONES.md](PHONES.md).
+- **The Android version is new:** Brilliant Diamond was played on one real device, an AYN Thor with Android 13. Converting on the phone itself was tried in Android's
+  emulator only. Details are in [PHONES.md](PHONES.md#what-was-tested).
+- **There is no iPhone version yet.** It is being tested.
 
 ## Known issues
 

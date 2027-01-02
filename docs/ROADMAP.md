@@ -1,12 +1,11 @@
 # Roadmap
 
 What is being built, what comes later, and what is already in Lustre. The plans are goals, not promises: there are no dates, and the order can
-change. Last updated on January 1, 2027.
+change. Last updated on January 2, 2027.
 
 | | |
 |---|---|
-| [In progress: 1.2.0](#in-progress-120) | playing together, raids, a Tera type for each Pokémon |
-| [In progress: phones](#in-progress-iphone-and-android) | iPhone and Android versions |
+| [In progress: iPhone](#in-progress-iphone) | the iPhone and iPad version, and more testing on Android |
 | [Planned](#planned) | what comes later |
 | [Added](#added) | what the versions so far brought |
 
@@ -16,31 +15,13 @@ do the same work; [CONTRIBUTING.md](../CONTRIBUTING.md) has the rules for pull r
 Two rules hold for everything: a new feature is an option, with the original game's behaviour as the default, and no game files or game
 code go into the repository. Everything from other games comes from the player's own copies.
 
-## In progress: 1.2.0
+## In progress: iPhone
 
-**Built, being tested**
-
-- **Team Up:** fight wild Pokémon and Trainers together with another player.
-- **Shared wild Pokémon:** players in the same place see and meet the same ones.
-- **Emotes** to talk to each other in the field.
-- **Raids at distortion rifts** in Luminescent Platinum, alone or with others, normal or hard. They need the National Dex with Scarlet or Violet.
-- **A Tera type for each Pokémon** in Luminescent Platinum. It stays when the Pokémon evolves, and you see it on its summary.
-- **Tera Shards** to change that type, in a pocket of their own in the Bag.
-- **Wild Terastallized Pokémon** that glow in the field. Break the crystal first, then you can catch them, and they keep their type. Very rarely one
-  is Stellar.
-- **How rare Alphas and wild Terastallized Pokémon are:** a setting for each, from very rare to very often.
-- **Shiny odds for Luminescent Platinum** too, with rarer steps down to 1 in 32768.
-- **Signs and numbers:** shiny and Alpha signs beside the name in battle, an Alpha sign in the Boxes, and IVs and EVs on the summary, each an option.
-- **Caught Alphas with red eyes,** as an option.
-- **Options that belong to another one** stand under it, set in, and only while that one is on.
-- **RecompLauncher:** it can open the game you played last, and "Start by itself" works there.
-
-## In progress: iPhone and Android
-
-Both exist as early test builds and are not released yet. **Prepare for a phone** in the options already lets you get your files ready.
+The Android app is out since 1.2.0 and needs more testing on more phones. The iPhone and iPad version is being tested and is not released yet.
+**Prepare for a phone** in the options makes the files for both.
 
 To work on them: [PORTING_ANDROID.md](PORTING_ANDROID.md) and [PORTING_IOS.md](PORTING_IOS.md) say how they are built and what has not been tried yet, and
-[HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre) holds the part that runs the game's code there. Neither has run on a real phone so far.
+[HybridCLR-Lustre](https://github.com/Lustre-BDSP/HybridCLR-Lustre) holds the part that runs the game's code there. On Android the game was played on one real device so far, an AYN Thor; on an iPhone not yet.
 
 ## Planned
 
@@ -83,6 +64,7 @@ have to be a programmer to help here: a good list of who should have what, and w
 
 | Version | The biggest additions |
 |---|---|
+| **1.2.0**, January 2, 2027 | An Android version, Team Up and shared wild Pokémon in multiplayer, raids at distortion rifts, a Tera type for each Pokémon with Tera Shards and wild Terastallized Pokémon, how rare Alphas are, shiny odds for Luminescent Platinum, more for the randomizer |
 | **1.1.1**, December 31, 2026 | Fixes: National Dex Pokémon on the Pokédex's habitat maps, models whose parts stayed behind, touch and mouse, screens wider than 16:9, and Pokémon that are missing from a later import are kept safe |
 | **1.1.0**, December 30, 2026 | A Mac version, music from other games, day and night with a moving sun, Trainers that Mega Evolve, use Z-Moves or Terastallize, new menus, RecompLauncher |
 | **1.0.1 to 1.0.3** | Fixes, most of them for Windows |

@@ -1,6 +1,6 @@
 # Lustre on a phone
 
-**There is no phone version to download yet.** This page describes the state of the work: Lustre as an app on Android phones and on iPhones. See [what was tested](#what-was-tested), including the [Android performance and texture tests](ANDROID_PERFORMANCE.md#validation).
+**The Android app is on the [Releases](https://github.com/Lustre-BDSP/Lustre/releases/latest) page, `Lustre-android-….apk`.** It is new and lightly tested: the game was played on one real device so far, an AYN Thor. **The iPhone version is not released yet.** See [what was tested](#what-was-tested), including the [Android performance and texture tests](ANDROID_PERFORMANCE.md#validation).
 
 There are two ways to the game on a phone, and you can choose:
 
@@ -57,7 +57,7 @@ The app and the Lustre on your computer have to be **the same version**.
 
 ## 2. Android
 
-1. Copy the APK to the phone and open it. Android asks whether you want to allow apps from this source; that is
+1. Download the APK from the [Releases](https://github.com/Lustre-BDSP/Lustre/releases/latest) page, on the phone or on the computer to copy it over, and open it on the phone. Android asks whether you want to allow apps from this source; that is
    because Lustre is not from the Play Store. Google is making this stricter from country to country; your phone may ask for more steps.
 2. Connect the phone with its cable, choose **File transfer** on the phone, and copy the files into the folder **Download**.
 3. Open Lustre. Choose **Take files from a computer**, press **Choose a file...** and choose them, several at once or one after the other, in any order. Lustre copies each into its own

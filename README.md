@@ -11,8 +11,8 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
-**[Download Lustre 1.1.1](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
-[What is new](docs/RELEASE_NOTES.md#fixed-in-111) · [Coming in 1.2.0](docs/RELEASE_NOTES.md#new-in-120) · [Discord](https://discord.gg/z83q3hY3aD)
+**[Download Lustre 1.2.0](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows, Macs with Apple silicon and Android.
+[What is new](docs/RELEASE_NOTES.md#new-in-120) · [Discord](https://discord.gg/z83q3hY3aD)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -70,14 +70,15 @@ Lustre is a work in progress. What that means for you today:
 | | Status |
 |---|---|
 | Linux (x86_64) | Supported, and where nearly all testing happens. Vulkan only. |
-| Windows 10/11 (x64) | **Lightly tested:** in a virtual machine and through Wine, not yet on a real PC with a graphics card. Reports are very welcome. Vulkan only (no Direct3D, by design). |
+| Windows 10/11 (x64) | **Lightly tested:** in a virtual machine, through Wine and on a few PCs. Reports are very welcome. Vulkan only (no Direct3D, by design). |
 | macOS 12 or later, Apple silicon | **Limited testing,** on one Mac (M1, 8 GB). There may be rendering issues the further you get in the game. Uses Metal. Reports are very welcome. |
-| Phones | **Not released yet.** Android and iPhone versions are in the works, and you can already make the files for them on a computer: [Lustre on a phone](docs/PHONES.md). |
+| Android 10 or later (64-bit) | **New, and lightly tested:** Brilliant Diamond was played on one real device, an AYN Thor with Android 13. The app is an `.apk`; the game comes from your own copy, made ready on a computer or on the phone: [Lustre on a phone](docs/PHONES.md). Reports are very welcome. |
+| iPhone and iPad | **Not released yet.** It is being tested. |
 | Brilliant Diamond 1.3.0 | Supported. |
 | Shining Pearl 1.3.0 | Supported. A first start from either game works; the other can be added later. |
-| Ready-made downloads | On this repository's **Releases** page, for Linux, Windows and Macs (Linux: a `.tar.gz`, or an `.AppImage` with the same files, which makes a folder `Lustre` beside itself). What is new and what is known to be wrong: [release notes](docs/RELEASE_NOTES.md). |
+| Ready-made downloads | On this repository's **Releases** page, for Linux, Windows, Macs and Android (Linux: a `.tar.gz`, or an `.AppImage` with the same files, which makes a folder `Lustre` beside itself). What is new and what is known to be wrong: [release notes](docs/RELEASE_NOTES.md). |
 | Main story | Plays through on PC; please report anything that breaks. |
-| Multiplayer | New. Tested with several copies on one PC; reports from real networks are very welcome. |
+| Multiplayer | New. Two PCs have walked around together over the internet; battles, trades and raids were tested with several copies on one PC. Reports from real networks are very welcome. |
 | National Dex | Optional, for Luminescent Platinum. Lustre makes it on your PC or Mac from your own copies of other Pokémon games. |
 
 ## What you need

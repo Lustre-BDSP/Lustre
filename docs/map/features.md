@@ -52,6 +52,7 @@
 - `MpClock.cs`: Multiplayer: the time of day in a session
 - `MpContent.cs`: Multiplayer: the game content players must share (docs/MULTIPLAYER_SECURITY.md, "Session rules")
 - `MpDeal.cs`: Multiplayer stage 4: invites and deals between two players in the overworld - the network half (MpTalk asks and answers in the field, MpTrade drives the trade). ...
+- `MpDoors.cs`: Multiplayer: the doors other players walk through open and close here too
 - `MpEmote.cs`: Multiplayer: emotes - one of the game's own balloons above a player, for everyone near them
 - `MpHeal.cs`: Multiplayer stage 4: another player healing at a Pokemon Center is shown - display only
 - `MpIdentity.cs`: Multiplayer: this player's identity - a key pair made once and kept (docs/MULTIPLAYER_SECURITY.md, "Host approval")
