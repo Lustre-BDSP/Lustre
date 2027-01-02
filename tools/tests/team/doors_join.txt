@@ -1,0 +1,32 @@
+# doors of others, joiner: stands beside the Pokemon Center and sees its door open and close, twice; its own door works after it (pairs with doors_host)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+stick L 1 0 0.5
+stick L 0 -1 0.5
+mpwait avatars 1 timeout=120
+shot doors_before
+mpwait doors 1 timeout=90
+shotin 0.05 doors_in 6 0.2
+mpwait doorsclosed 1 timeout=20
+wait 1.5
+shot doors_shut
+mpwait doors 2 timeout=90
+shotin 0.05 doors_out 6 0.2
+mpwait doorsclosed 2 timeout=20
+wait 1.5
+shot doors_shut2
+gotodoor C01PC0101 40
+waitzone C01PC0101 60
+waitidle 60
+mpleave
+quit

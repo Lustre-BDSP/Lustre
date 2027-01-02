@@ -379,6 +379,8 @@ namespace Udpr.Multiplayer
                 var away = bad1; away.Flags = 1; Check(StateOk(away), "world: away carries no zone");
                 var bad2 = st; bad2.Form = 3; Check(!StateOk(bad2), "world: form 3");
                 var bad3 = st; bad3.Flags = 0x80; Check(!StateOk(bad3), "world: unknown flag");
+                bad3.Flags = 0x40; Check(!StateOk(bad3), "world: unknown flag 0x40");
+                var door = st; door.Flags = (byte)MpWorld.Flag.Door; Check(StateOk(door), "world: a door");
                 var bad4 = st; bad4.Pos.x = float.NaN; Check(!StateOk(bad4), "world: NaN");
                 var bad5 = st; bad5.Pos.z = 1e9f; Check(!StateOk(bad5), "world: far coordinate");
                 var bad6 = st; bad6.FFlags = 2; Check(!StateOk(bad6), "world: follower flag");

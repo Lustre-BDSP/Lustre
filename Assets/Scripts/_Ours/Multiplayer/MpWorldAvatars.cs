@@ -255,7 +255,7 @@ namespace Udpr.Multiplayer
                 var anim = player.GetAnimationPlayer();
                 s.Anim = (byte)Mathf.Clamp(anim != null ? anim.currentIndex : 0, 0, 255);
                 s.Form = (byte)(PlayerWork.IsFormBicycle() ? 1 : PlayerWork.IsFormSwim() ? 2 : 0);
-                s.Flags = (byte)((player.DashFlag ? MpWorld.Flag.Dash : 0) | (Busy ? MpWorld.Flag.Busy : 0));
+                s.Flags = (byte)((player.DashFlag ? MpWorld.Flag.Dash : 0) | (Busy ? MpWorld.Flag.Busy : 0) | (MpDoors.MineOpen ? MpWorld.Flag.Door : 0));
                 // the walking Pokemon, while it is out
                 var ctl = FieldManager.fwMng != null ? FieldManager.fwMng.GetPartnerPokeController() : null;
                 var fe = ctl != null && ctl.gameObject.activeInHierarchy && ctl.model != null ? ctl.model.entity : null;
@@ -309,6 +309,7 @@ namespace Udpr.Multiplayer
             if (area != localArea) { DespawnAll(); localArea = area; }
             if (!field) return;
             float now = Time.realtimeSinceStartup;
+            MpDoors.Show(area, now, StaleAfter);
             var gone = new List<byte>();
             foreach (var a in avatars.Keys) if (!MpWorld.Peers.ContainsKey(a)) gone.Add(a);
             foreach (var id in gone) Despawn(id);
@@ -405,6 +406,7 @@ namespace Udpr.Multiplayer
         {
             foreach (var av in avatars.Values) { if (av.Go != null) Destroy(av.Go); DropFollower(av); }
             avatars.Clear();
+            MpDoors.Drop();
             // (their Pokemon's bundles go with them: nothing of this group is shown any more)
             if (followerAssets.Count > 0)
             {

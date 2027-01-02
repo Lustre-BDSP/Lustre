@@ -1,0 +1,27 @@
+# doors of others, host: walks into the Pokemon Center of Jubilife City and out again, and into a house (pairs with doors_join)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+mpforget
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 8
+gotodoor C01PC0101 40
+waitzone C01PC0101 60
+waitidle 60
+wait 5
+gotodoor C01 40
+waitzone C01 60
+waitidle 60
+wait 12
+mpleave
+quit

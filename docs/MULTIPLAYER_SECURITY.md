@@ -314,6 +314,10 @@ Lustre's own). `udpr.team`, one closed table; the session host decides who is in
 - **A Pokémon's own Tera type** (protocol version 14) travels in four bytes of the 328 that the original game leaves empty. They are no reason to refuse a Pokémon: only a sound
   record (its mark, a type that exists, its check value) counts, and anything else is as if nothing were stored. So no value from outside becomes a type the tables lack. Every
   game works out the type itself, and it is part of the sums that team battles compare before they begin. The self-test tries every value of each of the four bytes.
+- **Doors** (protocol version 15) are one bit in a player's state: "the door my script works on stands open". It names no door. Each game looks for one itself, at most 3 units
+  from where that player stands in the same area, and only plays that door's own opening and closing with their sounds: no lock, flag or warp changes, and a door this player
+  is going through is left alone. A door stays open for at least 0.4 seconds, so a sender that flips the bit cannot make it rattle; a muted player's doors open without a sound;
+  a player who leaves or whose states stop coming holds none open.
 - **Terastallization.** The leader's machine takes a request only for a Pokémon of the person who sent it, once a battle, into the type of the choice
   that came with that person's side; the other machines take the same type from the same side and the moment from the leader's battle.
 - **A shared visible wild Pokémon** (MpWild) stays held by the leader while the partner is asked: the leader asks for it again every 3 s, which the

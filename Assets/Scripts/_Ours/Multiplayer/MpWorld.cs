@@ -48,7 +48,7 @@ namespace Udpr.Multiplayer
         public const ushort AwayArea = 0xFFFF;
 
         [Flags]
-        public enum Flag : byte { Away = 1, Dash = 2, Busy = 4, Battle = 8, Follower = 16 }
+        public enum Flag : byte { Away = 1, Dash = 2, Busy = 4, Battle = 8, Follower = 16, Door = 32 }   // (Door: MpDoors)
         // (FieldPlayerEntity.WorkApplyVisibility: the protagonist's cap, shoes and watch show only once the story gave them)
         [Flags] public enum Part : byte { Cap = 1, Shoes = 2, Watch = 4, All = 7 }
 
@@ -147,7 +147,7 @@ namespace Udpr.Multiplayer
         {
             s = default;
             if (!r.U8(out s.Flags) || !r.U8(out s.Form) || !r.U8(out s.Anim) || !r.U16(out s.Zone)) return false;
-            if ((s.Flags & ~0x1F) != 0 || s.Form > 2) return false;
+            if ((s.Flags & ~0x3F) != 0 || s.Form > 2) return false;
             if (s.Zone >= zoneCount && !s.Is(Flag.Away)) return false;
             if (!Coord(r, out s.Pos.x) || !Coord(r, out s.Pos.y) || !Coord(r, out s.Pos.z) || !Angle(r, out s.Yaw)) return false;
             if (!r.U8(out s.FFlags) || !r.U8(out s.FAnim) || (s.FFlags & ~1) != 0) return false;

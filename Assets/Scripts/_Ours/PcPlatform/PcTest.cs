@@ -2106,6 +2106,8 @@ namespace PcPlatform
                         case "members": ok = cur != null && cur.Members.Count == I(a[2]); break;
                         case "hosting": ok = cur != null && cur.State == Udpr.Multiplayer.MpSession.Phase.Hosting; break;
                         case "avatars": ok = cur != null && Udpr.Multiplayer.MpWorldAvatars.Shown == I(a[2]); break;      // (world presence)
+                        case "doors": ok = cur != null && Udpr.Multiplayer.MpDoors.Opened >= I(a[2]); break;               // (doors that opened for others)
+                        case "doorsclosed": ok = cur != null && Udpr.Multiplayer.MpDoors.Closed >= I(a[2]); break;
                         // an invite to this player is being asked about in the field / the trade box's phase / how it ended
                         case "invite": ok = cur != null && Udpr.Multiplayer.MpTalk.Pending != null; break;
                         case "noinvite": ok = Udpr.Multiplayer.MpTalk.Pending == null; break;
