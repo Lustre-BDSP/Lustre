@@ -245,6 +245,32 @@ hash is no longer part of the content list. What matters is compared when it mat
   OWN machine and monitor (balls - the model loaded first, in order - icons, glow, clear) and their nurse turns to the machine, back to that
   player's avatar, and bows; only while their own field runs no event; leftover balls are cleared after 15 s. Display only:
   nothing of the receiver's party, save or scripts changes.
+- Emotes (MpEmote): a player sends two bytes (type, the emote 0..11) and the host passes three on (type, the sender's slot by its
+  connection, the emote) to the players in the same area within 40 units, by the positions it last accepted. Any other length or number
+  is refused and struck, more than 8 in 10 s are dropped and struck, 20 strikes end the connection; nothing is passed on for a player who is
+  away or gone quiet. A player shows one only on an avatar it already shows and not from a player it muted. It is the game's own balloon
+  for a second: no text, nothing kept.
+- Shared visible wild Pokemon (MpWild, MpWildHost; only with Visible wild Pokemon on): the host keeps the register - every one has an id, its
+  data, an owner (the player whose game moves it) and perhaps a holder (the player battling it) - and decides everything; the others ask.
+  Closed table, every frame read whole and refused at any other length:
+
+  | From a player | Content | The host accepts it when |
+  |---|---|---|
+  | Enter | area | it is the area of the player's last accepted state (kept until it is; then the area's Pokemon are sent once) |
+  | Leave | - | always |
+  | Offer | nonce, 2 flag bits, home, direction, 328 bytes | the player is in that area; home within 36 units of it; fewer than "Visible at once" within 30 units, fewer than 160 in all; one Alpha or Terastallized one within 60; not both at once, and a type of its own only where the session has wild Tera Pokémon (refused, not struck); the data sound (MpPeerData) and that of a wild one: no Egg, no nickname, no effort values, no event mark, not fused; at most 30 in 10 s |
+  | Moves | clock, 1-16 times id, position, direction, clip, 2 flag bits | it owns the one named and nobody holds it (else that entry is skipped: it may have changed hands on the way); within 60 units of it and no faster than 12 units a second |
+  | Gone / Give | id | it owns it and nobody holds it |
+  | Touch | id | nobody holds it, the player holds no other, stands in that area within 8 units and is not in a battle. Again from the holder: the time before the battle begins anew, 60 s at most |
+  | End | id, gone or not | it holds it |
+
+  From the host: Add, Refused, Moves, Owner, Held, Gone, No, Clear, each read whole with the same limits; a player keeps at most 160 and checks the
+  data again before it makes a model or a battle of it. 40 frames a second and player, more are dropped and struck; 50 strikes end the
+  connection. Positions are finite and within the map's limits; numbers of clips are used only inside the model's own list.
+- Every wait of it ends: an offer after 5 s, a touch after 3 s (a yes that comes later is given back), a held one whose holder is not in a battle
+  after 10 s, one whose holder is gone at once. A holder that vanishes takes it along, so that nothing can be caught twice by pulling the plug.
+- What a modified game can still do: offer any sound Pokemon as a wild one, as it could trade one, and say that a battle is lost that was won. What
+  a player catches gets that player's own trainer data by the game's own code, as always. Nothing of a save, a file or a name is in any of these frames.
 - The wild Pokemon randomizer (MpRandomizer): in a
   session everyone uses the HOST's randomizer (PcRandomizer) so players travelling together meet the same Pokemon. The host
   sends one fixed 18-byte frame (type + a 17-byte record: format 2, mode 0..2, degree 25..500 or 1000, four flag bits,
@@ -259,6 +285,73 @@ hash is no longer part of the content list. What matters is compared when it mat
   reads frames from the server id only and of exactly that size, and a value out of range is refused whole. It is a time of day, no date:
   what happens once a day, the day of the week and the save stay with the player's own real date, so a host cannot give or take a day. The
   most a host can do is let a guest's berries grow at the pace of its own day. The player's own clock comes back when the session ends.
+
+## Team battles: two players on one side
+Players in a team meet wild Pokémon and Trainers together (behaviour backported from uDPRE's Team Up; messages and checks are
+Lustre's own). `udpr.team`, one closed table; the session host decides who is in a team and who is in a fight.
+
+- **Consent.** A team starts with an invite and a yes (MpDeal, kind Team); every single battle asks again, and only the player's own
+  press joins. A team ends when a member leaves it or the session.
+- **The host makes the fight:** its number, its private room code (cryptographic random) and the list of its people. The sender of
+  every message is the connection's own slot, never a field. Messages from outside the fight, for another step or a second time are dropped.
+- **What is sent:** Offer (kind, foes' species and levels, trainer numbers), Answer, Side (each player's own party, checked like a
+  link battle's team, plus level limits and caps, seven yes / no rules such as the Key Stone, the Terastallization choice (0..21), and a Pokédex bitmap - all range-checked, used for this battle only), Spec (from the leader:
+  arena, weather, foes; foes are checked like a traded Pokémon since one may be caught; numbers only, no asset names or text), Ready /
+  Go, Loaded / Begin, Learnt (a Pokémon's four moves; only its owner, only moves it can hold), Used (an item its owner reserved that turn).
+  All frames fit the 8 KiB limit; each has a maximum of its own and must end exactly.
+- **Results are not sent.** Each player keeps what their own battle client was shown by the battle's own commands, applied to their own
+  Pokémon only (matched by personality and trainer number): no message can change a party, bag, money or box.
+  Won, lost, drawn or run is read from the battle's ending command (size and range checked); any other value, or none, counts as a lost link.
+- **A lost link** ends the battle for both: what each had before it stays, no blackout, nothing gained except a Pokémon the player had
+  caught already. No machine takes over the battle.
+- **Waits:** an answer 12 s (the prompt shows 10), setting the battle up 45 s, entering the room 30 s, a choice in the battle 180 s, a member who is
+  busy close by 60 s; each ends in "battle alone" for the leader or, in the battle, in the game's own choice.
+- **Rates:** offers 2 s apart and 12 a minute, other messages 120 a minute; 20 refused messages and a client is disconnected.
+- **Different games:** sides carry the rule sums link battles compare; a difference or a Pokémon one game lacks means the leader battles alone
+  and both are told why.
+- **An own Pokémon the player's import lacks** (NatDex.Missing): with one in the party no battle is shared, asked or answered, and the player reads why. In a raid it cannot be
+  chosen; the others of the party can.
+- **A Pokémon's own Tera type** (protocol version 14) travels in four bytes of the 328 that the original game leaves empty. They are no reason to refuse a Pokémon: only a sound
+  record (its mark, a type that exists, its check value) counts, and anything else is as if nothing were stored. So no value from outside becomes a type the tables lack. Every
+  game works out the type itself, and it is part of the sums that team battles compare before they begin. The self-test tries every value of each of the four bytes.
+- **Terastallization.** The leader's machine takes a request only for a Pokémon of the person who sent it, once a battle, into the type of the choice
+  that came with that person's side; the other machines take the same type from the same side and the moment from the leader's battle.
+- **A shared visible wild Pokémon** (MpWild) stays held by the leader while the partner is asked: the leader asks for it again every 3 s, which the
+  host allows for 60 s in all. If the host has given it back meanwhile there is no battle. Caught or beaten by either person it is gone for everybody.
+- **Invites on the Players page** are answered only after they have been on the screen for 0.6 s; an earlier press starts that wait over.
+
+## Raids
+
+A raid with other players is a fight of `udpr.team` (above) with another kind: the same table, steps, limits and strikes, and everything said there holds. What is different:
+
+- **Who is asked.** The starter chooses: the team, or everybody near (same zone, within 40 units by the host's own positions, not busy). No invite comes before it, so an
+  offer is only a row on the screen, four a minute from one starter at most, and nothing happens without the asked player's own press and choice of a Pokémon.
+- **The lobby** lasts 30 s. The host tells the starter who joined, cannot join or stepped back (a kind, a slot, a number of people 1..4). The starter may begin sooner or call it off,
+  whoever joined may step back. Four people are the most; whoever says yes later is told that it is full.
+- **The raid scenes are a condition.** Nobody is in a raid whose National Dex lacks the scenes of Scarlet or Violet. Each game asks its own files before it offers or says
+  yes, and each side carries the word "I have them"; the host takes nobody in without it. It is only a word: a modified game that says so falsely shows no scenes, and nothing
+  on the other machines waits for it.
+- **A side** is one Pokémon, healed, a copy: two or none refuse the side.
+- **The description of a raid** (difficulty, the Pokémon behind the tear, computer partners, Terastallization yes or no) is made by the starter's game after all sides are there. The
+  host and every guest check it: a species and form that can be behind a tear, the difficulty's level, enough perfect IVs, no training, moves it learns by that level, an item
+  its kind can hold in the wild; partners of the known list, each class once, with their own moves, one in every place that is left, no more and no fewer; Terastallization exactly when
+  the sides say so. Every Pokémon goes through the check that trades use. One wrong value refuses the whole raid.
+- **What follows from it** (the boss's moves, HP, Terastal type, its extra move) every game works out itself; what the starter's game says is only compared. Turns, shield,
+  extra actions and cheers are rules of the difficulty: their sum is part of the rule sums. A difference is nobody's fault: there is no shared raid, and both are told.
+- **During the battle** the starter's machine decides. A choice (move, cheer, own Terastallization) is a request for one's own Pokémon; it checks cheers left, charge and
+  move list. A cheer the rules refuse is a turn waited.
+- **The catch** happens in each player's own game: the copy is the Pokémon of the description that was checked at the start, the ball is the one this player threw and leaves this player's
+  bag. Room for it is checked before joining. No message can put anything else into a save, and the party is untouched by a raid.
+- **When it cannot be shared** (nobody joined, somebody left while it was set up, different games) the starter plays it with computer partners; the others stay where they are.
+- **Somebody goes away in the middle** (quits, crashes, loses the network): every machine sees their place in the room become empty, no message is needed and none is believed: "I leave"
+  counts only for the one who says it. The starter's machine lets the computer play that place from the request that was still open. The one who left has what they had before.
+- **Nobody speaks for somebody else.** In a battle of `udpr.team` a choice is taken only from the station of that person, and the battle's commands only from the starter's.
+- **A lost link** (one's own, the starter's, the session host's) ends the raid: each has what they had before, no blackout, and the tear stays open. If the starter's game had already said
+  that the raid is won, the catch counts: it is made in each player's own game, from the description checked at the start.
+- **Waits before the battle:** the lobby 30 s, setting up 75 s, entering the room 60 s; each ends in a raid with computer partners for the starter and in the field for the others.
+- **Waits in the battle:** a choice 59 s, then the game chooses; after two missed ones 5 s until that player presses something. Everybody else is ready and a machine has not answered for
+  90 s: the starter's machine takes it out of the room, the computer plays on. Nothing from the starter's machine for 240 s: the link counts as lost. The ball 30 s, then the one
+  under the cursor is thrown.
 
 ## Weaknesses to avoid
 
@@ -330,7 +423,7 @@ so an old join code is worth nothing; what lasts is the host's identity (identit
 - **Every game option has a multiplayer class** (PcGameOptions.Def.Mp; a new option must say): Personal (never checked:
   difficulty, Nuzlocke, comfort, livelier followers, distortion rifts), Cheat (every cheat.*; a cheat used earlier in the run counts - its effects stay), Boost
   (shiny odds, Poké Radar perfect IVs), Match (what both sides must do the same way: No levels mode, visible wild Pokémon and
-  its two settings, Alpha Pokémon, Mega Evolution). The host chooses whether cheats (default no) and boosts (default yes) are allowed; Match
+  its two settings, Alpha Pokémon, wild Tera Pokémon, Mega Evolution). The host chooses whether cheats (default no) and boosts (default yes) are allowed; Match
   values must equal the host's. The rules are fixed when hosting starts.
 - **Match values hold for the whole session:** the code that uses a Match option reads the session's value
   (PcGameOptions.EffectiveIndex: the host's at hosting, a joiner's as admitted), not the option as it is now, and the

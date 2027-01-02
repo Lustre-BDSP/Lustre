@@ -1,0 +1,74 @@
+# save: after_05_starter.bin
+# What "Very often" of both, Alphas and wild Tera Pokemon, makes of an area: four minutes in grass at the usual number of visible Pokemon, then "Normal".
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+gameoption mega.tera 1
+gameoption roaming 1
+gameoption roaming.chase 0
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 605
+gameoption alpha 5
+gameoption tera.wild 5
+wildtera count
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+shot wa_often
+wildtera counted
+gameoption alpha 3
+gameoption tera.wild 3
+wildtera count
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+stick L 0 1 2
+wait 18
+stick L 0 -1 2
+wait 18
+wildtera counted
+quit

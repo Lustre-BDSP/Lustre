@@ -65,11 +65,10 @@ namespace Lumi
 		public static byte ShinyRolls()
 		{
 			LoadShinyRolls();
-			global::Dpr.Item.ItemInfo charm = ItemWork.GetItemInfo(632);
-			if (charm != null && charm.count > 0)
-				return shinyRollsCharm;
-			return shinyRolls;
+			return HasShinyCharm ? shinyRollsCharm : shinyRolls;
 		}
+
+		public static bool HasShinyCharm => ItemWork.GetItemInfo(632) is { count: > 0 };
 
 		// StreamingAssets/Lumi/shiny_rolls.txt: "rolls = n" and "rolls_charm = n" (0..255), '#' starts a comment. Read once.
 		public static void LoadShinyRolls()
@@ -129,7 +128,7 @@ namespace Lumi
 			spec.level = 1;
 			spec.sex = 0xff;
 			spec.seikaku = 0xffff;
-			spec.rareTryCount = ShinyRolls();
+			spec.rareTryCount = ShinyOdds.Rolls();      // (ShinyRolls, unless the option "Shiny odds" says another number)
 			spec.randomSeed = 0;
 			spec.isRandomSeedEnable = false;
 			spec.friendship = 0xffff;

@@ -15,6 +15,7 @@ internal static class patch_Section_CheckPokeDead_m065
 	public static void Leave__m065(global::Dpr.Battle.Logic.Section_CheckPokeDead self, global::Dpr.Battle.Logic.Section_CheckPokeDead.Result pResult, in global::Dpr.Battle.Logic.Section_CheckPokeDead.Description description)
 	{
 		if (s_captured != null && s_captured.Count > 0) s_captured.RemoveAt(s_captured.Count - 1);
+		global::NatDex.RaidRules.AfterFaint(self);		// raids: faints cost turns (ours), the engine's fourth faint is no defeat
 	}
 	public static void ActDead__m065(global::Dpr.Battle.Logic.ServerCommandPutter __recv, byte pokeID, bool isKillCountEffectEnable)
 	{

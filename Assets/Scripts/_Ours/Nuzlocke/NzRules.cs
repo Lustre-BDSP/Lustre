@@ -315,7 +315,7 @@ namespace Nuzlocke
 
         // -> the message refusing the catch of wild, null when the catch counts.
         // caughtHere: what the player already caught in this battle's area (null: nothing); earlier: caught earlier in this battle
-        public static string CatchRefusal(BATTLE_SETUP_PARAM bsp, PokemonParam wild, PokemonParam caughtHere, IList<PokemonParam> earlier)
+        public static string CatchRefusal(BATTLE_SETUP_PARAM bsp, PokemonParam wild, PokemonParam caughtHere, IList<PokemonParam> earlier, ZoneID zone = ZoneID.UNKNOWN)
         {
             if (!NzRun.Active || wild == null)
                 return null;
@@ -340,7 +340,7 @@ namespace Nuzlocke
             if (!NzConfig.FirstEncounter)
                 return null;
             string place = null;
-            string key = AreaKey(PlayerWork.zoneID, kind, ref place);
+            string key = AreaKey(zone == ZoneID.UNKNOWN ? PlayerWork.zoneID : zone, kind, ref place);
             NzArea area = NzRun.Area(key, false);
             if (area != null && area.Status != "open")
             {

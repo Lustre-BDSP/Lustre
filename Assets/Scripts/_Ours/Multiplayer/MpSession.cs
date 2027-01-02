@@ -184,6 +184,9 @@ namespace Udpr.Multiplayer
         int mySlot = -1;
         byte MySlot => mySlot >= 0 ? (byte)mySlot : (byte)Math.Min(nm.LocalClientId, 255);
 
+        /// <summary>This player's slot (255: no connection).</summary>
+        internal byte OwnSlot => nm != null ? MySlot : (byte)255;
+
         /// <summary>(host) A member's name, or null (MpRooms: the stations of a room).</summary>
         public string MemberName(ulong client) => members.TryGetValue(client, out var m) ? m.Name : null;
         /// <summary>(host) A member's identity (MpDeal: who a committed deal was with); never sent to other players.</summary>
@@ -254,7 +257,10 @@ namespace Udpr.Multiplayer
                 MpWorldAvatars.Install();
                 MpChat.Attach(s.nm, true);
                 MpDeal.Attach(s.nm, true);
+                MpTeam.Attach(s.nm, true);
                 MpHeal.Attach(s.nm, true);
+                MpEmote.Attach(s.nm, true);
+                MpWild.Attach(s.nm, true);
                 MpRandomizer.Attach(s.nm, true);
                 MpClock.Attach(s.nm, true);
                 MpChatBox.Install();
@@ -709,7 +715,10 @@ namespace Udpr.Multiplayer
             MpWorldAvatars.Install();
             MpChat.Attach(nm, false);
             MpDeal.Attach(nm, false);
+            MpTeam.Attach(nm, false);
             MpHeal.Attach(nm, false);
+            MpEmote.Attach(nm, false);
+            MpWild.Attach(nm, false);
             MpRandomizer.Attach(nm, false);
             MpClock.Attach(nm, false);
             MpChatBox.Install();
@@ -802,7 +811,7 @@ namespace Udpr.Multiplayer
             else if (pausedAt != default) { paused = Math.Max(0d, (DateTime.UtcNow - pausedAt).TotalSeconds); pausedAt = default; }
         }
 
-        static void StartClock() { lastFrame = Clock; paused = 0d; pausedAt = default; behindUntil = 0f; }
+        internal static void StartClock() { lastFrame = Clock; paused = 0d; pausedAt = default; behindUntil = 0f; }
 
         /// <summary>True: the session is over.</summary>
         bool CatchUp()
@@ -917,6 +926,9 @@ namespace Udpr.Multiplayer
                 MpRooms.ClientGone(client);
                 MpWorld.ClientGone(client);
                 MpDeal.ClientGone(client);
+                MpTeam.ClientGone(client);
+                MpEmote.ClientGone(client);
+                MpWild.ClientGone(client);
                 if (members.TryGetValue(client, out var m))
                 {
                     MpChat.Forget(SlotForClient(client));   // (a mute was of that player: the slot may go to the next member)
@@ -942,7 +954,9 @@ namespace Udpr.Multiplayer
             if (State == Phase.Ended || CatchUp()) return;
             if (IsHost) HostUpdate(); else JoinUpdate();
             MpDeal.Tick();
+            MpTeam.Tick();
             MpClock.Tick();
+            MpWild.Tick();
         }
 
         /// <summary>Leaves (or stops hosting); every socket of the session is closed.</summary>
@@ -966,7 +980,9 @@ namespace Udpr.Multiplayer
             MpWorldAvatars.Uninstall();
             MpChat.Ended();
             MpDeal.Reset();
+            MpTeam.Reset();
             MpHeal.Reset();
+            MpEmote.Reset(); MpWild.Reset();
             MpRandomizer.Reset();
             MpClock.Reset();
             MpChatBox.Uninstall(told ? PcPlatform.PcMultiplayerScreen.Reason(why) : null);

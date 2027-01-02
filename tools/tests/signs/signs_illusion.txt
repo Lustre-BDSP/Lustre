@@ -1,0 +1,27 @@
+# save: after_05_starter.bin
+# Signs in battle: Zoroark looks like the last one of the party, a shiny Alpha, and has that one's signs; a hit ends it, and its own plate has none.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption signs.battle 1
+givepoke 571 90 0 m
+partyswap 1 2
+givepoke 143 90 0 m
+signs make 3 shiny alpha
+setmoves 1 150 156
+wildbattle 399 60
+waitbattle 60
+mega ready
+shot si_disguised
+assert probe sign_plate_shiny 1
+assert probe sign_plate_alpha 1
+mega foe 33
+mega turn 150
+mega ready
+wait 1
+shot si_own
+quit

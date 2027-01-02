@@ -1,0 +1,78 @@
+# save: after_05_starter.bin
+# The pocket of the Tera Shards with a finger: its tab, the rows, the menu, the Pokemon and the question are all taps, a swipe moves the list (1280x720).
+# Then the first press of Left or Right after a click or a tap on the tab at either end goes round to the other end.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+teratype shards 9 120
+teratype shards 0 50
+teratype shards 1 3
+teratype shards 2 50
+teratype shards 3 8
+teratype shards 4 64
+teratype shards 5 17
+teratype shards 6 25
+teratype shards 7 40
+teratype shards 10 49
+teratype shards 19 15
+teratype make 445 50 0 2
+prompts touch
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+tap 1122 72
+wait 1
+assert text Tera Shards
+shot sht_tab
+tap 800 332
+wait 1
+shot sht_row
+tap 1188 354
+wait 0.5
+assert text Flying Tera Shard
+wait 1
+tap 800 170
+wait 1
+shot sht_menu
+tap 1140 150
+wait 1.5
+tap 250 190
+wait 3.5
+shot sht_question
+tap 1134 460
+wait 7
+shot sht_changed
+teratype is 2 9 stored 4
+assert item 1863 70
+# (a tap anywhere moves the message on)
+tap 1134 460
+wait 1.5
+shot sht_closed
+tap 1162 72
+wait 1
+assert text Key Items
+press Right
+wait 1
+assert text Medicine
+tap 755 72
+wait 1
+press Left
+wait 1
+assert text Key Items
+shot sht_round
+click L 1162 72
+wait 1
+click L 755 72
+wait 1
+press Left
+wait 1
+assert text Key Items
+repeat 4 B 1.2
+waitidle 30
+quit

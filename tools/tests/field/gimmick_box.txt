@@ -5,6 +5,7 @@ wait 4
 repeat 3 A 3
 waitscene Field 120
 waitidle 120
+wait 1
 randomencounters off
 giveitem 17 3
 givepoke 25 60 0

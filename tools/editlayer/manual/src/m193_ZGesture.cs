@@ -115,6 +115,16 @@ namespace Dpr.Battle.Logic
                 __result=false;
                 return true;
             }
+            if (args != null && args.Length > 1 && global::NatDex.RaidView.NoEffect(self.m_mainModule, args[1]))
+            {
+                __result = true;
+                return true;
+            }
+            if (args != null && args.Length > 1 && args[1] == global::NatDex.TeraWildLook.BreakEffect)
+            {
+                __result = !global::NatDex.TeraWildLook.Break(self, ref sequence, args);
+                return true;
+            }
             if (args == null || args.Length < 2 || args[1] != global::NatDex.TeraCommands.OpeningEffect) return false;
             __result = !global::NatDex.TeraCommands.PlayOpening(self, ref sequence, args);
             return true;

@@ -1,0 +1,46 @@
+# save: t_turtwig_outside_f.bin
+# "Keep red eyes" is each player's own: whoever joined. How rare Alphas are is locked while they play together, the rows under it are not. Switched on here,
+# the host's Alpha has red eyes on this screen too.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 443 722
+mpwait avatars 1 timeout=180
+wait 8
+assert alpha eyes none
+shot eo_j_off
+options
+wait 2
+optrow alpha
+wait 0.5
+assert optrow alpha 1 locked
+assert optrow alpha.eyes shown
+assert optrow alpha.eyes 0 open
+shot eo_j_options
+press Down
+wait 0.5
+press Right
+wait 0.5
+assert optrow alpha.eyes 1 open
+press B
+wait 2
+press A
+wait 2
+repeat 2 B 1
+waitidle 30
+wait 2
+assert alpha eyes 1
+shot eo_j_on
+mpleave
+wait 3
+quit

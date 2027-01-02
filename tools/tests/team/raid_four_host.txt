@@ -1,0 +1,81 @@
+# save: t_turtwig_outside.bin
+# Multiplayer raid: 4 people win and everybody catches it - the starter.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+raid set normal hp 1.2
+giveitem 4 20
+givepoke 448 100 0
+partyswap 1 2
+setmoves 1 396 430 370 406
+rift champion
+rift item 1
+gameoption natdex.raids 1
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=300
+mpanswer allow
+wait 1
+mpwait prompt timeout=300
+mpanswer allow
+wait 1
+mpwait prompt timeout=300
+mpanswer allow
+wait 1
+mpwait members 4 timeout=60
+warp R208
+waitzone R208 120
+waitidle 120
+tp 439 721
+mpwait avatars 3 timeout=240
+wait 3
+rift at 0 -1 646 0 3 open
+wait 2
+stick L 0 1 0.08
+wait 0.5
+press A
+waittext Enter timeout=20
+wait 1
+press Down
+wait 0.4
+press A
+waittext Hard timeout=20
+wait 1
+press A
+waittext Back timeout=20
+wait 2
+press A
+waittext Everybody timeout=20
+wait 1
+shot raid_four_h_whom
+press Down
+wait 0.4
+press A
+mpteam wait battle timeout=120
+wait 12
+shot raid_four_h_battle0
+wait 6
+shot raid_four_h_battle1
+raid state
+mpteam wait menu press=A timeout=120
+shot raid_four_h_menu
+raid state
+mpteam wait over press=A timeout=900
+mpteam result CAPTURE
+advance 60
+waitidle 60
+wait 3
+shot raid_four_h_after
+mpteam party
+raid state
+assert raid result CAPTURE
+assert owned 646 1
+assert party 3
+assert rift visit 1
+wait 8
+mpleave
+quit

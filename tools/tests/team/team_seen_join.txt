@@ -1,0 +1,62 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer team battle: a visible wild Pokemon everybody sees, met by a team: both are caught, and it is gone for both - the partner.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+gameoption roaming 1
+gameoption roaming.count 5
+gameoption roaming.chase 0
+wild roll off
+giveitem 1 3
+givepoke 396 5
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+shot tmseen_j_invite
+mpreply yes
+mpteam wait team timeout=60
+mpteam party
+warp R208
+waitzone R208 120
+waitidle 120
+tp 443 722
+mpwait avatars 1 timeout=120
+wait 3
+wild wait 399 puppet 60
+shot tmseen_j_seen
+mpteam wait asked timeout=200
+shot tmseen_j_asked
+mpteam join
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+shot tmseen_j_menu
+press X
+wait 2
+shot tmseen_j_bag
+press A
+wait 1.5
+press A
+wait 8
+shot tmseen_j_throw
+mpteam wait over press=A timeout=300
+mpteam result WIN
+assert party 3
+waitidle 60
+wild wait 399 gone 20
+wild log
+waitidle 120
+mpteam party
+shot tmseen_j_end
+wait 2
+mpteam wait team timeout=5
+mpwait ended timeout=300
+quit

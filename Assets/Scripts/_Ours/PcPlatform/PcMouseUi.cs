@@ -291,6 +291,10 @@ namespace PcPlatform
         }
         static int pressFrame;
 
+        /// <summary>A message that its page closes itself waits for A now, such as "HP was restored" in the Bag: the message window does not say so.</summary>
+        internal static void MessageWaits() { messageFrame = Time.frameCount; }
+        static int messageFrame = -9;
+
         // a message (a dialogue, a sign) is open: a tap anywhere moves it on
         static bool DialogueOpen
         {
@@ -303,6 +307,8 @@ namespace PcPlatform
                 if (m == null || m.MsgWindow == null || !m.MsgWindow.IsOpen)
                     return false;
                 var w = CurrentWindow;
+                if (Time.frameCount - messageFrame <= 2 && !(w is ContextMenuWindow))
+                    return true;
                 if (w == null || w is PoketchWindow || PlayerWork.isBattling && !(w is ContextMenuWindow))
                     return true;    // (a question with its answers in a battle: the tap has to be on an answer)
                 if (!m.MsgWindow.IsEnabledInput)

@@ -1,0 +1,26 @@
+# save: after_shards_bag.bin
+# Run on a player from before the shards: it lists none of them and saves.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 2
+assert item 1863 0
+assert item 1862 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot sb4_first
+press Left
+wait 1
+shot sb4_left
+press Left
+wait 1
+shot sb4_left_again
+repeat 7 B 1
+waitidle 30
+save
+quit

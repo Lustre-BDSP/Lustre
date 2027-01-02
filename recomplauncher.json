@@ -48,9 +48,10 @@
   "settings": [
     {
       "id": "start", "label": "Play opens", "in": "args",
-      "help": "Lustre's start menu has the mods (Luminescent Platinum and others), the National Dex, the randomizer, the gameplay options and your saves.",
+      "help": "Lustre's start menu has the mods (Luminescent Platinum and others), the National Dex, the randomizer, the gameplay options and your saves. The last game: what you started there last, a mod too, at once.",
       "choices": [
         { "label": "The game", "args": [] },
+        { "label": "The last game", "args": ["--last-game"] },
         { "label": "Lustre's start menu", "args": ["--start-menu"] }
       ]
     },

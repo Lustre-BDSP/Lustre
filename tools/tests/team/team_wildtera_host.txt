@@ -1,0 +1,55 @@
+# save: t_turtwig_outside.bin
+# Requires the local Violet media on both sides. Two people against a wild Terastallized Pokemon and another one: the crystal, the quarter, its break, and five
+# shards for each - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.chase 0
+lively peace
+wild roll off
+mpforget
+givepoke 445 60
+partyswap 1 last
+setmoves 1 89 337 442 14
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+wildtera spawn 143 0 near=4 still type=9
+wild wait 143 own 20
+wait 4
+assert wildtera visible 1
+wild touch 143
+mpteam wait battle timeout=90
+wait 9
+shot wtt_h_battle0
+wait 4
+shot wtt_h_battle1
+assert probe wild_tera_battle 1
+mpteam wait over press=A timeout=600
+mpteam result WIN
+waitidle 60
+wild wait 143 gone 20
+assert wildtera visible 0
+assert probe wild_tera_broke 1
+assert item 1863 5
+shot wtt_h_end
+mpteam wait team timeout=5
+wait 6
+mpleave
+quit

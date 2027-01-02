@@ -352,6 +352,7 @@ namespace PcPlatform
         public static void Rescan()
         {
             installed = null;
+            PcRaidFiles.Forget();
             CharacterPacksChanged?.Invoke();           // (a character pack imported or deleted)
         }
 
@@ -485,8 +486,21 @@ namespace PcPlatform
         {
             get
             {
-                string g = PcArgs.Get("--game");
-                return Known(!string.IsNullOrEmpty(g) ? g : PcSettingsIni.Get("game") ?? Vanilla, !string.IsNullOrEmpty(g) ? "--game" : "settings.ini game");
+                var (id, from) = Asked;
+                return Known(id, from);
+            }
+        }
+
+        /// <summary>What this start was asked for: --game, else the game started last (settings.ini). With --last-game (RecompLauncher's "The last game", whose
+        /// games always say --game too) the game started last comes first, as long as it can start.</summary>
+        internal static (string id, string from) Asked
+        {
+            get
+            {
+                const string saved = "settings.ini game";
+                string g = PcArgs.Get("--game"), last = PcSettingsIni.Get("game")?.Trim().ToLowerInvariant();
+                if (string.IsNullOrEmpty(g)) return (last ?? Vanilla, saved);
+                return PcArgs.Has("--last-game") && !string.IsNullOrEmpty(last) && Known(last, saved) == last ? (last, saved) : (g, "--game");
             }
         }
 

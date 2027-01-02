@@ -1,0 +1,52 @@
+# save: after_05_starter.bin
+# IVs and EVs on the summary: the second view of the stats is the game's own with the option off; then it has each stat's IV and EV, for the next Pokemon too.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 740 60 0 f
+partyswap 1 2
+givepoke 130 50 0 m
+teratype summary 1
+wait 3
+press Right
+wait 1
+press Right
+wait 1
+press X
+wait 1
+shot st_off
+assert probe stats_ivev 0 0
+repeat 3 B 1
+waitidle 30
+gameoption eviv.summary 1
+gameoption mega.tera 1
+teratype summary 1
+wait 3
+press Right
+wait 1
+press Right
+wait 1
+shot st_first
+assert probe stats_ivev 0 0
+press X
+wait 1
+shot st_second
+assert probe stats_ivev 1
+press Down
+wait 2
+shot st_next
+press X
+wait 1
+shot st_first_again
+# (the Tera type on the first page is as it was)
+press Left
+wait 1
+press Left
+wait 2
+shot st_tera
+repeat 3 B 1
+waitidle 30
+quit

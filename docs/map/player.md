@@ -94,6 +94,8 @@
 - `PcProfilerAccess.cs`: lets a profiler of the same user inspect this process (tests only)
 - `PcProgram.cs`: process-level nn::oe services for the game natives (RestartUtility, SwitchNativeUtils)
 - `PcProgress.cs`: One bar for the whole conversion. Every step has the share of it that it has of the time (measured, below: a phone makes the game's code with one worker, a computer with ...
+- `PcRaidFiles.cs`: whether raids can be played with a game's National Dex: the ten scenes of a Tera Raid from Scarlet or Violet (PcConvert.RaidScenes) are in it and can be used
+- `PcRaidScenes.cs`: plays the scenes of a raid (PcConvert.RaidScenes) with the player of the Scarlet/Violet moves
 - `PcRenderDoc.cs`: a RenderDoc frame capture from a test script (`gpucapture `, PcInput)
 - `PcResources.cs`: the game's Resources in a player that ships none (the game-free product, docs/PLAYER_PACKAGING.md)
 - `PcRuntimeRegistry.cs`: native CoreCLR startup registration for code installed on first start
@@ -109,6 +111,7 @@
 - `PcSvObjectBlend.cs`: Violet's per-actor linear hit colour
 - `PcSvPost.cs`: a Scarlet/Violet move's screen effects - radial blur and chromatic aberration (PcConvert.SvScreenPost has the source's readings: values and formulas come from reading ...
 - `PcSwkbdNative.cs`: (Windows PLAYER only) the software keyboard applet as a native modal dialog box
+- `PcTakesCheck.cs`: What came of a model's extra takes, in numbers: for comparing two versions of Lustre, or a phone with a PC (the test command "takes", PcTestTakes.cs)
 - `PcTarget.cs`: which system this run prepares the game for
 - `PcTeraCrown.cs` (100 kB): Keep a separate particle host so the actor can own a move sequence at the same time
 - `PcTeraFaintAudio.cs`: play Violet's actor cues during a Terastal faint
@@ -118,6 +121,7 @@
 - `PcTeraFaintNative.cs`: play Violet's down01 phases on the original battle rig
 - `PcTeraFaintRecall.cs`: play Violet's OutDead return effects on the supplied ball socket
 - `PcTeraFaintTrainer.cs`: play Violet's linked trainer reactions during a Terastal faint
+- `PcTeraGlow.cs`: On a walking Pokemon's model, while it is shown as Terastallized
 - `PcTeraMask.cs`: run the supplied Violet accessory on Ogerpon's rig
 - `PcTeraMaskMaterials.cs`: Violet's Ogerpon accessory material bindings
 - `PcTextLines.cs`: a help text on the two lines of the options window's box
@@ -125,6 +129,7 @@
 - `PcWifiLock.cs`: Android's Wi-Fi multicast lock (WifiManager.MulticastLock; manifest permission CHANGE_WIFI_MULTICAST_STATE)
 - `PcXInput.cs`: game pads through XInput itself. Not "Joystick 1" of Unity's legacy Input: that is whatever HID joystick Windows lists first, read with Xbox axis numbers
 - `PcZaPost.cs`: the Z-A post chain option (Lustre extension, "mega.zapost", off by default)
+- `RaidWords.cs`: every text of a raid, in English and the game's other languages
 - `RiftRules.cs`: the rules of the distortion rifts (numbers and texts
 - `RiftSpots.cs`: where a distortion rift may open: cells per outdoor zone
 - `RiftTable.cs`: everything about the distortion rifts that somebody may want to change - names, texts, who gives the key item, levels, odds, the Pokemon and their hint lines (where ...

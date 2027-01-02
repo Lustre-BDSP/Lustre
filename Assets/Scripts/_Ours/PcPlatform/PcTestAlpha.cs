@@ -15,6 +15,7 @@
 //   assert alpha party <slot> | box <box> <slot> | enemy yes|no    the mark
 //   assert alpha visible <n>            Alphas on the field now
 //   assert alpha eyes <min>|none        eye materials turned red on what is on screen
+//   assert alpha page red|own           the eyes of the model on the page that is open (summary, party, Boxes)
 //   assert alpha follower big|plain     the size of the Pokemon behind the player against its species' own
 //   alpha front [<position>] | off      in battle: a camera of its own before that battler's face (default 1, the wild one)
 using System;
@@ -153,7 +154,7 @@ namespace PcPlatform
                 if (result == null) { Check(false, "alpha sample: no wild Pokemon here"); return; }
                 int level = result.Level[0];
                 if (all) PcAlphas.Force = true;
-                var party = rod == 0 ? PcAlphas.VisibleParty(result, true)
+                var party = rod == 0 ? PcAlphas.VisibleParty(result, true, true)
                     : PcAlphas.Fished(result.Enemy[0], level, MonsNo.NULL, 1, null, 255, 65535, 255, 65535, 0, 0, 0);
                 if (party.GetMemberPointer(0).GetMonsNo() == MonsNo.HINBASU) feebasCount++;
                 PcAlphas.Force = false;
@@ -361,6 +362,13 @@ namespace PcPlatform
                     float times = entity.transform.localScale.y / global::Dpr.SubContents.Utils.GetPokemonCatalog(fw.PartnerPokeParam).FieldWalkingScale;
                     Check(a[3] == "big" ? times >= AlphaRules.LeastGrowth - .01f : Mathf.Abs(times - 1f) < .01f,
                         "the follower is " + a[3] + " (x " + times.ToString("0.00", CultureInfo.InvariantCulture) + ")");
+                    return;
+                }
+                case "page":
+                {
+                    var shown = global::Dpr.UI.UIManager.Instance?.modelView?.modelParam?.gameObject;
+                    var look = shown != null ? shown.GetComponent<PcAlphaLook>() : null;
+                    Check(shown != null && (look != null && look.Count > 0) == (a[3] == "red"), "the page's model has " + a[3] + " eyes (" + (shown == null ? "no model" : shown.name + ", " + (look != null ? look.Count : 0) + " red") + ")");
                     return;
                 }
                 case "eyes":

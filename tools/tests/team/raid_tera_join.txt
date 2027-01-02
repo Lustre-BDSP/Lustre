@@ -1,0 +1,66 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer raid: a team, both Terastallize - whoever joins.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+raid set normal hp 14
+raid set charge 1
+gameoption mega.tera 2
+giveitem 4 20
+givepoke 376 100 0
+partyswap 1 2
+setmoves 1 428 89 334 14
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 441 722
+mpwait avatars 1 timeout=180
+mpwait invite timeout=120
+mpreply yes
+mpteam wait team timeout=60
+mpteam wait asked timeout=600
+wait 1
+shot raid_tera_j_asked
+mpteam join
+waittext Back timeout=20
+wait 1
+shot raid_tera_j_who
+press A
+mpteam wait battle timeout=120
+mpteam wait menu press=A timeout=120
+press A
+wait 1
+press A
+wait 3
+mpteam wait menu press=A timeout=120
+mega moves 60
+mega arm
+wait 0.5
+assert mega chosen Tera
+shot raid_tera_j_armed
+press A
+wait 5
+shot raid_tera_j_t0
+wait 3
+shot raid_tera_j_t1
+wait 3
+shot raid_tera_j_t2
+wait 4
+shot raid_tera_j_t3
+mega state
+mpteam wait over press=A timeout=900
+mpteam result CAPTURE
+advance 60
+waitidle 60
+wait 3
+assert party 3
+assert owned 646 1
+mpwait ended timeout=300
+quit

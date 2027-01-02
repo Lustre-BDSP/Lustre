@@ -435,6 +435,9 @@ namespace Udpr.Multiplayer
             return dx * dx + dz * dz <= reach * reach;
         }
 
+        /// <summary>(host) A member is in a menu, a script or a battle by its last state (MpTeam: not asked now).</summary>
+        internal static bool HostBusy(ulong client) => hostSeen.TryGetValue(client, out var x) && (!x.HasState || x.State.Is(Flag.Busy) || x.State.Is(Flag.Battle));
+
         /// <summary>(host) The zone a member stands in by its last accepted state (false: none yet, or away).</summary>
         internal static bool HostZoneOf(ulong client, out ushort zone)
         {
@@ -442,6 +445,27 @@ namespace Udpr.Multiplayer
             if (!hostSeen.TryGetValue(client, out var x) || !x.HasState || x.State.Is(Flag.Away)) return false;
             zone = x.State.Zone;
             return true;
+        }
+
+        /// <summary>(host) Where a member is by its last accepted state, while that is recent (false: none yet, away, or gone quiet).</summary>
+        internal static bool HostWhere(ulong client, out ushort zone, out ushort area, out Vector3 at, out byte flags)
+        {
+            zone = 0; area = AwayArea; at = default; flags = 0;
+            if (!hostSeen.TryGetValue(client, out var x) || !x.HasState || x.State.Is(Flag.Away) || Time.realtimeSinceStartup - x.StateAt > StateFresh) return false;
+            zone = x.State.Zone; area = x.Area; at = x.State.Pos; flags = x.State.Flags;
+            return area != AwayArea;
+        }
+
+        /// <summary>(host) A member is in a battle by its last accepted state (loading one can take a few seconds without a frame).</summary>
+        internal static bool HostBattling(ulong client) =>
+            hostSeen.TryGetValue(client, out var x) && x.HasState && x.State.Is(Flag.Battle) && Time.realtimeSinceStartup - x.StateAt < 10f;
+
+        /// <summary>(host) The members whose last accepted state is in an area (the parts of the world that are loaded together).</summary>
+        internal static List<ulong> HostInArea(ushort area)
+        {
+            var list = new List<ulong>();
+            foreach (var kv in hostSeen) if (kv.Value.HasState && kv.Value.Area == area && area != AwayArea) list.Add(kv.Key);
+            return list;
         }
 
         /// <summary>(host) The members standing in a zone now.</summary>

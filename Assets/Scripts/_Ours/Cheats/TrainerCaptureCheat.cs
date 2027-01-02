@@ -21,7 +21,8 @@ namespace Udpr.Cheats
 
         public static bool CanCapture(MainModule main, BTL_POKEPARAM user)
         {
-            return CheatService.TrainerCaptureEnabled
+            // (Not in a team battle: there a caught Pokemon belongs to the thrower's own game, and the cheat is one player's.)
+            return CheatService.TrainerCaptureEnabled && !Multiplayer.MpTeamBattle.InBattle
                 && main.GetCompetitor() == BtlCompetitor.BTL_COMPETITOR_TRAINER
                 && !main.IsRecordPlayMode()
                 && MainModule.PokeIDtoClientID(user.GetID()) == main.GetPlayerClientID();

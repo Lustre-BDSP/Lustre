@@ -5,8 +5,8 @@
 //
 // This file: the day's set (kept in the save's side file, ZukanFormEx), the tears near the player, and what happens at one: its hint, open or
 // close it (Giratina in the game's field-move cut-in), enter. Only in Luminescent mode with the National Dex, for a Champion.
-// Multiplayer: a player's tears are their own game's (Personal); nothing is sent and nobody else sees them. Raids and showing a tear to
-// others are a later stage: Mine() lists what there is to show, Menu is where "Start a raid" goes.
+// Multiplayer: a player's tears are their own game's (Personal); nothing is sent and nobody else sees them. Showing a tear to others is a
+// later stage: Mine() lists what there is to show. "Start a raid" at an open tear (option natdex.raids): RaidTear.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -304,13 +304,27 @@ namespace NatDex
             if (rift.Open) runner.StartCoroutine(Prepare(tear.Ground));
             looking = true;
             runner.StartCoroutine(FindGiratina());      // (while the player reads and chooses)
-            var answers = rift.Open ? new[] { RiftTable.Enter, RiftTable.Close, RiftTable.Leave } : new[] { RiftTable.Open, RiftTable.Close, RiftTable.Leave };
+            bool raids = rift.Open && RaidTear.On;
+            var answers = raids ? new[] { RiftTable.Enter, RaidText.Word(RaidWords.Start), RiftTable.Close, RiftTable.Leave }
+                : rift.Open ? new[] { RiftTable.Enter, RiftTable.Close, RiftTable.Leave } : new[] { RiftTable.Open, RiftTable.Close, RiftTable.Leave };
             var chosen = new int[1];
-            yield return Ask(hint, answers, chosen);
+            RaidPlan raid = null;
+            while (true)
+            {
+                yield return Ask(hint, answers, chosen);
+                if (!raids || chosen[0] != 1) break;
+                var plan = new RaidPlan[1];
+                yield return RaidTear.Plan(rift, plan);
+                if (plan[0] == null) continue;          // (back, or it cannot be: said there)
+                raid = plan[0];
+                chosen[0] = 0;
+                break;
+            }
+            if (raids && raid == null && chosen[0] > 1) chosen[0]--;
             if (chosen[0] == 0 && rift.Open)
             {
                 while (preparing) yield return null;
-                RiftRoom.Enter(rift);
+                RiftRoom.Enter(rift, raid);
             }
             else if (chosen[0] == 0)
             {

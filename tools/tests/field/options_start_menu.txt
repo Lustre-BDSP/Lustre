@@ -1,0 +1,83 @@
+# save: after_05_starter.bin
+# The start menu's Options page (run with --start-menu): a row that belongs to another one stands set in under it, from the moment that one is on, and the
+# cursor stays where it is; every option's name in all languages.
+waittext Randomizer timeout=90
+wait 2
+shot op_menu
+press R
+wait 1
+press R
+wait 1.5
+shot op_first
+pointat text Encounters and shinies
+wait 0.5
+press A
+wait 1
+shot op_alpha_off
+pointat text Alpha Pokémon (Lustre)
+wait 0.5
+press Right
+wait 1
+shot op_alpha_on
+assert text Keep red eyes
+press Down
+wait 0.5
+press Right
+wait 0.5
+shot op_eyes_on
+press Up
+wait 0.5
+press Left
+wait 1
+shot op_alpha_off_again
+pointat text Nuzlocke
+wait 1
+press A
+wait 0.5
+press Right
+wait 1
+shot op_nuzlocke
+menutexts
+menulang 1
+wait 1
+press Down
+wait 0.5
+menutexts
+shot op_lang1
+menulang 3
+wait 1
+press Down
+wait 0.5
+menutexts
+menulang 4
+wait 1
+press Down
+wait 0.5
+menutexts
+menulang 5
+wait 1
+press Down
+wait 0.5
+menutexts
+shot op_lang5
+menulang 7
+wait 1
+press Down
+wait 0.5
+menutexts
+menulang 8
+wait 1
+press Down
+wait 0.5
+menutexts
+menulang 9
+wait 1
+press Down
+wait 0.5
+menutexts
+menulang 10
+wait 1
+press Down
+wait 0.5
+menutexts
+quit

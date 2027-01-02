@@ -1,0 +1,69 @@
+# save: after_05_starter.bin
+# Signs in battle: nothing with the option off; then a shiny and an Alpha sign behind the name on both sides, with a status, with the longest names,
+# in a double battle; a disguised Pokemon (Illusion) has the signs of the one it looks like.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+giveitem 4 10
+gameoption roaming 1
+gameoption roaming.chase 0
+lively peace
+givepoke 740 100 0 f
+signs make 2 shiny alpha
+partyswap 1 2
+givepoke 445 90 0 m
+signs make 3 alpha
+givepoke 130 90 0 f
+signs make 4 shiny
+setmoves 1 150 156 334 92
+warp R209
+waitzone R209 60
+wait 4
+alpha spawn 143 0 near=3 still shiny
+wait 2
+alpha touch
+waitbattle 60
+mega ready
+assert probe sign_plate_row 0 0
+assert probe sign_plate_column 0 0
+shot sb_off
+gameoption signs.battle 1
+# (the plate is written again with the next turn)
+mega foe 92
+mega turn 92
+assert probe sign_plate_shiny 1
+assert probe sign_plate_alpha 1
+assert probe sign_plate_row 1
+assert probe sign_plate_column 1
+assert probe sign_plate_above 0 0
+shot sb_both_sick
+gameoption cheat.catch 1
+press X
+advance 120
+waitfield 120
+wait 2
+assert alpha party 5 yes
+# the longest names
+signs name 1 WWWWWWWWWWWW
+signs name 3 Mmmmmmmmmmmm
+wildbattle 740 50
+waitbattle 60
+mega ready
+shot sb_long
+assert probe sign_plate_above 1
+press Up
+press A
+advance 60
+waitfield 120
+signs name 1 Crabominable
+# a double battle
+partyswap 2 3
+trainerbattle GINGAM_01 GINGAM_02
+waitbattle 90
+mega ready
+shot sb_double
+quit

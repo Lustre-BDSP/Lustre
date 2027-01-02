@@ -32,6 +32,7 @@ namespace Dpr.UI
                 }
                 _root.Load(pokemonParam, tray, pos);
             }
+            global::PcPlatform.PcSigns.Box(this);       // (ours: an Alpha's sign on its icon, an option)
 
             if (isForceHide)
             {

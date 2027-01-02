@@ -1,0 +1,31 @@
+# save: vanilla_turtwig_outside.bin
+# How rare Alphas are in the unmodded game, at each step; no wild Tera Pokemon there whatever is saved.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+gameoption roaming 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+gameoption tera.wild 5
+wildtera sample 1000
+gameoption alpha 1
+wildtera sample 20000
+gameoption alpha 2
+wildtera sample 12000
+gameoption alpha 3
+wildtera sample 8000
+gameoption alpha 4
+wildtera sample 6000
+gameoption alpha 5
+wildtera sample 6000
+# (a rod, where there is water)
+warp R218
+waitzone R218 60
+wait 4
+wildtera sample 8000 rod=3
+quit

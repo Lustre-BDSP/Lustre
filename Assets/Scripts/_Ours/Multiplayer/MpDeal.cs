@@ -48,8 +48,8 @@ namespace Udpr.Multiplayer
         const int StrikesToDrop = 20;
         public const float Reach = 6f;                     // world units between the two players for an invite (talk distance + lag)
 
-        public enum Kind : byte { Trade = 1, Battle = 2 }
-        public enum Reason : byte { Declined = 1, Busy = 2, Far = 3, Timeout = 4, Gone = 5, Cancelled = 6, Invalid = 7, Refused = 8, Unsupported = 9 }
+        public enum Kind : byte { Trade = 1, Battle = 2, Team = 3 }
+        public enum Reason : byte { Declined = 1, Busy = 2, Far = 3, Timeout = 4, Gone = 5, Cancelled = 6, Invalid = 7, Refused = 8, Unsupported = 9, Teamed = 10 }
 
         static void Log(string s) { UnityEngine.Debug.Log("[MpDeal] " + s); }
         static byte Slot(ulong client) => MpSession.SlotOfClient(client);
@@ -58,7 +58,7 @@ namespace Udpr.Multiplayer
         static bool hosting, attached;
 
         /// <summary>The kinds this build can start (a Battle invite is refused as Unsupported until it is built).</summary>
-        public static bool Supported(Kind k) => k == Kind.Trade || k == Kind.Battle;
+        public static bool Supported(Kind k) => k == Kind.Trade || k == Kind.Battle || k == Kind.Team;
         /// <summary>A battle's rule (BattleModeID + 1: the game's own Single / Double; Multi needs four players).</summary>
         public enum Mode : byte { None = 0, Single = 1, Double = 2 }
         static bool ModeOk(Kind k, byte m) => k == Kind.Battle ? m == (byte)Mode.Single || m == (byte)Mode.Double : m == 0;
@@ -78,11 +78,12 @@ namespace Udpr.Multiplayer
                 case Reason.Invalid: return MpTalkWords.W("The other Pokémon could not be accepted. The trade was cancelled.");
                 case Reason.Refused: return MpTalkWords.W("Please wait a moment before asking again.");
                 case Reason.Unsupported: return MpTalkWords.W("That is not available yet.");
+                case Reason.Teamed: return MpTalkWords.W("{0} cannot join your team: one of you is in a team already.", name);
                 default: return MpTalkWords.W("Cancelled.");
             }
         }
 
-        public static string KindText(Kind k) => k == Kind.Battle ? "battle" : "trade";
+        public static string KindText(Kind k) => k == Kind.Battle ? "battle" : k == Kind.Team ? "team up" : "trade";
 
         // ------------------------------------------------------------------ attach / detach (MpSession)
 
@@ -333,6 +334,7 @@ namespace Udpr.Multiplayer
                     c.OtherZRing = c.Kind == Kind.Battle && (otherKey & 2) != 0;
                     c.Started = true; c.At = Time.realtimeSinceStartup;
                     Log("deal " + id + " started with #" + other);
+                    if (c.Kind == Kind.Team) Current = null;               // (that was all of it: MpTeam has the rest)
                     Started?.Invoke(c);
                     break;
                 }
@@ -516,6 +518,7 @@ namespace Udpr.Multiplayer
                     if (to == ulong.MaxValue || to == client) no = Reason.Gone;
                     else if (!Supported((Kind)kind)) no = Reason.Unsupported;
                     else if (DealOf(client) != null || DealOf(to) != null) no = Reason.Busy;
+                    else if ((Kind)kind == Kind.Team) { if (!MpTeam.HostMayTeam(client, to)) no = Reason.Teamed; }      // (from anywhere)
                     else if (!MpWorld.HostNear(client, to, Reach)) no = Reason.Far;
                     if (no != 0) { Log("invite from #" + Slot(client) + " refused: " + no); Send(client, new MpWriter(8).U8(RCancel).U32(0).U8((byte)no)); return; }
                     uint id = NewId();
@@ -533,6 +536,7 @@ namespace Udpr.Multiplayer
                     if (!deals.TryGetValue(id, out var dl) || dl.B != client || dl.Phase != Phase.Invited) return;   // (late: it timed out)
                     if (yes == 0) { CancelDeal(dl, Reason.Declined, Reason.Cancelled, "declined"); return; }
                     if (DealOf(client) != dl) { CancelDeal(dl, Reason.Busy, Reason.Cancelled, "busy"); return; }
+                    if (dl.Kind == Kind.Team && !MpTeam.HostMayTeam(dl.A, dl.B)) { CancelDeal(dl, Reason.Teamed, Reason.Teamed, "in a team already"); return; }
                     dl.Phase = Phase.Open; dl.Last = now; dl.StepAt = 0f; dl.KeyB = keyB;
                     Log("deal " + id + " open");
                     // (a battle's room code goes to the two players only; nobody else can find or join that room)
@@ -540,6 +544,7 @@ namespace Udpr.Multiplayer
                     // (each gets the OTHER player's Key Stone and Z-Power Ring, as that player said it - from that player's own connection)
                     Send(dl.A, new MpWriter(25).U8(RStart).U32(id).U8((byte)dl.Kind).U8(Slot(dl.B)).U8(dl.Mode).Bytes8(code).U8(dl.KeyB));
                     Send(dl.B, new MpWriter(25).U8(RStart).U32(id).U8((byte)dl.Kind).U8(Slot(dl.A)).U8(dl.Mode).Bytes8(code).U8(dl.KeyA));
+                    if (dl.Kind == Kind.Team) { deals.Remove(id); MpTeam.HostForm(dl.A, dl.B); }
                     break;
                 }
                 case TCancel:

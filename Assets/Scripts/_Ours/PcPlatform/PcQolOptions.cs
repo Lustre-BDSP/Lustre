@@ -77,6 +77,7 @@ namespace PcPlatform
         /// <summary>Auto-advance: `waited` (seconds) counts up by the frame's game time; true once it reaches the option's pause.</summary>
         public static bool AutoAdvanceDue(ref float waited)
         {
+            PcMouseUi.MessageWaits();       // (asked in every frame in which a message that is shown to its end waits for A)
             float limit = AutoAdvanceSeconds;
             if (limit <= 0f)
                 return false;

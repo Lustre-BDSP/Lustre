@@ -1,0 +1,55 @@
+# save: after_05_starter.bin
+# Each Pokemon's own Tera type through evolutions, a box, the Day Care, and into a save that teratype_reload loads.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+teratype none
+# Eevee: both types Normal; Nincada: Bug / Ground, once with the second and once with the first
+teratype make 133 30 0 1
+teratype is 2 0 empty
+teratype make 290 25 0 2
+teratype is 3 4 empty
+teratype make 290 25 0 1
+teratype is 4 6 empty
+teratype none
+itemevolve 2 83
+wait 6
+repeat 24 A 1.6
+advance 60
+waitidle 60
+assert partymon 2 135
+teratype is 2 0 stored 0
+teratype shedinja 3
+teratype is 5 4 stored 4
+levelevolve 3 291
+wait 6
+repeat 24 A 1.6
+advance 60
+waitidle 60
+assert partymon 3 291
+teratype is 3 4 stored 4
+# (Ninjask is Bug too: nothing to store)
+teratype shedinja 4
+levelevolve 4 291
+wait 6
+repeat 24 A 1.6
+advance 60
+waitidle 60
+assert partymon 4 291
+teratype is 4 6 empty
+teratype set 1 9
+teratype is 1 9 stored
+teratype set 1 19
+teratype is 1 19 stored
+teratype set 1 18 no
+teratype set 1 20 no
+teratype is 1 19 stored
+teratype box 1
+teratype box 4
+teratype daycare 3
+save 60
+quit

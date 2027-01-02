@@ -27,7 +27,7 @@ namespace PcPlatform
         // Violet's size scale of a cue's actor (S .55, M 1, L 1.75, LL 2 for a battler; another object's
         // own stored AdjustScale factor, else 1), used by IsAdjustScale cameras and AdjustScaleTarget mounts.
         float ActorSizeScale(string target) => TeraMedia.ActorSizeScale(target,moveUserSize,moveTargetSize,
-            moveMounts.TryGetValue(target,out var mount) && moveAdjust.TryGetValue(mount,out float stored) ? stored : null);
+            moveMounts.TryGetValue(target,out var mount) && moveAdjust.TryGetValue(mount,out float stored) ? stored : null)*(target=="ATK" ? raidSize : 1f);
         // AdjustScale and AdjustScaleTarget both assign the factor the object's scale keys are multiplied by.
         // Re-scale what is already applied.
         void AdjustMount(Transform mount,float factor)
@@ -663,7 +663,7 @@ namespace PcPlatform
             "CenterPosition" when moveCenter=>moveCenter,
             // Blood Moon launches its beam from the previously emitted orb.
             _ when moveMounts.TryGetValue(name,out var mount)=>mount,
-            _=>null
+            _=>CastActor(name)                  // (a raid's scene: PcRaidScenes.cs)
         };
 
         // Tera Starstorm resets the charge to local zero on the same
@@ -727,7 +727,7 @@ namespace PcPlatform
                 node=near;
                 if (skin) result=skin.MoveNode(near);
             }
-            if (!result && !skin && nativePosition!=null && (actor==attacker || actor==defender || actor==secondDefender))
+            if (!result && !skin && nativePosition!=null && (actor==attacker || actor==defender || actor==secondDefender || CastSide(actor)>=0))
             {
                 int joint=TrinityTimeline.NativeJoint(node);
                 // BDSP's own locator of that name, by rule (TrinityTimeline.BdspJoint), read from the model's _locators;
@@ -741,7 +741,7 @@ namespace PcPlatform
                 }
                 if (joint>=0)
                 {
-                    int side=actor==attacker ? 0 : actor==secondDefender ? 2 : 1;
+                    int side=cast!=null ? CastSide(actor) : actor==attacker ? 0 : actor==secondDefender ? 2 : 1;
                     if (!nativeAnchors.TryGetValue((side,joint),out result))
                     {
                         result=new GameObject(node).transform;
@@ -751,6 +751,7 @@ namespace PcPlatform
                     result.SetPositionAndRotation(nativePosition(side,joint),actor.rotation);
                 }
             }
+            if (!result && cast!=null) result=actor;            // (a trainer or a model of another game's rig)
             if (!result) throw new InvalidDataException("Missing move attachment "+node);
             return result;
         }
@@ -1165,7 +1166,8 @@ namespace PcPlatform
             if (!particleShaders) particleShaders=PcBundles.Load(Path.Combine(folder,"particles.bundle"));
             if (!particleShaders) throw new InvalidDataException("Missing move shaders");
             var events=moveTrack.Events;
-            if (!events.Any(c=>c.Command=="Particle/Emit"))
+            // (that scene's own pieces are bound in Violet's code: here the crown throws them)
+            if (idMove!=RaidScenes.WildBreaks && !events.Any(c=>c.Command=="Particle/Emit"))
                 throw new InvalidDataException("No particle tracks match this battle");
             var mounts=events.Where(c=>c.Command=="Particle/Emit").Select(c=>c.Target).ToHashSet();
             var gemClip=mounts.Any(TeraHit.IsMount) ? GemSound() : null;
@@ -1293,11 +1295,13 @@ namespace PcPlatform
                     if (!TrinityTimeline.ValidComposition(cue.Scalar("RatioX"),cue.Scalar("RatioY"),cue.Scalar(bounded ? "MinLength" : "Length")))
                         throw new InvalidDataException("Unsupported camera framing");
                 }
-                if (cue.Command is "Audio/PostEventAtObject" or "Audio/PostEventAtObjectLocation")
+                if (cue.Command is "Audio/PostEventAtObject" or "Audio/PostEventAtObjectLocation" ||
+                    cast!=null && cue.Command=="Audio/PostEventGlobal" && cue.Name("EventName").StartsWith("PLAY_",StringComparison.Ordinal))
                 {
                     uint id=NatDexVoice.Hash(cue.Name("EventName"));
                     string path=PcMods.ModFilePath($"NatDex/Moves/Audio/{id:x8}.wem");
-                    moveSounds.Add(i,MoveSound(path,cue.Name("EventName"),false));
+                    // Violet names one raid event none of its sound banks holds: that raid scene plays without it.
+                    if (path!=null || cast==null) moveSounds.Add(i,MoveSound(path,cue.Name("EventName"),false));
                 }
             }
         }
@@ -1340,7 +1344,8 @@ namespace PcPlatform
         readonly Queue<IEnumerator<int>> pendingBanks=new();
         Action whenBound;
         string bindingMove;
-        int bindFrom;
+        int bindFrom,bindWaits;
+        double bindSpent;
         // (per frame; a step is one emitter's batch or binding, so a frame runs over this by at most one step)
         const double BindBudgetMs=8;
         // A Mega Evolution's or a Terastallization's start (Lustre): the battle waits for it (Busy) with nothing else to do, so
@@ -1382,6 +1387,8 @@ namespace PcPlatform
             bindFrom=Time.frameCount+1;
             whenBound=ready;
             binding=true;
+            bindWaits=0;
+            bindSpent=0;
         }
 
         /// <summary>One frame's share of the queued binding. A failure ends the move as a failed preparation does
@@ -1396,13 +1403,16 @@ namespace PcPlatform
                 {
                     var bank=pendingBanks.Peek();
                     if (!bank.MoveNext()) pendingBanks.Dequeue().Dispose();
-                    else if (bank.Current==ParseWait) break;      // (its bank still parsing: the next frame looks again)
+                    else if (bank.Current==ParseWait) { bindWaits++; break; }      // (its bank still parsing: the next frame looks again)
                 }
+                bindSpent+=clock.Elapsed.TotalMilliseconds;
                 if (pendingBanks.Count>0) return;
                 if (startAlone && clock.Elapsed.TotalMilliseconds>=bindBudget*.5) return;     // (starts next frame)
                 if (probeFailed) throw new InvalidDataException("The arena probe could not be captured");
                 if (probePending) return;
                 binding=false;
+                if (PcSettingsIni.Get("probe_diag")=="1")      // TEST-ONLY
+                    Debug.Log($"[SV move] probe_diag: {bindingMove} bound after {Time.frameCount-bindFrom} frames, {bindWaits} waiting for a file, {bindSpent:0} ms");
                 var ready=whenBound;
                 whenBound=null;
                 ready();
@@ -1712,6 +1722,8 @@ namespace PcPlatform
             if (hideAttacker) HideActor(attacker);
             if (hideDefender || starOccluded) HideActor(defender);
             if (hideSecondDefender) HideActor(secondDefender);
+            if (hideCast)
+                for (int i=1;i<castActors.Length;i++) HideActor(castActors[i]);
             if (!visible && moveBystanders!=null)
                 foreach (var other in moveBystanders) HideActor(other);
         }
@@ -1873,7 +1885,7 @@ namespace PcPlatform
                     var forward=marker.forward;
                     facingMarker=(forward.x,forward.z);
                 }
-                var direction=TrinityTimeline.CompositionAxis(subject,moveStageAxis.x,moveStageAxis.z,facingMarker);
+                var direction=TrinityTimeline.CompositionAxis(OnBoss(subject) ? "ATK" : subject,moveStageAxis.x,moveStageAxis.z,facingMarker);
                 var axis=new Vector3(direction.x,0,direction.z);
                 offset=Quaternion.AngleAxis(yaw,Vector3.up)*axis*Mathf.Cos(pitch*Mathf.Deg2Rad)
                     -Vector3.up*Mathf.Sin(pitch*Mathf.Deg2Rad);
@@ -1883,7 +1895,7 @@ namespace PcPlatform
             var focus=anchor.position;
             // IsAdjustScale (CompositionCamera: Length; Offset and Target: MinLength
             // and MaxLength) scales the distance by the size scale of the cue's Target actor.
-            float sizeScale=cue.Flag("IsAdjustScale") ? ActorSizeScale(subject) : 1f;
+            float sizeScale=cue.Flag("IsAdjustScale") ? ActorSizeScale(subject) : OnBoss(subject) ? raidSize : 1f;
             float lens=TrinityTimeline.CompositionLens(cue.Scalar("fovy"));
             float ratioX=cue.Scalar("RatioX"),ratioY=cue.Scalar("RatioY");
             if (flip) ratioX=1-ratioX;
@@ -2109,7 +2121,7 @@ namespace PcPlatform
             {
                 var (side,joint)=entry.Key;
                 entry.Value.SetPositionAndRotation(nativePosition(side,joint),
-                    (side==0 ? attacker : side==2 ? secondDefender : defender).rotation);
+                    (cast!=null ? castActors[side] : side==0 ? attacker : side==2 ? secondDefender : defender).rotation);
             }
             elapsed+=Time.deltaTime;
             var events=moveTrack.Events;
@@ -2121,6 +2133,7 @@ namespace PcPlatform
                 SampleSpin(cue.Start);
                 if (reEmissions.TryGetValue(index,out var replacements))
                     foreach (var replacement in replacements) moveMounts[replacement.name]=replacement;
+                if (RaidCue(cue,index)) continue;
                 switch (cue.Command)
                 {
                     case "Title/Battle/SetCenterPosition":
@@ -2381,7 +2394,7 @@ namespace PcPlatform
                         if (moveSounds.TryGetValue(index,out var gemSound)) speakers.Post(gemSound,FindActor(cue.Target),false);
                         break;
                     case "Audio/PostEventAtObject": case "Audio/PostEventAtObjectLocation":
-                        speakers.Post(moveSounds[index],FindActor(cue.Target),cue.Command=="Audio/PostEventAtObjectLocation");
+                        if (moveSounds.TryGetValue(index,out var moveSound)) speakers.Post(moveSound,FindActor(cue.Target),cue.Command=="Audio/PostEventAtObjectLocation");
                         break;
                     case "Title/Battle/CameraShake": case "Title/Battle/CameraShakeFade": break;     // (MoveView samples them)
                 case "Title/Fade/SetFadeOut": BeginMoveFade(cue,true); break;
@@ -2427,6 +2440,8 @@ namespace PcPlatform
             foreach (var link in attachments)
                 if (frame<link.cue.End)
                     link.mount.SetPositionAndRotation(link.anchor.position,link.anchor.rotation);
+            foreach (var hold in castHolds)
+                if (hold.anchor) hold.mount.SetPositionAndRotation(hold.anchor.position,attacker.rotation);
             for (int i=0;i<turns.Count;)
             {
                 var turn=turns[i];

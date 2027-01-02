@@ -1,0 +1,22 @@
+# save: after_05_starter.bin
+# "Shiny odds" in Luminescent, the Underground: built on 1 in 4096 there, it becomes rarer below that only.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+# the Underground: one roll, two in its bonus time
+warp C01
+waitzone C01 120
+waitidle 60
+underground lan
+wait 8
+waitidle 90
+wait 3
+shiny count 1 ug1 450000 16384
+shiny count 3 ug1 200000 4096
+shiny count 6 ug1 200000 4096
+shiny count 0 ug2 450000 16384
+shiny count 6 ug2 100000 2048
+shiny default 6
+quit

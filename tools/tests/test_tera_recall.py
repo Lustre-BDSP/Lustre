@@ -11,7 +11,7 @@ class TeraRecallTests(unittest.TestCase):
     def test_material_lighting_scoped_to_battle_camera(self):
         crown = (PLATFORM / "PcTeraCrown.cs").read_text()
         light = (PLATFORM / "PcTeraFaintLight.cs").read_text()
-        self.assertRegex(crown, r"if \(camera!=battleCamera[^;]+;\s+BeginFaintSurfaces\(\);")
+        self.assertRegex(crown, r"if \(camera!=battleCamera[^;]+\) return;\s+if \(!crystalAlone\)\s+\{\s+BeginFaintSurfaces\(\);")
         self.assertIn("RenderPipelineManager.endCameraRendering+=EndRenderCrown", crown)
         self.assertIn("RenderPipelineManager.endCameraRendering-=EndRenderCrown", crown)
         self.assertIn("host.EndFaintSurfaces(camera)", crown)

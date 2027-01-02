@@ -1,0 +1,48 @@
+# save: t_turtwig_outside_f.bin
+# A Garchomp with a stored Tera type (Stellar, first Ground) is traded there and back; the other one has the option off - the other one.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+assert inuse mega.tera 0
+teratype make 133 20 0 1
+assert party 2
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+mpreply yes
+mpwait tradephase PlayerSelecting timeout=90
+mptrade pick party 1 timeout=60
+mpwait tradephase OtherPokeConfirm timeout=90
+wait 4
+assert tradequiet
+mptrade agree timeout=60
+mpwait tradephase LastConfirm timeout=60
+mptrade confirm
+advance 150
+mpwait traderesult traded timeout=90
+assert partymon 2 445
+teratype is 2 19 stored 4
+waitidle 120
+wait 1
+mpwait invite timeout=120
+mpreply yes
+mpwait tradephase PlayerSelecting timeout=90
+mptrade pick party 1 timeout=60
+mpwait tradephase OtherPokeConfirm timeout=90
+wait 4
+assert tradequiet
+mptrade agree timeout=60
+mpwait tradephase LastConfirm timeout=60
+mptrade confirm
+advance 150
+mpwait traderesult traded timeout=90
+assert partymon 2 133
+teratype is 2 0 empty
+wait 6
+mpleave
+quit

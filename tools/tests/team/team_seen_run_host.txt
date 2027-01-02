@@ -1,0 +1,84 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: the same, but the partner runs: it walks on for both; touched again, the host takes it back while the leader waits: no battle, nothing hangs; a third time they fight - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+gameoption roaming 1
+gameoption roaming.count 5
+gameoption roaming.chase 0
+wild roll off
+givepoke 399 60
+partyswap 1 2
+setmoves 1 34 89
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+mpwait avatars 1 timeout=120
+wait 3
+lively spawn 399 3 0 m -9 3 asleep
+wild wait 399 own 20
+wait 4
+wild to 399 4
+wait 0.3
+wild touch 399
+mpteam wait holding timeout=20
+shot tmseen_run_h_wait
+mpteam wait battle timeout=90
+mpteam wait over press=A timeout=300
+mpteam result RUN
+waitidle 60
+wild wait 399 free 20
+wild log
+shot tmseen_run_h_ran
+wait 5
+wild to 399 4
+wait 0.3
+wild touch 399
+mpteam wait holding timeout=20
+wait 2
+wild takeback
+mpteam wait free timeout=5
+waitidle 10
+shot tmseen_run_h_taken
+wild wait 399 free 5
+tp 436 722
+wait 3
+wild to 399 4
+wait 0.3
+wild touch 399
+mpteam wait holding timeout=20
+shot tmseen_run_h_wait
+mpteam wait battle timeout=90
+wait 9
+shot tmseen_run_h_battle0
+wait 4
+shot tmseen_run_h_battle1
+mpteam wait over press=A timeout=600
+mpteam result WIN
+waitidle 60
+wild wait 399 gone 20
+waitidle 120
+mpteam party
+shot tmseen_run_h_end
+mpteam wait team timeout=5
+wait 6
+mpleave
+quit

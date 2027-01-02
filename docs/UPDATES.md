@@ -18,6 +18,7 @@ Three rules follow for every change:
 | Per-form Pokédex, steps, rifts | `<save>.dexex` | format 2 (and `DXEX` 1) | reads 1 and up | newer format: that save is not started. New parts are kept |
 | Nuzlocke run | `<save>.nuzlocke` | `NZLK` 1 | reads 1 and up | newer version: that save is not started. New lines are kept |
 | Fused Pokémon | in the save (DEVELOPMENT.md) | 1 | reads 1 and up | kept; fusing and separating are refused |
+| A Pokémon's Tera type | in its record (DEVELOPMENT.md) | 1 | reads 1 and up; nothing stored: one of its own types | kept; one of its own types counts, and it cannot be changed |
 | Randomizer | `saves/<game>/randomizer.txt` | none, `key=value` | a missing key has its default | unknown keys are kept |
 | Backups, earlier saves, exported saves | `saves/<game>/backups`, `earlier saves`, `saves/exported` | those of the saves in them | as they are | a newer one is not imported |
 | Settings, key bindings, the window (engine prefs), remembered dump folders | `settings.ini` | none, `key=value` | a missing key has its default | unknown lines are kept |

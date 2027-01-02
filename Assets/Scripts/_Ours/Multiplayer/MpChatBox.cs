@@ -27,6 +27,8 @@ namespace Udpr.Multiplayer
         float pinnedAt;
         string pinnedText;
         bool dirty = true;
+        TMPro.TMP_FontAsset font;                                   // (of the language the game is in: it can change while a session is on)
+        readonly float[] high = new float[Shown];
 
         /// <summary>The lowest row's height: above the game's message box while one is open.</summary>
         static float Bottom
@@ -153,8 +155,6 @@ namespace Udpr.Multiplayer
                 trt.anchorMin = Vector2.zero; trt.anchorMax = Vector2.one;
                 trt.offsetMin = new Vector2(8f, 0f); trt.offsetMax = new Vector2(-8f, 0f);
                 var t = tgo.AddComponent<TMPro.TextMeshProUGUI>();
-                var fm = Dpr.Message.FontManager.Instance;
-                if (fm != null && fm.GetFontAsset() != null) t.font = fm.GetFontAsset();
                 t.richText = false;
                 t.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
                 t.overflowMode = TMPro.TextOverflowModes.Ellipsis;
@@ -166,15 +166,30 @@ namespace Udpr.Multiplayer
             }
         }
 
-        // (the game's language was changed since the box was built: Korean and Chinese have fonts of their own)
         void KeepFont()
         {
-            var fm = Dpr.Message.FontManager.Instance;
-            var font = fm != null ? fm.GetFontAsset() : null;
-            if (font == null || pin.text.font == font) return;
-            pin.text.font = font;
-            foreach (var row in rows) row.text.font = font;
+            var fonts = Dpr.Message.FontManager.Instance;
+            var now = fonts != null ? fonts.GetFontAsset() : null;
+            if (now == null || now == font) return;
+            font = now;
+            foreach (var r in rows) r.text.font = now;
+            pin.text.font = now;
+            pin.text.text = "";
             dirty = true;
+        }
+
+        // The plate fits the line. What Lustre itself says is never cut off: a long one takes a second or third row.
+        static float Fit(RectTransform row, TMPro.TextMeshProUGUI text, string s, bool wraps)
+        {
+            text.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
+            float wide = text.GetPreferredValues(s).x + 17f, tall = RowH;
+            if (wraps && wide > Width)
+            {
+                text.textWrappingMode = TMPro.TextWrappingModes.Normal;
+                tall = Mathf.Clamp(text.GetPreferredValues(s, Width - 16f, 0f).y + 4f, RowH, 3f * RowH);
+            }
+            row.sizeDelta = new Vector2(Mathf.Min(wide, Width), tall);
+            return tall;
         }
 
         void Draw()
@@ -186,13 +201,12 @@ namespace Udpr.Multiplayer
             int first = Math.Max(0, all.Count - Shown);
             bool any = false;
             for (int i = first; i < all.Count; i++) if (typing || now - all[i].At < FadeAfter + FadeTime) { any = true; break; }
-            if (now >= pinnedAt) { pinnedAt = now + 0.25f; pinnedText = MpJoinNotice.Pinned() ?? MpTalk.PinnedInvite(); }   // (not built every frame)
+            if (now >= pinnedAt) { pinnedAt = now + 0.25f; pinnedText = MpTeamField.Pinned() ?? MpJoinNotice.Pinned() ?? MpTalk.PinnedInvite(); }   // (not built every frame)
             string pinned = pinnedText;
             if (!any && pinned == null) { Hide(); return; }
             if (canvasGo == null) Build();
             KeepFont();
             if (!canvasGo.activeSelf) canvasGo.SetActive(true);
-            int off = pinned != null ? 1 : 0;
             float bottom = Bottom;
             pin.row.anchoredPosition = new Vector2(Left, bottom);
             pin.row.gameObject.SetActive(pinned != null);
@@ -202,13 +216,13 @@ namespace Udpr.Multiplayer
                 pin.text.text = pinned;
                 pin.text.color = new Color(1f, 0.85f, 0.45f);
                 pin.plate.color = new Color(0f, 0f, 0f, 0.75f);
-                pin.row.sizeDelta = new Vector2(Mathf.Min(pin.text.GetPreferredValues(pinned).x + 16f, Width), RowH);
+                Fit(pin.row, pin.text, pinned, true);
             }
+            if (pinned != null) bottom += pin.row.sizeDelta.y + 2f;
             for (int r = 0; r < Shown; r++)
             {
                 int i = all.Count - 1 - r;                           // row 0 = the newest, at the bottom (above the pinned row)
                 var (row, plate, text) = rows[r];
-                row.anchoredPosition = new Vector2(Left, bottom + (r + off) * (RowH + 2f));
                 if (i < first || i < 0) { row.gameObject.SetActive(false); continue; }
                 var l = all[i];
                 float age = now - l.At;
@@ -222,9 +236,10 @@ namespace Udpr.Multiplayer
                     AddGlyphs(s);
                     text.text = s;
                     text.color = ColorOf(l.Kind);
-                    // the plate fits the line
-                    row.sizeDelta = new Vector2(Mathf.Min(text.GetPreferredValues(s).x + 16f, Width), RowH);
+                    high[r] = Fit(row, text, s, l.Kind == MpChat.LineKind.Notice);
                 }
+                row.anchoredPosition = new Vector2(Left, bottom);
+                bottom += high[r] + 2f;
                 plate.color = new Color(0f, 0f, 0f, 0.55f * alpha);
                 var c = text.color; c.a = alpha; text.color = c;
             }

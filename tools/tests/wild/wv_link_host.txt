@@ -1,0 +1,89 @@
+# save: t_turtwig_outside.bin
+# Shared visible wild Pokemon (MpWild), host side, with wl_link_join: the same ones on both, one that is battled is taken, back after running, gone after a win; hand-overs; the end of the session
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpselftest
+mpforget
+randomencounters off
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+wait 1
+mpwait avatars 1 timeout=120
+wait 4
+lively spawn 405 20 0 m -6 -3 shiny
+lively spawn 658 20 0 m -7 1 alpha
+lively spawn 448 20 0 m -4 4 asleep
+wild wait 405 own 20
+wild wait 658 own 20
+wild wait 448 own 20
+wait 1
+shot wh_three
+lively state
+wild log
+wild wait 405 held 120
+wait 1
+shot wh_held
+wild touch 405 held
+wait 1
+wild wait 405 free 180
+wait 1
+wild log
+shot wh_free
+wild wait 658 gone 240
+wild log
+wait 8
+wild to 448 2
+wait 1
+wild touch 448
+waitbattle 60
+wait 14
+shot wh_battle
+advance 180
+waitfield 240
+wait 2
+wild wait 448 gone 20
+shot wh_won
+wild clear
+wait 2
+tp 440 722
+lively spawn 25 12 0 f -6 2
+wild wait 25 own 20
+wait 5
+press X
+wait 8
+wild log
+wild wait 25 puppet 10
+shot wh_menu
+press B
+wait 2
+wild wait 25 puppet 10
+wait 8
+wild log
+shot wh_given
+lively spawn 133 12 0 f -6 -2
+wild wait 133 own 20
+wait 8
+wild log
+mpleave
+wait 3
+shot wh_after
+lively state
+quit

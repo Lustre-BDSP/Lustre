@@ -1,0 +1,40 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: both lose: both black out, each pays their own money - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+mpteam money
+mpteam wild 398 90
+mpteam wait holding timeout=20
+shot tmlose_h_wait
+mpteam wait battle timeout=90
+mpteam wait over press=A timeout=600
+mpteam result LOSE
+advance 60
+waitidle 60
+mpteam earned less
+waitidle 120
+mpteam party
+shot tmlose_h_end
+mpteam wait team timeout=5
+wait 6
+mpleave
+quit

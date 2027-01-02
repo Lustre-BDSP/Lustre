@@ -48,8 +48,36 @@ namespace PcPlatform
             {
                 PcTextLines.Split(PcStartMenuWords.W(d.Help), max, width, out string l1, out string l2);
                 Box("[" + d.Key + "]", l1, l2);
+                if (d.NeedsWords == null) continue;
+                PcTextLines.Split(PcStartMenuWords.W(d.NeedsWords), max, width, out l1, out l2);
+                Box("[" + d.Key + ", files missing]", l1, l2);
             }
             Check(bad == 0, "setui texts (" + PcDisplayOptions.LangCode() + "): " + seen + " descriptions, " + bad + " texts too wide or too small");
+        }
+
+        static void MenuTexts()
+        {
+            TMPro.TMP_Text any = null;
+            foreach (var t in Object.FindObjectsByType<global::Dpr.UI.UIText>()) if (t.isActiveAndEnabled && t.overflowMode == TMPro.TextOverflowModes.Ellipsis) any = t;
+            if (any == null) { Check(false, "menutexts: no start menu"); return; }
+            var defs = new List<PcGameOptions.Def>(PcGameOptions.Defs);
+            int cut = 0;
+            float least = 1f;
+            bool auto = any.enableAutoSizing;
+            float size = any.fontSize;
+            any.enableAutoSizing = false;
+            any.fontSize = 19f;
+            foreach (var d in defs)
+            {
+                float wants = any.GetPreferredValues(PcStartMenuWords.W(d.Label), 100000f, 100000f).x, room = PcStartScreen.NameRoom(PcGameOptions.Depth(d, defs));
+                least = Mathf.Min(least, room / wants);
+                if (wants * .72f <= room) continue;
+                cut++;
+                Log("menutexts CUT " + d.Key + ": " + PcStartMenuWords.W(d.Label) + " (" + Mathf.RoundToInt(wants) + " of " + Mathf.RoundToInt(room) + ")");
+            }
+            any.fontSize = size;
+            any.enableAutoSizing = auto;
+            Check(cut == 0, "menutexts: " + defs.Count + " names, " + cut + " cut off, the longest at " + Mathf.RoundToInt(Mathf.Min(1f, least) * 100f) + " % of its size");
         }
 
         // talkwords <name>: every text of the boxes between two players in the game's language with this name ('_' = a space), measured in the

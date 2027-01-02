@@ -17,8 +17,13 @@ namespace PcPlatform
         /// the same thing everywhere it is known and nothing where it is not.</summary>
         public const uint MarkRibbon = 107;
 
-        /// <summary>One in this many: a visible wild Pokemon, or (Visible wild Pokemon off) an encounter while walking or surfing.</summary>
-        public const int VisibleOdds = 60, EncounterOdds = 100;
+        /// <summary>One in this many: of the visible wild Pokemon, or (Visible wild Pokemon off, and on the hook) of the encounters. 0: none. rarity: the
+        /// value of a rarity option (PcGameOptions.Rarity), how often against "Normal"; the wild Terastallized ones have the same steps.</summary>
+        public static int OneIn(string rarity, bool visible)
+        {
+            int normal = visible ? 60 : 100;
+            return rarity switch { "1/4" => normal * 4, "1/2" => normal * 2, "1" => normal, "2" => normal / 2, "4" => normal / 4, _ => 0 };
+        }
 
         public const int PerfectIVs = 3, MaxIV = 31;
         public const int MinBonus = 5, MaxBonus = 10;

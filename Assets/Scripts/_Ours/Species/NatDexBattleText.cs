@@ -138,6 +138,7 @@ namespace NatDex
 
         public static bool MakeStringSet(BattleStr self, int strID, int[] args, out MessageTextParseDataModel result)
         {
+            if (self != null && RaidText.Make(self, strID, args, out result)) return true;
             result = null;
             if (self == null || args == null || !s_lines.TryGetValue(strID, out var line) || args.Length < (line.Kind == Kind.Two ? 2 : 1)) return false;
             string stem = line.Stem;

@@ -1,0 +1,88 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. Wild Terastallized Pokemon walking about, for the look and for what they cost: none, one, four, eight at once, by day; then the
+# option off and on again, a battle with one of them and back (the crystal is there again), by night.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 0
+gameoption roaming.chase 0
+lively peace
+givepoke 149 100 0
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+partner 0
+lively hour 12
+wait 3
+alpha spawn 448 0 near=3 still plain
+alpha spawn 448 0 near=3 still plain
+alpha spawn 143 0 near=3 still plain
+alpha spawn 143 0 near=3 still plain
+wait 6
+fps start
+wait 6
+fps stop plain4
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 4
+fps start
+wait 6
+fps stop none
+wildtera spawn 448 0 near=3 still type=14
+wait 6
+assert wildtera visible 1
+shot wf_one
+fps start
+wait 6
+fps stop one
+wildtera spawn 143 0 near=3 still type=9
+wildtera spawn 936 0 near=3 still type=10
+wildtera spawn 25 0 near=3 still type=12
+wait 8
+assert wildtera visible 4
+shot wf_four
+fps start
+wait 6
+fps stop four
+wildtera spawn 445 0 near=5 still type=15
+wildtera spawn 130 0 near=5 still type=0
+wildtera spawn 133 0 near=5 still type=17
+wildtera spawn 94 0 near=5 still type=7
+wait 8
+assert wildtera visible 8
+shot wf_eight
+fps start
+wait 6
+fps stop eight
+gameoption tera.wild 0
+wait 3
+assert wildtera visible 0
+shot wf_off
+gameoption tera.wild 3
+wait 5
+assert wildtera visible 8
+shot wf_on_again
+alpha touch
+waitbattle 60
+mega ready
+repeat 3 Down 0.4
+wait 0.5
+press A
+advance 60
+waitfield 120
+wait 6
+shot wf_back
+lively hour 23
+wait 3
+shot wf_night
+quit

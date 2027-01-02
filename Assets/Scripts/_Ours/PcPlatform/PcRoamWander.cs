@@ -70,10 +70,27 @@ namespace PcPlatform
         private bool Notices()
         {
             var roam = Roam;
-            if (!roam.chases || roam.Asleep || rest > 0f || Time.unscaledTime < roam.noticeAfter || player == null)
+            if (!roam.chases || roam.Asleep || rest > 0f)
                 return false;
 
-            var place = player.position;
+            roam.prey = -1;
+            if (Time.unscaledTime >= roam.noticeAfter && player != null && Sees(player.position))
+                return true;
+            if (!PcRoaming.Sharing)
+                return false;
+            foreach (var slot in Udpr.Multiplayer.MpWorld.Peers.Keys)
+            {
+                if (!PcRoaming.Prey(slot, out var there) || !Sees(there))
+                    continue;
+                roam.prey = slot;
+                return true;
+            }
+            return false;
+        }
+
+        private bool Sees(Vector3 place)
+        {
+            var roam = Roam;
             return Utils.IsInDistance(Here, place, roam.sight)
                 && AngleTo(place) <= roam.sightAngle
                 && !Forbidden(place, HomeRadius);

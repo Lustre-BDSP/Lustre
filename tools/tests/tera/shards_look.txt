@@ -1,0 +1,144 @@
+# save: after_05_starter.bin
+# The pocket of the Tera Shards and the summary in every language, 16:9.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+teratype shards 0 50
+teratype shards 1 3
+teratype shards 2 120
+teratype shards 3 8
+teratype shards 4 64
+teratype shards 5 17
+teratype shards 6 25
+teratype shards 7 40
+teratype shards 8 12
+teratype shards 9 85
+teratype shards 10 49
+teratype shards 11 30
+teratype shards 12 999
+teratype shards 13 5
+teratype shards 14 72
+teratype shards 15 10
+teratype shards 16 33
+teratype shards 17 7
+teratype shards 19 15
+teratype make 445 50 0 2
+setui lang 2
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 0.8
+press Left
+wait 1.2
+shot shards_look_2
+press Down
+wait 0.5
+repeat 14 Down 0.3
+wait 1
+shot shards_look_down
+repeat 4 B 1.2
+waitidle 30
+teratype summary 2
+wait 4
+shot shards_look_summary2
+repeat 3 B 1
+waitidle 30
+setui lang 1
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_1
+repeat 4 B 1.2
+waitidle 30
+setui lang 3
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_3
+repeat 4 B 1.2
+waitidle 30
+setui lang 4
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_4
+repeat 4 B 1.2
+waitidle 30
+teratype summary 2
+wait 4
+shot shards_look_summary4
+repeat 3 B 1
+waitidle 30
+setui lang 5
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_5
+repeat 4 B 1.2
+waitidle 30
+teratype summary 2
+wait 4
+shot shards_look_summary5
+repeat 3 B 1
+waitidle 30
+setui lang 7
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_7
+repeat 4 B 1.2
+waitidle 30
+setui lang 8
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_8
+repeat 4 B 1.2
+waitidle 30
+setui lang 9
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_9
+repeat 4 B 1.2
+waitidle 30
+setui lang 10
+wait 1
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot shards_look_10
+repeat 4 B 1.2
+waitidle 30
+quit

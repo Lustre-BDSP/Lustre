@@ -46,6 +46,8 @@ namespace PcPlatform
 		public float sightAngle = 30f;
 		public float chaseReach = 3f;   // how far past its home range it runs after them
 		public System.Action noticed;   // it noticed them (PcRoamFound begins)
+		public bool after;              // ... and runs after them now
+		public int prey = -1;           // ... after whom: -1 this player, else another one of the session (its slot)
 		public bool rounds;             // it walks round what stands in its way while it chases (an Alpha), instead of stopping there
 		public float side = 1f;         // ... by which side, and until when it keeps to that
 		public float sideUntil;

@@ -76,6 +76,7 @@ namespace PcPlatform
             drawn = Time.unscaledTime;
             if (asked != null && !On(asked)) asked = null;
             if (note != null && noteOf != null && !On(noteOf)) note = null;
+            if (shown is MpDeal.Invitation && !(Tab == Players && playersRow == Invites)) shown = null;        // (out of sight: it has to be read again)
             switch (Tab)
             {
                 case Host: HostPage(); break;
@@ -93,8 +94,9 @@ namespace PcPlatform
             if (on != null && on.A != null) keys.Add((SharedSpriteID.KEY_A, W(on.Says ?? (on.Change != null ? "Change" : "Select"))));
             if (on?.X != null) keys.Add((SharedSpriteID.KEY_X, W("Clear")));
             else if (Tab == Join) keys.Add((SharedSpriteID.KEY_X, W("Paste code")));
-            if (Tab == Host) keys.Add((SharedSpriteID.KEY_Y, W(undo != null ? "Undo" : "Defaults")));
-            keys.Add((SharedSpriteID.KEY_B, W("Back")));
+            if (on?.Y != null) keys.Add((SharedSpriteID.KEY_Y, W(MpTeam.InTeam ? "Leave the team" : "Team up")));
+            else if (Tab == Host) keys.Add((SharedSpriteID.KEY_Y, W(undo != null ? "Undo" : "Defaults")));
+            keys.Add((SharedSpriteID.KEY_B, W(Answerable != null ? "Decline" : "Back")));
         }
 
         protected override void X() { if (Tab == Join) Paste(); }
@@ -111,6 +113,7 @@ namespace PcPlatform
         protected override void Back()
         {
             asked = null;
+            if (Answerable is MpDeal.Invitation invite) { Reply(invite, false); return; }
             if (Here?.Group == 2 && BackTo() is string to) { Go(to); return; }
             if (Here?.Group > 0 && LeftSpot != null) { Go(LeftSpot); return; }
             leave();
@@ -338,12 +341,25 @@ namespace PcPlatform
                 var r = new Rect(Bar.x, from + (i - members.First) * 50f, Bar.width, 49f);
                 if (On(members.Prefix + i)) Chosen(r);
                 string what = me ? W(host ? "you, the host" : "you") : host ? W("the host") : null, where = Where(slot, me);
-                Person(r, slot, MpText.Show(m.Name), what == null ? where : where.Length > 0 ? what + " · " + where : what, 140f);
+                Person(r, slot, MpText.Show(m.Name), what == null ? where : where.Length > 0 ? what + " · " + where : what, me ? 140f : 262f);
                 Line(r);
                 if (host && me) d.Pill(new Rect(r.xMax - 64f, r.center.y - 11f, 52f, 22f), W("Host"), Hex(0x8A929C));
                 bool muted = !me && MpChat.IsMuted(slot);
                 if (!me) d.Button(new Rect(r.xMax - 94f, r.center.y - 16f, 82f, 30f), W(muted ? "Muted" : "Chat on"), muted ? MenuLayer.Tone.Red : MenuLayer.Tone.Light, null, 16f);
-                Add(new Spot { Key = members.Prefix + i, At = r, Group = 1, A = me ? (Action)null : () => MpChat.SetMuted(slot, !MpChat.IsMuted(slot)), Says = muted ? "Chat on" : "Mute" });
+                // (Y, or its own button: team up with this player, or leave the team with them; the talk menu has the same)
+                bool with = !me && MpTeam.With(slot);
+                Action team = me || MpTeam.InTeam && !with ? (Action)null : () =>
+                {
+                    if (with) { MpTeam.Leave(); return; }
+                    if (MpTalk.AskTeam(slot)) Note(W("The invite is sent when you close the menu.")); else Beep();
+                };
+                Add(new Spot { Key = members.Prefix + i, At = r, Group = 1, Y = team, A = me ? (Action)null : () => MpChat.SetMuted(slot, !MpChat.IsMuted(slot)), Says = muted ? "Chat on" : "Mute" });
+                if (team != null)
+                {
+                    var tr = new Rect(r.xMax - 222f, r.center.y - 16f, 120f, 30f);
+                    d.Button(tr, W(with ? "Leave" : "Team up"), with ? MenuLayer.Tone.Red : MenuLayer.Tone.Blue, null, 16f);
+                    Add(new Spot { Key = "team " + i, At = tr, Group = 1, Pointer = true, A = team });
+                }
             }
             Listed(members);
         }
@@ -392,8 +408,8 @@ namespace PcPlatform
                 "copy" => ("Join code", "What players type or paste to join."),
                 _ => (hosting ? "Stop hosting" : "Start hosting", hosting ? "The session ends for everyone in it." : "New players wait for your answer, those you allowed before come straight in."),
             };
-            if (key.StartsWith(members.Prefix, StringComparison.Ordinal)) (title, words) = ("In this session", "Muted: you don't see this player's chat lines and news. It holds for this session.");
             string of = null;
+            if (key.StartsWith(members.Prefix, StringComparison.Ordinal)) (title, of) = ("In this session", MemberWords());
             if (hosting && s.Prompts.Count > 0 && key.EndsWith(s.Prompts[0].Id, StringComparison.Ordinal))
             {
                 var p = s.Prompts[0];
@@ -404,6 +420,8 @@ namespace PcPlatform
             Strip(W(title), 24f);
             BoxWords(note ?? of ?? W(words), true);
         }
+
+        static string MemberWords() => W("Team up: fight wild Pokémon and Trainers together, side by side.") + "\n" + W("Muted: you don't see this player's chat lines and news. It holds for this session.");
 
         // ------------------------------------------------------------------ what became of a session
 

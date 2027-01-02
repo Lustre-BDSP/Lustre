@@ -1,19 +1,62 @@
 // PC platform layer: compare and retain local animation takes by action.
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
 namespace PcConvert
 {
+    /// <summary>Rotations and points in plain float arithmetic. System.Numerics has processor code for them on the desktops, but
+    /// on the phones (IL2CPP) every product goes through its slow general fallback: a second for each imported Pokemon.</summary>
+    internal static class Turns
+    {
+        internal static Quaternion Times(in Quaternion a,in Quaternion b)=>new(
+            a.X*b.W+b.X*a.W+(a.Y*b.Z-a.Z*b.Y),
+            a.Y*b.W+b.Y*a.W+(a.Z*b.X-a.X*b.Z),
+            a.Z*b.W+b.Z*a.W+(a.X*b.Y-a.Y*b.X),
+            a.W*b.W-(a.X*b.X+a.Y*b.Y+a.Z*b.Z));
+        internal static Quaternion Back(in Quaternion q)=>new(-q.X,-q.Y,-q.Z,q.W);
+        internal static float Dot(in Quaternion a,in Quaternion b)=>a.X*b.X+a.Y*b.Y+a.Z*b.Z+a.W*b.W;
+        internal static Quaternion Normal(in Quaternion q)
+        {
+            float size=MathF.Sqrt(Dot(q,q));
+            return new(q.X/size,q.Y/size,q.Z/size,q.W/size);
+        }
+        internal static Vector3 Turn(in Vector3 v,in Quaternion q)
+        {
+            float x=q.X+q.X,y=q.Y+q.Y,z=q.Z+q.Z;
+            float wx=q.W*x,wy=q.W*y,wz=q.W*z,xx=q.X*x,xy=q.X*y,xz=q.X*z,yy=q.Y*y,yz=q.Y*z,zz=q.Z*z;
+            return new(v.X*(1-yy-zz)+v.Y*(xy-wz)+v.Z*(xz+wy),
+                v.X*(xy+wz)+v.Y*(1-xx-zz)+v.Z*(yz-wx),
+                v.X*(xz-wy)+v.Y*(yz+wx)+v.Z*(1-xx-yy));
+        }
+        internal static Vector3 Plus(in Vector3 a,in Vector3 b)=>new(a.X+b.X,a.Y+b.Y,a.Z+b.Z);
+        internal static float Distance(in Vector3 a,in Vector3 b)
+        {
+            float x=a.X-b.X,y=a.Y-b.Y,z=a.Z-b.Z;
+            return MathF.Sqrt(x*x+y*y+z*z);
+        }
+    }
+
+    /// <summary>A pattern for names of joints. All takes share the same few names, so each is looked at once. Any thread.</summary>
+    internal sealed class NamePattern
+    {
+        readonly Regex pattern;
+        readonly ConcurrentDictionary<string,bool> known=new(StringComparer.Ordinal);
+        internal NamePattern(string text) { pattern=new(text,RegexOptions.IgnoreCase); }
+        internal bool IsMatch(string name)=>known.TryGetValue(name,out bool match) ? match : known[name]=pattern.IsMatch(name);
+    }
+
     internal sealed class MotionSignature
     {
         // clip_compare.anim_likeness compares movement, independent of rest pose and sampling rate.
         const int Samples=64;
-        internal static readonly Regex Face=new("jaw|tongue|eye|lid|mouth|lip|brow|cheek|teeth|tooth",RegexOptions.IgnoreCase);
+        internal static readonly NamePattern Face=new("jaw|tongue|eye|lid|mouth|lip|brow|cheek|teeth|tooth");
         readonly Dictionary<string,(bool moving,float[][] axes,double[] rms)> bones=new();
         readonly double duration;
         readonly MotionSignature next;
@@ -34,29 +77,31 @@ namespace PcConvert
                 for (int i=0;i<Samples;i++)
                 {
                     track.Sample((clip.Frames-1)*(i/(Samples-1f)),v);
-                    var q=Quaternion.Normalize(new Quaternion(v[0],v[1],v[2],v[3]));
-                    if (i==0) inverse=Quaternion.Conjugate(q);
-                    q=inverse*q;
-                    var axis=new Vector3(q.X,q.Y,q.Z);
-                    float size=axis.Length();
+                    var q=Turns.Normal(new Quaternion(v[0],v[1],v[2],v[3]));
+                    if (i==0) inverse=Turns.Back(q);
+                    q=Turns.Times(inverse,q);
+                    float size=MathF.Sqrt(q.X*q.X+q.Y*q.Y+q.Z*q.Z);
                     if (size<1e-9f) continue;
                     double angle=360/Math.PI*Math.Asin(Math.Min(1,size));
                     moving|=angle>.5;
-                    axis*=(float)(angle/size)*(q.W<0 ? -1 : 1);
-                    axes[0][i]=axis.X; axes[1][i]=axis.Y; axes[2][i]=axis.Z;
+                    float by=(float)(angle/size)*(q.W<0 ? -1 : 1);
+                    axes[0][i]=q.X*by; axes[1][i]=q.Y*by; axes[2][i]=q.Z*by;
                 }
                 for (int j=0;j<3;j++)
                 {
                     var x=axes[j];
-                    float mean=x.Average();
+                    double sum=0;
+                    for (int i=0;i<Samples;i++) sum+=x[i];
+                    float mean=(float)(sum/Samples);
                     for (int i=0;i<Samples;i++) { x[i]-=mean; rms[j]+=x[i]*x[i]; }
                     rms[j]=Math.Sqrt(rms[j]/Samples);
                 }
                 bones[TrinityMotion.Canon(pair.Key)]=(moving,axes,rms);
             }
+            foreach (var bone in bones) if (bone.Value.moving) Moving++;
         }
 
-        internal int Moving=>bones.Values.Count(b=>b.moving);
+        internal int Moving { get; }
 
         internal bool Same(MotionSignature other)
         {
@@ -77,19 +122,19 @@ namespace PcConvert
                     if (max<.5) continue;
                     if (min<.1) { den+=max; continue; }
                     double dot=0;
-                    for (int i=0;i<Samples;i++) dot+=a.axes[j][i]*b.axes[j][i];
+                    float[] x=a.axes[j],y=b.axes[j];
+                    for (int i=0;i<x.Length && i<y.Length;i++) dot+=x[i]*y[i];
                     num+=dot/(Samples*max);
                     den+=min;
                 }
             }
-            return shared>=2 && left>0 && right>0 && left*2>=bones.Values.Count(x=>x.moving) &&
-                right*2>=other.bones.Values.Count(x=>x.moving) && den>0 && num>=.5*den;
+            return shared>=2 && left>0 && right>0 && left*2>=Moving && right*2>=other.Moving && den>0 && num>=.5*den;
         }
     }
 
     internal sealed class MotionVariants
     {
-        internal static readonly Regex Skip=new(@"mesh|lod|var_vis|pointlight|^pm\d|^Eff|^CusAnim|^$",RegexOptions.IgnoreCase);
+        internal static readonly NamePattern Skip=new(@"mesh|lod|var_vis|pointlight|^pm\d|^Eff|^CusAnim|^$");
 
         static Quaternion Rest(TrinityModel.Bone b)
         {
@@ -121,8 +166,8 @@ namespace PcConvert
                     rotations[j]=Rest(b);
                     int p=b.Parent;
                     if (p<0 || p>=n || p==j) continue;
-                    points[j]=points[p]+Vector3.Transform(points[j],rotations[p]);
-                    rotations[j]=rotations[p]*rotations[j];
+                    points[j]=Turns.Plus(points[p],Turns.Turn(points[j],rotations[p]));
+                    rotations[j]=Turns.Times(rotations[p],rotations[j]);
                 }
             }
             return (points,rotations);
@@ -194,9 +239,9 @@ namespace PcConvert
                 int up=src[i].Parent,over=dst[j].Parent;
                 var shift=up>=0 && over>=0 && TrinityMotion.Canon(src[up].Name)==TrinityMotion.Canon(dst[over].Name) ? b[over]-a[up] : Vector3.Zero;
                 var at=a[i]+shift;
-                return Vector3.Distance(at,b[j])>1.5f*tolerance &&
-                    candidates.Any(k=>k!=j && Vector3.Distance(at,b[k])<=.5f*tolerance &&
-                        named[TrinityMotion.Canon(dst[k].Name)].All(l=>Vector3.Distance(a[l]+shift,b[k])>1.5f*tolerance));
+                return Turns.Distance(at,b[j])>1.5f*tolerance &&
+                    candidates.Any(k=>k!=j && Turns.Distance(at,b[k])<=.5f*tolerance &&
+                        named[TrinityMotion.Canon(dst[k].Name)].All(l=>Turns.Distance(a[l]+shift,b[k])>1.5f*tolerance));
             }
             // The whole chain then: of Ninetales' tails, close together at their roots, only the ends tell.
             static string Chain(string name)=>TrinityMotion.Canon(name).TrimEnd('0','1','2','3','4','5','6','7','8','9');
@@ -210,7 +255,7 @@ namespace PcConvert
             for (int i=0;i<src.Count;i++)
                 if (!indices.ContainsKey(i) && !Skip.IsMatch(src[i].Name) && !moved.Contains(Chain(src[i].Name)))
                     foreach (int j in canon[TrinityMotion.Canon(src[i].Name)])
-                        if (!used.Contains(j) && (!across || Vector3.Distance(a[i],b[j])<=tolerance)) { Match(i,j); break; }
+                        if (!used.Contains(j) && (!across || Turns.Distance(a[i],b[j])<=tolerance)) { Match(i,j); break; }
             var children=candidates.ToLookup(j=>dst[j].Parent);
             int before;
             do
@@ -225,8 +270,8 @@ namespace PcConvert
                     foreach (int j in children[parent])
                     {
                         if (used.Contains(j) || MotionSignature.Face.IsMatch(dst[j].Name)) continue;
-                        float distance=Vector3.Distance(a[i],b[j]);
-                        if (distance>best || Math.Abs(Quaternion.Dot(Rotation(src[i]),Rotation(dst[j])))<Math.Cos(Math.PI/36)) continue;
+                        float distance=Turns.Distance(a[i],b[j]);
+                        if (distance>best || Math.Abs(Turns.Dot(Rotation(src[i]),Rotation(dst[j])))<Math.Cos(Math.PI/36)) continue;
                         best=distance;
                         nearest=j;
                     }
@@ -264,7 +309,7 @@ namespace PcConvert
                     foreach (int j in candidates)
                     {
                         if (used.Contains(j) || MotionSignature.Face.IsMatch(dst[j].Name) || !anchors.Any(k=>Below(j,k))) continue;
-                        float distance=Vector3.Distance(a[i],b[j]);
+                        float distance=Turns.Distance(a[i],b[j]);
                         if (distance>best) continue;
                         best=distance;
                         nearest=j;
@@ -308,14 +353,14 @@ namespace PcConvert
                 if (keys[1]!=null)
                 {
                     keys[1].Sample(frame,v);
-                    var turn=Quaternion.Normalize(new Quaternion(v[0],v[1],v[2],v[3]));
-                    rests=Math.Abs(Quaternion.Dot(turn,Quaternion.Normalize(Rest(bone))))>=Math.Cos(Math.PI/360);
+                    var turn=Turns.Normal(new Quaternion(v[0],v[1],v[2],v[3]));
+                    rests=Math.Abs(Turns.Dot(turn,Turns.Normal(Rest(bone))))>=Math.Cos(Math.PI/360);
                 }
                 if (rests && keys[2]!=null)
                 {
                     keys[2].Sample(frame,v);
                     var t=bone.Translation;
-                    rests=Vector3.Distance(new Vector3(v[0],v[1],v[2])*unit,new Vector3((float)t[0],(float)t[1],(float)t[2])*.01f)<.005f;
+                    rests=Turns.Distance(new Vector3(v[0]*unit,v[1]*unit,v[2]*unit),new Vector3((float)t[0]*.01f,(float)t[1]*.01f,(float)t[2]*.01f))<.005f;
                 }
                 if (rests && keys[0]!=null)
                 {
@@ -339,6 +384,9 @@ namespace PcConvert
         static readonly Regex Unnamed=new(@"^extra\.(stance\.extra\.)?(archive|handheld)$");
         // Ogerpon's faces, a layer over any body action. Extra leaves them out; an older import has them.
         static readonly Regex Layer=new(@"^extra\.(stance\.extra\.)?face\d+$");
+
+        /// <summary>For the check of all models (PcTestTakes): what came of each.</summary>
+        internal static Action<MotionVariants> Told;
 
         /// <summary>The takes left out for it, by slot.</summary>
         internal readonly List<string> Rested=new();
@@ -482,8 +530,8 @@ namespace PcConvert
                     w.Write(track?.values.Length ?? 0);
                     if (track==null) continue;
                     w.Write(track.times!=null);
-                    if (track.times!=null) foreach (int t in track.times) w.Write(t);
-                    foreach (float v in track.values) w.Write(v);
+                    if (track.times!=null) w.Write(MemoryMarshal.AsBytes(track.times.AsSpan()));
+                    w.Write(MemoryMarshal.AsBytes(track.values.AsSpan()));
                 }
             }
             if (!skeletonOnly) WriteExtras(w,clip);
@@ -655,7 +703,17 @@ namespace PcConvert
             }
             FlightHeight.Align(read,target,unit,own,result.Away);
             foreach (var (slot,_,motion) in read) result.Add(slot,motion);
+            Told?.Invoke(result);
 
+            void Fill(Span<byte> to)
+            {
+                while (to.Length>0)
+                {
+                    int n=r.Read(to);
+                    if (n==0) throw new EndOfStreamException();
+                    to=to.Slice(n);
+                }
+            }
             TrinityMotion ReadPart()
             {
                 var clip=new TrinityMotion(Count(65536),Count(240));
@@ -674,10 +732,11 @@ namespace PcConvert
                         if (r.ReadBoolean())
                         {
                             times=new int[size/width];
-                            for (int k=0;k<times.Length;k++) times[k]=Count(65536);
+                            Fill(MemoryMarshal.AsBytes(times.AsSpan()));
+                            foreach (int t in times) if ((uint)t>65536) throw new InvalidDataException("Invalid motion variant size");
                         }
                         float[] values=new float[size];
-                        for (int k=0;k<size;k++) values[k]=r.ReadSingle();
+                        Fill(MemoryMarshal.AsBytes(values.AsSpan()));
                         tracks[j]=new TrinityMotion.Track(values,width,times);
                     }
                 }
@@ -762,11 +821,11 @@ namespace PcConvert
         {
             var idle=own.FirstOrDefault();
             if (idle==null || takes.Count==0) return;
-            var rest=Rig(target,unit,null,null,0).place;
+            var rest=new Poser(target,unit,null,null).At(0).place;
             float least=.02f*(rest.Max(p=>p.Y)-rest.Min(p=>p.Y));
             // The joint that carries the body: the first one that is off the ground.
             int anchor=-1;
-            var stands=Rig(target,unit,idle,null,0).place;
+            var stands=new Poser(target,unit,idle,null).At(0).place;
             for (int i=0;i<rest.Length && anchor<0;i++) if (rest[i].Y>least && stands[i].Y>least) anchor=i;
             if (anchor<0) return;
             // The joint everything hangs on: Magnezone's or Dodrio's parts have no other in common than the origin.
@@ -790,12 +849,13 @@ namespace PcConvert
             float under=limbs.Count<2 ? rest[anchor].Y : 0;
             if (limbs.Count<2) limbs=new List<int>{anchor};
             float body=limbs.Max(i=>stands[i].Y)-limbs.Min(i=>stands[i].Y)+2*under;
-            float At(TrinityMotion clip,bool end=false)=>Rig(target,unit,clip,idle,end ? 1 : 0).place[anchor].Y;
-            bool Flies(TrinityMotion clip)=>Enumerable.Range(0,9).All(i=>
+            float At(TrinityMotion clip,bool end=false)=>new Poser(target,unit,clip,idle,anchor).At(end ? 1 : 0).place[anchor].Y;
+            bool Flies(TrinityMotion clip)
             {
-                var place=Rig(target,unit,clip,null,i/8f).place;
-                return limbs.Min(j=>place[j].Y)-under>.1f*body;
-            });
+                var poser=new Poser(target,unit,clip,null);
+                for (int i=0;i<9;i++) if (!(Lowest(limbs,poser.At(i/8f).place)-under>.1f*body)) return false;
+                return true;
+            }
             TrinityMotion Last(TrinityMotion clip) { while (clip.Next!=null) clip=clip.Next; return clip; }
             static bool Field(string slot)=>slot.StartsWith("fi",StringComparison.Ordinal);
 
@@ -812,27 +872,37 @@ namespace PcConvert
 
             var low=new Vector3(float.MaxValue);
             var high=new Vector3(float.MinValue);
+            var stand=new Poser(target,unit,idle,null);
             for (int i=0;i<=16;i++)
             {
-                var place=Rig(target,unit,idle,null,i/16f).place;
-                foreach (int j in limbs) { low=Vector3.Min(low,place[j]); high=Vector3.Max(high,place[j]); }
+                var place=stand.At(i/16f).place;
+                foreach (int j in limbs)
+                {
+                    ref var p=ref place[j];
+                    low=new Vector3(MathF.Min(low.X,p.X),MathF.Min(low.Y,p.Y),MathF.Min(low.Z,p.Z));
+                    high=new Vector3(MathF.Max(high.X,p.X),MathF.Max(high.Y,p.Y),MathF.Max(high.Z,p.Z));
+                }
             }
             low.Y-=under;
             high.Y+=under;
             // (sideways it may lean out of its own outline, or lie down beside it)
-            var lean=new Vector3(Apart*body,0,Apart*body);
-            low-=lean;
-            high+=lean;
+            low.X-=Apart*body; low.Z-=Apart*body;
+            high.X+=Apart*body; high.Z+=Apart*body;
             foreach (var (_,_,motion) in takes)
             {
                 double outside=0;
                 foreach (var part in motion.Sections())
+                {
+                    var poser=new Poser(target,unit,part,idle);
                     for (int i=0;i<=16;i++)
                     {
-                        var place=Rig(target,unit,part,idle,i/16f).place;
-                        var middle=limbs.Aggregate(Vector3.Zero,(sum,j)=>sum+place[j])/limbs.Count;
-                        if (Vector3.Clamp(middle,low,high)!=middle) outside+=(part.Frames-1.0)/part.Fps/17;
+                        var place=poser.At(i/16f).place;
+                        float x=0,y=0,z=0;
+                        foreach (int j in limbs) { x+=place[j].X; y+=place[j].Y; z+=place[j].Z; }
+                        x/=limbs.Count; y/=limbs.Count; z/=limbs.Count;
+                        if (!(x>=low.X && x<=high.X && y>=low.Y && y<=high.Y && z>=low.Z && z<=high.Z)) outside+=(part.Frames-1.0)/part.Fps/17;
                     }
+                }
                 if (outside>=.25*motion.Duration) away.Add(motion);
             }
 
@@ -864,12 +934,14 @@ namespace PcConvert
         {
             var joints=Enumerable.Range(0,target.Bones.Count).Where(i=>!MotionVariants.Skip.IsMatch(target.Bones[i].Name)).ToList();
             if (joints.Count==0) return;
-            float Low(TrinityMotion clip)=>Enumerable.Range(0,9).Min(i=>
+            float Low(TrinityMotion clip)
             {
-                var place=Rig(target,unit,clip,own,i/8f).place;
-                return joints.Min(j=>place[j].Y);
-            });
-            var stands=Rig(target,unit,own,null,0).place;
+                var poser=new Poser(target,unit,clip,own);
+                float low=float.MaxValue;
+                for (int i=0;i<9;i++) low=MathF.Min(low,Lowest(joints,poser.At(i/8f).place));
+                return low;
+            }
+            var stands=new Poser(target,unit,own,null).At(0).place;
             float body=joints.Max(j=>stands[j].Y)-joints.Min(j=>stands[j].Y);
             if (!air && act.Sections().Min(Low)>=-.1f*body) return;
             Align(new(){("extra.act",0,act)},target,unit,new(){own},new());
@@ -883,46 +955,79 @@ namespace PcConvert
             {
                 if (!part.Bones.TryGetValue(bone.Name,out var tracks)) part.Bones[bone.Name]=tracks=new TrinityMotion.Track[3];
                 var moved=new float[3*part.Frames];
+                var poser=new Poser(target,unit,part,idle,anchor);
                 for (int f=0;f<part.Frames;f++)
                 {
                     float along=(float)((before+f/(double)part.Fps)/all);
-                    var (_,turn,local)=Rig(target,unit,part,idle,part.Frames<2 ? 0 : f/(part.Frames-1f),anchor);
+                    var (_,turn,local)=poser.At(part.Frames<2 ? 0 : f/(part.Frames-1f));
                     var up=new Vector3(0,from+(to-from)*Math.Clamp(along,0,1),0);
-                    if (bone.Parent>=0) up=Vector3.Transform(up,Quaternion.Conjugate(turn[bone.Parent]));
-                    (local+up).CopyTo(moved,3*f);
+                    if (bone.Parent>=0) up=Turns.Turn(up,Turns.Back(turn[bone.Parent]));
+                    moved[3*f]=local.X+up.X; moved[3*f+1]=local.Y+up.Y; moved[3*f+2]=local.Z+up.Z;
                 }
                 tracks[2]=new TrinityMotion.Track(moved,3);
                 before+=(part.Frames-1)/(double)part.Fps;
             }
         }
 
-        // The joints in the model's space at a part (0 to 1) of a clip, in the clip's units; what it does not move is as in "idle".
-        // Up to "last", whose place under its parent comes too.
-        static (Vector3[] place,Quaternion[] turn,Vector3 local) Rig(TrinityModel rig,float unit,TrinityMotion clip,TrinityMotion idle,float part,int last=int.MaxValue)
+        static float Lowest(List<int> joints,Vector3[] place)
         {
-            int n=(int)Math.Min(rig.Bones.Count,last+1L);
-            var place=new Vector3[n];
-            var turn=new Quaternion[n];
-            Span<float> v=stackalloc float[4];
-            Vector3 at=default;
-            for (int i=0;i<n;i++)
+            float low=float.MaxValue;
+            foreach (int j in joints) low=MathF.Min(low,place[j].Y);
+            return low;
+        }
+
+        /// <summary>The joints in the model's space at a part (0 to 1) of a clip, in the clip's units; what it does not move is as in "idle".
+        /// Up to "last", whose place under its parent comes too. The next pose overwrites the one before.</summary>
+        sealed class Poser
+        {
+            readonly int frames;
+            readonly int[] parents;
+            readonly TrinityMotion.Track[] turns,places;     // (null: it stays)
+            readonly Quaternion[] stillTurn,turn;
+            readonly Vector3[] stillPlace,place;
+            readonly float[] v=new float[4];
+
+            internal Poser(TrinityModel rig,float unit,TrinityMotion clip,TrinityMotion idle,int last=int.MaxValue)
             {
-                var b=rig.Bones[i];
-                at=new Vector3((float)b.Translation[0],(float)b.Translation[1],(float)b.Translation[2])*(.01f/unit);
-                var q=new Quaternion((float)b.Rotation[0],(float)b.Rotation[1],(float)b.Rotation[2],(float)b.Rotation[3]);
-                TrinityMotion.Track[] tracks=null,still=null;
-                clip?.Bones.TryGetValue(b.Name,out tracks);
-                idle?.Bones.TryGetValue(b.Name,out still);
-                if (tracks?[1]!=null) { tracks[1].Sample((clip.Frames-1)*part,v); q=new Quaternion(v[0],v[1],v[2],v[3]); }
-                else if (still?[1]!=null) { still[1].Sample(0,v); q=new Quaternion(v[0],v[1],v[2],v[3]); }
-                if (tracks?[2]!=null) { tracks[2].Sample((clip.Frames-1)*part,v.Slice(0,3)); at=new Vector3(v[0],v[1],v[2]); }
-                else if (still?[2]!=null) { still[2].Sample(0,v.Slice(0,3)); at=new Vector3(v[0],v[1],v[2]); }
-                // (parents come first in every rig)
-                bool child=b.Parent>=0 && b.Parent<i;
-                place[i]=child ? place[b.Parent]+Vector3.Transform(at,turn[b.Parent]) : at;
-                turn[i]=Quaternion.Normalize(child ? turn[b.Parent]*q : q);
+                int n=(int)Math.Min(rig.Bones.Count,last+1L);
+                frames=clip?.Frames ?? 1;
+                parents=new int[n];
+                turns=new TrinityMotion.Track[n]; places=new TrinityMotion.Track[n];
+                stillTurn=new Quaternion[n]; turn=new Quaternion[n];
+                stillPlace=new Vector3[n]; place=new Vector3[n];
+                float by=.01f/unit;
+                for (int i=0;i<n;i++)
+                {
+                    var b=rig.Bones[i];
+                    // (parents come first in every rig)
+                    parents[i]=b.Parent>=0 && b.Parent<i ? b.Parent : -1;
+                    stillPlace[i]=new Vector3((float)b.Translation[0]*by,(float)b.Translation[1]*by,(float)b.Translation[2]*by);
+                    stillTurn[i]=new Quaternion((float)b.Rotation[0],(float)b.Rotation[1],(float)b.Rotation[2],(float)b.Rotation[3]);
+                    TrinityMotion.Track[] tracks=null,still=null;
+                    clip?.Bones.TryGetValue(b.Name,out tracks);
+                    idle?.Bones.TryGetValue(b.Name,out still);
+                    turns[i]=tracks?[1];
+                    places[i]=tracks?[2];
+                    if (turns[i]==null && still?[1]!=null) { still[1].Sample(0,v); stillTurn[i]=new Quaternion(v[0],v[1],v[2],v[3]); }
+                    if (places[i]==null && still?[2]!=null) { still[2].Sample(0,v.AsSpan(0,3)); stillPlace[i]=new Vector3(v[0],v[1],v[2]); }
+                }
             }
-            return (place,turn,at);
+
+            internal (Vector3[] place,Quaternion[] turn,Vector3 local) At(float part)
+            {
+                Vector3 at=default;
+                for (int i=0;i<place.Length;i++)
+                {
+                    at=stillPlace[i];
+                    var q=stillTurn[i];
+                    if (turns[i]!=null) { turns[i].Sample((frames-1)*part,v); q=new Quaternion(v[0],v[1],v[2],v[3]); }
+                    if (places[i]!=null) { places[i].Sample((frames-1)*part,v.AsSpan(0,3)); at=new Vector3(v[0],v[1],v[2]); }
+                    int up=parents[i];
+                    place[i]=up>=0 ? Turns.Plus(place[up],Turns.Turn(at,turn[up])) : at;
+                    turn[i]=Turns.Normal(up>=0 ? Turns.Times(turn[up],q) : q);
+                }
+                return (place,turn,at);
+            }
         }
     }
 

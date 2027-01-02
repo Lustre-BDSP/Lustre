@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# Lasting forms keep the type; species with a type of their own, eggs, bytes of somebody else's and a species the import lacks.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+# Rotom: Electric / Ghost, as a heater Electric / Fire
+teratype make 479 40 0 2
+teratype is 2 7 empty
+teratype form 2 1
+teratype is 2 7 stored 7
+teratype form 2 0
+teratype is 2 7 stored 7
+teratype make 479 40 1 2
+teratype is 3 9 empty
+mpteam lacks 479
+teratype is 2 -1 stored 7
+teratype is 3 -1 empty
+teratype set 3 5 no
+mpteam lacks 0
+teratype is 2 7 stored 7
+# Arceus with a plate, Ogerpon with a mask, Terapagos
+givepoke 493 60 0
+fusion hold 4 298
+teratype is 4 0 empty
+teratype set 4 12
+teratype is 4 12 stored 0
+givepoke 1017 60 1
+teratype is 5 10 empty
+teratype set 5 9 no
+givepoke 1024 60 0
+teratype is 6 19 empty
+teratype set 6 9 no
+teratype bytes 3 1 2 3 4
+teratype is 3 9 foreign
+teratype set 3 5 no
+teratype form 3 2
+teratype is 3 10 foreign
+teratype bytes 3 0 0 0 0
+teratype is 3 10 empty
+fusion egg 3
+teratype is 3 -1 empty
+teratype set 3 5 no
+quit

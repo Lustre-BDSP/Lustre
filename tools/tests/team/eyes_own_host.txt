@@ -1,0 +1,43 @@
+# save: t_turtwig_outside.bin
+# "Keep red eyes" is each player's own: the host has it on and sees their Alpha with red eyes; whoever joined has it off and sees the same one with its own. The host.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption alpha.eyes 1
+mpforget
+givepoke 448 60 0 m
+partyswap 1 2
+alpha make 1
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+partner 0
+tp 440 722
+mpwait avatars 1 timeout=180
+wait 8
+assert alpha eyes 1
+shot eo_h_field
+options
+wait 2
+optrow alpha
+wait 0.5
+assert optrow alpha 1 locked
+assert optrow alpha.eyes shown
+assert optrow alpha.eyes 1 open
+press Left
+wait 1
+assert optrow alpha 1 locked
+assert optrow alpha.eyes shown
+shot eo_h_options
+repeat 3 B 1
+waitidle 30
+wait 40
+quit

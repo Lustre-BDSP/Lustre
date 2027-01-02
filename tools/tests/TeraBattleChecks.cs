@@ -18,12 +18,14 @@ static class TeraBattleChecks
         Check(TeraBattle.PreviewType(9, 2, true, false)<0, "Preserve held gimmick");
         Check(TeraBattle.PreviewType(9, 2, false, true)<0, "Exclude special forms");
         Check(TeraBattle.PreviewType(18, 9, false, false)<0, "No preview for null type");
-        Check(TeraBattle.PreviewChoice(8,0)==-1 && TeraBattle.PreviewChoice(8,1)==8,
-            "Preserve the original preview option values");
+        Check(TeraBattle.PreviewChoice(8,3,0)==-1 && TeraBattle.PreviewChoice(8,3,1)==8,
+            "Off, and the primary type");
         for (int type=0;type<18;type++)
-            Check(TeraBattle.PreviewChoice(8,type+2)==type, "Selected ordinary type");
-        Check(TeraBattle.PreviewChoice(8,20)==TeraBattle.Stellar && TeraBattle.PreviewChoice(8,21)==-1,
-            "Stellar follows Fairy; nothing maps to the null type");
+            Check(TeraBattle.PreviewChoice(8,3,type+2)==type && TeraBattle.Number(type+3)==type+2, "Selected ordinary type");
+        Check(TeraBattle.PreviewChoice(8,3,20)==TeraBattle.Stellar && TeraBattle.PreviewChoice(8,3,21)==3 && TeraBattle.PreviewChoice(8,-1,21)==-1
+            && TeraBattle.PreviewChoice(8,3,22)==-1, "Stellar follows Fairy; each its own; nothing maps to the null type");
+        Check(TeraBattle.Number(0)==0 && TeraBattle.Number(1)==TeraBattle.OwnType && TeraBattle.Number(2)==1 && TeraBattle.Number(21)==20,
+            "The option's list and the fixed numbers");
         foreach (var (form,type,ability,stat) in new[]{(0,11,301,5),(1,10,303,4),(2,9,302,1),(3,5,304,2)})
         {
             Check(TeraBattle.ActivationForm(1017,form)==form+4 && TeraBattle.ActivationForm(1017,form+4)==-1,

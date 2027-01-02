@@ -120,9 +120,9 @@ namespace PcPlatform
             "ff", "waitidle", "waitzone", "waitbattle", "waitfield", "where", "weather", "dooropen", "clipblobs", "doors", "finite", "upright", "goto", "gotodoor", "tp", "warp",
             "setflag", "setsys", "setwork", "givepoke", "label", "assert", "quit", "advance", "save", "gotozone", "map", "wildbattle", "markexp", "logtext", "throwbcl", "partyswap",
             "selftest", "giveitem", "shortcut", "setmoves", "setability", "setroamer", "radar", "gotopatch", "resetprobes", "soundend", "closing", "saving", "demo", "cutoutfade", "poketchapp",
-            "poketchbutton", "poketchlarge", "uitree", "prompts", "uiarea", "upscaling", "evstate", "cameras", "timescale", "cameraoff", "options", "gfx", "gfxset", "photo", "water", "waterlook", "waterabsorb", "waterstretch", "waterinfo", "shore", "renderers", "fps", "skinned", "bodies", "randomencounters", "openwindow", "testmenu", "pointat", "xmenu", "bank", "nowloading", "menulang", "mem", "trainerbattle", "config", "encounter", "bonetrace", "fieldtrace", "scenedump", "viewcam", "orbit", "msgdump", "radarchain", "logwild", "wildtable", "wildsim", "rift", "particles", "npcanims",
-            "mpselftest", "mphost", "mpjoin", "mpwait", "mpanswer", "mpexpect", "mpsockets", "mpleave", "mpforget", "ruletweak", "givebox", "gameoption", "mpprofiles", "unionroom", "unionstate", "gotoopc", "waittext", "advanceto", "faceopc", "uitexdump", "colosseum", "evjump", "contestinfo", "underground", "ugdig", "ugwall", "ugbase", "worldstate", "chat", "chatraw", "chatexpect", "chatmute", "chatmuted", "feedtell", "partner", "battlestate", "itemevolve", "levelevolve", "tradeevolve", "ugpool", "uglottery", "setsteps", "timepenalty", "tpnpc", "ridebike", "findui", "mpinvite", "mpreply", "talkwords", "mptrade", "icon", "cutinfx", "fossil", "rnd", "cry", "crypos",
-            "partyhp", "holditem", "enemymoves", "enemyitem", "enemypoke", "enemysolo", "mega", "alpha", "ugstatues", "ugplace", "daytime", "music", "spots", "optrow", "inputtrace", "capfps", "seqshots", "ficklebeam", "lively", "fusion", "setui" };
+            "poketchbutton", "poketchlarge", "uitree", "prompts", "uiarea", "upscaling", "evstate", "cameras", "timescale", "cameraoff", "options", "gfx", "gfxset", "photo", "water", "waterlook", "waterabsorb", "waterstretch", "waterinfo", "shore", "renderers", "fps", "skinned", "bodies", "randomencounters", "openwindow", "testmenu", "pointat", "xmenu", "bank", "nowloading", "menulang", "menutexts", "mem", "trainerbattle", "config", "encounter", "bonetrace", "fieldtrace", "scenedump", "viewcam", "orbit", "msgdump", "radarchain", "logwild", "wildtable", "wildsim", "rift", "particles", "npcanims",
+            "mpselftest", "mphost", "mpjoin", "mpwait", "mpanswer", "mpexpect", "mpsockets", "mpleave", "mpforget", "mpteam", "ruletweak", "givebox", "gameoption", "mpprofiles", "unionroom", "unionstate", "gotoopc", "waittext", "advanceto", "faceopc", "uitexdump", "colosseum", "evjump", "contestinfo", "underground", "ugdig", "ugwall", "ugbase", "worldstate", "chat", "chatraw", "chatexpect", "chatmute", "chatmuted", "feedtell", "partner", "battlestate", "itemevolve", "levelevolve", "tradeevolve", "ugpool", "uglottery", "setsteps", "timepenalty", "tpnpc", "ridebike", "findui", "mpinvite", "mpreply", "mptrade", "icon", "cutinfx", "fossil", "rnd", "cry", "crypos",
+            "partyhp", "holditem", "enemymoves", "enemyitem", "enemypoke", "enemysolo", "mega", "alpha", "shiny", "signs", "wildtera", "ugstatues", "ugplace", "daytime", "music", "spots", "optrow", "inputtrace", "capfps", "seqshots", "ficklebeam", "lively", "fusion", "setui", "emote", "wild", "talkwords", "raid", "teratype", "takes" };
 
         public static bool Knows(string op) { return Ops.Contains(op); }
 
@@ -438,6 +438,7 @@ namespace PcPlatform
                 case "waittext": case "advanceto": r.timeout = Opt(t, "timeout=") != null ? F(Opt(t, "timeout=")) : 60f; break;
                 case "mpjoin": r.timeout = Opt(t, "timeout=") != null ? F(Opt(t, "timeout=")) : 60f; break;
                 case "mpwait": r.timeout = Opt(t, "timeout=") != null ? F(Opt(t, "timeout=")) : 90f; break;
+                case "mpteam": r.timeout = Opt(t, "timeout=") != null ? F(Opt(t, "timeout=")) : 60f; break;
                 case "mptrade": r.timeout = Opt(t, "timeout=") != null ? F(Opt(t, "timeout=")) : 30f; break;
                 case "advance": r.timeout = t.Length > 1 ? F(t[1]) : 120f; break;
                 case "save": r.timeout = t.Length > 1 ? F(t[1]) : 30f; break;
@@ -729,10 +730,23 @@ namespace PcPlatform
                 return megaDone;
             if (r.op == "fusion")                                         // fused Pokemon (PcTestFusion.cs)
                 return FusionStep(a);
+            if (r.op == "teratype")                                       // a Pokemon's own Tera type (PcTestTera.cs)
+                return TeraTypeStep(a);
             if (r.op == "spots")
                 return SpotsStep(a);
+            if (r.op == "mpteam")                                         // team battles (PcTestTeam.cs)
+                return TeamStep(r, a, t, ref buttons);
+            if (r.op == "wild")                                           // visible wild Pokemon in a session (PcTestWild.cs)
+                return WildStep(a, t);
+            if (r.op == "signs") return SignsStep(a);                       // (PcTestSigns.cs)
+            if (r.op == "wildtera")                                       // wild Tera Pokemon (PcTestTeraWild.cs)
+                return WildTeraStep(a, t);
             if (r.op == "alpha")                                          // Alpha Pokemon (PcTestAlpha.cs)
                 return AlphaStep(a, t, ref buttons);
+            if (r.op == "shiny")                                          // the shiny odds, counted (PcTestShiny.cs)
+                return ShinyStep(a);
+            if (r.op == "raid")                                           // raids (PcTestRaid.cs)
+                return RaidStep(a, t, ref buttons);
             switch (r.op)
             {
                 case "ff":
@@ -1049,6 +1063,10 @@ namespace PcPlatform
                     PcStartMenuWords.TestLang = I(a[1]);
                     Log("menulang " + a[1]);
                     return true;
+                case "menutexts":
+                    // menutexts: every option's name on the start menu's Options page in the language of the moment, set in as there: none cut off
+                    MenuTexts();
+                    return true;
                 case "bank":
                 {
                     // bank <name>: unload and load a Wwise bank again, logging the result (which copy loads: PcMods' layers)
@@ -1330,6 +1348,8 @@ namespace PcPlatform
                     return SetuiStep(a, t);         // (PcTestSettings.cs)
                 case "lively":
                     return LivelyStep(a, t);        // (PcTestLively.cs)
+                case "takes":
+                    return TakesStep(a);            // (PcTestTakes.cs)
                 case "music":
                     return MusicStep(a, t);
                 case "daytime":
@@ -1578,20 +1598,8 @@ namespace PcPlatform
                     }
                     return true;
                 case "mem":
-                {
-                    // mem [label]: the managed heap, Unity's allocations, the process's resident memory, the collections so far
-                    string rss = "?";
-                    try
-                    {
-                        foreach (var line in System.IO.File.ReadAllLines("/proc/self/status"))
-                            if (line.StartsWith("VmRSS:") || line.StartsWith("VmHWM:")) rss = (rss == "?" ? "" : rss + ", ") + line.Replace("\t", " ").Trim();
-                    }
-                    catch (System.Exception) { }
-                    Log("mem" + (a.Length > 1 ? " " + a[1] : "") + ": managed " + (System.GC.GetTotalMemory(false) >> 20) + " MB, unity allocated "
-                        + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB, reserved "
-                        + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, " + rss + ", GCs " + System.GC.CollectionCount(0));
+                    MemoryReport(a);                // (PcTestMemory.cs)
                     return true;
-                }
                 case "gfx":
                 {
                     // gfx <shadows original|high|ultra> <distance 1|1.5|2> <mirrors original|high>: the Options' Graphics page
@@ -2100,6 +2108,7 @@ namespace PcPlatform
                         case "avatars": ok = cur != null && Udpr.Multiplayer.MpWorldAvatars.Shown == I(a[2]); break;      // (world presence)
                         // an invite to this player is being asked about in the field / the trade box's phase / how it ended
                         case "invite": ok = cur != null && Udpr.Multiplayer.MpTalk.Pending != null; break;
+                        case "noinvite": ok = Udpr.Multiplayer.MpTalk.Pending == null; break;
                         case "tradephase": ok = Udpr.Multiplayer.MpTrade.Box != null && Udpr.Multiplayer.MpTrade.Box.TradePhase.ToString() == a[2]; break;
                         case "traderesult": ok = Udpr.Multiplayer.MpTrade.Now == Udpr.Multiplayer.MpTrade.Step.None && Udpr.Multiplayer.MpTrade.LastResult.StartsWith(a[2], StringComparison.Ordinal); break;
                         case "notrade": ok = Udpr.Multiplayer.MpTrade.Now == Udpr.Multiplayer.MpTrade.Step.None && Udpr.Multiplayer.MpDeal.Current == null; break;
@@ -2900,7 +2909,7 @@ namespace PcPlatform
                     // mpinvite trade|battle [<slot>|refused]: invites the other player (the only other one by default) as the talk menu
                     // does - the waiting message stays up until the answer; "refused" expects the invite not to be sent
                     // (mpinvite battle single|double [<slot>|refused])
-                    var kind = a[1] == "battle" ? global::Udpr.Multiplayer.MpDeal.Kind.Battle : global::Udpr.Multiplayer.MpDeal.Kind.Trade;
+                    var kind = a[1] == "battle" ? global::Udpr.Multiplayer.MpDeal.Kind.Battle : a[1] == "team" ? global::Udpr.Multiplayer.MpDeal.Kind.Team : global::Udpr.Multiplayer.MpDeal.Kind.Trade;
                     var mode = global::Udpr.Multiplayer.MpDeal.Mode.None;
                     if (kind == global::Udpr.Multiplayer.MpDeal.Kind.Battle)
                     {
@@ -2941,6 +2950,22 @@ namespace PcPlatform
                     }
                     if (ok || t >= r.timeout) Log("mptrade " + a[1] + ": " + global::Udpr.Multiplayer.MpTrade.Describe());
                     return Wait(ok, t, r.timeout, "mptrade " + a[1]);
+                }
+                case "emote":
+                {
+                    // emote <0..11> [refused]: an emote as the list sends it (refused: too soon after the last); emote raw <byte...>: a frame past this
+                    // side's checks; emote seen <count> [number]: so many of the others' were shown here (the last one was that)
+                    if (a[1] == "raw")
+                    {
+                        var frame = new byte[a.Length - 2];
+                        for (int i = 0; i < frame.Length; i++) frame[i] = (byte)I(a[i + 2]);
+                        global::Udpr.Multiplayer.MpEmote.TestSendRaw(frame);
+                    }
+                    else if (a[1] == "seen")
+                        Check(global::Udpr.Multiplayer.MpEmote.Shown == I(a[2]) && (a.Length < 4 || global::Udpr.Multiplayer.MpEmote.LastShown == I(a[3])),
+                            "emote seen " + a[2] + " (got " + global::Udpr.Multiplayer.MpEmote.Shown + ", the last " + global::Udpr.Multiplayer.MpEmote.LastShown + ")");
+                    else Check(global::Udpr.Multiplayer.MpEmote.Send(I(a[1])) != (a.Length > 2 && a[2] == "refused"), string.Join(" ", a));
+                    return true;
                 }
                 case "chatmuted":
                 {
@@ -3392,8 +3417,14 @@ namespace PcPlatform
                 }
                 case "optrow":
                 {
-                    // assert optrow <key> <value index> locked|open
+                    // assert optrow <key> <value index> locked|open; assert optrow <key> shown|hidden
                     var row = PcExtrasOptions.RowOf(a[2]);
+                    if (a[3] == "shown" || a[3] == "hidden")
+                    {
+                        Check(row != null && PcExtrasOptions.Hidden(row) == (a[3] == "hidden") && row.gameObject.activeInHierarchy == (a[3] == "shown"), "optrow " + a[2] + " is " + a[3]
+                            + (row == null ? " (no row)" : ""));
+                        break;
+                    }
                     bool wantLocked = a[4] == "locked";
                     Check(row != null && row.selectIndex == I(a[3]) && row.isPcLocked == wantLocked,
                         "optrow " + a[2] + " shows " + a[3] + ", " + a[4] + (row == null ? " (no row)" : " (got " + row.selectIndex + ", " + (row.isPcLocked ? "locked" : "open") + ")")
@@ -3583,6 +3614,8 @@ namespace PcPlatform
                 }
                 default:
                     if (a[1] == "fusion") { FusionAssert(a); break; }     // (PcTestFusion.cs)
+                    if (a[1] == "raid") { Check(global::NatDex.RaidBattle.LastResult.ToString().EndsWith(a[3]), "raid result " + a[3] + " (was " + global::NatDex.RaidBattle.LastResult + ")"); break; }
+                    if (a[1] == "wildtera") { WildTeraAssert(a); break; }
                     if (a[1] == "alpha") { AlphaAssert(a); break; }     // (PcTestAlpha.cs)
                     if (a[1] == "setui") { SetuiAssert(a); break; }     // (PcTestSettings.cs)
                     if (LivelyAssert(a) || RiftAssert(a))    // (PcTestLively.cs, PcTestRift.cs)

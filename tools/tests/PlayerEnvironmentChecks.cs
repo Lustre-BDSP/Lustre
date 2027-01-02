@@ -572,6 +572,7 @@ public static class PlayerEnvironmentChecks
                         throw new Exception("Mixed Tera Blast timeline and particle bank");
                 }
                 TeraBattleChecks.Run();
+                TeraTypeChecks.Run();
                 return;
             case "natdex":
                 NatDexChecks.Run();

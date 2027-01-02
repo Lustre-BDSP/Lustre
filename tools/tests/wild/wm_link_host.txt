@@ -1,0 +1,50 @@
+# save: t_turtwig_outside.bin
+# Shared visible wild Pokemon as they come (each player's game rolls), host side, with wm_link_join: the same list on both, broken frames, the joiner leaves
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpforget
+randomencounters off
+gameoption roaming 1
+gameoption roaming.count 5
+gameoption roaming.chase 0
+gameoption alpha 1
+lively peace
+wild roll off
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 441 722
+mpwait avatars 1 timeout=120
+wild roll on
+wait 40
+wild log
+wild count 1 12
+shot wmh_rolls
+wait 10
+wild log
+shot wmh_rolls2
+wild roll off
+wild clear
+wait 10
+wild clear
+wait 5
+wait 10
+wild roll on
+wait 30
+wild log
+mpwait members 1 timeout=120
+wait 3
+wild log
+wild count 1 12
+shot wmh_alone
+mpleave
+wait 3
+shot wmh_after
+quit

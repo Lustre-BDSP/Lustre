@@ -1,0 +1,32 @@
+# save: vanilla_turtwig_outside.bin
+# The red eyes of a caught Alpha in Brilliant Diamond: behind the player, in battle; off again at once.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption alpha.eyes 1
+givepoke 448 60 0 m
+partyswap 1 last
+alpha make 1
+partner 0
+wait 5
+assert alpha eyes 1
+shot aev_follow
+gameoption alpha.eyes 0
+wait 1
+assert alpha eyes none
+gameoption alpha.eyes 1
+wait 1
+assert alpha eyes 1
+setmoves 1 45
+wildbattle 143 40
+waitbattle 30
+mega ready
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot aev_battle
+quit

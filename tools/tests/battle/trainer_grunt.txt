@@ -11,7 +11,7 @@ gameoption mega 1
 gameoption mega.trainers 1
 gameoption zmoves 1
 gameoption zmoves.trainers 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 gameoption tera.trainers 1
 giveitem 696 1
 givepoke 242 100 0

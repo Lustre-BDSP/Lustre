@@ -1,0 +1,38 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: both meet a wild Pokemon at the same moment: each fights their own alone, nothing hangs, the team stands - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+wait 5
+mpteam wild 399 3
+waitbattle 60
+wait 10
+shot tmboth_h_battle
+mpteam wait free timeout=5
+advance 200
+waitidle 120
+waitidle 120
+mpteam party
+shot tmboth_h_end
+mpteam wait team timeout=5
+wait 40
+mpleave
+quit

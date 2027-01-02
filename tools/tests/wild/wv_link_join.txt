@@ -1,0 +1,81 @@
+# save: t_turtwig_outside_f.bin
+# Shared visible wild Pokemon, joiner side, with wl_link_host
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 443 722
+mpwait avatars 1 timeout=120
+wild wait 405 puppet 60
+wild wait 658 puppet 20
+wild wait 448 puppet 20
+wait 1
+shot wj_three
+lively state
+wild log
+wild to 405 1.5
+wait 0.2
+wild touch 405
+waitbattle 60
+wait 24
+shot wj_battle
+assert enemy 405
+repeat 3 Down 0.4
+wait 0.5
+shot wj_run
+press A
+advance 60
+waitfield 120
+tp 443 722
+wait 1
+wild wait 405 puppet 20
+wild log
+shot wj_back
+wait 4
+wild to 658 2.5
+wait 0.2
+wild touch 658
+waitbattle 60
+assert enemy 658
+advance 180
+waitfield 240
+tp 443 722
+wild wait 658 gone 20
+shot wj_won
+wild wait 448 held 120
+wait 1
+shot wj_held
+wild wait 448 gone 240
+wild wait 25 puppet 120
+wild wait 25 own 60
+wild log
+shot wj_got
+wait 10
+wild log
+wild wait 133 puppet 120
+wait 2
+wild log
+mpwait ended timeout=120
+wait 1
+lively state
+shot wj_after
+wait 5
+lively state
+quit

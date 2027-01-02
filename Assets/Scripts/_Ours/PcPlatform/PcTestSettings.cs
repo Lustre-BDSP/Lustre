@@ -47,7 +47,8 @@ namespace PcPlatform
                 why = "no such key-guide item (" + global::KeyguideItem.PcShown.Count + " items)";
                 return null;
             }
-            int n = I(a[3]);
+            // (a row also by its option's key)
+            int n = char.IsDigit(a[3][0]) ? I(a[3]) : OpenSettings() is { } open && PcExtrasOptions.RowOf(a[3]) is { } row ? open.PcActiveItems.IndexOf(row) : -1;
             if (what == "menu")
             {
                 var menu = OpenContextMenu();

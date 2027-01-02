@@ -87,7 +87,7 @@ namespace Mega
         }
 
         // A species with two stones (Charizard, Mewtwo): the trainer's number says which, the same one each time.
-        static int MegaStone(PokemonParam poke, int trainer)
+        internal static int MegaStone(PokemonParam poke, int trainer)
         {
             var stones = new List<int>();
             foreach (var r in MegaTable.Rows)
@@ -96,7 +96,7 @@ namespace Mega
             return stones.Count == 0 ? 0 : stones[trainer % stones.Count];
         }
 
-        static int Crystal(PokemonParam poke)
+        internal static int Crystal(PokemonParam poke)
         {
             int species = (int)poke.GetMonsNo(), form = poke.GetFormNo(), best = 0, item = 0;
             for (byte i = 0; i < poke.GetWazaCount(); i++)

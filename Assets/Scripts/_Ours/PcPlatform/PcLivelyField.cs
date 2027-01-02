@@ -633,9 +633,11 @@ namespace PcPlatform
         const int PeerBase = 200;
         internal static Life LastPeer;      // (for the tests)
 
-        public static int PeerAnim(int index)
+        public static int PeerAnim(int index) { return PeerAnim(Follower, index); }
+
+        /// <summary>The same of a visible wild one (PcRoamShared.cs).</summary>
+        internal static int PeerAnim(Life life, int index)
         {
-            var life = Follower;
             if (!On || life == null || life.Stage == null) return index;
             var act = life.Stage.Shown;
             return act != LivelyAct.None && life.Stage.Imported(act) ? PeerBase + (int)act : index;
@@ -655,6 +657,14 @@ namespace PcPlatform
             if (life == null || life.Owner == null || !On) return;
             life.Peer = index > PeerBase && index <= PeerBase + (int)LivelyAct.Hop ? (LivelyAct)(index - PeerBase) : LivelyAct.None;
             life.TickPeer(Time.deltaTime);
+        }
+
+        /// <summary>... of another player's visible wild one: with the balloon over a sleeper.</summary>
+        internal static void TickPeer(Life life, int index, bool asleep)
+        {
+            if (life == null || life.Owner == null || !On) return;
+            TickPeer(life, index);
+            PcSleepBalloon.Set(ref life.Balloon, life.Owner, asleep, life.Stage.Length(LivelyAct.Sleep, 1));
         }
     }
 }

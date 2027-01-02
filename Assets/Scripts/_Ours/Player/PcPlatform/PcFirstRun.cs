@@ -306,7 +306,7 @@ namespace PcPlatform
                 return 2;
             }
             say(plan.Message);
-            var job = new PcNatDexJob(plan.Paths, importer, selected, automatic: true);
+            var job = new PcNatDexJob(plan.Paths, importer, selected, automatic: true, adding: plan.Adds);
             var t = new Thread(job.Run) { IsBackground = true, Name = "National Dex update" };
             t.Start();
             string last = null;
@@ -389,7 +389,7 @@ namespace PcPlatform
                        "write to" + (PcArgs.Has("--data") ? ", or give --data a folder you can write to." : ".");
             if (PcData.NeedsFirstRun) return PcConvert.DataDisk.Problem(PcData.Folder, 0);
             // (RecompLauncher has a tile for each game; without this the one that is there would start under the other's name)
-            if (!writes && ready && PcPaths.FromLauncher && !PcArgs.Has("--start-menu") && PcMods.NotThere(PcArgs.Get("--game")) is string game)
+            if (!writes && ready && PcPaths.FromLauncher && !PcArgs.Has("--start-menu") && PcMods.NotThere(PcMods.Asked.id) is string game)
                 return "Pokemon " + game + " has not been set up yet. Choose your copy of it in RecompLauncher's Easy Setup; the game you have set up stays as it is.";
             return null;
         }
@@ -644,7 +644,7 @@ namespace PcPlatform
             DontDestroyOnLoad(go);
             var screen = go.AddComponent<PcFirstRun>();
             screen.resume = resume;
-            screen.dexJob = new PcNatDexJob(plan.Paths, importer, automatic: true);
+            screen.dexJob = new PcNatDexJob(plan.Paths, importer, automatic: true, adding: plan.Adds);
             screen.dexMessage = plan.Message;
             screen.dexThread = new Thread(screen.dexJob.Run) { IsBackground = true, Name = "National Dex update" };
             screen.dexThread.Start();
@@ -1080,7 +1080,7 @@ namespace PcPlatform
                 if (installing) GUI.DrawTexture(new Rect(bar.x, bar.y, bar.width * f, bar.height), barFill);
             }
             EndTexts();
-            GUILayout.Label("Lustre imports the National Dex again from the dump folders you used last time (remembered on this " +
+            GUILayout.Label((dexJob.Adding ? "Lustre adds what is new to the National Dex, from the dump folder you used last time (remembered on this " : "Lustre imports the National Dex again from the dump folders you used last time (remembered on this ") +
                             "computer only; Mods, National Dex: Forget saved folders). Your dumps are only read. A / B on a pad or the " +
                             "keyboard press Continue / Stop.", small);
             GUILayout.Space(10);

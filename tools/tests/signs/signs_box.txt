@@ -1,0 +1,52 @@
+# save: after_05_starter.bin
+# Alpha sign in the Boxes: nothing with the option off; then at the icon's top right, a shiny one's sparkle stays at the top left; with the hand that carries
+# one, in every way of looking at a Box.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+givepoke 740 60 0 f
+signs make 2 shiny alpha
+givepoke 445 50 0 m
+signs make 3 alpha
+signs box 0 143
+signs box 1 143 shiny
+signs box 2 143 alpha
+signs box 3 143 shiny alpha
+signs box 4 25 shiny alpha
+signs box 6 321 alpha
+signs box 7 384 shiny alpha
+openwindow box
+wait 4
+shot bx_off
+assert probe sign_box_alpha 0 0
+repeat 4 B 1
+waitidle 30
+gameoption signs.box 1
+openwindow box
+wait 4
+shot bx_on
+assert probe sign_box_alpha 7
+press Right
+wait 0.6
+press Right
+wait 0.6
+press Y
+wait 1
+press A
+wait 1.5
+press Down
+wait 1
+shot bx_carried
+press A
+wait 1.5
+shot bx_put
+press X
+wait 1.5
+shot bx_items
+repeat 5 B 1
+waitidle 30
+quit

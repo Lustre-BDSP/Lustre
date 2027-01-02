@@ -1,0 +1,183 @@
+# save: after_05_starter.bin
+# Tera Shards: what a won raid gives, the full pocket, the pocket with its tab, using fifty of them, every refusal; saved, and loaded in shards_bag_again.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+# no shards while the option is off or on a fixed type
+teratype won 9 hard
+gameoption mega.tera 2
+teratype won 9 hard
+assert item 1863 0
+gameoption mega.tera 1
+teratype won 9 normal
+teratype won -1 hard
+wait 1
+shot sb_00notice
+assert item 1863 10
+wait 6
+teratype won 9 hard
+wait 1
+shot sb_01notice_hard
+assert item 1863 35
+assert item 2549 5
+teratype shards 0 990
+teratype shards 0 25 9
+assert item 1862 999
+teratype shards 9 50
+teratype shards 10 49
+teratype shards 2 50
+teratype shards 13 60
+teratype shards 17 7
+teratype make 445 50 0 2
+teratype make 1017 50 0 1
+teratype make 1024 50 0 1
+teratype make 25 5 0 1
+fusion egg 5
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 0.8
+press Left
+wait 1
+shot sb_02pocket
+assert text Tera Shards
+click L 755 72
+wait 1
+click L 1122 72
+wait 1
+assert text Tera Shards
+pointat text Fire Tera Shard
+wait 0.6
+press A
+wait 1
+shot sb_03menu
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 3.5
+shot sb_04question
+press B
+wait 1.5
+teratype is 2 4 empty
+assert item 1863 85
+pointat text Fire Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 3.5
+press A
+wait 1
+shot sb_05scene
+wait 6
+shot sb_06changed
+teratype is 2 9 stored 4
+assert item 1863 35
+press A
+wait 1.5
+# the same type; too few
+pointat text Fire Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 1
+wait 0.6
+press A
+wait 2
+shot sb_07same
+press A
+wait 1.5
+pointat text Fire Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 0
+wait 0.6
+press A
+wait 2
+shot sb_08few
+press A
+wait 1.5
+# Ogerpon, Terapagos, an egg
+pointat text Normal Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 2
+wait 0.6
+press A
+wait 2
+shot sb_09ogerpon
+press A
+wait 1.5
+pointat text Normal Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 3
+wait 0.6
+press A
+wait 2
+shot sb_10terapagos
+press A
+wait 1.5
+pointat text Normal Tera Shard
+wait 0.6
+press A
+wait 1
+press A
+wait 1.5
+pointat party 4
+wait 0.6
+press A
+wait 2
+shot sb_11egg
+press A
+wait 1.5
+assert item 1862 999
+repeat 7 B 1
+waitidle 30
+save
+# the option off: no pocket, the numbers stay
+gameoption mega.tera 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 0.8
+press Left
+wait 1
+shot sb_12off
+assert text Z-Crystals
+click L 755 72
+wait 1
+press Left
+wait 0.8
+shot sb_13off_left
+press Left
+wait 0.8
+shot sb_14off_left_again
+repeat 7 B 1
+quit

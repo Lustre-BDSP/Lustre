@@ -1,0 +1,51 @@
+# save: after_05_starter.bin
+# "Shiny odds" in Luminescent: its own 1 in 512 when left alone (8 rolls; 10 with the Shiny Charm), the other steps in proportion; its egg rolls
+# and its Poke Radar are built on 1 in 4096 and become rarer below that only.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+shiny default 6
+shiny count 0 wild 1000000 32768
+shiny count 1 wild 1000000 16384
+shiny count 2 wild 600000 8192
+shiny count 3 wild 400000 4096
+shiny count 4 wild 200000 2048
+shiny count 5 wild 100000 1024
+shiny count 6 wild 60000 512
+shiny count 1 alpha 450000 16384
+shiny count 6 alpha 40000 512
+shiny count 0 egg 1000000 32768
+shiny count 6 egg 40000 512
+shiny count 0 eggabroad 300000 5461
+shiny count 3 eggabroad 50000 683
+shiny count 6 eggabroad 50000 683
+shiny count 0 eggcharm 600000 16384
+shiny count 6 eggcharm 100000 2048
+shiny count 0 mystery 40000 512
+shiny count 6 mystery 40000 512
+shiny count 0 script 40000 512
+shiny count 6 script 40000 512
+shiny fixed 0 3000
+shiny seeds 30000
+giveitem 632 1
+shiny count 6 wild 60000 410
+shiny count 3 wild 300000 3277
+shiny count 0 wild 1000000 26214
+giveitem 632 -1
+# the Poke Radar, a chain of 40: 1 in 99
+# (the counting above is one frame of minutes: the waits take it, not the next step's time limit)
+wait 1
+wait 3
+# (the story's scene at the entrance keeps the player: no waiting for an idle one)
+warp R201
+wait 10
+tp 116 855
+wait 3
+radar
+shiny count 3 radar40 12000 99
+shiny count 6 radar40 12000 99
+shiny count 0 radar40 40000 792
+shiny default 6
+quit

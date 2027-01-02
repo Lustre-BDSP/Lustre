@@ -87,6 +87,7 @@
 - `PcRenderScale.cs`: the render textures of the UI 3D views at the screen's pixel density (else the 3D models look blurred at 3840x2160, e.g. on the trainer card)
 - `PcRoamAI.cs`: The controller PcRoamWalking adds to each visible wild Pokemon: the Underground symbol's controller with the roaming states
 - `PcRoamFound.cs`: A wild Pokemon that has noticed the player and runs at them
+- `PcRoamShared.cs`: the visible wild Pokemon in a multiplayer session (Udpr.Multiplayer.MpWild has the message and says how it works)
 - `PcRoamState.cs`: What strolling and chasing share: standing still, the "lively" part, and which steps are allowed
 - `PcRoamWander.cs`: A wild Pokemon that strolls around its home and keeps an eye open for the player
 - `PcRoaming.cs`: wild Pokemon you can see on the overworld
@@ -103,6 +104,7 @@
 - `PcScreenAdjust.cs`: the Brightness and Reduce Flashing options (PcQualityOptions, Display page)
 - `PcSecretBasePage.cs`: the Secret Base's page for placing statues (StatuePlacementEditController) on a screen wider than 16:9
 - `PcShadowSettings.cs`: the game's shadow distance / resolution under the Universal Render Pipeline
+- `PcSigns.cs`: Small signs and numbers on the game's own screens, each an option and off by default: - in battle, behind the name on the HP plate: the game's shiny sign and the Alpha ...
 - `PcSixAxis.cs`: nn::hid six-axis sensor of the PC Pro Controller
 - `PcSleepBalloon.cs`: The game's "zzz" balloon just above the head of a sleeping wild Pokemon (PcLivelyField)
 - `PcSoftReset.cs`: soft reset + fast boot (Options > Game > Soft reset, PcQolOptions)
@@ -112,7 +114,7 @@
 - `PcSpriteAtlasIndex.cs`: the sprite list of one SpriteAtlas. The atlases of this project are the shipped ones rebuilt as editor assets with the sprite packer off: each .spriteatlas lists its ...
 - `PcStartMenu.cs`: the start menu's window and what playing means
 - `PcStartMenuMusic.cs`: the way into the Music menu (PcMusicScreen) from the start menu's Music tab, in its window; and into the Music and Multiplayer menus (PcMultiplayerScreen) in the game, ...
-- `PcStartMenuWords.cs` (400 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
+- `PcStartMenuWords.cs` (440 kB): the start menu's own words (PcStartMenu) in the game's language (MessageManager.UserLanguageID, the loaded save's language - the menu shows after it is read)
 - `PcStartScreen.cs`: the start menu - tabs for the games, mods, characters, options, music and updates (a page of PcMenuScreen in the window PcStartMenu borrows)
 - `PcStartScreenCharacters.cs`: the start menu's Characters tab: who wears each of the protagonists' outfits (PcCharacters
 - `PcStartScreenDex.cs`: the start menu's National Dex page (Mods tab): the source games, the folders of this computer, the import
@@ -124,18 +126,27 @@
 - `PcStartScreenUpdates.cs`: the start menu's Updates tab: what this version of Lustre could improve in imported things with the original files
 - `PcSwkbd.cs`: nn::swkbd (the system software keyboard applet) on the PC
 - `PcSystem.cs`: which system the game runs on. The game side of Lustre (everything under _Ours except Player/ and Wwise/, and the edit layer's hooks) is compiled ONCE, into the edit ...
-- `PcTest.cs` (270 kB): the automated-test side of the -pcinput scripts
+- `PcTest.cs` (280 kB): the automated-test side of the -pcinput scripts
 - `PcTestAlpha.cs`: -pcinput commands for Alpha Pokemon (PcAlphas)
 - `PcTestAlphaEyes.cs`: -pcinput command "alpha audit": do the eyes of every model turn red on a wild Alpha? By what is drawn, not by names
 - `PcTestClosing.cs`: The -pcinput steps for closing the game (PcClosing, PcExitGuard). closing stall Linux
 - `PcTestDaylight.cs`: -pcinput commands for the time of day (PcDaylight, PcGameClock). daytime state the hour, the period, where the light comes from, its strength and the shadows' strength ...
 - `PcTestFusion.cs`: Tests of fused Pokemon (PcTest op "fusion", and "assert fusion"). fusion keep the party member's 344 save bytes, kept in a file of the test's own save folder fusion same ...
 - `PcTestLively.cs`: -pcinput commands for the livelier followers and visible wild Pokemon (PcLivelyField). : f (the follower), p (another player's) or w (the n-th visible wild Pokemon, 0 ...
+- `PcTestMemory.cs`: -pcinput command "mem": mem [label] [list]: the memory of this moment in the log
 - `PcTestMusic.cs`: -pcinput commands for music from other games (PcMusicPlayer). music state what plays now, one line per moment music plays [track] that song is replaced by a track of ...
+- `PcTestRaid.cs`: -pcinput commands for raids (NatDex.RaidBattle). raid start [/form] [normal|hard] from the field, without a rift: the player's first Pokemon and three computer partners ...
 - `PcTestRift.cs`: -pcinput commands for the distortion rifts (NatDex.Rifts). rift champion the player is Champion rift at [form] [ivs] [open] one tear, that many cells from the player, in ...
 - `PcTestSettings.cs`: -pcinput commands for the options window by mouse and touch (PcMouseUi, PcMouseHover, PcOptionsPages)
+- `PcTestShiny.cs`: Tests of the option "Shiny odds" (PcTest op "shiny")
+- `PcTestSigns.cs`: -pcinput commands for the signs and numbers of PcSigns. signs box [shiny] [alpha] that Pokemon stands in the first Box signs name a party member's nickname signs make ...
 - `PcTestSpots.cs`: -pcinput command for Spinda's spots (Dpr.PatcheelPattern)
+- `PcTestTakes.cs`: -pcinput command "takes": what every model makes of its extra takes (Player/PcPlatform/PcTakesCheck.cs). takes dexb|dexf [poses] the National Dex import's models as ...
+- `PcTestTeam.cs`: -pcinput commands for multiplayer team battles (Udpr.Multiplayer.MpTeam*)
+- `PcTestTera.cs`: Tests of the Tera type each Pokemon has of its own (PcTest op "teratype"). teratype make a new party member whose type without a stored one is its first / second ...
+- `PcTestTeraWild.cs`: Test commands for the wild Tera Pokemon (NatDex.TeraWild) and how rare they and the Alphas are. wildtera sample [all] [hidden | rod=] n rolls of this area's visible ...
 - `PcTestTexts.cs`: The -pcinput step `setui texts` (PcTestSettings): the options window's texts measured with the game's own fonts
+- `PcTestWild.cs`: -pcinput commands for the visible wild Pokemon a session shares (MpWild, PcRoamShared.cs). wild log each one the host told: number, what it is, owner, holder, place; and ...
 - `PcTextInput.cs`: The keyboard window (uDPRE PcTextInput)
 - `PcTextureFiltering.cs`: the Texture Filtering option (PcQualityOptions
 - `PcTime.cs`: nn::time ClockSnapshot (208 bytes) for Dpr.NX.ClockSnapshot's game natives
@@ -155,6 +166,7 @@
 - `PcWaterGrab.cs`: what lies behind the ripple plane (WaterInteraction: the 35 x 35 cells of moving water around the player)
 - `PcWaterOptions.cs`: the water options as rows of the Options window (Graphics page, after the shadow / mirror rows)
 - `PcWideCard.cs`: The Trainer Card on a screen wider than 16:9: when the Badge Case opens, the card and the picture of the case slide off just far enough for 16:9, so their edges stayed ...
+- `PcWideEffects.cs`: A battle's pictures that lie flat on the screen, on a screen wider than 16:9: the streaks, grass, rocks and waves at the start of every battle (wild, legendary, ...
 - `PcWideWipe.cs`: The pictures between the field and a battle (EncEffectSequenceController: grass, water, a Trainer's portrait on the speed lines) on a screen wider than 16:9
 - `PcWwiseOutput.cs`: Linux players: which audio API Wwise's main output uses, and getting its sound back when the sound server drops it
 - `PcXMenuQuit.cs`: Quit Game as an item of the X menu. The X menu (Dpr.UI.XMenuTop) gets one more item after the game's own: a clone of the Options item with a power symbol drawn here in ...

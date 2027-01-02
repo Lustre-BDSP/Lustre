@@ -1,0 +1,55 @@
+# save: t_turtwig_outside.bin
+# Shared visible wild Pokemon: each player goes to another place and comes back, host side, with we_link_join
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpforget
+randomencounters off
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+lively peace
+wild roll off
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+mpwait avatars 1 timeout=120
+wait 4
+lively spawn 405 20 0 m -6 -3 shiny
+lively spawn 25 12 0 f -7 1
+wild wait 405 own 20
+wild wait 25 own 20
+mpwait avatars 0 timeout=120
+wait 3
+wild wait 405 own 10
+wild wait 25 own 10
+mpwait avatars 1 timeout=120
+wait 12
+wild log
+warp C01
+waitzone C01 120
+waitidle 120
+wait 15
+wild log
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+mpwait avatars 1 timeout=120
+wild wait 405 puppet 30
+wild wait 25 puppet 30
+wild log
+shot weh_back
+wait 8
+mpleave
+wait 2
+quit

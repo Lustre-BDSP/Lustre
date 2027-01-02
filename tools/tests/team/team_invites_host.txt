@@ -1,0 +1,33 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: invites on the Players page: an A held or tapped again and again since before the invite came accepts nothing; then A accepts, B declines - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+wait 14
+mpinvite team
+mpteam wait team timeout=90
+wait 16
+mpinvite trade
+wait 25
+advance 20
+waitidle 30
+wait 2
+mpinvite battle single
+wait 25
+mpleave
+quit

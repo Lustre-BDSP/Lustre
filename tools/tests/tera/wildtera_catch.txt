@@ -1,0 +1,122 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. A wild Terastallized Snorlax (Fire): crystal and crown from the start, one hit stops at a quarter, a ball before the crystal
+# breaks is refused and stays in the bag, the crystal breaks at the end of the turn, then it is caught: it keeps its type, five Fire shards.
+# (items 1862+: the shards, 1863 Fire)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 0
+giveitem 4 10
+config MessageSpeed 2
+givepoke 149 100 0
+partyswap 1 2
+setmoves 1 89 24 90 150
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+gameoption cheat.catch 1
+wildtera spawn 143 0 near=4 still type=9
+wait 4
+assert wildtera visible 1
+shot wt_field
+alpha touch
+waitbattle 60
+wait 0.4
+shot wt_enter_00
+wait 0.4
+shot wt_enter_01
+wait 0.4
+shot wt_enter_02
+wait 0.4
+shot wt_enter_03
+wait 0.4
+shot wt_enter_04
+wait 0.4
+shot wt_enter_05
+wait 0.4
+shot wt_enter_06
+wait 0.4
+shot wt_enter_07
+wait 0.4
+shot wt_enter_08
+wait 0.4
+shot wt_enter_09
+wait 0.4
+shot wt_enter_10
+wait 0.4
+shot wt_enter_11
+wait 0.4
+shot wt_enter_12
+wait 0.4
+shot wt_enter_13
+wait 0.4
+shot wt_enter_14
+wait 0.4
+shot wt_enter_15
+mega ready
+# (it stands in its crystal from the first picture: no scene of its own)
+assert probe tera_opening_wait 0 0
+assert probe wild_tera_battle 2 2
+assert probe wild_tera_crown 1 1
+assert mega type 1 143 9 9
+shot wt_ready
+# too early
+press X
+wait 2.5
+shot wt_ball_refused
+assert probe wild_tera_ball_refused 1
+mega ready
+assert item 4 10
+mega foe 150
+# (Leftovers lift it over the line again before the turn is over: it breaks all the same)
+mega set 1 143 item 234
+mega mark
+mega turn 89 pick=1
+wait 2
+shot wt_break_0
+wait 0.7
+shot wt_break_1
+wait 0.7
+shot wt_break_2
+wait 0.7
+shot wt_break_3
+wait 0.7
+shot wt_break_4
+wait 0.7
+shot wt_break_5
+wait 0.7
+shot wt_break_6
+wait 0.7
+shot wt_break_7
+wait 0.7
+shot wt_break_8
+wait 0.7
+shot wt_break_9
+wait 0.7
+shot wt_break_10
+wait 0.7
+shot wt_break_11
+mega ready
+assert mega lost 1 143 66 71
+assert probe wild_tera_held 1
+assert probe wild_tera_broke 1 1
+assert probe wild_tera_break_done 1 1
+assert mega type 1 143 0 0
+shot wt_after
+press X
+advance 120
+waitfield 120
+wait 4
+shot wt_shards
+assert party 3
+assert wildtera party 3 9
+assert item 1863 5
+quit

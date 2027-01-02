@@ -8,6 +8,7 @@ internal static class patch_CoreParam_m223
 	{
 		if (self.GetFormNo() == nextFormno) return false;
 		if (global::NatDex.Missing.Keeps(self) || global::NatDex.Missing.Is((int)self.GetMonsNo(), nextFormno)) return true;
+		global::NatDex.TeraTypes.FormChanging(self, nextFormno);
 		global::NatDex.Fusion.FormMoves(self, nextFormno);
 		return false;
 	}

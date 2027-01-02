@@ -47,7 +47,7 @@ namespace Dpr.UnderGround
 
             spec.monsno = monsNo;
             spec.level = level;
-            spec.rareTryCount = rareTryCount;
+            spec.rareTryCount = global::Lumi.ShinyOdds.Underground(rareTryCount); // ours: the option "Shiny odds"
             if (UgFieldManager.isForceRareColor)
                 spec.rareRnd = InitialSpec.INIT_SPEC_RARE_TRUE;
 

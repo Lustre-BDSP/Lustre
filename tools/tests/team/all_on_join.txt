@@ -1,0 +1,106 @@
+# save: t_turtwig_outside_f.bin
+# Everything of 1.2.0 on at once, two players: emotes, a shared wild Tera Pokemon, a shared shiny Alpha and a raid as a team, with every sign and number shown - who joins.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption signs.battle 1
+gameoption signs.box 1
+gameoption eviv.summary 1
+gameoption eviv 1
+gameoption mega 1
+gameoption zmoves 1
+gameoption mega.znew 1
+gameoption mega.multigimmick 1
+gameoption mega.trainers 1
+gameoption zmoves.trainers 1
+gameoption mega.tera 1
+gameoption tera.trainers 1
+gameoption tera.wild 5
+gameoption alpha 5
+gameoption alpha.eyes 1
+gameoption shiny 6
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption lively 1
+gameoption daylight 1
+gameoption clock 1
+gameoption partymenu 1
+gameoption natdex.raids 1
+lively peace
+wild roll off
+raid set normal hp 1.2
+giveitem 4 20
+givepoke 445 100 0 m
+partyswap 1 2
+setmoves 1 337 89 242 14
+signs make 1 shiny
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+partner 0
+tp 443 722
+mpwait avatars 1 timeout=180
+wait 2
+shot all_j_field
+mpwait invite timeout=120
+emote seen 1
+mpreply yes
+mpteam wait team timeout=60
+wild wait 143 puppet 60
+mpteam wait asked timeout=90
+mpteam join
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+wait 1
+shot all_j_tera_menu
+alpha list
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+wild wait 143 gone 30
+wait 2
+shot all_j_tera_end
+assert probe wild_tera_break_done 1
+assert item 1863 5
+wild wait 399 puppet 60
+mpteam wait asked timeout=90
+mpteam join
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+wait 1
+shot all_j_alpha_menu
+alpha list
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+wild wait 399 gone 30
+wait 2
+shot all_j_alpha_end
+mpteam wait asked timeout=300
+mpteam join
+waittext Back timeout=20
+wait 1
+press A
+mpteam wait battle timeout=120
+mpteam wait menu press=A timeout=120
+shot all_j_raid_menu
+mpteam wait over press=A timeout=900
+mpteam result CAPTURE
+waitidle 120
+wait 3
+assert raid result CAPTURE
+assert owned 646 1
+assert party 3
+teratype is 3 15 stored
+assert item 1876 10
+mpwait ended timeout=300
+wait 3
+save 60
+quit

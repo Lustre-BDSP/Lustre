@@ -1,0 +1,130 @@
+# save: after_05_starter.bin
+# The look of a wild Terastallized Pokemon in the field, tried on the Pokemon that walks behind the player: several bodies and types, from the game's own
+# camera and near, by day and by night: the crystal alone (a), and with the pieces of its type around it (b). The glow is drawn for one camera, so it is put
+# on again for the near one.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 448 50 0
+givepoke 445 50 0
+givepoke 143 50 0
+givepoke 936 50 0
+givepoke 25 50 0
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+lively hour 12
+partner 1
+wait 5
+teratype glow 14 0
+wait 5
+shot tg_lucario_ice_a
+teratype glow 14 1 parts
+wait 5
+shot tg_lucario_ice_b
+viewcam 1.6 1.2 3.0 0.6
+teratype glow 14 0
+wait 5
+teratype look 2.6 0.7
+wait 0.3
+shot tg_lucario_ice_a_near
+teratype glow 14 1 parts
+wait 5
+teratype look 2.6 0.7
+wait 0.3
+shot tg_lucario_ice_b_near
+viewcam off
+partner 2
+wait 5
+teratype glow 9 0
+wait 5
+shot tg_garchomp_fire_a
+teratype glow 9 1 parts
+wait 5
+shot tg_garchomp_fire_b
+viewcam 1.6 1.2 3.0 0.6
+teratype glow 9 0
+wait 5
+teratype look 4 1.1
+wait 0.3
+shot tg_garchomp_fire_a_near
+teratype glow 9 1 parts
+wait 5
+teratype look 4 1.1
+wait 0.3
+shot tg_garchomp_fire_b_near
+viewcam off
+partner 3
+wait 5
+teratype glow 19 0
+wait 5
+shot tg_snorlax_stellar_a
+teratype glow 19 1 parts
+wait 5
+shot tg_snorlax_stellar_b
+viewcam 1.6 1.2 3.0 0.6
+teratype glow 19 0
+wait 5
+teratype look 4.5 1.1
+wait 0.3
+shot tg_snorlax_stellar_a_near
+teratype glow 19 1 parts
+wait 5
+teratype look 4.5 1.1
+wait 0.3
+shot tg_snorlax_stellar_b_near
+viewcam off
+partner 4
+wait 5
+teratype glow 10 0
+wait 5
+shot tg_armarouge_water_a
+teratype glow 10 1 parts
+wait 5
+shot tg_armarouge_water_b
+viewcam 1.6 1.2 3.0 0.6
+teratype glow 10 0
+wait 5
+teratype look 2.8 0.8
+wait 0.3
+shot tg_armarouge_water_a_near
+teratype glow 10 1 parts
+wait 5
+teratype look 2.8 0.8
+wait 0.3
+shot tg_armarouge_water_b_near
+viewcam off
+lively hour 23
+partner 5
+wait 5
+teratype glow 12 0
+wait 5
+shot tg_pikachu_electric_night_a
+teratype glow 12 1 parts
+wait 5
+shot tg_pikachu_electric_night_b
+viewcam 1.6 1.2 3.0 0.6
+teratype glow 12 0
+wait 5
+teratype look 1.5 0.3
+wait 0.3
+shot tg_pikachu_electric_night_a_near
+teratype glow 12 1 parts
+wait 5
+teratype look 1.5 0.3
+wait 0.3
+shot tg_pikachu_electric_night_b_near
+viewcam off
+teratype glow 12 1 parts
+wait 2
+stick L 0 -1 1.5
+shot tg_pikachu_walking
+teratype glow off
+wait 1
+shot tg_off
+quit

@@ -30,6 +30,7 @@ internal partial class patch_EvDataManager : global::Dpr.EvScript.EvDataManager
             // (multiplayer stage 4: a link battle started in the overworld - MpBattle)
             if (Udpr.Multiplayer.MpBattle.IsBattle)
                 Udpr.Multiplayer.MpBattle.ReturnBattle();
+            Udpr.Multiplayer.MpTeamBattle.Returned();
 		return __value;
 	}
 }

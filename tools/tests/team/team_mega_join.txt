@@ -1,0 +1,52 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer team battle: both have a Mega Ring and a stone: both Mega Evolve in the same battle - the partner.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+gameoption mega 1
+givepoke 6 50
+partyswap 1 2
+holditem 1 660
+setmoves 1 53
+giveitem 696 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+shot tmmega_j_invite
+mpreply yes
+mpteam wait team timeout=60
+mpteam party
+mpteam wait asked timeout=60
+shot tmmega_j_asked
+mpteam join
+mpteam wait battle timeout=90
+mega moves 240
+assert mega offered yes
+mega arm
+shot tmmega_j_armed
+press A
+wait 1.5
+press A
+mpteam wait menu press=A timeout=120
+mega state
+shot tmmega_j_mega
+assert mega used 0 yes
+assert mega used 2 yes
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+mpteam party
+shot tmmega_j_end
+wait 2
+mpteam wait team timeout=5
+mpwait ended timeout=300
+quit

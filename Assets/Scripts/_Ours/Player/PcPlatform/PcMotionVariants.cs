@@ -172,6 +172,7 @@ namespace PcPlatform
             }
         }
         Pose[] saved,outgoing,shown;
+        bool[] folded,hinge;
         readonly HashSet<TrinityMotion> stretch=new();
         Matrix4x4[] desired,achieved;
         Vector3[] sourceScale;
@@ -273,6 +274,15 @@ namespace PcPlatform
             return m;
         }
 
+        // (for PcTakesCheck; the model may be asleep)
+        internal static PcNativeTakes BuildForCheck(GameObject owner,Transform root,AnimationClip[] clips,string file)
+        {
+            var made=owner.AddComponent<PcNativeTakes>();
+            made.FileName=file;
+            made.Build(root,clips);
+            return made;
+        }
+
         void Build(Transform root,AnimationClip[] clips)
         {
             var prefab=PrefabRest(root);
@@ -368,7 +378,7 @@ namespace PcPlatform
                 }
                 desired=new Matrix4x4[nodes.Count]; achieved=new Matrix4x4[nodes.Count];
                 sourceScale=new Vector3[nodes.Count];
-                saved=new Pose[nodes.Count]; shown=new Pose[nodes.Count]; outgoing=new Pose[nodes.Count];
+                saved=new Pose[nodes.Count]; shown=new Pose[nodes.Count]; outgoing=new Pose[nodes.Count]; folded=new bool[nodes.Count]; hinge=new bool[nodes.Count];
             }
             finally { shadow.SetActive(false); Destroy(shadow); }
         }
@@ -527,8 +537,37 @@ namespace PcPlatform
             Sample(take,frame,mix,stretch.Contains(take));
         }
 
+        bool Shows(TrinityMotion take,float frame,string shape,out bool shows)
+        {
+            shows=false;
+            if (take==null || !take.Visibility.TryGetValue(shape,out var bits)) return false;
+            int f=Mathf.Clamp((int)frame,0,take.Frames-1);
+            shows=(bits[f>>3]>>(f&7)&1)!=0;
+            return true;
+        }
+
+        // Folded wings are a shape of their own, and a take that shows them draws the open ones together to a point. The shape
+        // changes at once, so the joints it stands for must too, and all that hang on them: blended, the open wings grew out of the shoulders for a quarter of a second.
+        bool Switched(TrinityMotion take,float frame)
+        {
+            foreach (var (i,part) in switches)
+            {
+                if (!nodes[i]) continue;
+                if (!Shows(take,frame,part.shape,out bool shows)) shows=nodes[i].localPosition.x<-.005f;
+                if (shows!=outgoing[i].pos.x<-.005f) return true;
+            }
+            return false;
+        }
+        static bool Folded(Vector3 a,Vector3 b)
+        {
+            float x=Mathf.Max(Mathf.Abs(a.x),Mathf.Abs(a.y),Mathf.Abs(a.z)),y=Mathf.Max(Mathf.Abs(b.x),Mathf.Abs(b.y),Mathf.Abs(b.z));
+            return Mathf.Min(x,y)<.5f*Mathf.Max(x,y);
+        }
+
         void Sample(TrinityMotion take,float frame,float mix,bool compensate)
         {
+            bool switched=blending && Switched(take,frame);
+            if (switched) Array.Clear(hinge,0,hinge.Length);
             for (int i=0;i<nodes.Count;i++)
             {
                 var t=nodes[i];
@@ -547,17 +586,19 @@ namespace PcPlatform
                 }
                 if (compensate) Compensate(i,ref pose);
                 if (sized) pose.scale=Vector3.Scale(size,pose.scale);
-                if (blending)
+                int parent=rig.Bones[i].Parent;
+                folded[i]=switched && (parent>=0 && parent<i && (folded[parent] || hinge[parent]) || Folded(outgoing[i].scale,pose.scale));
+                // A split joint: LArm draws together, trLForeArm beside it only comes nearer. Both hang on trLArm.
+                if (folded[i] && parent>=0 && rig.Bones[parent].Name=="tr"+rig.Bones[i].Name) hinge[parent]=true;
+                if (blending && !folded[i])
                 {
                     pose.pos=Vector3.Lerp(outgoing[i].pos,pose.pos,mix);
                     pose.rot=Quaternion.Slerp(outgoing[i].rot,pose.rot,mix);
                     pose.scale=Vector3.Lerp(outgoing[i].scale,pose.scale,mix);
                 }
                 // The game reads the joint after or before this, in no fixed order: both say the same.
-                if (take!=null && switches.TryGetValue(i,out var part) && take.Visibility.TryGetValue(part.shape,out var bits))
+                if (switches.TryGetValue(i,out var part) && Shows(take,frame,part.shape,out bool shows))
                 {
-                    int f=Mathf.Clamp((int)frame,0,take.Frames-1);
-                    bool shows=(bits[f>>3]>>(f&7)&1)!=0;
                     pose.pos=new Vector3(shows ? -.01f : 0,0,0);
                     foreach (var skin in part.skins) if (skin) skin.enabled=shows;
                 }

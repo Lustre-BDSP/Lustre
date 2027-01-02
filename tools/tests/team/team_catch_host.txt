@@ -1,0 +1,48 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: each throws a ball at the Pokemon opposite; both are caught, each keeps their own - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+giveitem 1 3
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+mpteam wild 399 3
+mpteam wait holding timeout=20
+shot tmcatch_h_wait
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+shot tmcatch_h_menu
+press X
+wait 2
+shot tmcatch_h_bag
+press A
+wait 1.5
+press A
+wait 8
+shot tmcatch_h_throw
+mpteam wait over press=A timeout=300
+mpteam result WIN
+assert party 3
+waitidle 120
+mpteam party
+shot tmcatch_h_end
+mpteam wait team timeout=5
+wait 6
+mpleave
+quit

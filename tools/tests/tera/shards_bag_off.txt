@@ -1,0 +1,27 @@
+# save: after_shards_bag.bin
+# The same save without the National Dex (data without it): no pocket, no shard without a name in the Bag, and a save made there.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 2
+assert item 1863 0
+assert item 1862 0
+assert item 2549 0
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+shot sb3_first
+press Left
+wait 1
+shot sb3_left
+press Left
+wait 1
+shot sb3_left_again
+repeat 7 B 1
+waitidle 30
+save
+quit

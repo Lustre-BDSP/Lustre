@@ -1,7 +1,8 @@
-// MANUAL (edit layer, ours): Section_UseItem_Core.useBall carries three of our edits:
+// MANUAL (edit layer, ours): Section_UseItem_Core.useBall carries four of our edits:
 // - the trainer-capture cheat (Udpr.Cheats.TrainerCaptureCheat): a ball may be thrown at a trainer's Pokemon; with no room for it
 //   the "can't" message shows and nothing is thrown. The no-room case returns before decideBallTarget, which only picks the
 //   target; the game's test for a trainer battle then reads as wild while the cheat allows the capture;
+// - a wild Terastallized Pokemon whose crystal holds (NatDex.TeraWildBattle): the ball is refused at the same place;
 // - the "catchlevel" option / Luminescent pack (uDPRE useBallCore): no catch penalty for a higher-level target;
 // - uDPRE 0.5.15 Nuzlocke: the Nuzlocke rules can make the catch certain.
 // The last two are set on the judge parameters at the one Capture.JudgeCapture call (wrapped: the parameters are its ref
@@ -18,7 +19,7 @@ internal static class patch_Section_UseItem_Core_m041
 			self.GetServerCommandPutter().Message_Std((ushort)global::BTL_STRID_STD.Ball_NG2);
 			return true;
 		}
-		return false;
+		return global::NatDex.TeraWildBattle.BallHeld(self, userPoke);
 	}
 	public static global::Dpr.Battle.Logic.BtlCompetitor useBall__m041_competitor(global::Dpr.Battle.Logic.Section self)
 	{

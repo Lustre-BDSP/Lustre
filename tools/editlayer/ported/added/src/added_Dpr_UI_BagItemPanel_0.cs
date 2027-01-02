@@ -16,8 +16,10 @@ internal partial class patch_BagItemPanel : global::Dpr.UI.BagItemPanel
 			int delta = at - categoryButtonSelector.PcCurrentActiveIndex;
 			if (delta != 0)
 			{
-				categoryButtonSelector.ResumeMoveSelect();
+				void Free() => categoryButtonSelector.ResumeMoveSelect();
+				Free();
 				MoveCategorySelect(delta);
+				Free();      // (no stick is held: the next press at either end goes round at once)
 			}
 			return true;
 		}

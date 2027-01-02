@@ -33,6 +33,7 @@ namespace Dpr.Battle.View.Objects
 			if (entity == null || self.Param == null) return;
 			float growth = global::PcPlatform.PcAlphas.Battler(self.gameObject, self.Param, entity._adjustScale.y,
 				entity._modelEntityType == global::BattlePokemonEntity.ModelEntityType.Contest, ((int)self.m_vPos & 1) != 0);
+			growth *= global::NatDex.RaidView.Growth(self, entity._adjustScale.y * growth);
 			global::PcPlatform.PcBattleModel.Grow(self.gameObject, growth);
 			if (growth == 1f) return;
 			entity._adjustScale = entity._adjustScale * growth;

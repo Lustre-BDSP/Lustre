@@ -909,6 +909,14 @@ namespace PcPlatform
         static string PrefetchKey(string path,bool rare,int species,int look) =>
             $"model:{Path.GetFullPath(path)}|{rare}|{species}_{look}";
 
+        // (for PcTakesCheck)
+        internal static (TrinityModel model,float unit) LoadForCheck(string index,bool field,int species,int look)
+        {
+            string path=Path.Combine(Path.GetDirectoryName(index),File.ReadAllText(index)+".lmodel");
+            var loaded=LoadFiles(path,false,field,false,species,look);
+            return (loaded.Data.Model,loaded.Data.MotionScale);
+        }
+
         static Loaded LoadFiles(string path,bool rare,bool field,bool viewer,int species,int look) =>
             LoadFiles(path,rare,field,viewer,LookFile("NatDex/Moves/Locators",species,look,".size"),
                 LookFile("NatDex/Moves/Locators",species,look,".lmotion"),PcMotionVariants.FileFor(species,look));
@@ -2191,7 +2199,7 @@ namespace PcPlatform
                 // Record only the source draw, before adding the coat and
                 // emission copies of these same triangles below.
                 if (!field && fitView==null && finish.MoveRim) MoveRimParts.Add(firstSurface);
-                if (!field && fitView==null &&
+                if (fitView==null &&
                     TeraMedia.BodyPass(finish.Shader,finish.EnableJewel,part.Material))
                     CrystalParts.Add((firstSurface,part.DetailUV!=null));
                 indices.Add(triangles);

@@ -1,0 +1,99 @@
+# save: after_05_starter.bin
+# Every message of a Tera Shard, picture by picture: the question and its answer, the scene, the sentence after it, two refusals.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+wait 1
+randomencounters off
+gameoption mega.tera 1
+teratype shards 9 120
+teratype make 445 50 0 2
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 0.8
+press Left
+wait 1
+press A
+wait 1
+press A
+wait 1.5
+press Down
+wait 0.5
+press A
+wait 0.6
+shot sm_a0
+wait 0.6
+shot sm_a1
+wait 0.6
+shot sm_a2
+wait 0.6
+shot sm_a3
+wait 0.6
+shot sm_a4
+wait 0.6
+shot sm_a5
+wait 0.6
+shot sm_a6
+wait 0.6
+shot sm_a7
+press A
+wait 0.5
+shot sm_b00
+wait 0.5
+shot sm_b01
+wait 0.5
+shot sm_b02
+wait 0.5
+shot sm_b03
+wait 0.5
+shot sm_b04
+wait 0.5
+shot sm_b05
+wait 0.5
+shot sm_b06
+wait 0.5
+shot sm_b07
+wait 0.5
+shot sm_b08
+wait 0.5
+shot sm_b09
+wait 0.5
+shot sm_b10
+wait 0.5
+shot sm_b11
+wait 0.5
+shot sm_b12
+wait 0.5
+shot sm_b13
+press A
+wait 1.5
+shot sm_c0
+teratype is 2 9 stored 4
+press A
+wait 1
+press A
+wait 1.5
+press A
+wait 0.6
+shot sm_d0
+wait 0.6
+shot sm_d1
+wait 0.6
+shot sm_d2
+wait 0.6
+shot sm_d3
+wait 0.6
+shot sm_d4
+wait 0.6
+shot sm_d5
+press A
+wait 1.5
+shot sm_e
+assert item 1863 70
+quit

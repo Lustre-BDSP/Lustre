@@ -1,0 +1,45 @@
+# save: t_turtwig_outside.bin
+# Shared visible wild Pokemon with the host's randomizer, and the joiner goes through a rift and comes back, host side, with wr_link_join
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+rnd set global 50 1 0 1234ABCD
+mpforget
+randomencounters off
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+lively peace
+wild roll off
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 441 722
+mpwait avatars 1 timeout=120
+wild roll on
+wait 30
+wild roll off
+wait 2
+wild log
+shot wrh_rolls
+mpwait avatars 0 timeout=240
+wait 5
+wild log
+shot wrh_alone
+mpwait avatars 1 timeout=240
+wait 8
+wild log
+shot wrh_back
+wait 20
+mpleave
+wait 2
+rnd set off 50 1 0 1
+quit

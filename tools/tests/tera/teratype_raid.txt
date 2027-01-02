@@ -1,0 +1,68 @@
+# save: after_05_starter.bin
+# A whole raid from a tear against a Terastallized Kyurem, won and caught: the player's one keeps the crystal's type, also in the save (teratype_raid_reload).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption roaming 0
+lively peace
+raid set normal hp 2
+giveitem 4 20
+givepoke 448 100 0
+partyswap 1 last
+setmoves 1 396 430 370 406
+holditem 1 0
+rift champion
+rift item 1
+gameoption natdex.raids 1
+gameoption mega.tera 1
+warp R208
+waitzone R208 120
+waitidle 120
+rift here 646 0 3 open
+wait 2
+stick L 0 1 0.08
+wait 0.5
+press A
+waittext Enter timeout=20
+wait 1
+press Down
+wait 0.4
+shot ttr_menu
+press A
+waittext Hard timeout=20
+wait 1
+shot ttr_strength
+press A
+waittext Back timeout=20
+wait 2
+shot ttr_who
+press A
+waitzone D10R0902 60
+waitidle 60
+wait 3
+stick L 0 1 1.7
+waitbattle 60
+mega ready t=90
+assert probe rift_raid 1 1
+raid state
+shot ttr_battle
+advance 900
+waitfield 300
+wait 3
+raid state
+where
+assert raid result CAPTURE
+assert party 3
+teratype is 3 15 stored
+assert owned 646 1
+assert rift over 1
+assert rift visit 1
+shot ttr_room
+advance 60
+wait 2
+waitidle 60
+save 60
+quit

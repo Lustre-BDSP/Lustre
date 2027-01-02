@@ -1,0 +1,59 @@
+# save: t_turtwig_outside_f.bin
+# Shared visible wild Pokemon, the host is lost while this player battles one, joiner side, with wk_link_host
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 443 722
+mpwait avatars 1 timeout=120
+wild wait 405 puppet 60
+wild wait 448 puppet 20
+wild wait 25 puppet 20
+wait 3
+shot wkj_three
+wild log
+wild to 405 1.5
+wait 0.2
+wild touch 405
+waitbattle 60
+assert enemy 405
+wait 20
+shot wkj_lost
+mpwait ended timeout=180
+wait 3
+shot wkj_ended
+wild log
+wait 5
+shot wkj_menu
+repeat 3 Down 0.4
+press A
+advance 60
+waitfield 200
+wait 3
+wild log
+lively state
+shot wkj_after
+wait 10
+lively state
+wild roll on
+wait 40
+lively state
+shot wkj_later
+quit

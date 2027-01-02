@@ -11,8 +11,8 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
-**[Download Lustre 1.1.1](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
-[What is new](docs/RELEASE_NOTES.md#fixed-in-111)
+**[Download Lustre 1.2.0](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows and Macs with Apple silicon.
+[What is new](docs/RELEASE_NOTES.md#new-in-120)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>
 
@@ -57,8 +57,8 @@ the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 - **[A livelier Sinnoh](#gameplay-options)** - visible wild Pokémon, Alpha Pokémon, and Pokémon that look around, eat and sleep.
 - **[Mods](#mods)** - Switch mods as you downloaded them; Luminescent Platinum is a game of its own, with its own saves.
 - **[National Dex](#national-dex)** for Luminescent Platinum - up to all 1,025 species, made from the other Pokémon games you own,
-  with [Mega Evolution, Z-Moves and a Terastallization preview](#mega-evolution-z-moves-and-terastallization) and distortion rifts.
-- **[Multiplayer](#multiplayer)** - over the local network or the internet: walk around together, chat, trade and battle.
+  with [Mega Evolution, Z-Moves and Terastallization](#mega-evolution-z-moves-and-terastallization), distortion rifts and raids.
+- **[Multiplayer](#multiplayer)** - over the local network or the internet: walk around together, chat, trade, battle, and team up.
 - **[Mystery Gift](#mystery-gift-from-files)** from wonder card files.
 
 Nearly everything that changes the game is an option and starts switched off. The texts below say which options start switched on.
@@ -268,8 +268,8 @@ under **Options > Extras**.
 All of this works in Luminescent Platinum too. Some of it is already part of the mod, and those options don't appear a second time there:
 
 - **(Luminescent: always on)** - built in, nothing to switch on.
-- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, Infinite Repel and an endless
-  Rare Candy are items for your Bag, and the shiny odds are always 1 in 512.
+- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, and Infinite Repel and an
+  endless Rare Candy are items for your Bag.
 
 **(Lustre)** is part of an option's name in the game: Lustre's own idea, not from another game or mod.
 
@@ -304,7 +304,7 @@ All of this works in Luminescent Platinum too. Some of it is already part of the
 - **Reusable TMs** (Luminescent: always on) and **Reusable Rare Candies** (Luminescent: its own).
 - **Remember and rename** (Luminescent: always on) - from a Pokémon's menu in your party, anywhere.
 - **Infinite Repel** (Luminescent: its own).
-- **IVs and EVs in the Box** - as numbers. **Hidden Power's real type** (Luminescent: always on) - shown in the move list.
+- **IVs and EVs in the Box**, and **on the summary** - as numbers. **Signs in battle (Lustre)** - a shiny or Alpha sign stays beside the name. **Hidden Power's real type** (Luminescent: always on) - shown in the move list.
 - **Bump sound on people** · **No clock penalty** - daily events go on after you change the clock.
 - **Fit big Pokémon (Lustre)** (Luminescent Platinum, on by default) - the battle camera moves back when a very large Pokémon doesn't fit.
 
@@ -326,12 +326,12 @@ All of this works in Luminescent Platinum too. Some of it is already part of the
 - **Visible wild Pokémon** - wild Pokémon walk around in grass and water, alongside the random encounters or instead of them. Choose how
   many you see at once (1-8) and how many chase you (0-100 %). Shiny ones show their shiny colours.
 - **Alpha Pokémon (Lustre)** - rarely, a wild Pokémon is much bigger and stronger, with red eyes, three perfect IVs and a special move. It
-  stays big when you catch it. Its own sounds need a National Dex made with Legends: Z-A or Legends: Arceus.
+  stays big when you catch it, and keeps its red eyes if you like (**Keep red eyes**). From very rare (1 in 240 visible ones) to very often (1 in 15). Its own sounds need a National Dex made with Legends: Z-A or Legends: Arceus.
 - **Livelier Pokémon (Lustre)** - the Pokémon walking with you and the visible wild ones look around, eat, rest and sleep. Best with a
   [National Dex](#national-dex): most of these motions come from the newer games. Without one, Pokémon only have the few the original game
   gave them.
 - **Statue types (Lustre)** (Luminescent Platinum) - Secret Base statues bring more Pokémon of their types to the Underground's hideaways.
-- **Shiny odds** (Luminescent: its own) - from 1 in 4096 up to 1 in 512. **Shiny look Underground** - shiny Pokémon there look shiny.
+- **Shiny odds** - from 1 in 512 to 1 in 32768. The games' own are 1 in 4096, in Luminescent 1 in 512. **Shiny look Underground** - shiny Pokémon there look shiny.
 - **Poké Radar perfect IVs** (Luminescent: always on) - long chains give perfect IVs.
 
 **National Dex** and **Mega Evolution** have options of their own, see [below](#national-dex).
@@ -417,6 +417,8 @@ with their DLC: **Scarlet or Violet**, **Sword or Shield**, **Legends: Arceus**,
 - **Distortion rifts per day** - on by default (6; or 3, 9, 12, Off). Once you are Champion, tears open in the air across Sinnoh. Behind each one
   waits a rare Pokémon in the Distortion World: a legendary, an Ultra Beast, a Paradox Pokémon or another strong one. Professor Rowan
   in Sandgem Town gives you what you need.
+- **Raids at rifts (Lustre)** - off by default. Take on the Pokémon behind a tear together with three computer partners, on Normal or
+  Hard. Needs Scarlet or Violet in the National Dex.
 - **Pokémon HOME colors** - every imported Pokémon and form already has colors matched to Pokémon HOME, normal and shiny. This option
   (off by default) does the same for the game's own Pokémon, No. 1 to 493, after a restart.
 
@@ -455,8 +457,9 @@ Each of the three has its own group and its own switch in the game's options, of
   Z-Moves are missing.
 - **The bar above the moves** shows what your Pokémon can do. With **Mixed gimmicks (Lustre)** on it can be more than one: **R** goes through them,
   or click or tap the one you want.
-- **Terastallization preview** - your own Pokémon only, in single battles, not in multiplayer. Choose the type in the options. Once per
-  battle; there is no Tera Orb and nothing to recharge.
+- **Terastallization** - in offline single battles, team battles and raids, once per battle; there is no Tera Orb and nothing to recharge. Each Pokémon has a Tera type of
+  its own, which 50 **Tera Shards** change, or you choose one type for all in the options.
+- **Wild Tera Pokémon (Lustre)** - rarely, a wild Pokémon is Terastallized. Break its crystal to catch it. It leaves Tera Shards.
 - **Trainers Mega Evolve**, **Trainers use Z-Moves**, **Trainers Terastallize** - one switch in each group, off by default: Gym Leaders, the Elite Four,
   Cynthia, your rival and Team Galactic's leaders use it too.
 - **Transformation animations** - Full (default), Short or Off.
@@ -485,11 +488,13 @@ Open the **X menu → Multiplayer**. The menu has four pages, turned with **L** 
 - see each other walking around the region, with your outfits and partner Pokémon, and on the Town Map;
 - chat (**T**);
 - trade and battle: talk to another player and pick **Trade** or **Battle** (single or double);
+- **Team up** and fight wild Pokémon and Trainers side by side, and play raids at rifts with up to four;
+- meet the same visible wild Pokémon, and show each other emotes (**L** in the field);
 - use the game's own link features - Union Room, link battles, the Colosseum, the Underground and secret bases, and contests.
 
 Everyone needs the same version of Lustre, the same mods, and the same rules as the host. Brilliant Diamond and Shining Pearl play together. With
 the National Dex, you need not have imported it from the same games: Lustre compares the teams before a battle and says which Pokémon don't
-match. Distortion rifts are each player's own, and Terastallization stays offline.
+match. Distortion rifts are each player's own. Terastallization works in team battles and raids, not in battles against each other.
 
 Connections are encrypted, and each host is identified by its own key. To play over the internet, the host's port must be
 reachable from outside (port forwarding); there is no list of internet sessions.

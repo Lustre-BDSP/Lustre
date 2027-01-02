@@ -1,0 +1,24 @@
+# save: after_shards_bag.bin
+# The second start: the shards are there as they were saved, the changed type too.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+assert item 1863 35
+assert item 1862 999
+assert item 2549 5
+teratype is 2 9 stored 4
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 0.8
+press Left
+wait 1
+shot sb2_pocket
+quit

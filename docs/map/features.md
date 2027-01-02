@@ -20,6 +20,7 @@
 - `PartyUI.cs`: Luminescent Platinum support: the party menu's move reminder and name rater entries
 - `Rendering.cs`: Luminescent Platinum support: the pass-through shader for the depth of field and FXAA image effects
 - `SaveDex.cs`: Luminescent Platinum support: Luminescent's save layout (packed Pokedex up to 3944 entries, packed trainer win/searcher bits for 5656 trainers, the import of vanilla and ...
+- `ShinyOdds.cs`: The option "Shiny odds" (PcGameOptions "shiny"), for the unmodded games and for Luminescent
 - `StatueTypes.cs`: Lustre extension for Luminescent (option "statues", off by default): the types of a Secret Base's statues count in the hideaways again
 - `Toggles.cs`: Luminescent Platinum's switches, and the same extras for the unmodded game
 
@@ -27,7 +28,7 @@
 
 - `BattleBond.cs`: the original knockout-triggered Battle Bond
 - `FantinaGift.cs`: Hearthome Gym's Mega Ring and Gengarite, given while the National Dex' Mega table is loaded (everything they do depends on it; the option "Mega Evolution" may be off)
-- `GimmickBag.cs`: National Dex: the Mega Stones, Primal orbs, Z-Crystals and the Z-Power Ring in the Bag, for as long as the story has no places for them. - Giving: once the player walks ...
+- `GimmickBag.cs`: National Dex: the Mega Stones, Primal orbs, Z-Crystals and the Z-Power Ring in the Bag, for as long as the story has no places for them, and the pocket of the Tera ...
 - `GimmickBar.cs`: The bar above the move list that shows what the Pokemon may do besides its move (MegaUi): the sign of R, the name of what is chosen, and a symbol for each option
 - `GimmickChoice.cs`: The move list's choice between Mega Evolution, Ultra Burst, Z-Moves and Terastallization, without the game's types, so that it can be tested by itself ...
 - `MegaBattle.cs`: Mega Evolution (Luminescent mode): the battle side
@@ -51,6 +52,7 @@
 - `MpClock.cs`: Multiplayer: the time of day in a session
 - `MpContent.cs`: Multiplayer: the game content players must share (docs/MULTIPLAYER_SECURITY.md, "Session rules")
 - `MpDeal.cs`: Multiplayer stage 4: invites and deals between two players in the overworld - the network half (MpTalk asks and answers in the field, MpTrade drives the trade). ...
+- `MpEmote.cs`: Multiplayer: emotes - one of the game's own balloons above a player, for everyone near them
 - `MpHeal.cs`: Multiplayer stage 4: another player healing at a Pokemon Center is shown - display only
 - `MpIdentity.cs`: Multiplayer: this player's identity - a key pair made once and kept (docs/MULTIPLAYER_SECURITY.md, "Host approval")
 - `MpJoinCode.cs`: Multiplayer: the join code a host hands out for direct-address play (docs/MULTIPLAYER_SECURITY.md, "Session design"). :/ e.g. 203.0.113.7:7777/K5QG2M3XJ7A4C9VF2T8RWE6YBN ...
@@ -60,6 +62,10 @@
 - `MpPeerData.cs`: Multiplayer: checks of what another player's game sends before this game uses it (docs/MULTIPLAYER_SECURITY.md rules 3 + 5, "Stage 2 design")
 - `MpProfiles.cs`: Multiplayer: the host's settings and saved profiles of them (docs/MULTIPLAYER_SECURITY.md, "Profiles")
 - `MpProtocol.cs`: Multiplayer: the session layer's messages (docs/MULTIPLAYER_SECURITY.md, "Session design" + "Host approval")
+- `MpRaidData.cs`: Multiplayer raids: what goes over the wire about one raid (NatDex.RaidSpec), and the checks of it
+- `MpRaidLeave.cs`: Raids with other players: somebody goes away in the middle, or does not answer any more
+- `MpRaidLobby.cs`: Multiplayer raids: who comes along. The starter asks at the tear (their team, or everybody near), the others see one row and join with A and one Pokemon; the starter may ...
+- `MpRaidSelfTest.cs`: The self-test of a raid on the wire (MpTeamSelfTest runs it): everything that can be behind a tear goes there and back, and what RaidSpec.Make cannot have made is ...
 - `MpRandomizer.cs`: Multiplayer: the wild Pokemon randomizer in a session
 - `MpRooms.cs`: Multiplayer stage 2: rooms inside the session - what the game's own link play (Union Room, Colosseum, Underground, contests: its Pia sessions) runs in ...
 - `MpRuleRecords.cs`: Multiplayer: the sums over this game's own tables that MpTeamRules compares
@@ -70,13 +76,23 @@
 - `MpSessionCert.cs`: Multiplayer: the host's per-session certificate for Unity Transport's DTLS (docs/MULTIPLAYER_SECURITY.md, "Session design")
 - `MpTalk.cs`: Multiplayer stage 4: talking to another player in the overworld - the field half of MpDeal
 - `MpTalkWords.cs`: What the boxes between two players say (MpTalk, MpDeal, MpBattle, MpTrade), in the game's language
+- `MpTeam.cs`: Multiplayer teams: who is teamed up, and the setting-up of a battle several players fight on one side - the network half (MpTeamField asks and answers in the field, ...
+- `MpTeamBattle.cs`: Multiplayer team battles: the battle itself, on every machine of it. docs/MULTIPLAYER_SECURITY.md "Team battles"; backported from uDPRE's Team Up (PcTeamBattle), with ...
 - `MpTeamCheck.cs`: Multiplayer: the rule check before a link battle (MpTeamRules says what is compared and why). docs/MULTIPLAYER_SECURITY.md "Different games in one battle"
+- `MpTeamData.cs`: Multiplayer team battles: what goes over the wire about the people and the foes of one battle, and the checks of it. docs/MULTIPLAYER_SECURITY.md "Team battles"
+- `MpTeamField.cs`: Multiplayer team battles in the field: an encounter is held back while the team is asked, the others answer, and a battle for one becomes a battle for the team
+- `MpTeamResult.cs`: Multiplayer team battles: what each player keeps
 - `MpTeamRules.cs`: Multiplayer: whether two games that were imported from different source games give the Pokemon of a battle the same rules - the part without the game's own types (sums, ...
+- `MpTeamSelfTest.cs`: The self-test of the team battle messages (MpSelfTest runs it): what a side and the foes may look like, and malformed input for every message in both directions. ...
+- `MpTeamTurns.cs`: Multiplayer team battles: what belongs to one person while the battle runs
 - `MpText.cs`: Multiplayer: text from other players is inert (docs/MULTIPLAYER_SECURITY.md rule 6)
 - `MpTownmap.cs`: Multiplayer stage 3: the other players on the Town Map
 - `MpTrade.cs`: Multiplayer stage 4: a trade between two players in the overworld - this player's side (MpDeal carries it, the host decides). docs/MULTIPLAYER_SECURITY.md "Stage 4 ...
 - `MpTradeJournal.cs`: Multiplayer: the record of a trade on its way, as a file (MpTrade has the rules for it)
 - `MpWardrobe.cs`: Multiplayer stage 3: the wardrobe table - every character a player can wear, in one order that is the same on every game of a session (MpContent's check makes the mod ...
+- `MpWild.cs`: Multiplayer: the visible wild Pokemon (PcRoaming) shared by everybody in the same area
+- `MpWildHost.cs`: Multiplayer: the host's register of the visible wild Pokemon a session shares, and the frames of MpWild
+- `MpWildTest.cs`: The part of MpSelfTest for the shared visible wild Pokemon: every frame of MpWild whole, cut, too long and random, and three players played through the host's register ...
 - `MpWire.cs`: Multiplayer: bounded reads and writes of network bytes (docs/MULTIPLAYER_SECURITY.md rule 3)
 - `MpWorld.cs`: Multiplayer stage 3: world presence - every player of the session sees the others walking in the overworld (docs/MULTIPLAYER_SECURITY.md)
 - `MpWorldAvatars.cs`: Multiplayer stage 3: world presence, the field half (MpWorld is the network half)
@@ -171,6 +187,16 @@
 - `NatDexIcons.cs`: National Dex mod: item icons the game's sprite atlas does not have (2026-11-27
 - `NatDexMissing.cs`: National Dex mod: a Pokemon of the save whose species or form the installed import does not have - the import came from an older copy of a game, from fewer games, or was ...
 - `NatDexWild.cs`: National Dex mod: its own wild Pokemon per zone, beside Luminescent's encounter slots (no incense items or the like are needed, as the encounter code itself can be ...
+- `RaidBattle.cs`: Raids: the start and the end of the battle
+- `RaidLook.cs`: Raids: Scarlet/Violet's own scenes for what a raid does (the shield, the cheers, the boss's actions, its fall, the defeat), when the player's National Dex holds them ...
+- `RaidMaker.cs`: Raids: the boss out of any Pokemon of a tear, and the computer partners that suit it
+- `RaidRules.cs`: Raids: the rules during the battle, on the machine that runs the battle server
+- `RaidSpec.cs`: Raids: what one raid is made of - everything that has to be the same in every game that takes part
+- `RaidTable.cs`: Raids: four trainers against one boss
+- `RaidTear.cs`: Raids: starting one at an open distortion rift - how strong, with which Pokemon - and what stops it before it begins
+- `RaidText.cs`: Raids: the lines of the battle in the player's language (the words
+- `RaidUi.cs`: Raids: the player's menu and what a raid shows on screen
+- `RaidView.cs`: Raids: what BDSP's battle view lacks for five battlers and four trainers
 - `RevivalChoice.cs`: National Dex mod: Revival Blessing's choice
 - `RiftFloor.cs`: National Dex, distortion rifts: the wide floor of a visit in place of the room's walkway (a large platform)
 - `RiftItem.cs`: National Dex: the key item of the distortion rifts (name, text and number
@@ -181,6 +207,14 @@
 - `Rifts.cs`: National Dex: distortion rifts - tears that open across Sinnoh after the Champion, with Pokemon of later generations behind them
 - `TeraBattle.cs`: Own one per battle. Party IDs survive switching, field slots do not
 - `TeraCommands.cs`: opt-in offline battle preview for Terastallization
+- `TeraShards.cs`: National Dex: Tera Shards. Fifty of a type change a Pokemon's own Tera type (TeraTypes) to it
+- `TeraSummary.cs`: National Dex: a Pokemon's own Tera type on the first page of its summary, as the games' symbol of it at the end of the row with its types (m278)
+- `TeraTypeRecord.cs`: National Dex: the Tera type a Pokemon has of its own, in four bytes of its record that nothing else uses (docs/DEVELOPMENT.md, "Space in the save file"), and the type of ...
+- `TeraTypes.cs`: National Dex: the Tera type each Pokemon has of its own (TeraTypeRecord: where it is kept)
+- `TeraWild.cs`: National Dex: wild Pokemon that are Terastallized from the start, the wild Tera Pokemon of Scarlet and Violet
+- `TeraWildBattle.cs`: National Dex: the fight against a wild Terastallized Pokemon (TeraWild), after Scarlet and Violet: it stands in its crystal from the first moment, without a scene; while ...
+- `TeraWildLook.cs`: National Dex: how a wild Terastallized Pokemon looks in battle
+- `TeraWildRules.cs`: Wild Tera Pokemon: the rules. Pure C#: no Unity, no game types (tools/tests/TeraTypeChecks.cs)
 - `ZukanFormEx.cs`: National Dex mod: per-form Pokedex flags for every species with forms (the base game's rules - a form, sex and shiny look unlock when seen)
 - `ZukanWorkEx.cs`: the Pokedex entries of species past the save's fixed 493-entry arrays (monsno 494..MonsLimit.End), kept in a side file next to the save (.dexex) so the save itself keeps ...
 

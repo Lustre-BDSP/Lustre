@@ -1,0 +1,93 @@
+# save: t_turtwig_outside_f.bin
+# Emotes, joiner side, with em_link_host
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 1
+wait 0.3
+shot ej_see0
+wait 0.3
+shot ej_see1
+wait 0.3
+shot ej_see2
+wait 0.3
+shot ej_see3
+wait 0.3
+shot ej_see4
+wait 0.3
+shot ej_see5
+wait 0.3
+shot ej_see6
+wait 0.3
+shot ej_see7
+wait 0.3
+shot ej_see8
+wait 0.3
+shot ej_see9
+wait 0.3
+shot ej_see10
+wait 0.3
+shot ej_see11
+wait 0.3
+shot ej_see12
+wait 0.3
+shot ej_see13
+wait 0.3
+shot ej_see14
+wait 0.3
+shot ej_see15
+wait 0.3
+shot ej_see16
+wait 0.3
+shot ej_see17
+wait 0.3
+shot ej_see18
+wait 0.3
+shot ej_see19
+wait 0.3
+shot ej_see20
+wait 0.3
+shot ej_see21
+wait 0.3
+shot ej_see22
+wait 0.3
+shot ej_see23
+emote seen 1 4
+emote 3
+emote 4 refused
+wait 0.25
+shot ej_own0
+wait 0.25
+shot ej_own1
+wait 0.25
+shot ej_own2
+wait 6
+emote 5
+wait 8
+emote raw 1 99
+emote raw 1
+emote raw 7 7 7
+emote raw 1 0 0 0 0
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+emote raw 1 1
+wait 30
+mpwait members 2 timeout=5
+mpleave
+quit

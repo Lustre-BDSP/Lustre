@@ -1,0 +1,74 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. A Stellar one (of a Champion): its own types, twice the strength once for each type, ten Stellar shards, Stellar when caught. Then an
+# encounter that was not visible, one on the hook, and one with the battle effects off.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 0
+giveitem 4 10
+config MessageSpeed 2
+givepoke 149 100 0
+partyswap 1 2
+setmoves 1 89 24 90 150
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+gameoption cheat.catch 1
+rift champion
+wildtera spawn 143 0 near=4 still type=19
+wait 4
+alpha touch
+waitbattle 60
+mega ready
+shot wt_stellar
+assert mega type 1 143 0 0
+mega set 0 149 item 0
+mega foe 263
+mega set 1 143 item 0
+mega mark
+mega turn 89 pick=1
+wait 8
+shot wt_stellar_break_0
+wait 1
+shot wt_stellar_break_1
+wait 1
+shot wt_stellar_break_2
+wait 1
+shot wt_stellar_break_3
+mega ready
+assert mega lost 1 143 74 76
+assert probe wild_tera_broke 1 1
+press X
+advance 120
+waitfield 120
+wait 4
+assert party 3
+assert wildtera party 3 19
+assert item 2549 10
+waitidle 60
+# not visible before
+gameoption roaming 0
+wildtera next 10
+randomencounters on
+encounter 60
+waitbattle 60
+mega ready
+assert probe wild_tera_battle 4 4
+shot wt_hidden
+mega turn 89
+assert probe wild_tera_broke 2 2
+press X
+advance 120
+waitfield 120
+wait 4
+assert wildtera party 4 10
+assert item 1864 5
+quit

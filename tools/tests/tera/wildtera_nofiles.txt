@@ -1,0 +1,34 @@
+# save: after_05_starter.bin
+# Run with a data folder that has no National Dex. Everything on and very often: no wild Terastallized Pokemon at all, none is made, and battles are ordinary.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 5
+gameoption roaming 1
+givepoke 149 100 0
+partyswap 1 2
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+wildtera sample 1000
+gameoption roaming 0
+wildtera sample 1000 hidden
+wildtera next 9
+randomencounters on
+encounter 60
+waitbattle 60
+mega ready
+assert probe wild_tera_battle 0 0
+repeat 3 Down 0.4
+wait 0.5
+press A
+advance 60
+waitfield 120
+assert wildtera visible 0
+quit

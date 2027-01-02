@@ -32,6 +32,8 @@ namespace PcPlatform
         readonly ModImport importer;
         readonly ISet<int> species;
         readonly bool automatic;
+        readonly bool adding;                                   // only what the installed one lacks (NatDexImport.Add)
+        public bool Adding => adding;
 
         public static bool Image(int slot) => PcNatDexSources.Image(slot);
         /// <summary>Tests: only these species (--natdex-species), else null.</summary>
@@ -39,13 +41,15 @@ namespace PcPlatform
         public static bool Accepts(string path) => PcNatDexSources.Accepts(path);
         public static string Folder(int slot,string path) => PcNatDexSources.Folder(slot,path);
 
-        public PcNatDexJob(string[] sources,ModImport target,ISet<int> species=null,bool automatic=false)
+        public PcNatDexJob(string[] sources,ModImport target,ISet<int> species=null,bool automatic=false,bool adding=false)
         {
             species??=Few;
             paths=(string[])sources.Clone();
             importer=target;
             this.species=species;
             this.automatic=automatic;
+            this.adding=adding;
+            if (adding) return;
             from=PcNatDexKept.Of(paths,species);
             work=PcNatDexKept.Take(from);
             Anew=PcNatDexKept.Dropped;
@@ -91,6 +95,7 @@ namespace PcPlatform
                 // Remember clears the marker in the same write as the successful source list.
                 if (automatic && !PcNatDexSources.BeginUpdate())
                     throw new IOException("Cannot record the pending update in settings.ini. Check that the settings folder is writable.");
+                if (adding) { AddTo(LayerDir()); return; }
                 Directory.CreateDirectory(work);
                 string output=Path.Combine(work,PcNatDexKept.Output);
                 long there=File.Exists(output) ? new FileInfo(output).Length : 0;
@@ -129,7 +134,7 @@ namespace PcPlatform
             }
             finally
             {
-                if (Installed || useless) PcNatDexKept.Throw(work); else Kept=PcNatDexKept.Keep(work);
+                if (adding) { } else if (Installed || useless) PcNatDexKept.Throw(work); else Kept=PcNatDexKept.Keep(work);
                 if (automatic && !Installed && (Problem==Cancelled || importer.Now==ModImport.Phase.Cancelled))
                     PcSettingsIni.Remove(PcNatDexSources.FailedKey);
                 registry?.Dispose();
@@ -145,6 +150,62 @@ namespace PcPlatform
         public const string StageName="the National Dex";
         const string Cancelled="Import cancelled.";
         bool useless;                                           // (these games give nothing: nothing to go on from)
+
+        /// <summary>What the installed one lacks, made in a working folder and then put into it.</summary>
+        void AddTo(string layer)
+        {
+            if (layer==null) throw new InvalidDataException("There is no National Dex to add to");
+            string made=DataPlaces.Work("national dex addition");
+            Directory.Delete(made,true);                         // (of one that was ended from outside)
+            Directory.CreateDirectory(made);
+            try
+            {
+                string space=PcPhoneWays.NoRoom(made,400L<<20);
+                if (space!=null) throw new IOException(space);
+                var decoder=new Kraken();
+                decoder.Require();
+                NatDexImport.Add(paths[1],made,Path.Combine(PcData.Root,"AssetAssistant","Dpr","shaders"),decoder,Report,()=>cancelled);
+                Report("Installing National Dex…");               // (not Installing: that shows an importer at work, and this takes a moment)
+                bool laid=WhenFree(layer,()=>NatDexImport.Lay(made,layer));
+                if (!laid) NatDexImport.KeepToLay(made,ToLay,layer);          // (this window or another one plays with it: Plan lays it at the next start)
+                Installed=true;
+                Summary="The raid scenes and the Tera Shards were added to the National Dex."+(laid ? "" : "\n"+ModImport.AfterRestart);
+                PcSettingsIni.Remove(PcNatDexSources.FailedKey);
+                Note(paths[1]);
+            }
+            finally { try { Directory.Delete(made,true); } catch (IOException) { } }        // (the next one clears it)
+        }
+
+        static string ToLay => Path.Combine(DataPlaces.Cache,"national dex addition to lay");
+
+        // False: a window has the layer open, and the change did not run.
+        static bool WhenFree(string layer,Action change)
+        {
+            bool ran=false;
+            if (!PackFiles.Split(layer,out string file,out _) || HeldFiles.Holder(file)==null) DataUse.Alone(()=>{ change(); ran=true; });
+            return ran;
+        }
+
+        // what an addition made while the game was on
+        static void LayWaiting(string layer)
+        {
+            if (!Directory.Exists(ToLay)) return;
+            try
+            {
+                bool done=false, free=true;
+                if (layer==null) NatDexImport.LayKept(ToLay,null); else free=WhenFree(layer,()=>done=NatDexImport.LayKept(ToLay,layer));
+                UnityEngine.Debug.Log("[National Dex] what was made for it while it was in use: "+(done ? "added" : free ? "for another one, thrown away" : "still in use, at a later start"));
+            }
+            catch (Exception e) { UnityEngine.Debug.LogWarning("[National Dex] what was made for it while it was in use could not be added: "+e.GetType().Name+": "+e.Message); }
+        }
+
+        // Scarlet/Violet's folder, chosen anew for this; the other games' stay as they are noted down.
+        static void Note(string violet)
+        {
+            if (!RememberOn || PcTarget.Other || PcTarget.Phone) return;
+            string usable=PcNatDexSources.Usable(1,violet), entry=usable==null ? null : PcNatDexSources.Encode(PcNatDexSources.Identity(1,usable),usable);
+            if (entry!=null) PcSettingsIni.Replace(Array.Empty<string>(),null,PcNatDexSources.SettingKey(1)+"="+entry);
+        }
 
         void Build(string output,Kraken decoder)
         {
@@ -248,10 +309,11 @@ namespace PcPlatform
         public static PcNatDexSources.Plan Plan(bool automatic=true,bool log=true)
         {
             string layer=LayerDir();
+            LayWaiting(layer);
             int installed=NatDexImport.CountedVersion(layer,NatDexImport.LayerVersion(layer));
             var plan=PcNatDexSources.Assess(installed,NatDexImport.OutputVersion,
                 installed<NatDexImport.OutputVersion ? NatDexImport.StaleSince(installed,layer) : null,
-                PcSettingsIni.Get,automatic,NatDexImport.NeedsCurlTable(layer,installed),Luminescent());
+                PcSettingsIni.Get,automatic,NatDexImport.NeedsCurlTable(layer,installed),Luminescent(),NatDexImport.OnlyAdds(layer,installed));
             if (plan.What!=PcNatDexSources.Action.Nothing) plan.Changes=NatDexImport.ChangesSince(installed,layer);
             if (log && plan.What!=PcNatDexSources.Action.Nothing)
             {

@@ -9,7 +9,7 @@ waitidle 120
 randomencounters off
 gameoption mega 1
 gameoption zmoves 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 giveitem 696 1
 givepoke 242 100 0
 partyswap 1 2

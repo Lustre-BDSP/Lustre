@@ -9,7 +9,7 @@ waitidle 120
 randomencounters off
 config MessageSpeed 2
 config BattleRule 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 givepoke 778 80 0
 partyswap 1 2
 setmoves 1 150 812

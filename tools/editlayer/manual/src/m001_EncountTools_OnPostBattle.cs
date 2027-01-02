@@ -20,6 +20,8 @@ internal static partial class patch_EncountTools
 	public static void OnPostBattle__e_1(global::Dpr.Battle.Logic.BATTLE_SETUP_PARAM bsp, global::Pml.PokeParty iPtrPlayerParty, ref int outEvolveCheckTargetIndices, ref global::System.Collections.IEnumerator outDispError)
 	{
 		__lx_OnPostBattle_reflected = false;
+		global::NatDex.RaidBattle.AfterBattle(bsp, iPtrPlayerParty);      // a raid: the caught boss where the game looks for it, the party untouched
+		global::NatDex.TeraWildBattle.AfterBattle(bsp);                 // a wild Terastallized Pokemon: its shards
 	}
 	public static bool OnPostBattle__h0_1(global::Dpr.Battle.Logic.BATTLE_SETUP_PARAM bsp, global::Pml.PokeParty iPtrPlayerParty, ref int outEvolveCheckTargetIndices, ref global::System.Collections.IEnumerator outDispError, bool __cond)
 	{
@@ -41,6 +43,7 @@ internal static partial class patch_EncountTools
 	public static void OnPostBattle__h3_1(global::Dpr.Battle.Logic.BATTLE_SETUP_PARAM bsp, global::Pml.PokeParty iPtrPlayerParty, ref int outEvolveCheckTargetIndices, ref global::System.Collections.IEnumerator outDispError)
 	{
                 // uDPRE 0.5.15 Nuzlocke (EncountTools.OnPostBattle): hands the battle result to the Nuzlocke run; the last arg says the party was copied back above
+                if (!Udpr.Multiplayer.MpTeamBattle.AfterBattle(bsp, iPtrPlayerParty, ref outEvolveCheckTargetIndices))   // a multiplayer team battle: its own rules
                 Nuzlocke.NzBattle.OnPostBattle(bsp, iPtrPlayerParty, __lx_OnPostBattle_reflected);   // ours: the game's decision (see the header)
 	}
 	public static bool OnPostBattle__h4_1(global::Dpr.Battle.Logic.BATTLE_SETUP_PARAM bsp, global::Pml.PokeParty iPtrPlayerParty, ref int outEvolveCheckTargetIndices, ref global::System.Collections.IEnumerator outDispError, bool __cond)

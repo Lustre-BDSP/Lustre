@@ -100,6 +100,7 @@ namespace Mega
                 return clientID != main.GetPlayerClientID() || (zRing ? MegaTable.PlayerHasZRing() : MegaTable.PlayerHasKeyStone());
             if (main.GetClientPlayerData(clientID) == null)
                 return true;                        // (no player behind it: an AI trainer)
+            if (Udpr.Multiplayer.MpTeamBattle.InBattle) return Udpr.Multiplayer.MpTeamBattle.Gear(clientID, zRing);
             bool mine = clientID == main.GetPlayerClientID();
             return zRing ? Udpr.Multiplayer.MpBattle.ZRingOf(mine) : Udpr.Multiplayer.MpBattle.KeyStoneOf(mine);
         }
@@ -144,6 +145,7 @@ namespace Mega
                 return;
             var main = self.m_pMainModule;
             PcPlatform.PcTest.FoeActions(main, container);
+            NatDex.RaidRules.Store(main, instructions, only);
             bool mega = MegaOptions.On;
             if (!mega && !NatDex.TeraCommands.Enabled(main)) return;
             var pokecon = self.m_pBattleEnv.m_pokecon;
@@ -484,8 +486,10 @@ namespace Mega
                     + " competitor " + client.m_mainModule?.GetCompetitor() + " can " + (actPoke != null && CanMega(client.m_pBattleEnv?.m_pokecon, actPoke)));
             if (actPoke == null || client.m_pBattleEnv == null)
                 return;
+            NatDex.RaidRules.PartnerAct(client, ref actionParam, actPoke);
             var main = client.m_mainModule;
-            if (main == null || main.GetCompetitor() == BtlCompetitor.BTL_COMPETITOR_WILD)
+            if (main == null || main.GetCompetitor() == BtlCompetitor.BTL_COMPETITOR_WILD
+                && !(NatDex.RaidBattle.Partner(main, client.m_myID) && BTL_ACTION.GetAction(in actionParam) == BtlAction.BTL_ACTION_FIGHT))
                 return;
             var wanted = TrainerGimmicks.Wanted(client, in actionParam, actPoke);
             if (wanted == Gimmick.None)

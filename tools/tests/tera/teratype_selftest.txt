@@ -1,0 +1,9 @@
+# save: after_05_starter.bin
+# The multiplayer self-test in Luminescent with a party (rtv_10_mp_selftest is Brilliant Diamond's): sides with Tera types too.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpselftest
+quit

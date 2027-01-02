@@ -36,6 +36,9 @@ namespace Mega
             _=>false
         };
 
+        /// <summary>One of Ultra Sun's Z-Moves (its move numbers), a type's or a signature one.</summary>
+        internal static bool IsZMove(WazaNo move) => (int)move is >=622 and <=658 or >=695 and <=703 or 719 or >=723 and <=728;
+
         internal static int GestureType(int item)
         {
             for (int type=0;type<18;type++)

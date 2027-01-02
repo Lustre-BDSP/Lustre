@@ -1,0 +1,58 @@
+# save: after_05_starter.bin
+# The red eyes of a caught Alpha that Terastallizes, and of one that changes its form in battle; then the option off: no red eyes in the same battles.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption alpha.eyes 1
+gameoption mega 1
+gameoption mega.tera 1
+config BattleRule 1
+givepoke 681 80 0
+partyswap 1 last
+alpha make 1
+setmoves 1 533 14 425
+wildbattle 92 5
+enemymoves 150
+waitbattle 60
+mega ready
+wait 1
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot aem_681_0
+alpha front off
+mega turn 533 pick=1
+mega ready
+assert mega form 0 681 1
+wait 1
+alpha list
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot aem_681_1
+alpha front off
+mega turn 425 pick=1
+advance 90
+waitfield 120
+waitidle 120
+givepoke 450 60 0 f
+partyswap 1 last
+alpha make 1
+setmoves 1 45
+wildbattle 143 40
+waitbattle 30
+mega moves
+assert alpha eyes 1
+mega arm
+press A
+wait 24
+alpha list
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot aem_tera
+quit

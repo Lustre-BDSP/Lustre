@@ -1,0 +1,83 @@
+# save: t_turtwig_outside.bin
+# Multiplayer team battle: a team made and left through the screens: the Players page, the talk menu, the invite answered on the Players page - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+options mp
+wait 3
+shot tmmenu_h_page0
+press Right
+wait 0.5
+press Down
+wait 0.5
+press Down
+wait 1
+shot tmmenu_h_page1
+assert text Team up
+press Y
+wait 1
+shot tmmenu_h_page2
+press B
+wait 1
+press B
+wait 2
+mpteam wait team timeout=60
+options mp
+wait 3
+press Right
+wait 0.5
+press Down
+wait 0.5
+press Down
+wait 1
+shot tmmenu_h_page3
+assert text Leave the team
+press B
+wait 1
+press B
+wait 3
+goto 183 777
+goto 181 777
+wait 1
+press A
+wait 3
+shot tmmenu_h_talk1
+press Down
+wait 0.5
+press Down
+wait 0.5
+shot tmmenu_h_talk3
+press A
+mpteam wait noteam timeout=20
+wait 3
+press A
+wait 3
+press Down
+wait 0.5
+press Down
+wait 0.5
+shot tmmenu_h_talk4
+press A
+mpteam wait team timeout=60
+waitidle 120
+mpteam party
+shot tmmenu_h_end
+mpteam wait team timeout=5
+wait 6
+mpleave
+quit

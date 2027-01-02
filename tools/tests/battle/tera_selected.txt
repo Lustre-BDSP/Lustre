@@ -10,8 +10,8 @@ waitidle 120
 randomencounters off
 gameoption mega.anim 0
 assert inuse mega.tera 0
-gameoption mega.tera 11
-assert inuse mega.tera 11
+gameoption mega.tera 12
+assert inuse mega.tera 12
 givepoke 1018 80 0
 partyswap 1 2
 setmoves 1 851

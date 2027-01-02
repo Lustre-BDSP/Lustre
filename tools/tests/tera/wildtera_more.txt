@@ -1,0 +1,47 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. A wild Terastallized one on the hook: a ball too early, again too early after a turn, then caught. (The National Dex files are asked for.)
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega 1
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 0
+giveitem 4 10
+givepoke 149 100 0
+partyswap 1 2
+setmoves 1 89 24 90 150
+warp R218
+waitzone R218 60
+wait 4
+wildtera next 9
+alpha fish 3 130 0
+waitbattle 60
+mega ready
+assert probe wild_tera_battle 2 2
+assert probe wild_tera_crown 1 1
+shot wm_fish
+mega foe 150
+mega set 1 130 item 0
+mega turn 150
+press X
+wait 2.5
+shot wm_refused_2
+assert probe wild_tera_ball_refused 1
+mega ready
+mega set 1 130 hp 20%
+mega turn 150
+assert probe wild_tera_broke 1 1
+gameoption cheat.catch 1
+press X
+advance 120
+waitfield 120
+wait 4
+assert party 3
+assert wildtera party 3 9
+assert item 1863 5
+quit

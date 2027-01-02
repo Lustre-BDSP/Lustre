@@ -1,0 +1,40 @@
+# save: after_05_starter.bin
+# The signs and numbers at 21:9: a Box, the summary's stats, a battle.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption alpha 1
+gameoption signs.battle 1
+gameoption signs.box 1
+gameoption eviv.summary 1
+givepoke 740 60 0 f
+signs make 2 shiny alpha
+partyswap 1 2
+signs box 0 143
+signs box 1 143 shiny
+signs box 2 143 alpha
+signs box 3 143 shiny alpha
+openwindow box
+wait 4
+shot sw_box
+repeat 4 B 1
+waitidle 30
+teratype summary 1
+wait 3
+press Right
+wait 1
+press Right
+wait 1
+press X
+wait 1
+shot sw_stats
+repeat 3 B 1
+waitidle 30
+wildbattle 130 50
+waitbattle 60
+mega ready
+shot sw_battle
+quit

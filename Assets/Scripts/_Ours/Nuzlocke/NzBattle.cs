@@ -47,7 +47,7 @@ namespace Nuzlocke
             if (!NzRun.Active || mm == null || target == null)
                 return false;
             // PcTeamBattle.OwnCatchesThisBattle: the Pokemon caught earlier in a LAN team battle; empty outside one
-            var own = new List<PokemonParam>();
+            var own = Udpr.Multiplayer.MpTeamBattle.OwnCatches;
             PokemonParam caughtHere = null;
             foreach (var pp in own)
             {
@@ -155,10 +155,7 @@ namespace Nuzlocke
         {
             if (mm == null || mm.GetCompetitor(false) != BtlCompetitor.BTL_COMPETITOR_WILD)
                 return false;
-            // PcTeamBattle.UsePartner (LAN team battle: the host's setting) left out
-            if (!NzRun.Active)
-                return false;
-            return NzConfig.MasterBalls;
+            return Udpr.Multiplayer.MpTeamBattle.SureCatch(NzRun.Active && NzConfig.MasterBalls);      // (a team battle: the thrower's run)
         }
 
         public static bool MoveRefused(BTLV_STRPARAM sp, MainModule mm, BattleEnv env, BTL_POKEPARAM bpp, WazaNo waza, BTL_POKEPARAM target)
@@ -251,12 +248,16 @@ namespace Nuzlocke
             // a Pokemon the National Dex import lacks gains none (nor effort values: they come with the experience)
             if (global::NatDex.Missing.Keeps(bpp.GetSrcDataConst()))
                 return 0;
-            // PcTeamBattle.IsPartnerPoke (a LAN partner's Pokemon, capped at the partner's cap) left out
-            if (!NzRun.Active || !NzConfig.LevelCap)
-                return exp;
-            if (NzConfig.CapBossExceed && mm != null && NzRules.IsBossBattle(mm.GetBattleSetupParam()))
-                return exp;
-            int cap = NzRules.Cap();
+            // (in a multiplayer team battle another person's Pokemon has that person's cap)
+            bool other = Udpr.Multiplayer.MpTeamBattle.RunCap(out int cap);
+            if (!other)
+            {
+                if (!NzRun.Active || !NzConfig.LevelCap)
+                    return exp;
+                if (NzConfig.CapBossExceed && mm != null && NzRules.IsBossBattle(mm.GetBattleSetupParam()))
+                    return exp;
+                cap = NzRules.Cap();
+            }
             if (cap < 1)
                 return exp;
             if (mm != _expBattle)
@@ -468,7 +469,7 @@ namespace Nuzlocke
             if (rule == KindRule.Free || rule == KindRule.Banned)
                 return;
             string name = null;
-            string key = NzRules.AreaKey(PlayerWork.zoneID, kind, ref name);
+            string key = NzRules.AreaKey(Udpr.Multiplayer.MpTeamBattle.MetIn(PlayerWork.zoneID), kind, ref name);
             NzArea area = NzRun.Area(key, false);
             if (area != null && area.Status != "open")
                 return;

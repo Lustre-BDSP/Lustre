@@ -1,0 +1,95 @@
+# save: after_05_starter.bin
+# "Keep red eyes": off by default. On: behind the player at once, on the pages with a model, in battle, in a Mega form, Terastallized, after a change of
+# form; a male, a female, a shiny one. An ordinary one of the same species keeps its own eyes on the same page. Off again: all have their own back.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+gameoption alpha 1
+gameoption mega 1
+givepoke 445 60 0 m
+givepoke 445 60 0 f
+givepoke 445 60 0 m shiny
+givepoke 445 60 0 m
+partyswap 1 2
+alpha make 1
+alpha make 3
+alpha make 4
+holditem 1 683
+giveitem 696 1
+partner 0
+wait 5
+assert alpha follower big
+assert alpha eyes none
+viewcam 3 1.8 5 1.2
+wait 0.5
+shot ae_follow_off
+gameoption alpha.eyes 1
+wait 1
+assert alpha eyes 1
+alpha list
+shot ae_follow_on
+viewcam off
+mouse 10 10
+press X
+wait 2
+click L 320 150
+wait 3
+click L 120 92
+wait 1.5
+click L 590 120
+wait 5
+shot ae_summary
+assert alpha page red
+press Down
+wait 4
+shot ae_summary_2
+press Down
+wait 4
+shot ae_summary_3
+press Down
+wait 4
+shot ae_summary_4
+press Down
+wait 4
+shot ae_summary_5
+alpha list
+press Down
+wait 4
+assert alpha page red
+repeat 6 B 1
+waitidle 30
+openwindow box
+wait 6
+shot ae_box
+repeat 4 B 1
+waitidle 30
+setmoves 1 45
+wildbattle 143 40
+waitbattle 30
+mega moves
+assert mega offered yes
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot ae_battle
+alpha front off
+mega arm
+press A
+wait 24
+assert mega form 0 445 1
+wait 4
+alpha list
+assert alpha eyes 1
+alpha front 0
+wait 0.5
+shot ae_mega
+alpha front off
+quit

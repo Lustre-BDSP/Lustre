@@ -1,0 +1,16 @@
+# save: t_turtwig_outside.bin
+# Two players with different games: joining is refused and the one who joins is told what differs - the host.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+mphost 7801 code=CODEFILE
+wait 60
+shot tmmods_h_after
+mpexpect members 1
+mpleave
+quit

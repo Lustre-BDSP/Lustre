@@ -310,7 +310,9 @@ namespace PcPlatform
                     return;
                 }
                 shot=GetComponent<PcMegaSequence>();
-                if (downDone || host.Binding) { host.HideCrown(); return; }
+                if (downDone) { host.HideCrown(); return; }
+                // (one that is Terastallized from its first picture: its crystal does not wait for the crown's particles)
+                if (host.Binding) { host.DrawCrystal(!PlayScene && !Opening && visible()); return; }
                 if (downElapsed<0 && (RunningFaint || Fainted!=null && host.HasDown && Fainted() && visible()))
                 {
                     downElapsed=0;
@@ -1835,15 +1837,23 @@ namespace PcPlatform
             starTick=-1;
             SampleFaintPost(-1);
             EndFaintLight();
+            crystalAlone=false;
             if (stage) stage.SetActive(false);
             foreach (var crystal in crystals)
                 if (crystal.Shell) crystal.Shell.enabled=false;
         }
 
-        internal void DrawCrown(int tick,Vector3 point,Quaternion rotation,float scale,bool visible)
+        // The crystal without its crown, while the crown's banks bind.
+        bool crystalAlone;
+        internal void DrawCrystal(bool visible)
         {
-            stage.SetActive(visible);
-            if (maskScene) DrawMask(tick,visible);
+            HideCrown();
+            crystalAlone=visible && crystals.Count!=0;
+            if (crystalAlone) ShowCrystal(true);
+        }
+
+        void ShowCrystal(bool visible)
+        {
             foreach (var crystal in crystals)
             {
                 if (!crystal.Shell) continue;
@@ -1852,6 +1862,14 @@ namespace PcPlatform
                 if (show && crystal.Baked) crystal.NativePose();
                 crystal.Shell.enabled=show;
             }
+        }
+
+        internal void DrawCrown(int tick,Vector3 point,Quaternion rotation,float scale,bool visible)
+        {
+            crystalAlone=false;
+            stage.SetActive(visible);
+            if (maskScene) DrawMask(tick,visible);
+            ShowCrystal(visible);
             if (!visible) return;
             if (!maskScene)
             {
@@ -1871,9 +1889,12 @@ namespace PcPlatform
 
         internal void ViewCrown(Camera camera)
         {
-            if (camera!=battleCamera || !stage || !stage.activeInHierarchy) return;
-            BeginFaintSurfaces();
-            DrawFaintCameraLayers(camera);
+            if (camera!=battleCamera || !stage || !stage.activeInHierarchy && !crystalAlone) return;
+            if (!crystalAlone)
+            {
+                BeginFaintSurfaces();
+                DrawFaintCameraLayers(camera);
+            }
             if (crystals.Count!=0 && camera.TryGetComponent<UniversalAdditionalCameraData>(out var data))
             {
                 var clock=new Vector4(Time.time,0,0,0);

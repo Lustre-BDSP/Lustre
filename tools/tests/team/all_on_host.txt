@@ -1,0 +1,178 @@
+# save: t_turtwig_outside.bin
+# Everything of 1.2.0 on at once, two players: emotes, a shared wild Tera Pokemon, a shared shiny Alpha and a raid as a team, with every sign and number shown - the host.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption signs.battle 1
+gameoption signs.box 1
+gameoption eviv.summary 1
+gameoption eviv 1
+gameoption mega 1
+gameoption zmoves 1
+gameoption mega.znew 1
+gameoption mega.multigimmick 1
+gameoption mega.trainers 1
+gameoption zmoves.trainers 1
+gameoption mega.tera 1
+gameoption tera.trainers 1
+gameoption tera.wild 5
+gameoption alpha 5
+gameoption alpha.eyes 1
+gameoption shiny 6
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption lively 1
+gameoption daylight 1
+gameoption clock 1
+gameoption partymenu 1
+gameoption natdex.raids 1
+lively peace
+wild roll off
+raid set normal hp 1.2
+giveitem 4 20
+mpforget
+givepoke 448 100 0 m
+partyswap 1 2
+setmoves 1 396 430 370 406
+signs make 1 shiny alpha
+rift champion
+rift item 1
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+partner 0
+tp 440 722
+mpwait avatars 1 timeout=180
+wait 6
+assert alpha eyes 1
+shot all_h_field
+press L
+wait 1.5
+shot all_h_emotes
+press A
+wait 8
+mpinvite team
+mpteam wait team timeout=60
+wildtera spawn 143 0 near=4 still type=9
+wild wait 143 own 20
+wait 4
+wild touch 143
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+wait 1
+shot all_h_tera_menu
+wait 4
+shot all_h_tera_menu2
+wait 4
+shot all_h_tera_menu3
+alpha list
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+wild wait 143 gone 30
+wait 2
+shot all_h_tera_end
+assert probe wild_tera_battle 1
+assert probe wild_tera_broke 1
+assert probe sign_plate_shiny 1
+assert probe sign_plate_alpha 1
+assert item 1863 5
+wait 6
+alpha spawn 399 0 near=4 still shiny
+wild wait 399 own 20
+wait 4
+wild touch 399
+mpteam wait battle timeout=90
+mpteam wait menu press=A timeout=120
+wait 1
+shot all_h_alpha_menu
+alpha list
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+wild wait 399 gone 30
+wait 2
+shot all_h_alpha_end
+mpteam wait team timeout=5
+tp 439 721
+wait 3
+rift at 0 -1 646 0 3 open
+wait 2
+stick L 0 1 0.08
+wait 0.5
+press A
+waittext Enter timeout=20
+wait 1
+press Down
+wait 0.4
+press A
+waittext Hard timeout=20
+wait 1
+press A
+waittext Back timeout=20
+wait 2
+press A
+waittext Everybody timeout=20
+wait 1
+press Down
+wait 0.4
+press A
+mpteam wait lobby 1 timeout=20
+mpteam wait battle timeout=120
+mpteam wait menu press=A timeout=120
+shot all_h_raid_menu
+mpteam wait over press=A timeout=900
+mpteam result CAPTURE
+advance 60
+wait 4
+advance 60
+waitidle 60
+wait 1
+assert raid result CAPTURE
+assert owned 646 1
+assert party 3
+teratype is 3 15 stored
+assert item 1876 10
+wait 4
+press X
+wait 2
+xmenu select Bag
+press A
+wait 2.5
+press Left
+wait 1
+press Left
+wait 1.5
+shot all_h_shards
+repeat 4 B 1
+waitidle 30
+teratype summary 1
+wait 3
+shot all_h_summary
+press Right
+wait 1
+press Right
+wait 1
+press X
+wait 1
+shot all_h_stats
+assert probe stats_ivev 1
+repeat 3 B 1
+waitidle 30
+openwindow box
+wait 5
+shot all_h_box
+repeat 4 B 1
+waitidle 30
+mpleave
+wait 5
+save 60
+quit

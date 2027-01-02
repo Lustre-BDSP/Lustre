@@ -73,6 +73,7 @@ namespace PcPlatform
             { "--mega-za", "<folder>", "alias for --natdex-za" },
             { "--mod-for", "<game>", "the game an imported mod without code belongs to: vanilla (default) or a game mod's id" },
             { "--game", "<id>", "start this game without the start menu: vanilla, or an installed game mod (e.g. luminescent)" },
+            { "--last-game", "", "start the game started last from the start menu, mods included, without the menu; --game counts only when there is none that can start" },
             { "--start-menu", "", "show the start menu, also with --game or start_menu=0" },
             { "--relaunched", "", "(set by the start menu when it starts the player again)" },
             { "--softreset", "", "(set by a soft reset: the game goes straight into its save, no opening - Options, Game page, Soft reset)" },

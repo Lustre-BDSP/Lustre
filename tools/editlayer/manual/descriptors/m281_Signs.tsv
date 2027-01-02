@@ -1,0 +1,2 @@
+exit	Dpr.UI.PokemonIcon::Copy(PokemonIcon)	all	Dpr.UI.patch_Signs_m281::Icon__m281
+exit	Dpr.UI.PokemonStatusPanelAbility::SelectRaderChartIndex(Int32,Boolean)	all	Dpr.UI.patch_Signs_m281::Stats__m281

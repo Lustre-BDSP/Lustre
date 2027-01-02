@@ -1,0 +1,25 @@
+# save: rtv_t_turtwig_outside.bin
+# Brilliant Diamond itself (game vanilla): no Tera types, nothing in the four bytes, whatever is asked for.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+teratype none
+givepoke 133 30 0
+teratype is 2 -1 empty
+teratype set 2 9 no
+teratype boss 143 9
+teratype is 3 -1 empty
+itemevolve 2 83
+wait 6
+repeat 24 A 1.6
+advance 60
+waitidle 60
+assert partymon 2 135
+teratype box 2
+teratype daycare 2
+teratype none
+save 60
+quit

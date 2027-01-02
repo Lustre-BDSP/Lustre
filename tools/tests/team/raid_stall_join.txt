@@ -1,0 +1,37 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer raid: answers no more - whoever joins.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+raid set normal hp 3
+giveitem 4 20
+givepoke 445 100 0 m
+partyswap 1 2
+setmoves 1 337 89 242 14
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 441 722
+mpwait avatars 1 timeout=180
+mpteam wait asked timeout=600
+wait 1
+shot raid_stall_j_asked
+mpteam join
+waittext Back timeout=20
+wait 1
+shot raid_stall_j_who
+press A
+mpteam wait battle timeout=120
+mpteam wait menu press=A timeout=120
+mpteam stall
+mpteam wait over timeout=400
+mpteam result COMM_ERROR
+mpwait ended timeout=900
+quit

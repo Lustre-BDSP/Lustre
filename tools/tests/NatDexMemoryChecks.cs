@@ -180,6 +180,59 @@ public static class NatDexMemoryChecks
                        PcConvert.NatDexImport.StaleSince(eyes - 1, layer).Contains("Greninja"), "a layer with Greninja is imported again");
                 Directory.Delete(models, true);
             }
+            // Lay: the new files and the version go into the layer, everything else stays
+            foreach (bool single in new[] { false, true })
+            {
+                string made = Path.Combine(root, "made" + single), into = Path.Combine(root, "into" + single + (single ? PcConvert.PackFile.Extension : ""));
+                Directory.CreateDirectory(Path.Combine(made, "NatDex", "Moves", "9001"));
+                File.WriteAllText(Path.Combine(made, "NatDex", "Moves", "9001", "a.trtml"), "new");
+                if (single)
+                {
+                    var pack = PcConvert.PackFiles.MountForWriting(into);
+                    pack.Put("NatDex/natdex.json", System.Text.Encoding.UTF8.GetBytes("{\"format\":1,\"output\":57,\"gen9\":true}"));
+                    pack.Put("NatDex/old.bin", new byte[] { 7 });
+                    pack.Commit();
+                    PcConvert.PackFiles.Close(into);
+                }
+                else
+                {
+                    Directory.CreateDirectory(Path.Combine(into, "NatDex"));
+                    File.WriteAllText(Path.Combine(into, "NatDex", "natdex.json"), "{\"format\":1,\"output\":57,\"gen9\":true}");
+                    File.WriteAllBytes(Path.Combine(into, "NatDex", "old.bin"), new byte[] { 7 });
+                }
+                Expect(PcConvert.NatDexImport.OnlyAdds(into, 57) && !PcConvert.NatDexImport.OnlyAdds(into, 56) && !PcConvert.NatDexImport.OnlyAdds(into, PcConvert.NatDexImport.OutputVersion),
+                       "57 lacks only additions, 56 more than that");
+                if (single)                 // (kept while the game had the layer open, laid at the next start; never into another layer)
+                {
+                    string toLay = Path.Combine(root, "kept"), stamp = Path.Combine(into, "NatDex", "natdex.json"), was = PcConvert.PackFiles.ReadAllText(stamp);
+                    void Stamp(string text) { PcConvert.PackFiles.MountForWriting(into); PcConvert.PackFiles.WriteAllText(stamp, text); PcConvert.PackFiles.Mount(into).Commit(); PcConvert.PackFiles.Close(into); }
+                    void Keep()
+                    {
+                        string copy = Path.Combine(root, "copy", "NatDex", "Moves", "9001");
+                        Directory.CreateDirectory(copy);
+                        File.Copy(Path.Combine(made, "NatDex", "Moves", "9001", "a.trtml"), Path.Combine(copy, "a.trtml"));
+                        PcConvert.NatDexImport.KeepToLay(Path.Combine(root, "copy"), toLay, into);
+                    }
+                    Keep();
+                    Expect(!Directory.Exists(Path.Combine(root, "copy")) && PcConvert.NatDexImport.LayerVersion(into) == 57, "kept: the layer is as it was");
+                    Stamp(was.Replace("true", "false"));
+                    Expect(!PcConvert.NatDexImport.LayKept(toLay, into) && !Directory.Exists(toLay) && PcConvert.NatDexImport.LayerVersion(into) == 57, "another layer by now: thrown away");
+                    Stamp(was);
+                    Keep();
+                    File.Delete(Path.Combine(toLay, "for.txt"));
+                    Expect(!PcConvert.NatDexImport.LayKept(toLay, into) && !Directory.Exists(toLay), "one that was not finished counts for nothing");
+                    Keep();
+                    Expect(!PcConvert.NatDexImport.LayKept(toLay, null) && !Directory.Exists(toLay), "no National Dex any more");
+                    Keep();
+                    Expect(PcConvert.NatDexImport.LayKept(toLay, into) && !Directory.Exists(toLay), "laid at the next start");
+                }
+                else PcConvert.NatDexImport.Lay(made, into);
+                Expect(PcConvert.NatDexImport.LayerVersion(into) == PcConvert.NatDexImport.OutputVersion, "the layer has the new version");
+                Expect(PcConvert.PackFiles.ReadAllText(Path.Combine(into, "NatDex", "Moves", "9001", "a.trtml")) == "new" &&
+                       PcConvert.PackFiles.ReadAllBytes(Path.Combine(into, "NatDex", "old.bin"))[0] == 7, "the new file is there and the old one still");
+                PcConvert.PackFiles.Close(into);
+            }
+
             Expect(PcConvert.NatDexImport.OutputVersion >= 2 && PcConvert.NatDexImport.StaleSince(PcConvert.NatDexImport.OutputVersion) == null,
                    "a current layer is not stale");
             Expect(PcConvert.NatDexImport.OutputChanges.All(c => c.version >= 2 && c.version <= PcConvert.NatDexImport.OutputVersion),
@@ -233,6 +286,20 @@ public static class NatDexMemoryChecks
             Save(1, sv);
             curl = Sources.Assess(beforeCurl, now, PcConvert.NatDexImport.StaleSince(beforeCurl), Get, true, curlFromDump: true);
             Expect(curl.What != Sources.Action.Rebuild, "metadata alone cannot supply the curl table");
+
+            // only new files of Scarlet/Violet are missing (OnlyAdds): no other game is looked at
+            Sources.Plan Added(bool automatic = true) => Sources.Assess(now - 1, now, "the scenes", Get, automatic, false, null, true);
+            string arceus = ini[Sources.SettingKey(3)];
+            ini[Sources.SettingKey(3)] = "x|" + Path.Combine(root, "gone");
+            Expect(Added().What == Sources.Action.Rebuild && Added().Adds && Added().Asked.Count == 0, "an addition: only Scarlet/Violet's folder counts");
+            Expect(Added(false).What == Sources.Action.Notice, "an addition on a phone waits for the player");
+            ini[Sources.FailedKey] = now.ToString();
+            Expect(Added().What == Sources.Action.Notice && Added().Message.Contains("could not be added"), "an addition that failed: the notice");
+            ini[Sources.FailedKey] = (now - 1).ToString();
+            string violet = ini[Sources.SettingKey(1)];
+            ini.Remove(Sources.SettingKey(1));
+            Expect(Added().What == Sources.Action.Ask && Added().Asked.SequenceEqual(new[] { 1 }), "an addition without its folder asks for that one alone");
+            ini[Sources.SettingKey(1)] = violet; ini[Sources.SettingKey(3)] = arceus;
             File.WriteAllText(Path.Combine(sv, "exefs", "main"), "fixture");
             curl = Sources.Assess(beforeCurl, now, PcConvert.NatDexImport.StaleSince(beforeCurl), Get, true, curlFromDump: true);
             Expect(curl.What == Sources.Action.Rebuild && curl.Paths[1] != null, "Violet saved and matching: rebuild with it: " + curl.What);

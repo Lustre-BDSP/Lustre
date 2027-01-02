@@ -23,7 +23,7 @@ namespace Lumi
         public static bool LevelCap => LumiMode.On ? !Flag(0x9ea) && Flag(0x895) : Vanilla("levelcap");
         public static bool Doubles => (LumiMode.On && Flag(0x894)) || PcPlatform.PcGameOptions.On("doubles");
         public static bool NoEscape => (LumiMode.On && Flag(0xa1f)) || PcPlatform.PcGameOptions.On("noescape");
-        public static bool ExpShare => LumiMode.On ? Flag(0x896) : PcPlatform.PcGameOptions.Get("expshare") != "0";
+        public static bool ExpShare => Udpr.Multiplayer.MpTeamBattle.ExpShare(LumiMode.On ? Flag(0x896) : PcPlatform.PcGameOptions.Get("expshare") != "0");
         public static bool InfiniteRepel => LumiMode.On ? Flag(0x893) : Vanilla("infrepel");
 
         /// <summary>The level a Pokemon stops gaining EXP at (and a Rare Candy stops at).</summary>
@@ -42,13 +42,6 @@ namespace Lumi
                 return 100;
             int badges = global::Lumi.LevelCap.GetBadgeCount();
             return VanillaCaps[System.Math.Min(badges, VanillaCaps.Length - 1)];
-        }
-
-        /// <summary>The shiny rolls of the unmodded game's option (1 = the game's 1 in 4096). The unmodded game's InitialSpec rolls
-        /// once (rareTryCount 1; its Shiny Charm only works on eggs, EggGenerator), so the option alone sets them.</summary>
-        public static byte ShinyRollsVanilla()
-        {
-            return (byte)(int.TryParse(PcPlatform.PcGameOptions.Get("shiny"), out int r) && r > 0 ? r : 1);
         }
     }
 }

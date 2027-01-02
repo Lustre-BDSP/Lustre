@@ -19,7 +19,7 @@ namespace NatDex
 {
     public static class RiftRoom
     {
-        const ZoneID Room = ZoneID.D10R0902;
+        internal const ZoneID Room = ZoneID.D10R0902;
         // (cells of the room: where the player comes in, looking north; the Pokemon, a small one where the pedestal was: nobody can step there;
         // the tear back)
         internal static Vector2Int Entry = new Vector2Int(16, 19), Stand = new Vector2Int(16, 12), StandSmall = new Vector2Int(16, 13), Back = new Vector2Int(17, 21);
@@ -34,6 +34,8 @@ namespace NatDex
         static Step step;
         static Rift rift;
         static bool met, ended, won;        // its encounter has begun; is over; caught or beaten
+        static RaidPlan raid;               // the encounter is a raid (RaidTear); null: the player alone
+        static bool lostRaid;               // ... and its turns ran out: the rift pushes everybody out, the tear stays
         static bool loaded;                 // the room has loaded (again, after a battle): its scripts have run
         static (ZoneID zone, Vector2Int grid, float height, float yaw) outside;
         static bool[] flags, systemFlags;
@@ -87,11 +89,12 @@ namespace NatDex
 
         // ---- in
 
-        internal static void Enter(Rift into)
+        internal static void Enter(Rift into, RaidPlan asRaid = null)
         {
             var player = EntityManager.activeFieldPlayer;
             rift = into;
-            met = ended = won = false;
+            raid = asRaid;
+            met = ended = won = lostRaid = false;
             // (in front of the tear, not in it: the cells around a place are free)
             var before = player.gridPosition;
             if (before == new Vector2Int(into.X, into.Y)) before.y++;
@@ -154,8 +157,14 @@ namespace NatDex
             if (PlayerWork.zoneID == Room) return;
             PutBack();
             var left = rift;
-            bool over = ended && !RiftRules.Stays(rift), here = step == Step.Leaving;
+            bool over = ended && !lostRaid && !RiftRules.Stays(rift), here = step == Step.Leaving, pushed = lostRaid;
             Forget();
+            if (pushed)
+            {
+                if (Rifts.TearOf(left) == null && ++waited < 60) { rift = left; step = Step.Leaving; ended = lostRaid = true; return; }      // (the same)
+                waited = 0;
+                Rifts.Run(PushedOut());
+            }
             if (!over) return;
             // A strong Pokemon's tear closes by itself after its one encounter.
             if (here && Rifts.TearOf(left) != null) Rifts.Run(Rifts.Gone(left));
@@ -164,6 +173,12 @@ namespace NatDex
             waited = 0;
         }
         static int waited;
+        // (the press that closes the message must not speak to the tear in front of the player)
+        static IEnumerator PushedOut()
+        {
+            yield return Rifts.Say(RaidText.Word(RaidWords.PushedOut));
+            yield return new WaitForSeconds(.3f);
+        }
 
         /// <summary>The field is idle; true = it was for us.</summary>
         internal static bool Tick()
@@ -172,6 +187,7 @@ namespace NatDex
             if (step != Step.Inside) return false;
             if (loaded || Changed()) { loaded = false; Settle(); }
             if (wide && !RiftFloor.Built) return false;
+            if (lostRaid) { Out(); return true; }
             if (loading == 2 && had && model == null) { had = false; loading = 0; }      // (gone with the scene: a link battle, an evolution)
             if (ended && won) { won = false; var owed = Rifts.Owed(rift); if (owed.Length > 0) { Rifts.Run(Rifts.GiveItems(rift, owed)); return true; } }
             if (model == null && !ended && loading == 0) { loading = 1; SmartPoint.AssetAssistant.Sequencer.Start(Load()); }
@@ -184,7 +200,8 @@ namespace NatDex
                 float body = Mathf.Clamp(size, .4f, 4f);
                 Vector3 d = model.transform.position - player.worldPosition; d.y = 0f;
                 bool touch = d.magnitude < body + 1.5f;       // (many reach out in front of themselves)
-                if (touch || Dpr.SubContents.Utils.PushA && Rifts.InFront(player, model.transform.position, body + 2f)) { Rifts.Run(Meet()); return true; }
+                bool others = raid?.Fight != null && Udpr.Multiplayer.MpTeam.Current == raid.Fight;       // (they are waiting: at once)
+                if (touch || others || Dpr.SubContents.Utils.PushA && Rifts.InFront(player, model.transform.position, body + 2f)) { Rifts.Run(Meet()); return true; }
             }
             if (tear != null && Dpr.SubContents.Utils.PushA && Rifts.InFront(player, tear.Ground)) { Rifts.Run(AskBack()); return true; }
             return false;
@@ -308,7 +325,9 @@ namespace NatDex
         {
             step = Step.None;
             rift = null;
-            met = ended = won = false;
+            Udpr.Multiplayer.MpRaidLobby.Left(raid?.Fight);
+            raid = null;
+            met = ended = won = lostRaid = false;
             waiting = null;
             flags = null;
             LetPartnerIn(false);
@@ -338,7 +357,8 @@ namespace NatDex
         /// <summary>A new one for every encounter: its shininess is rolled each time, with Luminescent's odds and the Shiny Charm.</summary>
         static PokemonParam Roll()
         {
-            var party = global::Dpr.EncountTools.CreateSimpleParty((MonsNo)rift.Species, RiftRules.Level(rift), form0: (ushort)rift.Form, talentVNum: (byte)rift.IVs);
+            int level = raid?.Rules.Level ?? RiftRules.Level(rift), ivs = Math.Max(rift.IVs, raid?.Rules.PerfectIvs ?? 0);
+            var party = global::Dpr.EncountTools.CreateSimpleParty((MonsNo)rift.Species, level, form0: (ushort)rift.Form, talentVNum: (byte)ivs);
             var p = party.GetMemberPointer(0);
             if (p.GetFormNo() != rift.Form) p.ChangeFormNo((ushort)rift.Form, null);
             p.RecoverAll();
@@ -399,7 +419,7 @@ namespace NatDex
             return Mathf.Max(all.max.y - go.transform.position.y, .7f * Mathf.Max(all.size.x, all.size.z));
         }
 
-        // Its cry, then an ordinary wild battle.
+        // Its cry, then an ordinary wild battle, or the raid.
         static IEnumerator Meet()
         {
             met = true;
@@ -408,6 +428,18 @@ namespace NatDex
             player.SetYawAngleDirect(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg);
             EvDataManager.Instanse.PlayVoice(rift.Species, rift.Form, 0);
             yield return new WaitForSeconds(1.2f);
+            if (raid != null)
+            {
+                PcTest.Probe("rift_raid");
+                if (raid.Fight != null)
+                {
+                    var began = new bool[1];
+                    yield return Udpr.Multiplayer.MpRaidLobby.Together(raid, waiting, began);
+                    if (began[0]) yield break;
+                }
+                if (!RaidBattle.Start(waiting, raid.Difficulty, raid.Own())) { ended = lostRaid = true; met = false; }
+                yield break;
+            }
             var result = new global::Dpr.Field.EncountResult { Type = global::Dpr.Field.EncountResult.BtlType.Single };
             result.Enemy[0] = (MonsNo)rift.Species;
             result.Level[0] = (int)waiting.GetLevel();
@@ -424,6 +456,7 @@ namespace NatDex
             ended = loaded = true;
             met = false;
             won = result == global::Dpr.Battle.Logic.BtlResult.BTL_RESULT_WIN || result == global::Dpr.Battle.Logic.BtlResult.BTL_RESULT_CAPTURE;
+            lostRaid = raid != null && !won;
             Clear();
             PcConfig.Log("RIFT: the encounter is over: " + result);
         }

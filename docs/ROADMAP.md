@@ -1,7 +1,7 @@
 # Roadmap
 
 What is being built, what comes later, and what is already in Lustre. The plans are goals, not promises: there are no dates, and the order can
-change. Last updated on December 31, 2026.
+change. Last updated on January 1, 2027.
 
 | | |
 |---|---|
@@ -26,13 +26,13 @@ code go into the repository. Everything from other games comes from the player's
 - **Raids at distortion rifts** in Luminescent Platinum, alone or with others, normal or hard. They need the National Dex with Scarlet or Violet.
 - **A Tera type for each Pokémon** in Luminescent Platinum. It stays when the Pokémon evolves, and you see it on its summary.
 - **Tera Shards** to change that type, in a pocket of their own in the Bag.
-
-**Being built**
-
 - **Wild Terastallized Pokémon** that glow in the field. Break the crystal first, then you can catch them, and they keep their type. Very rarely one
   is Stellar.
 - **How rare Alphas and wild Terastallized Pokémon are:** a setting for each, from very rare to very often.
 - **Shiny odds for Luminescent Platinum** too, with rarer steps down to 1 in 32768.
+- **Signs and numbers:** shiny and Alpha signs beside the name in battle, an Alpha sign in the Boxes, and IVs and EVs on the summary, each an option.
+- **Caught Alphas with red eyes,** as an option.
+- **Options that belong to another one** stand under it, set in, and only while that one is on.
 - **RecompLauncher:** it can open the game you played last, and "Start by itself" works there.
 
 ## In progress: iPhone and Android

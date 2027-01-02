@@ -1,0 +1,5 @@
+entry_skip	Dpr.Battle.Logic.Net.Client::OnSessionEvent(SessionEventData)	-	Dpr.Battle.Logic.patch_RaidLeave_m273::Left__m273
+entry_skip	Dpr.Battle.Logic.Net.Client::OnReceivePacket_Signal(Signal&,Int32)	-	Dpr.Battle.Logic.patch_RaidLeave_m273::Signal__m273
+entry_skip	Dpr.Battle.Logic.Net.Client::OnReceivePacket_ServerParam(ServerParam&,Int32)	-	Dpr.Battle.Logic.patch_RaidLeave_m273::Param__m273
+before_call_skip	Dpr.Battle.Logic.Net.Client::OnReceivePacket_BattleCommandSC(PacketReader)	FromStationIndex#0/1	Dpr.Battle.Logic.patch_RaidLeave_m273::Command__m273
+entry	Dpr.Battle.Logic.MainModule::watchRemoteClientCommunication()	-	Dpr.Battle.Logic.patch_RaidLeave_m273::Watch__m273

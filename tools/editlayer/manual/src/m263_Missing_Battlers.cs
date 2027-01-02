@@ -32,6 +32,7 @@ namespace NatDex
         public static void Gauge__m263(Dpr.Battle.View.UI.BUIStatusWindow self, Dpr.Battle.Logic.BTL_PARTY party, Dpr.Battle.Logic.BTL_POKEPARAM param, bool isImmediate, bool isUpPosition)
         {
             if (Missing.SitsOutOfBattle(param.GetSrcDataConst())) self.DoDisplay = false;
+            global::PcPlatform.PcSigns.Plate(self, param);      // (a shiny and an Alpha sign behind the name, an option: m281)
         }
         public static bool Field__m263(Pml.PokePara.CoreParam __recv, Pml.PokePara.EggCheckType type) =>
             __recv.IsEgg(type) || Missing.SitsOut(__recv, PlayerWork.playerParty);

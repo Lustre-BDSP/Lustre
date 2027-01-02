@@ -55,7 +55,9 @@ namespace Dpr.EvScript
                     spec.talentVNum = unchecked((byte)GetArgInt(_evArg[5]));
                 }
 
+                global::Lumi.ShinyOdds.Give();         // ours: the rarer steps of the option "Shiny odds" leave gifts alone
                 global::Pml.PokePara.PokemonParam pokemonParam = new global::Pml.PokePara.PokemonParam(spec);
+                global::Lumi.ShinyOdds.Given();
                 if (itemNo != 0)
                 {
                     pokemonParam.SetItem(itemNo);

@@ -1,4 +1,4 @@
-# Lustre 1.1.1
+# Lustre 1.2.0
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
 game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
@@ -8,6 +8,45 @@ your own copy.
 
 Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
 legal notice is in the [README](../README.md#legal).
+
+## New in 1.2.0
+
+**Playing together**
+
+- **Team Up**: two players fight wild Pokémon and Trainers side by side, each with their own Pokémon. Talk to a player, or choose them on the Players page.
+  Everybody keeps their own experience, items, prize money and catches.
+- **The same wild Pokémon for everybody**: with **Visible wild Pokémon** on, players in the same place see and meet the same ones.
+- **Emotes** above your head, for everyone near: the L button in the field.
+
+**National Dex for Luminescent Platinum, with Scarlet or Violet**
+
+- **Raids at rifts**: fight the Pokémon behind a tear as a raid, with computer partners or up to three other players, Normal or Hard.
+- **A Tera type for each Pokémon**: set **Terastallization** to **Each Pokémon's own**. The type stays when the Pokémon evolves, and its summary shows it.
+- **Tera Shards** change that type: 50 of a kind, from raids and wild Terastallized Pokémon. They have a pocket of their own in the Bag.
+- **Wild Tera Pokémon**: rarely, a wild one is Terastallized and glows in the field. Break its crystal first; then you can catch it, and it keeps its type.
+  For a Champion, one in ten is Stellar.
+
+**Options**
+
+- **How rare Alpha Pokémon are**, and wild Terastallized ones: from very rare to very often. If you had Alphas on, they come as often as before.
+- **Shiny odds** also go down to 1 in 32768, and can be chosen in Luminescent Platinum too.
+- Under **Alpha Pokémon**: **Keep red eyes**, so that an Alpha you caught has them as well, in battle, beside you and on its pages, and **Sign in Boxes**, a sign on
+  its icon.
+- **Signs in battle**: a shiny or Alpha sign stays beside the name.
+- **IVs and EVs on the summary**, as numbers, in the second view of the stats (X).
+- **An option that belongs to another one** now stands under it, set in a little, and is only there while that one is on.
+- **RecompLauncher** can open the game you played last, and "Start by itself" works there.
+
+**Fixed in 1.2.0**
+
+- **Changing the nickname in Professor Rowan's lab**, or at the Name Rater's, no longer opens the keyboard again and again, which stopped the story. The same for your
+  birthday, which someone in Jubilife City asks for. Thanks to LinkIsNotZelda23.
+- With animations from your other games, a bird that took off after standing with folded wings could show both pairs of wings for a moment.
+- **Bag**: after a click or a tap on the first or last tab, the first press of Left or Right did nothing. Messages such as "HP was restored" now go on with
+  a click or a tap.
+- **Shorter waits at the start of battles and raids**: Pokémon with animations from your other games are ready about a third faster.
+- **Screens wider than 16:9**: the coloured background at the start of a battle fills the screen, with its grass, rocks and waves, against wild Pokémon,
+  Trainers and Gym Leaders and in raids. So do the colours and speed lines of moves. So far the place of the battle showed at both sides of them.
 
 ## Fixed in 1.1.1
 
@@ -167,7 +206,7 @@ legal notice is in the [README](../README.md#legal).
 
 - Up to all 1,025 species with their forms, moves, abilities, evolutions, cries and icons, in the wild, the Grand Underground and from fossils.
 - Items that change a form, and fused Pokémon. Pokédex pages for each form.
-- Mega Evolution, Primal Reversion, Battle Bond, Ultra Burst and Z-Moves, with their scenes. A preview of Terastallization. Options for Z-Moves of
+- Mega Evolution, Primal Reversion, Battle Bond, Ultra Burst and Z-Moves, with their scenes. Terastallization and raids. Options for Z-Moves of
   newer moves, for mixing these in one battle, for how the scenes look, and for the newest games' Illuminate.
 - A choice of how trade evolutions and Palafin evolve, and Pokémon HOME's colors for No. 1 to 493 too (the imported Pokémon always have them).
 - Distortion rifts: once you are Champion, tears open across Sinnoh with rare Pokémon behind them.
@@ -248,7 +287,7 @@ Keep your dump: some versions ask for it once, to bring the prepared game up to 
   the Mega Ring and Gengarite. The other Mega Stones, the Red and Blue Orb, the Z-Crystals and the Z-Power Ring have no place in the story yet:
   with the National Dex they are in your Bag from the start, in two pockets of their own. In battle, a bar above the moves shows what your
   Pokémon can do: press **R**, or click or tap it. See the [roadmap](ROADMAP.md); anyone who wants to help is very welcome.
-- **Terastallization** is a preview: offline single battles, and only your own Pokémon. Its lighting and camera still need work.
+- **Terastallization** works in offline single battles, team battles and raids, not in your own Double Battles or in battles against other players. Its lighting and camera still need work.
 - **Dynamax** is not available, and some special Z-Move status effects are missing.
 - **Fused Pokémon** (Kyurem, Necrozma, Calyrex) exist only in Lustre. Take them apart before you move a save to a Switch.
 - **Alpha Pokémon:** a few whose eyes are part of the body's picture, such as Zubat, get bigger but no red eyes.

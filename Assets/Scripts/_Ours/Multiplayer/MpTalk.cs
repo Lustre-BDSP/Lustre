@@ -24,6 +24,7 @@ namespace Udpr.Multiplayer
         static MpDeal.Invitation accepted;         // accepted in the menu: sent when the field is idle again (Tick)
         static bool waiting;                   // "Waiting for ..." is up (this player's own invite)
         static bool menuOpen;
+        static int teamAsk = -1;               // whom to ask to team up once the field is idle (the Players page)
         static readonly Queue<string> notices = new Queue<string>();
 
         static void Log(string s) { UnityEngine.Debug.Log("[MpTalk] " + s); }
@@ -52,7 +53,7 @@ namespace Udpr.Multiplayer
         /// <summary>Gives the input back - unless a trade or battle took it (a window's close callback can run after one starts).</summary>
         static void Release()
         {
-            if (MpTrade.Now == MpTrade.Step.None && MpBattle.Now == MpBattle.Step.None) PlayerWork.isPlayerInputActive = true;
+            if (MpTrade.Now == MpTrade.Step.None && MpBattle.Now == MpBattle.Step.None && !MpTeamBattle.Active && !MpTeamField.Holding) PlayerWork.isPlayerInputActive = true;
         }
 
         static void Close()
@@ -75,6 +76,7 @@ namespace Udpr.Multiplayer
             string who = NameOf(inv.From);
             string menu = PcPlatform.PcStartMenuWords.W("Multiplayer"), page = PcPlatform.PcStartMenuWords.W("Players");
             string line = PcPlatform.PcStartMenuWords.W(inv.Kind == MpDeal.Kind.Trade ? "{0} invites you to trade: {1} > {2}"
+                : inv.Kind == MpDeal.Kind.Team ? "{0} wants to team up with you: {1} > {2}"
                 : inv.Mode == MpDeal.Mode.Double ? "{0} invites you to a Double Battle: {1} > {2}" : "{0} invites you to a Single Battle: {1} > {2}", who, menu, page);
             MpChat.Notice(line);
         }
@@ -104,6 +106,14 @@ namespace Udpr.Multiplayer
             return true;
         }
 
+        /// <summary>"Team up" on the Players page: the invite goes out when the field is idle again. False: not possible now.</summary>
+        public static bool AskTeam(byte slot)
+        {
+            if (slot == MpTeam.Me || MpTeam.InTeam || MpDeal.Current != null) return false;
+            teamAsk = slot;
+            return true;
+        }
+
         /// <summary>The pinned row's text for an invite (MpChatBox), or null.</summary>
         public static string PinnedInvite()
         {
@@ -116,7 +126,7 @@ namespace Udpr.Multiplayer
             var inv = Pending;
             if (inv == null) return null;
             int left = Mathf.Max(0, Mathf.CeilToInt(MpDeal.AnswerWait - (now - inv.At)));
-            string text = PcPlatform.PcStartMenuWords.W(inv.Kind == MpDeal.Kind.Battle ? "Battle invite, {0} s: {1}" : "Trade invite, {0} s: {1}", left, NameOf(inv.From));
+            string text = PcPlatform.PcStartMenuWords.W(inv.Kind == MpDeal.Kind.Team ? "Team invite, {0} s: {1}" : inv.Kind == MpDeal.Kind.Battle ? "Battle invite, {0} s: {1}" : "Trade invite, {0} s: {1}", left, NameOf(inv.From));
             int more = MpDeal.Invites.Count - 1;
             if (more > 0) text += PcPlatform.PcStartMenuWords.W(", +{0} more", more);
             return text;
@@ -148,14 +158,16 @@ namespace Udpr.Multiplayer
         public static void Watch()
         {
             if (waiting && MpDeal.Current == null) { waiting = false; Close(); }
+            if (teamAsk >= 0 && !MpSession.InSession) teamAsk = -1;
             if (accepted != null && (!Contains(MpDeal.Invites, accepted) || MpDeal.Current != null)) accepted = null;
         }
 
         /// <summary>FieldManager.postLateUpdate while the field is idle.</summary>
         public static void Tick()
         {
+            if (MpTeamField.Tick()) return;
             MpTrade.CheckJournal();
-            if (Open || menuOpen || MpTrade.Now != MpTrade.Step.None || MpBattle.Now != MpBattle.Step.None) return;
+            if (Open || menuOpen || MpTeamBattle.Active || MpTeamField.Holding || MpTrade.Now != MpTrade.Step.None || MpBattle.Now != MpBattle.Step.None) return;
             if (notices.Count > 0) { Show(notices.Dequeue()); return; }
             if (accepted != null && MpDeal.Current == null)
             {
@@ -164,8 +176,15 @@ namespace Udpr.Multiplayer
                 if (Contains(MpDeal.Invites, inv)) { Log("sending the accepted deal " + inv.Id); MpDeal.Answer(inv, true); }
                 return;
             }
+            if (teamAsk >= 0)
+            {
+                byte to = (byte)teamAsk;
+                teamAsk = -1;
+                if (MpDeal.Current == null && !MpTeam.InTeam && MpWorld.NameOf(to) != null) { Invite(MpDeal.Kind.Team, to); return; }
+            }
             if (MpDeal.Current == null && Dpr.SubContents.Utils.PushA && MpWorldAvatars.InFront(TalkReach, out var slot))
                 Talk(slot);
+            else if (FieldInput.PushL()) PickEmote();              // (the game uses L for nothing in the field)
         }
 
         static void Show(string text)
@@ -181,7 +200,11 @@ namespace Udpr.Multiplayer
             var kinds = new List<MpDeal.Kind>();
             var labels = new List<string>();
             foreach (MpDeal.Kind k in Enum.GetValues(typeof(MpDeal.Kind)))
-                if (MpDeal.Supported(k)) { kinds.Add(k); labels.Add(MpTalkWords.Kind(k)); }
+                if (MpDeal.Supported(k) && !(k == MpDeal.Kind.Team && MpTeam.InTeam)) { kinds.Add(k); labels.Add(MpTalkWords.Kind(k)); }
+            int leave = MpTeam.With(slot) ? labels.Count : -1;
+            if (leave >= 0) labels.Add(MpTalkWords.W("Leave the team"));
+            int emote = labels.Count;
+            labels.Add(MpTalkWords.W("Emote"));
             labels.Add(MpTalkWords.W("Cancel"));
             menuOpen = true;
             PlayerWork.isPlayerInputActive = false;
@@ -196,9 +219,61 @@ namespace Udpr.Multiplayer
                     menuOpen = false;
                     if (index >= 0 && index < kinds.Count && kinds[index] == MpDeal.Kind.Battle) PickRule(slot);
                     else if (index >= 0 && index < kinds.Count) Invite(kinds[index], slot);
-                    else Release();
+                    else if (index == emote) PickEmote();
+                    else { if (index >= 0 && index == leave) MpTeam.Leave(); Release(); }
                 }),
                 false);
+        }
+
+        /// <summary>The list of emotes (MpEmote): from the talk menu, or the L button in the field.</summary>
+        public static bool PickEmote()
+        {
+            if (MpSession.Current == null || Open || menuOpen) return false;
+            var labels = new string[MpEmote.Count + 1];
+            for (int i = 0; i < MpEmote.Count; i++) labels[i] = MpEmote.Name(i);
+            labels[MpEmote.Count] = PcPlatform.PcStartMenuWords.W("Cancel");
+            menuOpen = true;
+            PlayerWork.isPlayerInputActive = false;
+            bool picked = false;
+            window = Nuzlocke.NzText.Show(PcPlatform.PcStartMenuWords.W("Which emote?"),
+                () => { window = null; if (!picked) { menuOpen = false; Release(); } },
+                () =>
+                {
+                    MsgWindowManager.OpenCustomMenu(labels, index =>
+                    {
+                        picked = true;
+                        var w = window; window = null;
+                        if (w != null && w.IsOpen) w.CloseWindow();
+                        menuOpen = false;
+                        Release();
+                        if (MpEmote.Ok(index)) MpEmote.Send(index);
+                    });
+                    SmartPoint.AssetAssistant.Sequencer.Start(Fit());
+                },
+                false);
+            return true;
+        }
+
+        // The game stands its lists on the message window, whatever their length: this one is a little higher than the picture. Moved down until
+        // its frame is in it.
+        static System.Collections.IEnumerator Fit()
+        {
+            var ui = Dpr.UI.UIManager.Instance;
+            var menu = ui != null ? ui.GetCurrentUIWindow<Dpr.UI.ContextMenuWindow>() : null;
+            // (the list measures itself for two frames and only then goes to its place)
+            for (int frame = 0; menu != null && menuOpen && frame < 20; frame++)
+            {
+                yield return null;
+                if (frame < 3) continue;
+                if (menu == null || !(menu.PcTest_WindowRoot is RectTransform root)) yield break;
+                var canvas = root.GetComponentInParent<Canvas>();
+                if (canvas == null) yield break;
+                var screen = (RectTransform)canvas.rootCanvas.transform;
+                var corners = new Vector3[4];
+                root.GetWorldCorners(corners);
+                float over = screen.InverseTransformPoint(corners[1]).y + 4f - screen.rect.yMax;
+                if (over > 0f) menu.SetPosition(root.position - screen.TransformVector(new Vector3(0f, over, 0f)));
+            }
         }
 
         static void PickRule(byte slot)

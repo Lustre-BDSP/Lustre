@@ -1,0 +1,15 @@
+# save: after_teratype_keep.bin
+# The save of teratype_keep: every type is as it was.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+teratype is 1 19 stored
+teratype is 2 0 stored 0
+assert partymon 3 291
+teratype is 3 6 empty
+teratype is 4 4 stored 4
+teratype is 6 4 stored 4
+quit

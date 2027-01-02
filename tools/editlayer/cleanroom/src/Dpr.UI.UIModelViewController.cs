@@ -65,9 +65,12 @@ namespace Dpr.UI
             RenderTexture current = bgCamera.targetTexture;
             if (current == null || current.width != width || current.height != height)
             {
-                if (current != null)
-                    current.Release();
                 bgCamera.targetTexture = new RenderTexture(width, height, 24, RenderTextureFormat.RGB111110Float);
+                if (current != null)
+                {
+                    current.Release();
+                    Destroy(current);       // ours: the texture object too (shipped only released it, one more stayed with each change of size)
+                }
             }
 
             SetupModelViewCamera(enableModelCamera, _modelCamera);

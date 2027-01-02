@@ -40,11 +40,16 @@ namespace Udpr.Multiplayer
             foreach (var d in PcGameOptions.Applicable(PcMods.Game))
             {
                 if (d.Mp == PcGameOptions.MpRule.Personal) continue;
-                int i = PcGameOptions.Index(PcMods.Game, d.Key);
-                if (d.Mp == PcGameOptions.MpRule.Match || i != d.Default) r.Add(new Value { Key = d.Key, Index = (byte)i });
+                int i = d.Key == global::NatDex.TeraWild.Key && !global::NatDex.TeraTypes.On ? Usual(d) : PcGameOptions.Index(PcMods.Game, d.Key);      // (its row is away then)
+                if (d.Mp == PcGameOptions.MpRule.Match || i != Usual(d)) r.Add(new Value { Key = d.Key, Index = (byte)i });
             }
             return r;
         }
+
+        static int Usual(PcGameOptions.Def d) => PcGameOptions.DefaultOf(PcMods.Game, d);
+
+        // Rarer shiny Pokemon than the game's own are no boost; of every other option each value but its own is one.
+        static bool Boosts(PcGameOptions.Def d, int index) => d.Key == global::Lumi.ShinyOdds.Key ? index > Usual(d) : index != Usual(d);
 
         /// <summary>The host's Match values (what a joiner must have).</summary>
         public static List<Value> HostMatch()
@@ -65,15 +70,15 @@ namespace Udpr.Multiplayer
             {
                 var d = PcGameOptions.Find(v.Key);
                 if (d == null) continue;
-                if (d.Mp == PcGameOptions.MpRule.Cheat && !policy.Cheats && v.Index != d.Default) r.Add(v.Key);
-                if (d.Mp == PcGameOptions.MpRule.Boost && !policy.Boosts && v.Index != d.Default) r.Add(v.Key);
+                if (d.Mp == PcGameOptions.MpRule.Cheat && !policy.Cheats && v.Index != Usual(d)) r.Add(v.Key);
+                if (d.Mp == PcGameOptions.MpRule.Boost && !policy.Boosts && Boosts(d, v.Index)) r.Add(v.Key);
             }
             if (usedCheats && !policy.Cheats && !r.Exists(k => PcGameOptions.Find(k)?.Mp == PcGameOptions.MpRule.Cheat)) r.Add(UsedCheats);
             foreach (var h in hostMatch)
             {
                 var d = PcGameOptions.Find(h.Key);
                 if (d == null) continue;
-                byte have = mine.TryGetValue(h.Key, out var x) ? x : (byte)d.Default;
+                byte have = mine.TryGetValue(h.Key, out var x) ? x : (byte)Usual(d);
                 if (have != h.Index) r.Add(h.Key);
             }
             return r;
@@ -88,8 +93,10 @@ namespace Udpr.Multiplayer
             if (d == null) return key;
             if (d.Mp == PcGameOptions.MpRule.Match)
             {
+                if (key == global::NatDex.TeraWild.Key && !global::NatDex.TeraTypes.On && PcGameOptions.Find(PcGameOptions.TeraKey) is { } tera)     // (what shows its row)
+                    return PcStartMenuWords.W("{0}: the host has {1}", PcStartMenuWords.W(tera.Label), PcStartMenuWords.W("Each Pokémon's own"));
                 var h = hostMatch.Find(v => v.Key == key);
-                int i = h.Key != null ? h.Index : d.Default;
+                int i = h.Key != null ? h.Index : Usual(d);
                 return PcStartMenuWords.W("{0}: the host has {1}", PcStartMenuWords.W(d.Label), PcStartMenuWords.W(d.Values[Math.Min(i, d.Values.Length - 1)].label));
             }
             return d.Mp == PcGameOptions.MpRule.Cheat ? PcStartMenuWords.W("{0}: the host does not allow cheats", PcStartMenuWords.W(d.Label))

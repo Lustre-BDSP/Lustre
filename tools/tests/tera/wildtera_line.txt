@@ -1,0 +1,100 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. The line of a wild Terastallized Pokemon: several hits, one-hit-KO moves, a burn, beaten afterwards, beaten by the burn, run from.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 0
+giveitem 4 10
+config MessageSpeed 2
+givepoke 149 100 0
+partyswap 1 2
+setmoves 1 89 24 90 150
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+wildtera spawn 143 0 near=4 still type=17
+wait 4
+alpha touch
+waitbattle 60
+mega ready
+assert mega type 1 143 17 17
+mega foe 150
+mega set 1 143 item 0
+# a one-hit-KO move does nothing
+mega mark
+mega turn 90
+assert mega lost 1 143 0 0
+# two hits: neither gets past a quarter
+mega set 1 143 hp 30%
+mega mark
+mega turn 24
+assert mega lost 1 143 4 6
+assert probe wild_tera_broke 1 1
+assert mega type 1 143 0 0
+# from now on an ordinary one
+mega turn 89 pick=1
+advance 90
+waitfield 120
+wait 4
+shot wt_beaten
+assert item 1879 5
+waitidle 60
+# a burn goes past the line, and breaks the crystal the same turn
+wildtera spawn 143 0 near=4 still type=17
+wait 4
+alpha touch
+waitbattle 60
+mega ready
+mega foe 150
+mega set 1 143 item 0
+mega set 1 143 hp 30%
+mega set 1 143 sick 4
+mega turn 150
+assert mega type 1 143 0 0
+assert probe wild_tera_broke 2 2
+# (below the line, the crystal gone: an attack knocks it out)
+mega turn 89 pick=1
+advance 90
+waitfield 120
+wait 4
+assert item 1879 10
+waitidle 60
+# a burn knocks it out while the crystal holds: beaten all the same
+wildtera spawn 143 0 near=4 still type=17
+wait 4
+alpha touch
+waitbattle 60
+mega ready
+mega foe 150
+mega set 1 143 item 0
+mega set 1 143 hp 5%
+mega set 1 143 sick 4
+mega turn 150 pick=1
+advance 90
+waitfield 120
+wait 4
+assert item 1879 15
+assert probe wild_tera_broke 2 2
+waitidle 60
+# run from: nothing
+wildtera spawn 143 0 near=4 still type=17
+wait 4
+alpha touch
+waitbattle 60
+mega ready
+repeat 3 Down 0.4
+wait 0.5
+press A
+advance 60
+waitfield 120
+wait 4
+assert item 1879 15
+quit

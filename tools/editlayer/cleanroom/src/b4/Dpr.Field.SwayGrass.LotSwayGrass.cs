@@ -84,7 +84,7 @@ namespace Dpr.Field
                 return LOT_NO_GRASS;
             }
 
-            int rensaNum = RensaNum(rensa_count);
+            int rensaNum = global::Lumi.ShinyOdds.Radar(RensaNum(rensa_count)); // ours: the option "Shiny odds"
             int lotCount = grassCount < SWAY_GRASS_MAX ? grassCount : SWAY_GRASS_MAX;
             int rankLimit = maxRank;
 

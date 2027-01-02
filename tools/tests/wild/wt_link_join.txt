@@ -1,0 +1,54 @@
+# save: t_turtwig_outside_f.bin
+# A visible wild Terastallized Pokemon, shared, joiner side, with wt_link_host
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 3
+gameoption lively 1
+setmoves 1 89 24 90 150
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 443 722
+mpwait avatars 1 timeout=120
+wild wait 143 puppet 90
+wait 6
+assert wildtera visible 1
+shot wtj_there
+wild to 143 2.5
+wait 0.2
+wild touch 143
+waitbattle 60
+mega ready
+assert enemy 143
+assert mega type 1 143 9 9
+assert probe wild_tera_crown 1 1
+shot wtj_battle
+mega foe 150
+mega turn 89
+assert probe wild_tera_broke 1 1
+assert mega type 1 143 0 0
+mega turn 89 pick=1
+advance 120
+waitfield 240
+wait 4
+assert item 1863 5
+shot wtj_won
+wild wait 143 gone 20
+mpwait ended timeout=120
+quit

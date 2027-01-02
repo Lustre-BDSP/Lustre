@@ -1,0 +1,32 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer team battle: a Gym Leader stays a battle for one, also in a team; nobody is asked - the partner.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+givepoke 396 5
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+shot tmboss_j_invite
+mpreply yes
+mpteam wait team timeout=60
+mpteam party
+mpteam wait free timeout=1
+wait 40
+mpteam wait free timeout=1
+waitidle 120
+mpteam party
+shot tmboss_j_end
+wait 2
+mpteam wait team timeout=5
+mpwait ended timeout=300
+quit

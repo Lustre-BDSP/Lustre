@@ -44,7 +44,8 @@ namespace PcPlatform
                 d.Tile(glyph, r.x + 8f, r.y + 10f, 32f, Look.Tile);
                 d.Say(new Rect(r.x + 50f, r.y, r.width - 120f, r.height), W(name), 20f, open ? Ink : Look.Ink);
                 d.Say(new Rect(r.xMax - 70f, r.y, 58f, r.height), value, 18f, open ? Soft : Look.Ink, TMPro.TextAlignmentOptions.MidlineRight);
-                Add(new Spot { Key = "p " + i, At = r, Group = 0, Home = open, Enter = () => { if (playersRow != i) { playersRow = i; note = null; } } });
+                Add(new Spot { Key = "p " + i, At = r, Group = 0, Home = open, Enter = () => { if (playersRow != i) { playersRow = i; note = null; } },
+                    A = i == Invites && open && invite != null ? () => Reply(invite, true) : null, Says = "Accept" });
             }
             Entry(Present, "people", "In this session", s != null ? s.Members.Count.ToString() : "");
             Entry(Remembered, "person", "Remembered players", knownOrder.Count > 0 ? knownOrder.Count.ToString() : "");
@@ -58,7 +59,7 @@ namespace PcPlatform
                     if (s == null || s.Members.Count == 0) Paragraph(W("You are in no session. Host one, or join one."));
                     else MemberRows(s, 126f);
                     Strip(W("In this session"), 24f);
-                    BoxWords(s == null || s.Members.Count == 0 ? "" : W("Muted: you don't see this player's chat lines and news. It holds for this session."), true);
+                    BoxWords(note ?? (s == null || s.Members.Count == 0 ? "" : MemberWords()), true);
                     break;
                 case Remembered: KnownWindow(known); break;
                 case Invites: InviteWindow(invite); break;
@@ -113,6 +114,19 @@ namespace PcPlatform
 
         static int Colour(string id) => id.Length > 0 ? id[id.Length - 1] : 0;
 
+        // The open invite: A accepts, B says no - on its row and on its buttons. A press that came too early was not meant for it: the wait starts over,
+        // so a button pressed again and again answers nothing (one held down doesn't count as pressed).
+        MpDeal.Invitation Answerable => Tab == Players && playersRow == Invites && MpTalk.Pending is MpDeal.Invitation i && Settled(i) && (Here?.Key == "p " + Invites || Here?.Group == 1) ? i : null;
+
+        void Reply(MpDeal.Invitation invite, bool yes)
+        {
+            if (!Settled(invite)) { shownAt = Time.unscaledTime; Beep(); return; }
+            if (MpTalk.Pending != invite || !MpTalk.Choose(invite, yes)) { Beep(); return; }
+            Done();
+            note = yes ? W("Accepted. It starts when you close the menu.") : null;
+            noteOf = null;
+        }
+
         void InviteWindow(MpDeal.Invitation invite)
         {
             Heading("vs", W("Invites"), "");
@@ -122,17 +136,10 @@ namespace PcPlatform
             if (invite == null) { Paragraph(W("Nobody has invited you to a battle or a trade.")); return; }
             var r = new Rect(Bar.x, 130f, Bar.width, 60f);
             Chosen(r);
-            Person(r, invite.From, MpText.Show(MpWorld.NameOf(invite.From) ?? "?"), W(invite.Kind == MpDeal.Kind.Trade ? "Trade" : invite.Mode == MpDeal.Mode.Double ? "Double Battle" : "Single Battle"), 230f);
-            void Reply(bool yes)
-            {
-                if (!Settled(invite) || MpTalk.Pending != invite || !MpTalk.Choose(invite, yes)) { Beep(); return; }
-                Done();
-                note = yes ? W("Accepted. It starts when you close the menu.") : null;
-                noteOf = null;
-            }
+            Person(r, invite.From, MpText.Show(MpWorld.NameOf(invite.From) ?? "?"), W(invite.Kind == MpDeal.Kind.Trade ? "Trade" : invite.Kind == MpDeal.Kind.Team ? "Team up" : invite.Mode == MpDeal.Mode.Double ? "Double Battle" : "Single Battle"), 230f);
             float top = PcTarget.Phone ? 5f : 13f;                       // (a finger needs more than a pointer)
-            Button(new Rect(r.xMax - 212f, r.y + top, 96f, 60f - 2f * top), W("Accept"), "yes " + invite.Id, MenuLayer.Tone.Blue, () => Reply(true), null, 17f);
-            Button(new Rect(r.xMax - 106f, r.y + top, 94f, 60f - 2f * top), W("Decline"), "no " + invite.Id, MenuLayer.Tone.Light, () => Reply(false), null, 17f);
+            Button(new Rect(r.xMax - 212f, r.y + top, 96f, 60f - 2f * top), W("Accept"), "yes " + invite.Id, MenuLayer.Tone.Blue, () => Reply(invite, true), null, 17f);
+            Button(new Rect(r.xMax - 106f, r.y + top, 94f, 60f - 2f * top), W("Decline"), "no " + invite.Id, MenuLayer.Tone.Light, () => Reply(invite, false), null, 17f);
         }
 
         void IdWindow()

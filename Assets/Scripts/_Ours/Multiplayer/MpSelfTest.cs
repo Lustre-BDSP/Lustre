@@ -228,8 +228,10 @@ namespace Udpr.Multiplayer
             Check(MpRules.Problems(noCheats, hostMatch, false, cheat).Contains("cheat.catch"), "rules: a cheat on");
             Check(MpRules.Problems(new MpRules.Policy { Cheats = true }, hostMatch, true, cheat).Count == 0, "rules: cheats allowed");
             Check(MpRules.Problems(noCheats, hostMatch, true, clean).Contains(MpRules.UsedCheats), "rules: a cheat earlier in the run");
-            var boost = new List<MpRules.Value>(clean) { new MpRules.Value { Key = "shiny", Index = 3 } };
-            Check(MpRules.Problems(new MpRules.Policy { Cheats = false, Boosts = false }, hostMatch, false, boost).Contains("shiny"), "rules: a boost, not allowed");
+            var boost = new List<MpRules.Value>(clean) { new MpRules.Value { Key = "shiny", Index = 6 } };
+            var noBoosts = new MpRules.Policy { Cheats = false, Boosts = false };
+            Check(MpRules.Problems(noBoosts, hostMatch, false, boost).Contains("shiny") == !global::Lumi.LumiMode.On, "rules: a boost, not allowed (1 in 512 is Luminescent's own)");
+            Check(!MpRules.Problems(noBoosts, hostMatch, false, new List<MpRules.Value>(clean) { new MpRules.Value { Key = "shiny", Index = 0 } }).Contains("shiny"), "rules: rarer than the game's own is no boost");
             Check(MpRules.Problems(noCheats, hostMatch, false, boost).Count == 0, "rules: a boost, allowed");
             Check(MpRules.Problems(noCheats, hostMatch, false, new List<MpRules.Value>()).Contains("roaming"), "rules: the shared world differs");
             var rw = new MpWriter(64); MpRules.Write(rw, false, new List<MpRules.Value> { new MpRules.Value { Key = "cheat.catch", Index = 9 } });
@@ -252,6 +254,11 @@ namespace Udpr.Multiplayer
                 Check(!PcPlatform.PcGameClock.Guest, "clock: the player's own again");
             }
             log("rules ok so far: " + (fails.Count == 0));
+
+            // the shared visible wild Pokemon (needs the game's data too)
+            try { MpWildTest.Run(Check, rnd); }
+            catch (Exception e) { fails.Add("wild threw " + e); }
+            log("wild ok so far: " + (fails.Count == 0));
 
             // another player's Pokemon (MpPeerData; needs the game's data: the field is loaded when mpselftest runs)
             try
@@ -508,6 +515,31 @@ namespace Udpr.Multiplayer
                 Check(hThrown == 0, "heal: threw " + hThrown + " times");
             }
             catch (Exception e) { fails.Add("heal checks threw " + e.GetType().Name + ": " + e.Message); }
+
+            // team battles
+            try { MpTeamSelfTest.Run(Check, rnd, log); }
+            catch (Exception e) { fails.Add("team checks threw " + e.GetType().Name + ": " + e.Message); }
+            // emotes (MpEmote): the numbers, junk frames to both sides (outside a session only)
+            try
+            {
+                for (int e = 0; e < 256; e++) Check(MpEmote.Read(new byte[] { 1, (byte)e }) == (e < MpEmote.Count ? e : -1), "emote: number " + e);
+                Check(MpEmote.Read(new byte[0]) < 0 && MpEmote.Read(new byte[] { 1 }) < 0 && MpEmote.Read(new byte[] { 1, 0, 0 }) < 0 && MpEmote.Read(new byte[] { 11, 0 }) < 0, "emote: broken frames");
+                int eThrown = 0;
+                if (MpSession.Current == null)
+                {
+                    int before = MpEmote.Shown;
+                    for (int k = 0; k < 2000; k++)
+                    {
+                        var b = new byte[rnd.Next(0, 6)]; rnd.NextBytes(b);
+                        if (b.Length > 0 && k % 2 == 0) b[0] = 11;
+                        try { MpEmote.PlayerReceive(b); MpEmote.HostReceive(5, b); } catch (Exception e) { eThrown++; if (eThrown < 5) fails.Add("emote frame threw " + e.GetType().Name + ": " + e.Message); }
+                    }
+                    Check(MpEmote.Shown == before, "emote: junk from no member shown");
+                    MpEmote.Reset();
+                }
+                Check(eThrown == 0, "emote: threw " + eThrown + " times");
+            }
+            catch (Exception e) { fails.Add("emote checks threw " + e.GetType().Name + ": " + e.Message); }
 
             // the reader itself
             var r = new MpReader(new byte[] { 5, 1, 2 });

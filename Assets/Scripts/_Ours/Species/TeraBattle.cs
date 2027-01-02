@@ -16,12 +16,12 @@ namespace NatDex
 
         internal static bool Standard(int type) => (uint)type < 18;
 
-        // The preview has no per-Pokémon save field. Index 1 preserves the
-        // original primary type. Remaining indices select an ordinary type,
-        // including Normal, which must not alias the disabled index; the last
-        // one (after Fairy) is Stellar.
-        internal static int PreviewChoice(int primary,int option) =>
-            option==1 && Standard(primary) ? primary : option>=2 && Standard(option-2) ? option-2
+        // The option's values as fixed numbers, the ones a team battle sends: 0 off, 1 the primary type, 2 to 19 one type
+        // for all, 20 Stellar, 21 each Pokemon's own (TeraTypes). They do not follow the order of the list in the options.
+        internal const int OwnType = 21, LastChoice = OwnType;
+        internal static int Number(int place) => place<=0 ? 0 : place==1 ? OwnType : place-1;
+        internal static int PreviewChoice(int primary,int own,int option) =>
+            option==OwnType ? own : option==1 && Standard(primary) ? primary : option>=2 && Standard(option-2) ? option-2
                 : option==20 ? Stellar : -1;
 
         internal static int PreviewType(int primary, int secondary, bool competing, bool specialForm) =>

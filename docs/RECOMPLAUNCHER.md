@@ -34,11 +34,18 @@ A run that was stopped goes on where it stopped. A `.nup` file is read where it 
 
 ## Starting
 
-- `--game=brilliant-diamond` or `--game=shining-pearl` starts that game; `--start-menu` opens Lustre's start menu first.
+- `--game=brilliant-diamond` or `--game=shining-pearl` starts that game. The launcher always passes one of them, so that each game has its own tile.
+- "Play opens" adds an argument to it. What wins, first to last:
+  1. `--start-menu` ("Lustre's start menu"): the start menu opens, whatever else is set.
+  2. `--last-game` ("The last game"): the game started last from the start menu starts at once, on either tile; a mod such as Luminescent Platinum too. If there is
+     none yet, or it cannot start any more (the mod was removed or turned off), the tile's own game starts.
+  3. `--game` alone ("The game"): the tile's game starts.
+- "Start by itself" in Lustre's start menu (`start_menu=0` in `settings.ini`) is for starts without the launcher: there it skips the start menu. A start with `--game` never
+  shows the menu, and one with `--start-menu` always does. The button shows what is saved, and under the launcher it points to "The last game".
 - `RECOMPLAUNCHER_DATA` is the folder for everything Lustre writes (saves, settings, mods, the prepared game), when neither `BDSP_USER_DIR` nor
   `--user-dir` names one.
 - The launcher unpacks the AppImage and starts its `AppRun`; the program then runs from where it was unpacked instead of making a folder `Lustre`.
-- When the game that was asked for is not prepared yet, Lustre says so under the launcher (`RECOMPLAUNCHER=1`) and does not start the other one.
+- When the game that is to start is not prepared yet, Lustre says so under the launcher (`RECOMPLAUNCHER=1`) and does not start the other one.
 
 Lustre never updates itself, so there is nothing to turn off for the launcher.
 

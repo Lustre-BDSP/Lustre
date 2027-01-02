@@ -1,0 +1,4 @@
+exit	Dpr.Battle.Logic.MainModule::setSrcPartyToBattleEnv(BattleEnv,Byte,Boolean)	all	Dpr.Battle.Logic.patch_TeraWild_m280::Joins__m280
+entry	Dpr.Battle.Logic.EventLauncher::Event_CheckKoraeru(BTL_POKEPARAM,BTL_POKEPARAM,Boolean,UInt16&)	-	Dpr.Battle.Logic.patch_TeraWild_m280::Hit__m280
+wrap_call	Dpr.Battle.Logic.Section_WazaExec_CheckWazaInvalid::checkNoEffect_Avoid_Ichigeki(WazaParam,BTL_POKEPARAM,PokeSet)	IsGMode#0/2	Dpr.Battle.Logic.patch_TeraWild_m280::NoKnockOut__m280
+wrap_call	Dpr.Battle.Logic.Section_WazaExec_CheckWazaInvalid::checkNoEffect_Avoid_Ichigeki(WazaParam,BTL_POKEPARAM,PokeSet)	IsGMode#1/2	Dpr.Battle.Logic.patch_TeraWild_m280::NoKnockOut__m280

@@ -16,10 +16,20 @@ internal static class patch_CoreParam_m258
 	public static bool KeepBytes__m258(global::Pml.PokePara.CoreParam self, byte a, byte b) => global::NatDex.Missing.Keeps(self);
 	public static bool KeepSex__m258(global::Pml.PokePara.CoreParam self, global::Pml.Sex a) => global::NatDex.Missing.Keeps(self);
 	public static bool KeepNature__m258(global::Pml.PokePara.CoreParam self, global::Pml.PokePara.Seikaku a) => global::NatDex.Missing.Keeps(self);
-	public static bool KeepSpecies__m258(global::Pml.PokePara.CoreParam self, global::Pml.MonsNo a, uint b) => global::NatDex.Missing.Keeps(self);
+	// (any other keeps the Tera type it had)
+	public static bool KeepSpecies__m258(global::Pml.PokePara.CoreParam self, global::Pml.MonsNo a, uint b)
+	{
+		if (global::NatDex.Missing.Keeps(self)) return true;
+		global::NatDex.TeraTypes.Evolving(self, (int)a, b);
+		return false;
+	}
 	// (nor does a Pokemon become a species the import lacks)
-	public static bool Species__m258(global::Pml.PokePara.CoreParam self, global::Pml.MonsNo newMonsno, ushort newFormno) =>
-		global::NatDex.Missing.Keeps(self) || global::NatDex.Missing.Is((int)newMonsno, newFormno) && !self.IsEgg(global::Pml.PokePara.EggCheckType.ONLY_ILLEGAL_EGG);
+	public static bool Species__m258(global::Pml.PokePara.CoreParam self, global::Pml.MonsNo newMonsno, ushort newFormno)
+	{
+		if (global::NatDex.Missing.Keeps(self) || global::NatDex.Missing.Is((int)newMonsno, newFormno) && !self.IsEgg(global::Pml.PokePara.EggCheckType.ONLY_ILLEGAL_EGG)) return true;
+		global::NatDex.TeraTypes.Becoming(self, (int)newMonsno, newFormno);
+		return false;
+	}
 	public static bool Stats__m258(global::Pml.PokePara.CoreParam self, bool keepDead) => global::NatDex.Missing.KeepsStats(self);
 	// (a battle works its stats out anew: from another form's row, or from none)
 	public static bool Power__m258(global::Pml.PokePara.CoreParam self, global::Pml.PokePara.PowerID powerID, out uint __result)

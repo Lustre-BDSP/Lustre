@@ -1,0 +1,33 @@
+# save: t_turtwig_outside.bin
+# Shared visible wild Pokemon, the host is lost (bin-coop/wk_kill.sh ends this game once the joiner's picture wkj_lost is there; so only the joiner has a result), host side, with wk_link_join
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpforget
+randomencounters off
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+lively peace
+wild roll off
+lively hour 12
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+mpwait avatars 1 timeout=120
+wait 4
+lively spawn 405 20 0 m -6 -3 shiny asleep
+lively spawn 448 20 0 m -4 4 asleep
+lively spawn 25 12 0 f -7 1 asleep
+tp 445 722
+wait 600
+quit

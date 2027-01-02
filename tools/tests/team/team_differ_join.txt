@@ -1,0 +1,51 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer team battle: the two games differ: first in the values of the partner's Pokemon, then the leader's lacks it; the leader battles alone, both are told why; then they agree and fight together - the partner.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+givepoke 396 5
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+shot tmdiffer_j_invite
+mpreply yes
+mpteam wait team timeout=60
+mpteam party
+ruletweak atk 396 0 84
+mpteam wait asked timeout=60
+mpteam join
+mpteam wait free timeout=60
+wait 1.5
+shot tmdiffer_j_values
+ruletweak off
+mpteam wait asked timeout=300
+mpteam join
+mpteam wait free timeout=60
+wait 1.5
+shot tmdiffer_j_lacks
+mpteam wait asked timeout=300
+shot tmdiffer_j_asked
+mpteam join
+mpteam wait battle timeout=90
+wait 9
+shot tmdiffer_j_battle0
+wait 4
+shot tmdiffer_j_battle1
+mpteam wait over press=A timeout=600
+mpteam result WIN
+waitidle 120
+mpteam party
+shot tmdiffer_j_end
+wait 2
+mpteam wait team timeout=5
+mpwait ended timeout=300
+quit

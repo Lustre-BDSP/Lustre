@@ -9,7 +9,7 @@ ff 4
 randomencounters off
 gameoption mega 1
 gameoption alpha 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 config MessageSpeed 2
 config BattleRule 1
 givepoke 898 80 0

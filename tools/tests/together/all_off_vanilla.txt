@@ -1,0 +1,96 @@
+# save: vanilla_turtwig_outside.bin
+# Nothing of 1.2.0 switched on (Brilliant Diamond): the menus, a summary, a Box, a battle and a save look and are as in the release before (run it there too and compare).
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 398 60 0 f
+givepoke 445 50 0 m
+partyswap 1 2
+givebox 25 20 0
+givebox 130 30 1
+wait 2
+press X
+wait 2
+shot offv_menu
+xmenu select Bag
+press A
+wait 2.5
+shot offv_bag
+press Left
+wait 1.5
+shot offv_bag_left
+press Left
+wait 1.5
+shot offv_bag_left2
+repeat 5 B 1
+waitidle 30
+mouse 10 10
+press X
+wait 2
+click L 320 150
+wait 3
+shot offv_party
+click L 120 92
+wait 1.5
+click L 590 120
+wait 5
+shot offv_summary
+press Right
+wait 1
+press Right
+wait 1.5
+shot offv_stats
+press X
+wait 1
+shot offv_stats2
+repeat 6 B 1
+waitidle 30
+openwindow box
+wait 6
+shot offv_box
+repeat 4 B 1
+waitidle 30
+options
+wait 3
+shot offv_options
+press L
+wait 1
+shot offv_extras
+repeat 3 B 1
+waitidle 30
+setmoves 1 45
+wildbattle 130 50
+waitbattle 60
+enemymoves 150
+mega ready
+wait 1
+shot offv_battle
+press A
+wait 1.5
+shot offv_moves
+press B
+wait 1
+press Up
+wait 0.3
+press A
+advance 60
+waitfield 120
+waitidle 60
+assert probe sign_plate_row 0 0
+assert probe sign_plate_column 0 0
+assert probe sign_plate_above 0 0
+assert probe sign_plate_shiny 0 0
+assert probe sign_plate_alpha 0 0
+assert probe sign_box_alpha 0 0
+assert probe stats_ivev 0 0
+assert probe wild_tera_battle 0 0
+assert probe wild_tera_held 0 0
+assert probe wild_tera_ball_refused 0 0
+assert probe tera_boss_started 0 0
+assert probe rift_raid 0 0
+assert alpha eyes none
+save 60
+quit

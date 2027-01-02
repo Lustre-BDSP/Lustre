@@ -19,6 +19,7 @@ namespace PcPlatform
             base.Enter();
 
             var roam = Roam;
+            roam.after = true;
             roam.noticed?.Invoke();
             if (roam.life != null)
                 roam.life.Drop();
@@ -34,7 +35,7 @@ namespace PcPlatform
         protected override void Act()
         {
             var reach = HomeRadius + Roam.chaseReach;
-            if (player == null || Forbidden(player.position, reach))
+            if (!Prey(out var prey) || Forbidden(prey, reach))
             {
                 GiveUp();
                 return;
@@ -42,13 +43,23 @@ namespace PcPlatform
 
             var walk = model.walkData;
             walk.isNeedRun = true;
-            walk.LookAtTarget(player.position, deltaTime, ChaseTurnSpeed);
+            walk.LookAtTarget(prey, deltaTime, ChaseTurnSpeed);
             walk.Move(deltaTime, WalkAccel, WalkSpeed, LongestStep);
             CheckStep(reach, Roam.rounds);
         }
 
+        /// <summary>Where the one it runs after stands. False: they are gone.</summary>
+        private bool Prey(out Vector3 place)
+        {
+            if (Roam.prey >= 0)
+                return PcRoaming.Prey((byte)Roam.prey, out place);
+            place = player != null ? player.position : default;
+            return player != null;
+        }
+
         private void GiveUp()
         {
+            Roam.after = false;
             HideBalloon();
             Stand();
             model.walkData.isNeedRun = false;

@@ -46,6 +46,9 @@ handles an older layer at start:
   leave out a model, a sound or anything else that the installed layer has does not take its place, and the start screen names the file.
   An import that you start yourself goes on without such a file and tells what it left out. (The layer keeps that list in
   `NatDex/left.txt`, so later updates do not stop for the same file.)
+- If only new files of Scarlet/Violet are missing (the scenes of raids, output version 58), they are added to the National Dex that is there: about 80 MB, and
+  nothing is imported again. Only the Scarlet/Violet folder is needed. Until they are added there are no raids. When it is not saved, choose it on the National Dex page; the page says that it only adds. The game has the
+  National Dex open there, so the page keeps what it made, and it goes in when the game is started from the menu (it starts again for it) or at the next start.
 - If a saved folder is missing or no longer matches, for example a renamed folder or a different game in it, the start menu
   says which content is out of date and which dump to select. For example: "National Dex: Legends Arceus ranged-attack clips,
   Mega and Z-Move table rows, Shed Tail texts, Legends Z-A FXAA programs, Mega Evolution finish effects and Dynamax leftovers are
@@ -122,7 +125,7 @@ With Legends Z-A supplied, Full Primal Reversion begins on the first shot of the
 
 ### Ogerpon and Terastallization
 
-For Ogerpon, import an updated copy of Scarlet or Violet that includes The Teal Mask. Enable the Terastallization preview for offline singles. A separate Mega Evolution table is unnecessary for this preview. The four masks use their own crystal models, animations, reflections and battle effects. Full and Short use the mask reveal from the game you supplied. Update National Dex if the option is missing on an older import.
+For Ogerpon, import an updated copy of Scarlet or Violet that includes The Teal Mask. Then turn on **Terastallization** in the options. It needs no Mega Evolution data. The four masks use their own crystal models, animations, reflections and battle effects. Full and Short use the mask reveal from the game you supplied. Update National Dex if the option is missing on an older import.
 
 For Terapagos, use a Scarlet or Violet dump with The Indigo Disk. Reimport to include its dedicated camera, effects and sounds. If the import report lists skipped Vorbis cues, check that the desktop audio helper is installed before reimporting.
 
@@ -255,6 +258,9 @@ The two Legends games use Lustre battle views. A script in the import report alo
 With Scarlet or Violet's move table, the importer uses its battle data regardless of which animation plays. Without that table, moves 827–850 stay off, and so does each later move that the copy lacks. Legends Arceus is not turn-based, so its move numbers and level-up entries are not used; it supplies only presentations.
 
 ## Scarlet and Violet move resources
+
+**Raids at rifts (Lustre)** shows the shield, the cheers, the boss's actions and the end of a raid as Scarlet and Violet do. Update National Dex with either game to add
+these scenes. Raids need them: until all ten are there, the option stays off and cannot be switched on. The rifts themselves need nothing from Scarlet or Violet.
 
 For the full Terastal faint sequence, update National Dex with Scarlet or Violet and keep the game’s audio
 folder beside its archives. The importer reads each form’s collapse clips together so an airborne start

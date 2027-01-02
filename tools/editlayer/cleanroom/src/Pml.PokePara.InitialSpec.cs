@@ -22,7 +22,7 @@ namespace Pml.PokePara
             sex = 255;          // random
             seikaku = 65535;    // random
             tokuseiIndex = 255; // random
-            rareTryCount = global::Lumi.Toggles.ShinyRollsVanilla(); // ours: the game used 1
+            rareTryCount = global::Lumi.ShinyOdds.Rolls(); // ours: the game used 1
             randomSeed = 0;
             isRandomSeedEnable = false;
             weight = 256;

@@ -211,6 +211,8 @@ namespace PcPlatform
             /// needs a dump that is not saved (Assess, curlFromDump).</summary>
             public List<int> Asked = new List<int>();
             public int Installed;
+            /// <summary>Only files of Scarlet/Violet are missing: they are added, and no other game is needed (NatDexImport.OnlyAdds).</summary>
+            public bool Adds;
             /// <summary>What an import would make better, one by one (NatDexImport.ChangesSince).</summary>
             public List<string> Changes = new List<string>();
             /// <summary>Ask / Notice: what to tell the user (names no path).</summary>
@@ -234,11 +236,12 @@ namespace PcPlatform
         /// curlFromDump: the layer has Scarlet/Violet effects but no curl-noise table yet (NatDexImport.NeedsCurlTable), which
         /// only the Scarlet/Violet or Legends Z-A executable gives. With neither saved and matching, a rebuild would stamp the
         /// layer current without it, so the plan asks for the Scarlet / Violet dump instead, and every message names it.
-        /// luminescent: Luminescent(...); with it nothing saved for slot 0 is looked at or asked for.</summary>
+        /// luminescent: Luminescent(...); with it nothing saved for slot 0 is looked at or asked for.
+        /// adds: NatDexImport.OnlyAdds; then only Scarlet/Violet's folder counts, and it is asked for when it is not saved.</summary>
         public static Plan Assess(int installed, int current, string stale, Func<string, string> setting, bool automatic = true,
-            bool curlFromDump = false, string luminescent = null)
+            bool curlFromDump = false, string luminescent = null, bool adds = false)
         {
-            var plan = new Plan { Installed = installed };
+            var plan = new Plan { Installed = installed, Adds = adds };
             if (installed <= 0 || installed >= current) return plan;
             string what = stale ?? "parts of it";
             string notice = "National Dex: " + what + " are from an older version; import it again (Mods, National Dex) to update.";
@@ -257,6 +260,17 @@ namespace PcPlatform
                 else plan.Asked.Add(i);
             }
             const int violet = 1, legendsZa = 4;
+            if (adds)
+            {
+                bool there = plan.Paths[violet] != null, failed = setting(FailedKey) == current.ToString(CultureInfo.InvariantCulture);
+                plan.Asked.Clear();
+                if (!there) plan.Asked.Add(violet);
+                plan.What = !there ? Action.Ask : automatic && !failed ? Action.Rebuild : Action.Notice;
+                plan.Message = "National Dex: " + (!there ? what + " can be added; select your " + Titles[violet] + " dump (Mods, National Dex). Nothing else is imported again."
+                    : plan.What == Action.Rebuild ? "adding " + what + " from your saved " + Titles[violet] + " folder."
+                    : what + (failed ? " could not be added by itself" : " can be added") + "; open Mods, National Dex to add it.");
+                return plan;
+            }
             bool HasMain(int slot) => plan.Paths[slot] is string root && File.Exists(Path.Combine(root, "exefs", "main"));
             bool curlMissing = curlFromDump && !HasMain(violet) && !HasMain(legendsZa);
             const string curlNote = " The curl-noise particle table is read from the Scarlet / Violet (or Legends Z-A) game executable; " +

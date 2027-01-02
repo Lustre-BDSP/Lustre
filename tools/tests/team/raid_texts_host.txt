@@ -1,0 +1,246 @@
+# save: t_turtwig_outside.bin
+# Multiplayer raid: the raid texts in the nine languages, for its length - the leader.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=60
+mpteam party
+goto 183 777
+goto 181 777
+wait 1
+setui lang 1
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l1_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l1_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l1_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l1_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l1_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l1_said19
+wait 9
+setui lang 2
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l2_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l2_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l2_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l2_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l2_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l2_said19
+wait 9
+setui lang 3
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l3_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l3_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l3_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l3_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l3_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l3_said19
+wait 9
+setui lang 4
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l4_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l4_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l4_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l4_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l4_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l4_said19
+wait 9
+setui lang 5
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l5_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l5_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l5_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l5_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l5_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l5_said19
+wait 9
+setui lang 7
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l7_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l7_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l7_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l7_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l7_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l7_said19
+wait 9
+setui lang 8
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l8_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l8_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l8_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l8_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l8_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l8_said19
+wait 9
+setui lang 9
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l9_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l9_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l9_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l9_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l9_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l9_said19
+wait 9
+setui lang 10
+wait 1
+mpteam pin 5
+wait 0.5
+shot rtexts_h_l10_pin5
+mpteam pin 6
+wait 0.5
+shot rtexts_h_l10_pin6
+mpteam pin 7
+wait 0.5
+shot rtexts_h_l10_pin7
+mpteam pin off
+mpteam notices 9 5
+wait 1
+shot rtexts_h_l10_said9
+wait 9
+mpteam notices 14 5
+wait 1
+shot rtexts_h_l10_said14
+wait 9
+mpteam notices 19 5
+wait 1
+shot rtexts_h_l10_said19
+wait 9
+setui lang 2
+wait 1
+mpleave
+quit

@@ -1,6 +1,7 @@
 // PC platform layer: optional National Dex overlay from local dumps.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -448,7 +449,7 @@ namespace PcConvert
         /// remembered dump folders (PcNatDexSources, PcNatDexJob.Plan), or the user is told what is out of date. Changes made at
         /// prepare time (MoveBundleUpgrade.ConverterVersion for the shader bundles) do not count here. 1 = a layer from before
         /// the stamp (natdex.json without "output").</summary>
-        internal const int OutputVersion = 57;
+        internal const int OutputVersion = 58;
 
         /// <summary>What each output version changed, in the words the start notice uses ("... are from an older version").</summary>
         internal static readonly (int version, string what)[] OutputChanges =
@@ -527,6 +528,7 @@ namespace PcConvert
                 "Z-Power, Ultra Burst and Terastallization for the move list"),
             (EyeShapes, "the eyes of Froakie, Frogadier, Greninja, Falinks, Yamask, Tadbulb, Bellibolt, Nymble and some others, which looked black or had no shape"),
             (57, "some sounds of moves, which were only noise"),
+            (RaidScenesAdded, "the scenes of Scarlet/Violet that raids at rifts need (the shield, the cheers, the end of a raid), and the Tera Shards"),
         };
 
         /// <summary>The output version that only changed battle models made from Sun/Moon or Ultra Sun/Moon.</summary>
@@ -542,6 +544,9 @@ namespace PcConvert
 
         /// <summary>The output version that only gave eyes of Scarlet/Violet's and Legends Z-A's models their lid pictures (TrinityTexture.Lid).</summary>
         internal const int EyeShapes = 56;
+
+        /// <summary>The output version that only added the scenes of a raid (RaidScenes) and the Tera Shards (TeraShards), which come from Scarlet/Violet.</summary>
+        internal const int RaidScenesAdded = 58;
 
         // Pokemon with such an eye that Sword/Shield lacks. Each of those games has at least one of them.
         static readonly int[] ShapedEyes = { 656, 657, 658, 911, 919, 938, 939, 956 };
@@ -565,15 +570,89 @@ namespace PcConvert
             return false;
         }
 
-        /// <summary>Whether a version's changes concern a layer: the four above only one with such models or items.</summary>
+        /// <summary>Whether a version's changes concern a layer: the five above only one with such models, items or games.</summary>
         static bool Concerns(int version, string modDir) => version switch
         {
             HandheldSurfaces => HasHandheldModels(modDir),
             FemaleLooks => SexLooks.HasMales(modDir),
             EyeShapes => HasShapedEyes(modDir),
+            RaidScenesAdded => Gen9(modDir),
             BagItems => modDir != null && (File.Exists(Path.Combine(modDir, "Mega", "mega_table.tsv")) || Gen9(modDir)),
             _ => true
         };
+
+        // The versions that only added files of Scarlet/Violet, which Add makes alone.
+        static readonly int[] Additions = { RaidScenesAdded };
+
+        /// <summary>Whether all that a layer lacks is new files of Scarlet/Violet: they are put into it (Add), and nothing is imported again.</summary>
+        internal static bool OnlyAdds(string modDir, int installed)
+        {
+            if (installed <= 0 || installed >= OutputVersion) return false;
+            var lacking = OutputChanges.Where(c => c.version > installed && Concerns(c.version, modDir)).Select(c => c.version).ToList();
+            return lacking.Count > 0 && lacking.All(v => Array.IndexOf(Additions, v) >= 0);
+        }
+
+        /// <summary>Makes what an OnlyAdds layer lacks, into an empty working folder; Lay puts it into the layer. template: the game's shader bundles.</summary>
+        internal static void Add(string sv, string work, string template, IKrakenDecoder decoder, Action<string> say, Func<bool> cancelled)
+        {
+            SourceFiles.Use((sv, "Scarlet/Violet"));
+            using var violet = Open(sv, "sv", decoder, say, true) ?? throw new InvalidDataException("Scarlet/Violet's files are needed for this");
+            SourceFiles.Check(say);
+            NatDexMoveMedia.Write(violet.Archive, sv, Path.Combine(work, "NatDex"), template, say, cancelled, new HashSet<int>(), new ImportSteps(null, null), RaidScenes.Is);
+            TeraShards.Write(violet.Archive, Path.Combine(work, "NatDex"), say);
+            // (nothing half: a layer that says it has this version is not looked at again)
+            var losses = SourceFiles.Losses(3);
+            if (losses.Count > 0) throw new InvalidDataException(string.Join("; ", losses));
+            if (!Directory.Exists(Path.Combine(work, "NatDex", "Moves", RaidScenes.First.ToString(CultureInfo.InvariantCulture))))
+                throw new InvalidDataException("These files of Scarlet/Violet have no raid scenes");
+        }
+
+        /// <summary>Puts a working folder's files into an installed layer (its data file, or a folder) and gives it this version. All of it counts at once in
+        /// a data file; ended before that, the layer is of the older version still.</summary>
+        internal static void Lay(string work, string layer)
+        {
+            bool single = File.Split(layer, out string file, out _);
+            if (single) File.MountForWriting(file);
+            try
+            {
+                string stamp = Path.Combine(layer, "NatDex", "natdex.json"), old = File.ReadAllText(stamp);
+                string now = System.Text.RegularExpressions.Regex.Replace(old, "\"output\":[0-9]+", "\"output\":" + OutputVersion.ToString(CultureInfo.InvariantCulture));
+                if (now == old) throw new InvalidDataException("NatDex/natdex.json has no version");
+                foreach (string from in Directory.GetFiles(work, "*", SearchOption.AllDirectories))
+                {
+                    string to = Path.Combine(layer, Path.GetRelativePath(work, from));
+                    Directory.CreateDirectory(Path.GetDirectoryName(to));
+                    File.WriteAllBytes(to, File.ReadAllBytes(from));
+                }
+                File.WriteAllText(stamp, now);
+                if (single) File.Mount(file).Commit();
+            }
+            finally { if (single) File.Close(file); }
+        }
+
+        /// <summary>A working folder that cannot be laid while the game is on: kept as it is for the next start, with the stamp of the layer it was made for.</summary>
+        internal static void KeepToLay(string work, string kept, string layer)
+        {
+            if (Directory.Exists(kept)) Directory.Delete(kept, true);
+            Directory.CreateDirectory(kept);
+            Directory.Move(work, Path.Combine(kept, "files"));
+            File.WriteAllText(Path.Combine(kept, "for.txt"), For(layer));               // (last: without it the folder counts for nothing)
+        }
+
+        /// <summary>Lays what KeepToLay kept; only into the layer it was made for. The folder is gone afterwards.</summary>
+        internal static bool LayKept(string kept, string layer)
+        {
+            try
+            {
+                string note = Path.Combine(kept, "for.txt");
+                if (layer == null || !File.Exists(note) || File.ReadAllText(note) != For(layer)) return false;
+                Lay(Path.Combine(kept, "files"), layer);
+                return true;
+            }
+            finally { Directory.Delete(kept, true); }
+        }
+
+        static string For(string layer) => OutputVersion.ToString(CultureInfo.InvariantCulture) + "\n" + File.ReadAllText(Path.Combine(layer, "NatDex", "natdex.json"));
 
         /// <summary>The version a layer counts as: one that lacks only changes that do not concern it is current, so nobody has to
         /// import again for nothing.</summary>
@@ -961,6 +1040,7 @@ namespace PcConvert
                 }
                 Progress?.Built();
                 Stage?.Invoke("pictures and sizes");
+                if (violet!=null) TeraShards.Write(violet.Archive,Path.Combine(stage,Assets,"NatDex"),say);
                 GimmickIcons.Import(legends?.Archive,violet?.Archive,ultra==null ? null : usum,kanto==null ? null : Path.Combine(lg,"romfs/bin"),
                     Path.Combine(stage,Assets,"NatDex","icons"),say);
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();

@@ -1,0 +1,122 @@
+# save: after_05_starter.bin
+# A row that belongs to another one in the options window: there only while that one is on, from the moment it is switched on, the cursor staying where it
+# is; its value is kept while it is away. With the keys, the mouse, and the reset.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption signs.box 1
+options
+wait 2
+optrow alpha
+wait 0.5
+assert optrow signs.box hidden
+assert optrow alpha.eyes hidden
+shot oc_alpha_off
+press Right
+wait 1
+assert optrow alpha 1 open
+assert optrow alpha.eyes shown
+assert optrow alpha.eyes 0 open
+assert optrow signs.box shown
+assert optrow signs.box 1 open
+shot oc_alpha_on
+press Down
+wait 0.5
+press Right
+wait 0.5
+assert optrow alpha.eyes 1 open
+press Up
+wait 0.5
+press Left
+wait 1
+assert optrow alpha 0 open
+assert optrow alpha.eyes hidden
+assert optrow signs.box hidden
+press Right
+wait 1
+assert optrow alpha.eyes 1 open
+assert optrow alpha.eyes shown
+optrow roaming
+wait 0.5
+press Right
+wait 1
+assert optrow roaming.count shown
+assert optrow roaming.chase shown
+press Left
+wait 1
+assert optrow roaming.count hidden
+# two steps: the rules of the first encounter under that, under Nuzlocke
+optrow nz.enabled
+assert optrow nz.first_encounter hidden
+assert optrow nz.area_mode hidden
+press Right
+wait 1
+assert optrow nz.first_encounter shown
+assert optrow nz.area_mode shown
+assert optrow nz.dupes shown
+shot oc_nuzlocke
+optrow nz.first_encounter
+wait 0.5
+press Right
+wait 1
+assert optrow nz.first_encounter 1 open
+assert optrow nz.area_mode hidden
+assert optrow nz.dupes hidden
+assert optrow nz.shiny_clause shown
+optrow nz.enabled
+wait 0.5
+press Left
+wait 1
+assert optrow nz.first_encounter hidden
+assert optrow nz.area_mode hidden
+press Right
+wait 1
+assert optrow nz.area_mode hidden
+optrow mega
+assert optrow mega.multigimmick hidden
+press Right
+wait 1
+assert optrow mega.trainers shown
+assert optrow mega.multigimmick shown
+shot oc_mega
+optrow zmoves
+press Right
+wait 1
+assert optrow mega.znew shown
+# the mouse: the arrow of the row, its children come, the cursor stays
+optrow roaming
+wait 1
+setui point row roaming right
+wait 0.25
+setui press
+wait 1
+assert optrow roaming.count shown
+shot oc_mouse
+# the reset takes them all away
+press Y
+wait 2
+press A
+wait 2
+press A
+wait 2
+assert optrow nz.first_encounter hidden
+assert optrow alpha.eyes hidden
+assert optrow mega.trainers hidden
+shot oc_reset
+press Down
+wait 0.5
+press Up
+wait 0.5
+press B
+wait 2
+press A
+wait 2
+press A
+wait 2
+press B
+wait 2
+assert inuse alpha 0
+quit

@@ -35,7 +35,7 @@ Pokémon from later generations in Sinnoh. National Dex, option **Visible wild P
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/07_later_generations.jpg"><img alt="Pokémon from later generations in Sinnoh" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/07_later_generations.jpg" width="720"></a>
 
-Garchomp, Terastallized: a preview for now. Option **Terastallization preview**, National Dex with Scarlet or Violet.
+Garchomp, Terastallized. Option **Terastallization**, National Dex with Scarlet or Violet.
 
 <a href="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/09_terastal_garchomp.jpg"><img alt="Garchomp, Terastallized" src="https://github.com/Lustre-BDSP/Lustre/releases/download/previews/09_terastal_garchomp.jpg" width="720"></a>
 

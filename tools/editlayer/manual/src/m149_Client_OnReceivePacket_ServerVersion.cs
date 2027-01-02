@@ -8,7 +8,7 @@ internal static class patch_Client_m149
 	public static bool Refuse__m149(global::Dpr.Battle.Logic.Net.Client self, in global::Dpr.Battle.Logic.Net.Data.ServerVersion data, int stationIndex)
 	{
 		byte pos = data.commPos;                       // the sender's slot: it must index the request table (4 slots at most)
-		if (pos < self.sendServerVersionReq.Length && pos < 4) return false;
+		if (pos < self.sendServerVersionReq.Length && pos < 4) return global::Udpr.Multiplayer.MpTeamBattle.Foreign(self, pos, stationIndex);   // (a team battle: only for oneself)
 		global::UnityEngine.Debug.Log("[Battle.Net] refused a server version for position " + pos);
 		self.NotifyNetworkError(global::Dpr.Battle.Logic.Net.Client.ErrorKind.Inconsistent);
 		return true;

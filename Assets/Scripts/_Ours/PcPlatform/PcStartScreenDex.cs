@@ -285,6 +285,18 @@ namespace PcPlatform
             BoxButtons(buttons.ToArray());
         }
 
+        // Only Scarlet/Violet's new files are missing, and no other game was chosen than those of the import that is there: they are added to it.
+        bool DexAdds
+        {
+            get
+            {
+                if (PcNatDexJob.StartPlan?.Adds != true || dexPaths[1] == null || dexLeft != null) return false;
+                var saved = PcNatDexJob.SavedMatching();
+                for (int i = Math.Max(dexFirst, 0); i < dexPaths.Length; i++) if (i != 1 && dexPaths[i] != null && dexPaths[i] != saved[i]) return false;
+                return true;
+            }
+        }
+
         // Which chosen games are not up to date, read from their tables beside the menu (a second or less): for the page before the
         // import, and the one after it.
         string dexOldOf;
@@ -380,6 +392,14 @@ namespace PcPlatform
 
         void DexReview()
         {
+            if (DexAdds)
+            {
+                Heading("dna", "National Dex", "", 0f);
+                Paragraph(W("Your National Dex lacks only new files of {0}. They are added to it, and nothing is imported again.", PcNatDexJob.Titles[1]), 132f, 20f);
+                Strip(W("Import"), 24f);
+                BoxButtons((W("Import"), "go", MenuLayer.Tone.Blue, (Action)StartDex), (W("Back"), "back", MenuLayer.Tone.Light, () => { OpenDex(); Go("review"); }));
+                return;
+            }
             LookOlder();
             Heading("dna", "National Dex", dexPaths[5] != null ? W("With Mega Evolution") : "", 0f);
             long needed = PcConvert.DataDisk.NationalDex(dexPaths);
@@ -461,7 +481,7 @@ namespace PcPlatform
             {
                 var m = System.Text.RegularExpressions.Regex.Match(line, @"^National Dex added (\d+) species and (\d+) forms\.");
                 if (m.Success) said.Add(W("{0} Pokémon and {1} forms were added.", m.Groups[1].Value, m.Groups[2].Value));
-                else if (line == PcConvert.ModImport.AfterRestart) said.Add(W(line));
+                else if (line == PcConvert.ModImport.AfterRestart || line == "The raid scenes and the Tera Shards were added to the National Dex.") said.Add(W(line));
                 else if (line.Length > 0 && !line.StartsWith("Prepared ", StringComparison.Ordinal) && !line.StartsWith("Full source and coverage", StringComparison.Ordinal)) said.Add(line);
             }
             return string.Join("\n", said);
@@ -481,7 +501,7 @@ namespace PcPlatform
                 ShowResult();
                 return;
             }
-            dexJob = new PcNatDexJob(dexPaths, import);
+            dexJob = new PcNatDexJob(dexPaths, import, adding: DexAdds);
             dexLeft = null;
             dexAnew = null;
             dexGiven = dexLooked = false;                   // (what is kept is looked at anew after it)

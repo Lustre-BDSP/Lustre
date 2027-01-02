@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using PcConvert;
 using PcPlatform;
 
 static class RiftChecks
@@ -12,6 +13,8 @@ static class RiftChecks
     {
         Table();
         Words();
+        Raids();
+        Scenes();
         Pool();
         Days();
         File();
@@ -41,6 +44,45 @@ static class RiftChecks
         Check(RiftWords.List(-1, new List<string> { "A", "B", "C" }) == "A, B and C" && RiftWords.List(4, new List<string> { "A", "B" }) == "A, B" && RiftWords.List(0, new List<string> { "A" }) == "A", "a list");
         Check(RiftWords.In(4, "?") == "?" && RiftWords.In(-1, RiftTable.Open) == RiftTable.Open && RiftWords.In(4, RiftTable.Open) != RiftTable.Open, "in a language");
         Check(Enumerable.Range(1, 10).Select(l => RiftWords.Index(l, false)).Where(i => i >= 0).Distinct().Count() == 8 && RiftWords.Index(1, true) == 1 && RiftWords.Index(2, false) == -1, "languages");
+    }
+
+    // The same for the texts of a raid. The battle's own window is as wide; the words on the screen's own panel must stay short.
+    static void Raids()
+    {
+        var texts = typeof(RaidWords).GetFields().Where(f => f.IsLiteral).Select(f => (string)f.GetRawConstantValue()).Distinct().ToList();
+        Check(texts.Count > 25 && texts.Count == RaidWords.All.Count && texts.All(RaidWords.All.ContainsKey), "a raid's text without translations");
+        foreach (var (text, words) in RaidWords.All)
+        {
+            Check(words.Length == RiftWords.Languages && words.All(w => w.Trim().Length > 0), "no translations: " + text);
+            for (int i = 0; i < words.Length; i++)
+            {
+                Check(words[i].Contains("{0}") == text.Contains("{0}"), "{0} in " + words[i]);
+                bool byHand = i < 2 || i > 5;
+                Check(byHand || !words[i].Contains('\n'), "a line break in " + words[i]);
+                Check(!words[i].Contains('\''), "a typewriter apostrophe in " + words[i]);
+                if (byHand) foreach (string line in words[i].Split('\n')) Check(Wide(line.Replace("{0}", new string('〇', 6))) <= 19.3, "too wide: " + line);
+            }
+        }
+        foreach (string text in new[] { RaidWords.Turns, RaidWords.Cheers, RaidWords.Tera, RaidWords.Focus, RaidWords.Ready, RaidWords.Full, RaidWords.InUse,
+            RaidWords.Wait, RaidWords.Cheer, RaidWords.Attack, RaidWords.Hold, RaidWords.Heal })
+            Check(text.Length <= 16 && RaidWords.All[text].All(w => Wide(w) <= 10), "long for the screen: " + text);
+    }
+
+    // Which pack belongs to which scene of a raid, and which of a scene's tracks play in ours.
+    static void Scenes()
+    {
+        const string packs = "arc/effectbattle_ej";
+        foreach (var (pack, scene) in new[] { ("ej_raid_powerchargeej_raid_powercharge.trtml", RaidScenes.ShieldUp), ("ej_raid_powerchargeej_raid_powercharge_loop_shield.ptcl", RaidScenes.ShieldUp),
+            ("ej_raid_powercharge_successej_raid_powercharge_success.trtml", RaidScenes.ShieldDown), ("ej_raid_cheerej_raid_cheer_soft_TR01.ptcl", RaidScenes.CheerHeal),
+            ("ej_raid_special03ej_raid_special03.trtml", RaidScenes.ResetPlayers), ("ej_raid_win01ej_raid_win01.trtml", -1), ("ej_transform_downej_transform_down.trtml", -1) })
+            Check(RaidScenes.Pack(packs + pack) == scene, pack + ": " + RaidScenes.Pack(packs + pack));
+        Check(RaidScenes.Pack("arc/demoejej_raid_cheer02ej_raid_cheer02.trtml") == RaidScenes.CheerDefence, "a cheer's timeline");
+        var ids = Enumerable.Range(RaidScenes.First, RaidScenes.Last - RaidScenes.First + 1).ToList();
+        Check(ids.Count == 10 && ids.All(RaidScenes.Is) && ids.Select(RaidScenes.Timeline).Distinct().Count() == 10 && !RaidScenes.Is(920) && RaidScenes.Timeline(920) == null, "the scenes");
+        Check(ids.All(id => NatDexMoveMedia.TimelinePath(id, 0) == RaidScenes.Timeline(id) && NatDexMoveMedia.VioletMove(id, new HashSet<int>())), "scenes as moves");
+        Check(ids.Count(id => RaidScenes.CheerBindings(id).Count == 6) == 3 && ids.Count(id => RaidScenes.CheerBindings(id).Count == 0) == 7, "the cheers' effects");
+        Check(RaidScenes.Condition("TargetMulti", "DEF04") && RaidScenes.Condition("Mode", "Raid") && !RaidScenes.Condition("Mode", "NoRaid") && !RaidScenes.Condition("Rule", "Single"), "tracks of a raid");
+        Check(!TrinityTimeline.MoveCondition("Rule", "Raid", true, false), "a move plays no track of a raid");
     }
     static double Wide(string line) => line.Sum(c => c == ' ' ? .3 : c < 0x2000 ? .55 : 1.0);
 

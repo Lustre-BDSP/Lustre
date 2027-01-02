@@ -26,10 +26,12 @@ namespace PcPlatform
             /// <summary>Each value's label and the setting it stands for (a Nuzlocke rule's value for NzConfig.Set).</summary>
             public (string label, string value)[] Values;
             public int Default;
+            /// <summary>Luminescent's own value where it differs from the unmodded game's; -1: the same (DefaultOf).</summary>
+            public int LumiDefault = -1;
             /// <summary>Only for the unmodded game: Luminescent has its own switch for it, or always has it on.</summary>
             public bool VanillaOnly = true;
             /// <summary>Shown while this option is on (a Nuzlocke rule: while Nuzlocke is); of several, "a|b", while one of them is; "a=v": while a's
-            /// value is v.</summary>
+            /// value is v. With one option it is that one's child (ParentOf): its place here is behind it, and the pages set it in under it.</summary>
             public string ShownWith;
             /// <summary>For this run of the player only (a cheat): never written to settings.ini, not on the start menu's page.</summary>
             public bool Session;
@@ -41,6 +43,9 @@ namespace PcPlatform
             public bool LumiOnly;
             /// <summary>Only when there is music from other games or of the player's own to choose from (PcMusicPlayer).</summary>
             public bool MusicOnly;
+            /// <summary>Its files are there for a game. Without them it is off, whatever is saved (which stays saved), its row is greyed out and says NeedsWords.</summary>
+            public Func<string, bool> Needs;
+            public string NeedsWords;
         }
 
         /// <summary>An option in multiplayer. Personal: this player's own game only, never checked. Cheat / Boost: a joiner with it
@@ -53,6 +58,8 @@ namespace PcPlatform
 
         static readonly (string, string)[] OffOn = { ("Off", "0"), ("On", "1") };
         static readonly (string, string)[] OnOff = { ("On", "1"), ("Off", "0") };
+        /// <summary>How often something rare in the wild comes (AlphaRules.OneIn). "1" is what "On" was in 1.1.</summary>
+        static readonly (string, string)[] Rarity = { ("Off", "0"), ("Very rare", "1/4"), ("Rare", "1/2"), ("Normal", "1"), ("Often", "2"), ("Very often", "4") };
 
         public const string Difficulty = "Difficulty", Nuzlocke = "Nuzlocke", Comfort = "Quality of life", Encounters = "Encounters and shinies",
             Cheats = "Cheats", NatDex = "National Dex", Mega = "Mega Evolution", ZMoves = "Z-Moves", Tera = "Terastallization", DayNight = "Day and night", Music = "Music (Lustre)";
@@ -71,6 +78,7 @@ namespace PcPlatform
                                 Values = new[] { ("Original", "0"), ("My songs", "1"), ("Shuffle", "2") },
                                 Help = "My songs: the ones you chose in the start menu under Music. Shuffle: any song of this kind." });
             l.Add(new Def { Key = PcMusicPlayer.NamesOption, Group = Music, Label = "Song names", Values = OffOn, VanillaOnly = false, MusicOnly = true, Mp = MpRule.Personal,
+                            ShownWith = string.Join("|", Array.ConvertAll(PcMusic.MusicLibrary.MomentFolders, f => PcMusicPlayer.OptionPrefix + f.moment)),
                             Help = "On: a song's name is shown for a moment when it starts. Not for the original music." });
             return l.ToArray();
         }
@@ -98,10 +106,10 @@ namespace PcPlatform
                       Help = "Nuzlocke: whether a Pokémon that faints goes to a Box for good or is released." },
             new Def { Key = "nz.first_encounter", Group = Nuzlocke, Label = "First one in each area", Values = OnOff, VanillaOnly = false, ShownWith = "nz.enabled",
                       Help = "On: only the first Pokémon met in an area can be caught. Off: all of them can." },
-            new Def { Key = "nz.area_mode", Group = Nuzlocke, Label = "An area is", VanillaOnly = false, ShownWith = "nz.enabled",
+            new Def { Key = "nz.area_mode", Group = Nuzlocke, Label = "An area is", VanillaOnly = false, ShownWith = "nz.first_encounter",
                       Values = new[] { ("A named place", "place"), ("A map", "zone") },
                       Help = "What counts as one area: everything under one place name, or each single map." },
-            new Def { Key = "nz.dupes", Group = Nuzlocke, Label = "Dupes clause", VanillaOnly = false, ShownWith = "nz.enabled",
+            new Def { Key = "nz.dupes", Group = Nuzlocke, Label = "Dupes clause", VanillaOnly = false, ShownWith = "nz.first_encounter",
                       Values = new[] { ("Evolution line", "line"), ("Species", "species"), ("Off", "off") },
                       Help = "An area's first Pokémon doesn't count if you already have its species or its line." },
             new Def { Key = "nz.shiny_clause", Group = Nuzlocke, Label = "Shiny clause", Values = OnOff, VanillaOnly = false, ShownWith = "nz.enabled",
@@ -136,6 +144,11 @@ namespace PcPlatform
                       Help = "On: weak wild Pokémon stay away, as with a Repel, all the time." },
             new Def { Key = "eviv", Group = Comfort, Label = "IVs and EVs in the Box", Values = OffOn, VanillaOnly = false,
                       Help = "On: the Box shows each stat's IV and EV as numbers. Off: in words, as the Judge does." },
+            // (the summary's stats have a second view without numbers; PcSigns)
+            new Def { Key = PcSigns.StatsKey, Group = Comfort, Label = "IVs and EVs on the summary", Values = OffOn, VanillaOnly = false,
+                      Help = "On: the second view of a Pokémon's stats (X) also shows its IVs and EVs as numbers." },
+            new Def { Key = PcSigns.BattleKey, Group = Comfort, Label = "Signs in battle (Lustre)", Values = OffOn, VanillaOnly = false,
+                      Help = "On: a sign beside the name shows all battle long that a Pokémon is shiny or an Alpha." },
             // (Luminescent: hidden power type in move lists, Disabled Time Travel Penalty - TeamLumi Luminescent_ExLaunch, BSD-3)
             new Def { Key = "hptype", Group = Comfort, Label = "Hidden Power's real type", Values = OffOn,
                       Help = "On: Hidden Power is shown with its real type. Off: always as Normal." },
@@ -165,8 +178,9 @@ namespace PcPlatform
             new Def { Key = "ugshiny", Group = Encounters, Label = "Shiny look Underground", Values = OffOn, VanillaOnly = false,
                       Help = "On: Shiny Pokémon in Underground hideaways look Shiny before the battle." },
             new Def { Key = "shiny", Group = Encounters, Label = "Shiny odds", Mp = MpRule.Boost,
-                      Values = new[] { ("1 in 4096", "1"), ("1 in 2048", "2"), ("1 in 1024", "4"), ("1 in 512", "8") },
-                      Help = "How often wild Pokémon are Shiny. In the original game: 1 in 4096." },
+                      Values = new[] { ("1 in 32768", "1/8"), ("1 in 16384", "1/4"), ("1 in 8192", "1/2"), ("1 in 4096", "1"), ("1 in 2048", "2"), ("1 in 1024", "4"), ("1 in 512", "8") },
+                      Default = 3, LumiDefault = 6, VanillaOnly = false,            // (Lumi.ShinyOdds reads the values)
+                      Help = "How often wild Pokémon are Shiny. The game's own: 1 in 4096; Luminescent: 1 in 512." },
             // Lustre extension: Lumi.StatueTypes. Each player's hideaways are
             // their own game's, also in a session.
             new Def { Key = Lumi.StatueTypes.Option, Group = Encounters, Label = "Statue types (Lustre)", Values = OffOn,
@@ -184,8 +198,12 @@ namespace PcPlatform
                       Help = "How many of the wild Pokémon you see run after you." },
             // Lustre extension: PcAlphas. Beside the visible wild Pokemon, but not hidden
             // while those are off: it then works in the grass. Match: a link battle and the shared world show the same Pokemon.
-            new Def { Key = PcAlphas.Key, Group = Encounters, Label = "Alpha Pokémon (Lustre)", Values = OffOn, VanillaOnly = false, Mp = MpRule.Match,
-                      Help = "On: now and then a bigger, stronger wild Pokémon with red eyes chases you." },
+            new Def { Key = PcAlphas.Key, Group = Encounters, Label = "Alpha Pokémon (Lustre)", Values = Rarity, VanillaOnly = false, Mp = MpRule.Match,
+                      Help = "Big, strong wild Pokémon with red eyes chase you: 1 in 240, 120, 60, 30 or 15." },
+            new Def { Key = PcAlphas.EyesKey, Group = Encounters, Label = "Keep red eyes (Lustre)", Values = OffOn, VanillaOnly = false, ShownWith = PcAlphas.Key,
+                      Help = "On: an Alpha you caught keeps its red, glowing eyes, in battle and beside you." },
+            new Def { Key = PcSigns.BoxKey, Group = Encounters, Label = "Sign in Boxes (Lustre)", Values = OffOn, VanillaOnly = false, ShownWith = PcAlphas.Key,
+                      Help = "On: the icon of an Alpha has a small sign in the Boxes, as that of a shiny one has." },
             // Lustre extension: PcLivelyField. It changes no
             // encounter or script; a sleeping wild one does not notice or chase. Each player's visible wild Pokemon are
             // their own game's, also in a shared world, so each has their own setting (Personal).
@@ -206,6 +224,10 @@ namespace PcPlatform
             new Def { Key = global::NatDex.Rifts.Option, Group = NatDex, Label = "Distortion rifts per day", VanillaOnly = false, NatDexOnly = true, LumiOnly = true,
                       Values = new[] { ("Off", "0"), ("3", "3"), ("6", "6"), ("9", "9"), ("12", "12") }, Default = 2, Mp = MpRule.Personal,
                       Help = "After you become Champion, tears open in Sinnoh, with rare Pokémon behind them." },
+            // NatDex.RaidTear, RaidBattle; its numbers are in RaidTable.
+            new Def { Key = global::NatDex.RaidBattle.Option, Group = NatDex, Label = "Raids at rifts (Lustre)", Needs = PcRaidFiles.For, NeedsWords = PcRaidFiles.Missing, Values = OffOn, VanillaOnly = false, NatDexOnly = true, LumiOnly = true,
+                      ShownWith = global::NatDex.Rifts.Option, Mp = MpRule.Personal,
+                      Help = "On: at an open tear you can also start a raid, you and three partners against one Pokémon." },
             // The HOME recolour of BDSP's own Pokémon: off by default. A look only (Personal). The graded
             // copies are made beside the game data when it is prepared (PcPrepare, ModImport); PcMods.Resolve picks them.
             new Def { Key = HomeColorsKey, Group = NatDex, Label = "Pokémon HOME colors", Values = OffOn, VanillaOnly = false,
@@ -256,19 +278,23 @@ namespace PcPlatform
             new Def { Key = "mega.znew", Group = ZMoves, Label = "More Z-Moves (Lustre)", Values = OffOn, VanillaOnly = false,
                       LumiOnly = true, ShownWith = ZMovesKey, Mp = MpRule.Match,
                       Help = "On: newer damaging moves have a Z-Move too, the one of their type." },
-            // An offline preview cannot change a shared session's rules.
-            new Def { Key = TeraKey, Group = Tera, Label = "Terastallization preview", VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
+            // An offline preview cannot change a shared session's rules. (In a team battle each person's own choice goes with their side: MpTeamSide.Tera.)
+            new Def { Key = TeraKey, Group = Tera, Label = "Terastallization", VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
                       Mp = MpRule.Personal,
-                      // Preserve the original Off/On indices. The other entries are preview overrides in battle type order.
-                      Values = new[] { ("Off", "0"), ("Primary type", "1"), ("Normal", "normal"), ("Fighting", "fighting"),
+                      // (TeraBattle.Number: what a value means, by its place here)
+                      Values = new[] { ("Off", "0"), ("Each Pokémon's own", global::NatDex.TeraTypes.Own), ("Primary type", "1"), ("Normal", "normal"), ("Fighting", "fighting"),
                           ("Flying", "flying"), ("Poison", "poison"), ("Ground", "ground"), ("Rock", "rock"),
                           ("Bug", "bug"), ("Ghost", "ghost"), ("Steel", "steel"), ("Fire", "fire"), ("Water", "water"),
                           ("Grass", "grass"), ("Electric", "electric"), ("Psychic", "psychic"), ("Ice", "ice"),
                           ("Dragon", "dragon"), ("Dark", "dark"), ("Fairy", "fairy"), ("Stellar", "stellar")},
-                      Help = "Single battles, offline: press R in the move list once a battle. Your Pokémon turn this type." },
+                      Help = "In offline single and team battles: press R in the move list once. Your Pokémon turn this type." },
             new Def { Key = "tera.trainers", Group = Tera, Label = "Trainers Terastallize", Values = OffOn, VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
                       ShownWith = TeraKey, Mp = MpRule.Personal,
                       Help = "On: Gym Leaders, the Elite Four, the rival and others do it once in a single battle." },
+            // Match: the shared wild Pokemon, and a fight that two may be in.
+            new Def { Key = global::NatDex.TeraWild.Key, Group = Tera, Label = "Wild Tera Pokémon", Values = Rarity, VanillaOnly = false, LumiOnly = true, NatDexOnly = true,
+                      ShownWith = TeraKey + "=" + global::NatDex.TeraTypes.Own, Mp = MpRule.Match,
+                      Help = "Some wild Pokémon are Terastallized: 1 in 240, 120, 60, 30 or 15. Break the crystal first." },
             // ---- cheats (MatheusAugustoGarcia/uDPR's cheats menu, MIT - Udpr.Cheats): for this
             // run only, as there
             new Def { Key = "cheat.noencounters", Group = Cheats, Label = "No random encounters", Values = OffOn, VanillaOnly = false, Session = true, Mp = MpRule.Cheat,
@@ -343,14 +369,37 @@ namespace PcPlatform
             return !known;
         }
 
+        /// <summary>The one option this one belongs to; null: none, or it is tied to several.</summary>
+        internal static Def ParentOf(Def d) => d.ShownWith == null || d.ShownWith.IndexOf('|') >= 0 ? null : Find(d.ShownWith.Split('=')[0]);
+
+        /// <summary>How far a page sets a row in: 1 under its parent, 2 under a child. A parent that is not among the page's options does not count.</summary>
+        internal static int Depth(Def d, List<Def> among) => ParentOf(d) is { } p && among.Contains(p) ? 1 + Depth(p, among) : 0;
+
+        /// <summary>What the option is tied to is on, and that is shown itself (by the values `value` gives, as AnyOn).</summary>
+        internal static bool Follows(Def d, Func<string, string> value) =>
+            d.ShownWith == null || (AnyOn(d.ShownWith, value) && (ParentOf(d) is not { } p || Follows(p, value)));
+
         /// <summary>The option's value index for a game.</summary>
         public static int Index(string game, string key)
         {
             var d = Find(key);
             if (d == null) return 0;
             if (d.Session) return session.TryGetValue(key, out int s) ? s : d.Default;
-            return Of(game).TryGetValue(key, out int i) ? i : d.Default;
+            return Of(game).TryGetValue(key, out int i) ? i : DefaultOf(game, d);
         }
+
+        /// <summary>The value of an option nobody changed, for a game.</summary>
+        public static int DefaultOf(string game, Def d) => d.LumiDefault >= 0 && IsLuminescent(game) ? d.LumiDefault : d.Default;
+
+        /// <summary>Luminescent's code runs with this game (the editor has no imported mods: Lustre/layers.txt).</summary>
+        static bool IsLuminescent(string game) => game == PcMods.Game && global::Lumi.LumiMode.On
+            || PcMods.Installed.Exists(m => string.Equals(m.Code, "Luminescent", StringComparison.OrdinalIgnoreCase) && m.Id == PcMods.DataBase(game));
+
+        /// <summary>The files an option needs are not there for this game (Def.Needs).</summary>
+        public static bool Lacks(string game, Def d) => d?.Needs != null && !d.Needs(game);
+
+        /// <summary>The value index to show for a game: the saved one, or the default while the option's files are missing.</summary>
+        public static int Shown(string game, string key) => Find(key) is { } d && Lacks(game, d) ? DefaultOf(game, d) : Index(game, key);
 
         /// <summary>The option's setting for a game ("0" / "1", or a rule's value).</summary>
         public static string Value(string game, string key)
@@ -359,10 +408,13 @@ namespace PcPlatform
             return d == null ? null : d.Values[Index(game, key)].value;
         }
 
+        /// <summary>For the test commands: the value for this run only, nothing written.</summary>
+        internal static void ForTest(string game, Def d, int index) => Of(game)[d.Key] = index;
+
         public static void Set(string game, string key, int index)
         {
             var d = Find(key);
-            if (d == null || index < 0 || index >= d.Values.Length) return;
+            if (d == null || index < 0 || index >= d.Values.Length || Lacks(game, d)) return;
             if (d.Session)
             {
                 if (key == "cheat.money")
@@ -376,7 +428,7 @@ namespace PcPlatform
                 return;
             }
             var m = Of(game);
-            if (index == d.Default) m.Remove(key); else m[key] = index;
+            if (index == DefaultOf(game, d)) m.Remove(key); else m[key] = index;
             var parts = new List<string>();
             foreach (var def in Defs)
                 if (m.TryGetValue(def.Key, out int i)) parts.Add(def.Key + ":" + def.Values[i].value);
@@ -385,6 +437,8 @@ namespace PcPlatform
                 "options_" + game + "=" + string.Join(",", parts));
             UnityEngine.Debug.Log("[PcGameOptions] " + game + ": " + key + " = " + d.Values[index].value);
             if (key == PcAlphas.Key) PcAlphas.OptionChanged();
+            if (key == PcAlphas.EyesKey) PcAlphas.EyesChanged();
+            if (key == TeraKey || key == global::NatDex.TeraWild.Key) PcRoaming.RareChanged();
             if (key.StartsWith(PcMusicPlayer.OptionPrefix, StringComparison.Ordinal)) PcMusicPlayer.Changed();
             if (key == PcMusicPlayer.NamesOption) PcMusicPlayer.NamesChanged();
             if (key.StartsWith("nz.", StringComparison.Ordinal)) global::Nuzlocke.NzConfig.Reload();
@@ -413,7 +467,7 @@ namespace PcPlatform
             var d = Find(key);
             if (d != null && d.Mp == MpRule.Match && Udpr.Multiplayer.MpSession.AgreedMatch(key, out int i) && i >= 0 && i < d.Values.Length)
                 return i;
-            return Index(PcMods.Game, key);
+            return Shown(PcMods.Game, key);
         }
 
         /// <summary>The option keeps the session's value while hosting or joined: a Match option. Its row is greyed out with the
@@ -437,17 +491,16 @@ namespace PcPlatform
         public static List<Def> For(string game)
         {
             var l = Applicable(game);
-            l.RemoveAll(d => d.Session || (d.ShownWith != null && !AnyOn(d.ShownWith, k => Value(game, k))));
+            l.RemoveAll(d => d.Session || !Follows(d, k => Value(game, k)));
             return l;
         }
 
-        /// <summary>The options that apply to a game, a Nuzlocke rule also while Nuzlocke is off (the game's Options window greys
-        /// it out there).</summary>
+        /// <summary>The options that apply to a game, a Nuzlocke rule also while Nuzlocke is off (the game's Options window has a row for each and
+        /// shows those that Follow).</summary>
         public static List<Def> Applicable(string game)
         {
             bool modded = PcMods.Installed.Exists(m => m.Code != null && m.Id == PcMods.DataBase(game)) || PcMods.OverhaulOf(game) != null;
-            bool lumi = PcMods.Installed.Exists(m => string.Equals(m.Code, "Luminescent", StringComparison.OrdinalIgnoreCase) && m.Id == PcMods.DataBase(game))
-                || game == PcMods.Game && global::Lumi.LumiMode.On;         // (the editor has no imported mods: Lustre/layers.txt)
+            bool lumi = IsLuminescent(game);
             bool natdex = false;
             foreach (var m in PcMods.DataModsOf(game))
                 if (m.Dir != null && File.Exists(System.IO.Path.Combine(m.Dir, "NatDex", "natdex.json")))

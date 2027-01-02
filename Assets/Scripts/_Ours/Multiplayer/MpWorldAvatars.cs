@@ -99,6 +99,10 @@ namespace Udpr.Multiplayer
             return true;
         }
 
+        /// <summary>Another player's avatar while it is out, or null (MpEmote: what its balloon hangs over).</summary>
+        public static GameObject ObjectOf(byte slot) =>
+            instance != null && instance.avatars.TryGetValue(slot, out var av) && av.Go != null && av.Entity != null && av.Go.activeInHierarchy ? av.Entity.gameObject : null;
+
         /// <summary>The nearest other player standing in front of this player within reach (MpTalk: the talk button).</summary>
         public static bool InFront(float reach, out byte slot)
         {
@@ -424,7 +428,7 @@ namespace Udpr.Multiplayer
             if (key == null) return;
             var catalog = GameData.DataManager.GetPokemonCatalog((global::Pml.MonsNo)f.FMons, f.FForm, (global::Pml.Sex)f.FSex, f.FShiny, false);
             // (a species this player's import lacks can still have a row, a stand-in's)
-            if (!global::Pml.Personal.PersonalSystem.CheckPokeExist((global::Pml.MonsNo)f.FMons, f.FForm)) catalog = null;
+            if (!global::Pml.Personal.PersonalSystem.CheckPokeExist((global::Pml.MonsNo)f.FMons, f.FForm) || global::NatDex.Missing.Is(f.FMons, f.FForm)) catalog = null;
             if (catalog == null) { Log((MpWorld.NameOf(av.Id) ?? "a player") + "'s Pokemon " + f.FMons + " form " + f.FForm + " has no model here - not shown"); return; }
             int token = ++tokens;
             av.FToken = token;
@@ -446,7 +450,7 @@ namespace Udpr.Multiplayer
                 var patcheel = go.GetComponent<Dpr.PatcheelPattern>();
                 if (patcheel != null) patcheel.SetPattern(f.FRnd);
                 go.transform.localScale = Vector3.one * catalog.FieldWalkingScale;
-                if (f.FAlpha && global::PcPlatform.PcAlphas.On) global::PcPlatform.PcAlphas.Big(go, f.FMons, f.FForm);
+                if (f.FAlpha) global::PcPlatform.PcAlphas.OthersFollower(go, f.FMons, f.FForm);
                 var entity = go.GetComponent<BaseEntity>();
                 if (entity == null) { Destroy(go); yield break; }
                 entity.Unregister();                                 // (out of the NPC / event scans; never talked to)

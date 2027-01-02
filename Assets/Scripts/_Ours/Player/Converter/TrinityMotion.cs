@@ -86,7 +86,9 @@ namespace PcConvert
 
         // clip_compare.canon is a fallback only. LLeg and LLeg2 can both
         // exist and must keep their own tracks even though they fold together.
-        internal static string Canon(string name)
+        internal static string Canon(string name)=>canons.TryGetValue(name,out var known) ? known : canons[name]=Folded(name);
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string,string> canons=new(StringComparer.Ordinal);
+        static string Folded(string name)
         {
             string n=name.ToLowerInvariant();
             if (!n.StartsWith("tri",StringComparison.Ordinal)) n=Regex.Replace(n,"^tr(?=[a-z])","");
@@ -291,14 +293,16 @@ namespace PcConvert
             internal void Translate(Vector3 delta,float unit)
             {
                 for (int i=0;i<values.Length;i+=3)
-                    ((new Vector3(values[i],values[i+1],values[i+2])+delta)/unit).CopyTo(values,i);
+                {
+                    values[i]=(values[i]+delta.X)/unit; values[i+1]=(values[i+1]+delta.Y)/unit; values[i+2]=(values[i+2]+delta.Z)/unit;
+                }
             }
 
             internal void Rotate(Quaternion parent,Quaternion own)
             {
                 for (int i=0;i<values.Length;i+=4)
                 {
-                    var q=parent*new Quaternion(values[i],values[i+1],values[i+2],values[i+3])*own;
+                    var q=Turns.Times(Turns.Times(parent,new Quaternion(values[i],values[i+1],values[i+2],values[i+3])),own);
                     values[i]=q.X; values[i+1]=q.Y; values[i+2]=q.Z; values[i+3]=q.W;
                 }
             }
@@ -309,8 +313,8 @@ namespace PcConvert
             {
                 for (int i=0;i<values.Length;i+=3)
                 {
-                    var v=new Vector3(values[i],values[i+1],values[i+2]);
-                    ((Vector3.Transform(v-sourceRest,parent)+sourceRest+delta)/unit).CopyTo(values,i);
+                    var v=Turns.Turn(new Vector3(values[i]-sourceRest.X,values[i+1]-sourceRest.Y,values[i+2]-sourceRest.Z),parent);
+                    values[i]=(v.X+sourceRest.X+delta.X)/unit; values[i+1]=(v.Y+sourceRest.Y+delta.Y)/unit; values[i+2]=(v.Z+sourceRest.Z+delta.Z)/unit;
                 }
             }
 
@@ -318,7 +322,7 @@ namespace PcConvert
             {
                 for (int i=0;i<values.Length;i+=4)
                 {
-                    var q=correction*new Quaternion(values[i],values[i+1],values[i+2],values[i+3]);
+                    var q=Turns.Times(correction,new Quaternion(values[i],values[i+1],values[i+2],values[i+3]));
                     values[i]=q.X; values[i+1]=q.Y; values[i+2]=q.Z; values[i+3]=q.W;
                 }
             }

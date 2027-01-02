@@ -1,0 +1,51 @@
+# save: t_turtwig_outside_f.bin
+# Shared visible wild Pokemon: an Alpha of the host's that runs after the joiner, joiner side, with wc_link_host
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 1
+gameoption lively 1
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp R208
+waitzone R208 120
+waitidle 120
+tp 428 722
+mpwait avatars 1 timeout=120
+wild wait 448 puppet 60
+shot wcj_1
+wait 0.4
+shot wcj_2
+wait 0.4
+shot wcj_3
+wild log
+waitbattle 90
+assert enemy 448
+wait 24
+shot wcj_battle
+repeat 3 Down 0.4
+press A
+advance 60
+waitfield 200
+wait 2
+wild log
+shot wcj_back
+wait 4
+tp 445 722
+wait 4
+wild log
+mpleave
+wait 2
+shot wcj_after
+quit

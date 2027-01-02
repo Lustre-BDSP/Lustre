@@ -1,0 +1,104 @@
+# save: t_turtwig_outside_f.bin
+# Multiplayer team battle: both Terastallize in the same battle, each into the type of their own option; both see both crowns - the partner.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+gameoption mega.tera 12
+givepoke 143 60 0
+partyswap 1 2
+setmoves 1 34 89
+# (when the first one faints, this one gets the experience: an Everstone, so that it does not evolve on the way back to the field)
+holditem 2 229
+mpjoin CODEFILE timeout=300
+mpwait joined timeout=120
+wait 4
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+mpwait invite timeout=120
+shot tmtera_j_invite
+mpreply yes
+mpteam wait team timeout=60
+mpteam party
+mpteam wait asked timeout=60
+shot tmtera_j_asked
+mpteam join
+mpteam wait battle timeout=90
+mega moves 240
+assert mega offers Tera
+shot tmtera_j_offer
+press R
+wait 0.5
+assert mega chosen Tera
+shot tmtera_j_armed
+press A
+wait 1.5
+press A
+wait 1.5
+shot tmtera_j_t00
+wait 1.5
+shot tmtera_j_t01
+wait 1.5
+shot tmtera_j_t02
+wait 1.5
+shot tmtera_j_t03
+wait 1.5
+shot tmtera_j_t04
+wait 1.5
+shot tmtera_j_t05
+wait 1.5
+shot tmtera_j_t06
+wait 1.5
+shot tmtera_j_t07
+wait 1.5
+shot tmtera_j_t08
+wait 1.5
+shot tmtera_j_t09
+wait 1.5
+shot tmtera_j_t10
+wait 1.5
+shot tmtera_j_t11
+wait 1.5
+shot tmtera_j_t12
+wait 1.5
+shot tmtera_j_t13
+wait 1.5
+shot tmtera_j_t14
+wait 1.5
+shot tmtera_j_t15
+wait 1.5
+shot tmtera_j_t16
+wait 1.5
+shot tmtera_j_t17
+wait 1.5
+shot tmtera_j_t18
+wait 1.5
+shot tmtera_j_t19
+wait 1.5
+shot tmtera_j_t20
+wait 1.5
+shot tmtera_j_t21
+wait 1.5
+shot tmtera_j_t22
+wait 1.5
+shot tmtera_j_t23
+mpteam wait menu press=A timeout=120
+shot tmtera_j_crowns
+assert probe tera_crown_bound 2
+press A
+wait 1.5
+shot tmtera_j_again
+mpteam wait over press=A timeout=900
+mpteam result WIN
+waitidle 120
+mpteam party
+shot tmtera_j_end
+wait 2
+mpteam wait team timeout=5
+mpwait ended timeout=300
+quit

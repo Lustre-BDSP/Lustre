@@ -279,6 +279,42 @@ namespace PcPlatform
             $"tera scene:{folder}|{type}|{brief}|{water}|{floating}|{toss}|{mask}|{turtle}";
         static string TeraShellKey(string folder,int type) => $"tera shell:{folder}|{type}";
 
+        /// <summary>NatDex.TeraWildBattle: one that is Terastallized from the first picture stands in this battle. Its crown's banks and its crystal's maps are
+        /// parsed ahead.</summary>
+        public static void PrewarmCrown(int type,int species)
+        {
+            try { PrewarmCrownFiles(type,species); }
+            catch (Exception e) { Debug.LogWarning("[Prewarm] Tera crown: "+e.Message); }
+        }
+
+        // The folder of the crown's files; null: this import has none.
+        static string PrewarmCrownFiles(int type,int species)
+        {
+            PcPrewarm.Hook();
+            string crown=PcMods.ModFilePath("NatDex/Tera/particles.bundle");
+            if (string.IsNullOrEmpty(crown) || type<0) return null;
+            string crownFolder=Path.GetDirectoryName(crown);
+            string table=Path.Combine(crownFolder,TeraMedia.FileName(TeraMedia.GemTable));
+            if (File.Exists(table))
+                PcPrewarm.Start("tera placement:"+table,()=>TeraMedia.IndexGems(File.ReadAllBytes(table)));
+            bool terapagos=TeraMedia.TerapagosScene(type,species);
+            string Bank(string part) => Path.Combine(crownFolder,TeraMedia.FileName(part));
+            bool mask=TeraMedia.MaskScene(type,species) && File.Exists(Bank(TeraMedia.MaskTimeline));
+            if (mask) PcPrewarm.Start(MaskKey(crownFolder,type),()=>LoadMask(crownFolder,type));
+            var parts=new List<string>{TeraMedia.Crown(type,mask),TeraMedia.Prism(type,mask),TeraMedia.Parts(type,mask),
+                TeraMedia.Vanish(type,terapagos,mask),TeraMedia.Debris(type)};
+            if (!terapagos && !mask) parts.Add(TeraMedia.Core(type));
+            parts.AddRange(TeraMedia.Appear(type,terapagos,mask));
+            parts.AddRange(TeraFaintLayers.Resources().Where(p=>p.EndsWith(".ptcl",StringComparison.Ordinal)));
+            parts.AddRange(TeraFaintRecall.Resources());
+            if ((uint)type<18 && File.Exists(Bank(TeraHit.Bank(type)))) parts.Add(TeraHit.Bank(type));
+            foreach (string part in parts) PcPrewarm.ParseBank(Bank(part));
+            string light=Bank(TeraMedia.StarLight);
+            PcPrewarm.PrewarmGrade(light);
+            PcPrewarm.Start(TeraShellKey(crownFolder,type),()=>CrystalMaps(crownFolder,type));
+            return crownFolder;
+        }
+
         /// <summary>NatDex.TeraCommands: the move list offers Terastallization of this battler into type. The crown's and the
         /// activation's banks, the activation's scene, orb maps and sounds, and the crystal's maps are parsed ahead.
         /// full: Violet's full cut with the trainer; trainer: a trainer model to throw the orb.</summary>
@@ -286,30 +322,11 @@ namespace PcPlatform
         {
             try
             {
-                PcPrewarm.Hook();
-                string crown=PcMods.ModFilePath("NatDex/Tera/particles.bundle");
+                string crownFolder=PrewarmCrownFiles(type,species);
                 string scene=PcMods.ModFilePath("NatDex/TeraScene/particles.bundle");
-                if (string.IsNullOrEmpty(crown) || type<0) return;
-                string crownFolder=Path.GetDirectoryName(crown);
-                string table=Path.Combine(crownFolder,TeraMedia.FileName(TeraMedia.GemTable));
-                if (File.Exists(table))
-                    PcPrewarm.Start("tera placement:"+table,()=>TeraMedia.IndexGems(File.ReadAllBytes(table)));
+                if (crownFolder==null || string.IsNullOrEmpty(scene)) return;
                 bool terapagos=TeraMedia.TerapagosScene(type,species);
-                string Bank(string part) => Path.Combine(crownFolder,TeraMedia.FileName(part));
-                bool mask=TeraMedia.MaskScene(type,species) && File.Exists(Bank(TeraMedia.MaskTimeline));
-                if (mask) PcPrewarm.Start(MaskKey(crownFolder,type),()=>LoadMask(crownFolder,type));
-                var parts=new List<string>{TeraMedia.Crown(type,mask),TeraMedia.Prism(type,mask),TeraMedia.Parts(type,mask),
-                    TeraMedia.Vanish(type,terapagos,mask),TeraMedia.Debris(type)};
-                if (!terapagos && !mask) parts.Add(TeraMedia.Core(type));
-                parts.AddRange(TeraMedia.Appear(type,terapagos,mask));
-                parts.AddRange(TeraFaintLayers.Resources().Where(p=>p.EndsWith(".ptcl",StringComparison.Ordinal)));
-                parts.AddRange(TeraFaintRecall.Resources());
-                if ((uint)type<18 && File.Exists(Bank(TeraHit.Bank(type)))) parts.Add(TeraHit.Bank(type));
-                foreach (string part in parts) PcPrewarm.ParseBank(Bank(part));
-                string light=Bank(TeraMedia.StarLight);
-                PcPrewarm.PrewarmGrade(light);
-                PcPrewarm.Start(TeraShellKey(crownFolder,type),()=>CrystalMaps(crownFolder,type));
-                if (string.IsNullOrEmpty(scene)) return;
+                bool mask=TeraMedia.MaskScene(type,species) && File.Exists(Path.Combine(crownFolder,TeraMedia.FileName(TeraMedia.MaskTimeline)));
                 string folder=Path.GetDirectoryName(scene);
                 string hitSound=TeraScene.SoundFile(folder,TeraHit.Audio);
                 if (File.Exists(hitSound)) PcPrewarm.ParseSound(hitSound);

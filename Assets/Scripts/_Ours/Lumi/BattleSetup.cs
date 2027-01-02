@@ -121,11 +121,10 @@ namespace Lumi
             float numer = (float)System.Math.Sqrt((double)twice) * (twice * twice);
             float denom = (float)System.Math.Sqrt((double)sum) * (sum * sum);
             float exp = numer / denom * (float)(double)base_exp + 1f;
-            if (Toggles.LevelCap)                    // (Luminescent: flag 2197 set, 2538 not; the unmodded game: its option)
-            {
-                if ((uint)Toggles.MaxLevel <= getpoke_lv)
-                    exp = exp * 0f + 1f;
-            }
+            // (Luminescent: flag 2197 set, 2538 not; the unmodded game: its option; in a multiplayer team battle another person's Pokemon: theirs)
+            int cap = Udpr.Multiplayer.MpTeamBattle.BadgeCap(Toggles.LevelCap ? Toggles.MaxLevel : -1);
+            if (cap >= 0 && cap <= getpoke_lv)
+                exp = exp * 0f + 1f;
             return (uint)(int)exp;
         }
 

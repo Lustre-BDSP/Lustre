@@ -1,0 +1,33 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. A Garchomp with a stored type (Stellar) takes that one.
+ff 4
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+gameoption mega.anim 0
+gameoption mega.tera 1
+assert inuse mega.tera 1
+teratype make 445 80 0 2
+partyswap 1 2
+teratype set 1 19
+teratype is 1 19 stored
+setmoves 1 851
+wildbattle 815 100
+enemymoves 150
+waitbattle 30
+mega moves 60
+assert mega offered yes
+teratype active 0 -1
+mega arm
+ff 1
+wait 1
+shot tto_2stellar
+wait 5
+press A
+wait 48
+teratype active 0 19
+assert mega teraused 0 yes
+quit

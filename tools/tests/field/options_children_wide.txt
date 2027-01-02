@@ -1,0 +1,133 @@
+# save: after_05_starter.bin
+# The child rows of the options window on a 21:9 screen; every text in all languages.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+options
+wait 3
+optrow alpha
+wait 1
+setui point row alpha right
+wait 0.25
+setui press
+wait 1
+assert optrow alpha 1 open
+assert optrow alpha.eyes shown
+shot oc_wide
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 3
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_3
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 4
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_4
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 5
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_5
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 7
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_7
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 8
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_8
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 9
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_9
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 10
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_10
+setui texts
+press B
+wait 2
+press B
+wait 3
+setui lang 1
+wait 4
+options
+wait 3
+optrow nz.enabled
+wait 0.5
+press Right
+wait 1
+shot oc_wide_1
+setui texts
+quit

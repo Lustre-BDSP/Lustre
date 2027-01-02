@@ -1730,6 +1730,7 @@ namespace PcConvert
         internal static string TimelinePath(int id,int continuation,bool release=false,bool boosted=false,bool ownRange=false,int teraType=-1,
             int ownerForm=-1,int commanderForm=-1,bool residual=false,bool rareSyrup=false,int scene=0)
         {
+            if (RaidScenes.Is(id)) return RaidScenes.Timeline(id);
             string key="ew"+id.ToString("D4",CultureInfo.InvariantCulture);
             if (residual && id is not (864 or 903)) return null;
             int hits=id switch { 860=>10,799=>5,813 or 818 or 865=>3,751 or 814 or 888 or 911=>2,_=>0 };
@@ -1778,6 +1779,7 @@ namespace PcConvert
 
         internal static int Move(string pack)
         {
+            if (RaidScenes.Pack(pack) is var raid && raid>0) return raid;
             if (!pack.StartsWith(Prefix,StringComparison.Ordinal) || pack.Length<Prefix.Length+4 ||
                 !int.TryParse(pack.AsSpan(Prefix.Length,4),NumberStyles.None,CultureInfo.InvariantCulture,out int id))
                 return -1;
@@ -2054,13 +2056,14 @@ namespace PcConvert
             }
         }
 
-        internal static bool VioletMove(int id,HashSet<int> gen9) => GalarMove(id) || gen9.Contains(id);
+        internal static bool VioletMove(int id,HashSet<int> gen9) => GalarMove(id) || gen9.Contains(id) || RaidScenes.Is(id);
 
-        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,HashSet<int> gen9,ImportSteps steps)
+        /// <summary>only: writes the scenes of these ids (moves and RaidScenes) and nothing else, into a National Dex that has the rest (NatDexImport.Add).</summary>
+        internal static void Write(TrinityArchive archive,string root,string dir,string template,Action<string> say,Func<bool> cancelled,HashSet<int> gen9,ImportSteps steps,Func<int,bool> only=null)
         {
             string folder=Path.Combine(dir,"Moves");
             Directory.CreateDirectory(folder);
-            string[] scenes=steps.Do("scenes of Scarlet/Violet",()=>WriteScenes(archive,root,folder,say,cancelled,gen9)).Split('\t');
+            string[] scenes=steps.Do("scenes of Scarlet/Violet",()=>WriteScenes(archive,root,folder,say,cancelled,gen9,only)).Split('\t');
             if (scenes[0].Length==0) return;
             var timelines=scenes[0].Split(',').Select(int.Parse).ToArray();
             if (TrinityPresentation.CompileMove!=null)
@@ -2072,7 +2075,7 @@ namespace PcConvert
                     NatDexImport.Progress?.Did("shaders 1",compiled,timelines.Length);
                     say($"Compiling move shaders {++compiled}/{timelines.Length}");
                     try { steps.Do("shaders "+id,()=>{ MoveBundleUpgrade.CompileMove(template,Path.Combine(folder,id.ToString(CultureInfo.InvariantCulture))); return null; }); }
-                    catch (InvalidDataException ex) when (GalarMove(id))
+                    catch (InvalidDataException ex) when (GalarMove(id) || RaidScenes.Is(id))
                     {
                         // A secondary presentation cannot invalidate the main import.
                         say($"SV alternate move {id} unavailable: {SourceFiles.Why(ex)}");
@@ -2083,8 +2086,8 @@ namespace PcConvert
             steps.Do("sounds of Scarlet/Violet",()=>{ WriteSounds(root,folder,scenes.Skip(1),say,cancelled); return null; });
         }
 
-        // The files of the moves' scenes. The moves that have one, then (behind tabs) the sound events they ask for.
-        static string WriteScenes(TrinityArchive archive,string root,string folder,Action<string> say,Func<bool> cancelled,HashSet<int> gen9)
+        // What the scenes share: the skeletons, the Starmobiles' attacks, the rim light.
+        static void WriteShared(TrinityArchive archive,string folder,Action<string> say,Func<bool> cancelled,HashSet<int> gen9)
         {
             say($"SV battle locator skeletons: {WriteLocators(archive,folder,cancelled,say:say)}");
             if (gen9.Count>0 && archive.Has("chara/model_ob/ob0009_dbase/ob0009_00.trmdl"))
@@ -2102,6 +2105,13 @@ namespace PcConvert
                 File.Delete(Path.Combine(folder,BattleRimFile));
                 SourceFiles.Skipped(say,$"No SV battle rim decay: {SourceFiles.Why(ex)}");
             }
+        }
+
+        // The files of the moves' scenes. The moves that have one, then (behind tabs) the sound events they ask for.
+        static string WriteScenes(TrinityArchive archive,string root,string folder,Action<string> say,Func<bool> cancelled,HashSet<int> gen9,Func<int,bool> only)
+        {
+            var select=only ?? (id=>VioletMove(id,gen9));
+            if (only==null) WriteShared(archive,folder,say,cancelled,gen9);
             var events=new SortedSet<string>(StringComparer.Ordinal);
             var timelines=new HashSet<int>();
             var assets=new HashSet<ulong>();
@@ -2111,7 +2121,7 @@ namespace PcConvert
             // can be a model, texture or scene instead of its timeline.
             var damaged=new HashSet<int>();
             void Lost(int id,Exception e) { damaged.Add(id); SourceFiles.Left(say,$"the scene of move {id}",e); }
-            foreach (var member in archive.Members(name => VioletMove(Move(name),gen9),(name,e)=>Lost(Move(name),e)))
+            foreach (var member in archive.Members(name => select(Move(name)),(name,e)=>Lost(Move(name),e)))
             {
                 if (cancelled?.Invoke()==true) throw new OperationCanceledException();
                 int id=Move(member.name);
@@ -2124,7 +2134,8 @@ namespace PcConvert
                 {
                     var timeline=new TrinityTimeline(member.data);
                     foreach (var cue in timeline.Events)
-                        if (cue.Command is "Audio/PostEventAtObject" or "Audio/PostEventAtObjectLocation")
+                        if (cue.Command is "Audio/PostEventAtObject" or "Audio/PostEventAtObjectLocation" ||
+                            RaidScenes.Is(id) && cue.Command=="Audio/PostEventGlobal" && cue.Name("EventName").StartsWith("PLAY_",StringComparison.Ordinal))
                             events.Add(cue.Name("EventName"));
                     cues+=timeline.Events.Count;
                     timelines.Add(id);
@@ -2149,6 +2160,20 @@ namespace PcConvert
                 }
                 File.WriteAllBytes(stem+ext,member.data);
             }
+            for (int id=RaidScenes.First;id<=RaidScenes.End;id++)
+            {
+                if (!select(id)) continue;
+                string raid=Path.Combine(folder,id.ToString(CultureInfo.InvariantCulture));
+                if (!timelines.Contains(id) && id==RaidScenes.WildBreaks) { say("These files of Scarlet/Violet have no scene of a wild Pokémon's breaking crystal."); continue; }
+                if (!timelines.Contains(id)) { if (damaged.Add(id)) SourceFiles.Skipped(say,$"No raid scene {RaidScenes.Timeline(id)}"); continue; }
+                if (RaidScenes.CheerBindings(id) is {Count:>0} cheer) scenes.Add(Path.Combine(raid,"cheer"),cheer);
+                // (by its beginning: on Windows GetDirectoryName writes each / of the path as \, and then no scene was found)
+                foreach (string scene in scenes.Keys.Where(k=>k.StartsWith(raid+Path.DirectorySeparatorChar,StringComparison.Ordinal)).ToList())
+                {
+                    scenes[scene]=RaidScenes.Borrow(archive,raid,scenes[scene]);
+                    foreach (var binding in scenes[scene]) assets.Add(TrinityArchive.Hash(binding.resource));
+                }
+            }
             // Resolve after the last pack. An effect can be shared across
             // scenes, and a scene can address one particle bank several times.
             foreach (var scene in scenes)
@@ -2163,7 +2188,7 @@ namespace PcConvert
                 }
             }
             foreach (int id in gen9.OrderBy(i=>i))
-                if (!timelines.Contains(id) && damaged.Add(id))
+                if (select(id) && !timelines.Contains(id) && damaged.Add(id))
                     SourceFiles.Left(say,$"the scene of move {id}",SourceFiles.Absent($"the timeline of move {id} in {SourceFiles.Place(Path.Combine(root,"romfs/arc/data.trpfs"))}"));
             // (the game plays no scene of a move without its files)
             timelines.ExceptWith(damaged);

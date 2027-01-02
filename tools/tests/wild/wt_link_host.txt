@@ -1,0 +1,50 @@
+# save: t_turtwig_outside.bin
+# Requires the local Violet media on both sides. A visible wild Terastallized Pokemon, shared: both see its crystal and its type's pieces; the joiner fights the
+# host's and gets its shards; a second rare one near it is refused, host side, with wt_link_join
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+mpselftest
+mpforget
+randomencounters off
+gameoption mega.tera 1
+gameoption tera.wild 3
+gameoption roaming 1
+gameoption roaming.count 7
+gameoption roaming.chase 0
+gameoption alpha 3
+gameoption lively 1
+lively peace
+wild roll off
+givepoke 445 100
+partyswap 1 last
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp R208
+waitzone R208 120
+waitidle 120
+tp 440 722
+wait 1
+mpwait avatars 1 timeout=120
+wait 4
+wildtera spawn 143 0 near=4 still type=9
+wild wait 143 own 20
+wait 4
+assert wildtera visible 1
+wild log
+shot wth_there
+wild wait 143 held 180
+wait 1
+shot wth_held
+wild wait 143 gone 240
+wait 2
+assert wildtera visible 0
+assert item 1863 0
+wild log
+wait 10
+mpleave
+quit

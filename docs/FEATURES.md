@@ -11,8 +11,8 @@ The options work in Brilliant Diamond, Shining Pearl and Luminescent Platinum. S
 time there. How they are marked here:
 
 - **(Luminescent: always on)** - built into the mod, nothing to switch on.
-- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, Infinite Repel and an endless
-  Rare Candy are items for the Bag, and the shiny odds are always 1 in 512 (1 in 410 with the Shiny Charm).
+- **(Luminescent: its own)** - the mod's own version. The level cap and EXP Share are in the settings of any PC, and Infinite Repel
+  and an endless Rare Candy are items for the Bag.
 - **(Luminescent)** - for Luminescent Platinum only.
 - **(Lustre)** - part of the name in the game: Lustre's own idea, not from another game or mod.
 
@@ -74,6 +74,10 @@ time there. How they are marked here:
 | UI Area | 16:9 (default), or Full Width: menus and battles spread across a screen wider than 16:9 |
 
 The menus' 3D views (trainer card, summary, Pokédex, ...) render at your full resolution instead of a stretched 720p.
+
+On a screen wider than 16:9, the pictures that the game lays over the whole screen (the wipe into a battle, the background, grass and rocks at its start,
+the colours and speed lines of moves) fill it too, unlike the original, which made them for 16:9 only. Streaks and colours are drawn wider, rows of grass
+and rocks go on at both sides in their own size, and leaves, sparks and snow keep their shape and come from further out. 16:9 is as in the original.
 
 ## Graphics
 
@@ -193,6 +197,8 @@ In the start menu under Options, and in game under Options > Extras:
 | Remember and rename (Luminescent: always on) | Off | a Pokémon in your party can remember moves and get a new name from its menu |
 | Infinite Repel (Luminescent: its own) | Off | weak wild Pokémon stay away all the time |
 | IVs and EVs in the Box | Off | as numbers instead of the Judge's words |
+| IVs and EVs on the summary | Off | the stats page has a second view (**X**): it shows each stat's IV and EV as numbers too |
+| Signs in battle (Lustre) | Off | a sign stays beside the name while a shiny or an Alpha is in battle, on both sides |
 | Hidden Power's real type (Luminescent: always on) | Off | Hidden Power is shown with its real type |
 | Bike music | On, as in the original | Off: the area's music plays on |
 | Bump sound on people | Off | walking into a person sounds like walking into a wall |
@@ -201,7 +207,8 @@ In the start menu under Options, and in game under Options > Extras:
 
 ## Gameplay options
 
-In the start menu under Options, and in game under Options > Extras. All off by default.
+In the start menu under Options, and in game under Options > Extras. All off by default. An option that belongs to another one stands under it, set
+in a little, as soon as that one is on. Switched off, the other one hides it and keeps what you had chosen.
 
 **Difficulty**
 
@@ -251,7 +258,13 @@ In the start menu under Options, and in game under Options > Extras. All off by 
 
 - **Poké Radar perfect IVs** (Luminescent: always on) - a chain of 20 gives one perfect IV, and one more for every 20 up to 100.
 - **Shiny look Underground** - shiny Pokémon in the Underground's hideaways look shiny before the battle.
-- **Shiny odds** (Luminescent: its own) - 1 in 4096 (default), 2048, 1024 or 512.
+- **Shiny odds** - 1 in 512, 1024, 2048, 4096, 8192, 16384 or 32768. The default is the game's own: 1 in 4096, in Luminescent 1 in 512.
+  - It goes for the wild Pokémon you meet, visible ones and Alphas, raids, and the eggs your own Pokémon lay. In Luminescent the Shiny Charm
+    improves every step by a quarter (1 in 410 by default).
+  - The Underground (1 in 4096 in Luminescent too), long Poké Radar chains and eggs from parents of two languages or with the Shiny Charm have odds of their own.
+    8192 and rarer make them rarer in the same proportion. The steps from 2048 to 512 help the Underground and these eggs in Brilliant Diamond and Shining Pearl.
+  - Gifts and event Pokémon never get rarer than in the game itself, and no Pokémon you already have changes.
+  - In multiplayer, more shiny Pokémon than the game's own count as a boost, fewer do not.
 - **Statue types (Lustre)** (Luminescent) - Secret Base statues bring more Pokémon of their types to the hideaways, with Brilliant Diamond's
   rates, on top of the mod's even draw. Which Pokémon can appear, and how many, stays the mod's.
 - **Visible wild Pokémon** - With random ones, or Only these: wild Pokémon walk about in grass and water, shiny ones in
@@ -261,12 +274,26 @@ In the start menu under Options, and in game under Options > Extras. All off by 
 **Alpha Pokémon (Lustre)** - rarely, a wild Pokémon is much bigger and has glowing red eyes, three perfect IVs, a higher level and a move
 from an egg or a tutor (a TM for species with neither).
 
-- About one in 60 of the visible wild ones, which then chases you. With Visible wild Pokémon off: one in 100 encounters in grass and
-  water. Either way one in 100 on the hook of any rod.
+- How often is up to you. The one that is visible then chases you. The second number is for encounters in grass and water with Visible wild
+  Pokémon off, and always for the hook of any rod. One at a time: while a rare one is about, no other comes.
+
+  | Setting | Visible | Encounters and rods |
+  |---|---|---|
+  | Very rare | 1 in 240 | 1 in 400 |
+  | Rare | 1 in 120 | 1 in 200 |
+  | Normal | 1 in 60 | 1 in 100 |
+  | Often | 1 in 30 | 1 in 50 |
+  | Very often | 1 in 15 | 1 in 25 |
+
+  A save that had Alpha Pokémon on before there was a choice has Normal: the same as before.
 - Never legendary, Great Marsh, Poké Radar, scripted or gift Pokémon.
-- Caught, it keeps its size in battle and as a follower, its IVs and its move; the red eyes are gone. The summary shows an Alpha Mark, which
+- Caught, it keeps its size in battle and as a follower, its IVs and its move; its eyes are its own again. The summary shows an Alpha Mark, which
   goes along through Boxes, trades and exported saves (the original game shows an ordinary Pokémon).
-- A few Pokémon whose eyes are part of the body's picture, such as Zubat, only get bigger.
+- **Keep red eyes (Lustre)** - an Alpha you caught has the glowing red eyes as well: in battle, beside you, and on the pages that show its
+  model, such as its summary and the Boxes. Only the look: switch it off, and its own eyes are back. With other players, everybody sees it their own way.
+- **Sign in Boxes (Lustre)** - the sign on an Alpha's icon too, at the top right. A shiny one's sparkle is at the top left.
+- A few Pokémon whose eyes are part of the body's picture, such as Zubat, only get bigger. The scenes of an Evolution, a trade and the Hall of Fame, and
+  contests, show every Alpha with its own eyes.
 - Its appearance sounds come from a National Dex made with Legends: Z-A or Legends: Arceus; without them it only cries.
 
 **Livelier Pokémon (Lustre)** - the Pokémon walking with you looks around, eats, rests and falls asleep when you stand still, reacts to you by
@@ -329,6 +356,27 @@ Off until you import it. Lustre makes it from your own copies of other Pokémon 
     opens elsewhere. Legendaries you have not caught yet come first. A Pokémon whose forms need an item, such as Kyurem, hands it over once
     ([the list](NATIONAL_DEX.md#items-that-change-a-form)).
   - Rifts are each player's own, also in a multiplayer session.
+- **Raids at rifts (Lustre)** (Lustre extension, off by default, needs Scarlet or Violet in the National Dex). On, an open tear also asks whether you want to **Start a raid**: you
+  and three computer partners against the one Pokémon behind the tear. Meeting it alone stays as it is.
+  - Choose **Normal** (the boss at Lv. 75) or **Hard** (Lv. 90: it sometimes moves twice in a turn, its shield is tougher and it does more besides),
+    then one of your Pokémon. It fights healed, with its own moves and held item. Your party stays as it was: no Exp. Points, no lost items.
+  - Everybody together has 15 turns; a Pokémon that faints is back a turn later, and if it was yours, it costs one of them (with other players the
+    cost is shared: a raid of three loses one turn for every three such faints, begun threes count). In place of the Bag there are three
+    **cheers**: for attack, for defense, or to heal everybody.
+  - Below part of its HP the boss puts up a shield. Best against it are your Tera type, a Z-Move or a Mega Evolution. A Pokémon that
+    can't Terastallize builds up **focus** with every attack that hits, and gets through better once it is full. So a raid can be won with
+    Mega Evolution, Z-Moves and Terastallization on or off.
+  - Win, and you catch it for certain, at Lv. 75 at most, with moves its species knows. Run out of turns, and the rift pushes you out: you don't
+    black out, and the tear stays open.
+  - A raid does not start when your party and Boxes are full, or when a Nuzlocke run would not allow the catch. A Pokémon that faints in a raid
+    is not lost in a Nuzlocke run.
+  - The shield, the cheers and the end of a raid look as in Scarlet and Violet, with scenes from your own copy. While your National Dex has none of them, the
+    option is off and greyed out and says what is missing; rifts work as ever. If you had it on, it is on again once the scenes are there.
+  - In a multiplayer session the tear also asks who should come along: computer partners, your team, or everybody near. The others see a row on the screen for
+    30 seconds, join with **A** from where they stand and choose one Pokémon. You can begin sooner with **A** or call it off with **B**; up to four play, computer partners
+    take the places left. Everybody who wins throws a ball of their own and catches their own copy, also somebody who has not become Champion yet.
+  - Everybody in a raid needs the raid scenes of Scarlet or Violet; whoever lacks them is told so before it starts, and so are you.
+  - If the connection breaks during a raid, it ends for all, and everybody has what they had before it.
 - **Remember folders (Lustre)** (Lustre extension, on by default, National Dex page): the dump folders of a finished import
   stay in this computer's settings, so a newer Lustre can update an older National Dex at start. **Forget saved folders**
   removes them. See [Remembered dump folders](NATIONAL_DEX.md#remembered-dump-folders-lustre-extension).
@@ -337,15 +385,19 @@ Off until you import it. Lustre makes it from your own copies of other Pokémon 
 
 **Terastallization**
 
-- **Terastallization preview** is off by default. Choose Primary type or one type for your Pokémon. It is its own group and does not need Mega Evolution. With Scarlet or Violet media
-  installed, try it in offline single battles: press **R** in the move list, once per battle. There is no Tera Orb: nothing has to be found,
-  and nothing has to be recharged at a Pokémon Center as in Scarlet and Violet. The preview leaves saved Pokémon unchanged. Native Terapagos can Terastallize.
+- **Terastallization** is off by default. Choose **Each Pokémon's own**, its primary type, or one type for all of your Pokémon. It is its own group and does not need Mega Evolution.
+  It needs a National Dex made with Scarlet or Violet. Use it in offline single battles, team battles (**Team up**) and raids: press **R** in the move list, once per battle. There is
+  no Tera Orb: nothing has to be found, and nothing has to be recharged at a Pokémon Center as in Scarlet and Violet. Native Terapagos can Terastallize.
+- **Each Pokémon's own**: every Pokémon has a Tera type of its own, one of its types at first. It stays when the Pokémon evolves, is traded or changes its
+  form, and the summary shows it beside its types.
+- **Tera Shards** change that type. Raids and wild Terastallized Pokémon leave them. Use 50 of one type from their own pocket in the Bag, **Tera Shards**.
+  Ogerpon and Terapagos have a fixed type, and an Egg takes none. The pocket is there while the option is set to each Pokémon's own type.
   Ogerpon uses the Tera type of its current mask. Update National Dex to install all four active mask forms.
   Pokémon transformed into Ogerpon or Terapagos and Pokémon eligible for a competing transformation are excluded. As in Violet, a move of the Tera type has at
   least 60 power; multi-hit moves, moves with raised priority and moves whose power varies keep their own. As in Violet,
   type-changing moves (Soak, Reflect Type, Conversion, Forest's Curse, Trick-or-Treat, and Burn Up's or
   Double Shock's type loss) fail on a Terastallized Pokémon. Limits:
-  - Opponents Terastallize only with **Trainers Terastallize**, below. Wild Pokémon never do.
+  - Opponents Terastallize only with **Trainers Terastallize**, below. Wild ones only with **Wild Tera Pokémon**, below.
   - **Short** (Transformation animations) plays the end of Violet's activation scene: your trainer throws the orb in
     Violet's own close shot, then on the battle camera the orb's burst, the crystal and its shattering, and the crown's
     appear effects. **Off** changes the form at once.
@@ -355,6 +407,19 @@ Off until you import it. Lustre makes it from your own copies of other Pokémon 
     for the return when there’s a matching model and the required effects are installed. Otherwise the base
     game handles the return. **Short** and **Off** keep the base game’s faint animation and recall.
 - Dynamax remains unavailable.
+
+**Wild Tera Pokémon (Lustre)** (Luminescent Platinum) - rarely, a wild Pokémon is Terastallized from the start, as in Scarlet and Violet. Off by default, with the same
+steps as Alpha Pokémon above. Needs the Terastallization option set to each Pokémon's own type and a National Dex made with Scarlet or Violet.
+
+- A visible one walks about in its crystal with pieces of its type around it. They come where Alphas do, one at a time, and are never an Alpha as well.
+- Each place has one type a day, any of the 18, so whoever needs shards of one type can look for a place that has it today.
+- It has three perfect IVs, a higher level and, if it can learn one, an attack of its Tera type.
+- **The fight:** its crystal is there from the start. No hit takes it below a quarter of its HP. At the end of the turn in which it came down to that, the crystal
+  breaks, even if its Leftovers healed it a little: it has its own types again and can be caught. A Poké Ball before that is refused and
+  stays in the Bag. One-hit-KO moves do nothing to the crystal; poison, weather and its own recoil can still make it faint.
+- Caught, it keeps its Tera type. Caught or beaten, it leaves five Tera Shards of its type; in a team battle each of you gets them. Running away leaves nothing.
+- For a Champion one in ten is **Stellar**: ten Stellar shards, and Stellar when caught.
+- Without the files from Scarlet or Violet there are none.
 
 ## Mega Evolution, Primal Reversion and Battle Bond
 
@@ -372,7 +437,7 @@ story yet, so for now they are simply in your Bag:
 | all other Mega Stones | their Pokémon | in your Bag from the start (Mega Stones pocket) |
 | Red Orb, Blue Orb | Primal Groudon, Primal Kyogre | in your Bag from the start (Mega Stones pocket) |
 | Z-Crystals, Ultranecrozium Z | Z-Moves, Ultra Necrozma | in your Bag from the start (Z-Crystals pocket) |
-| none: a type chosen in the options | Terastallization | - |
+| none (Tera Shards change a Pokémon's type) | Terastallization | raids at rifts, wild Terastallized Pokémon |
 
 The items come with a National Dex that has Mega Evolution, once, in a new game and in a save you already have. An item you have anywhere (in the
 Bag, held by a Pokémon in your party, in the Boxes or in the Day Care) is not given again; a later import that knows more stones adds only
@@ -450,15 +515,32 @@ Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game
   - **Host** - session name, port, password, shown on the LAN or hidden, 2-16 players, Cheats allowed or not (default), Boosts allowed (default) or not
     (better shiny odds, Poké Radar IVs), join code.
   - **Join** - code and password, or a session on the LAN.
-  - **Players** - who is in the session, muting a player's chat, players you allowed or blocked, invites, your player id.
+  - **Players** - who is in the session, muting a player (chat and emotes), players you allowed or blocked, invites (A accepts, B declines), your player id.
   - **Profiles** - up to 10 host setups.
 - The Join page keeps the sessions you joined, favourites first: join again without a new code, even after the host has started a new
   session. **Remember password** (off by default) keeps the password. The page tells you when somebody else is at that address.
 - First-time joiners wait for the host's Allow / Deny / Block; the answer is remembered.
 - Together: see each other in the region, with outfits and partner Pokémon, and on the Town Map, chat (T), trade and battle (single or double) by
-  talking to another player, and the game's own link features - Union Room, link battles, the Colosseum, the Underground and secret bases, contests.
+  talking to another player, twelve emotes above your head for everyone near (the L button in the field: E, LB or the touch L; or Emote
+  when you talk to somebody), and the game's own link features - Union Room, link battles, the Colosseum, the Underground and secret bases, contests.
+- **Team up** - two players fight wild Pokémon and Trainers together, on one side, each with their own Pokémon. Talk to a player, or choose them on
+  the Players page, and pick Team up.
+  - When one of you meets wild Pokémon or a Trainer and the other is close by, the other presses A to join. No answer within 10 seconds, or B: you
+    battle alone.
+  - A second wild Pokémon appears, so each of you faces one. An ordinary Trainer's Pokémon are split into two; a Trainer with a single Pokémon,
+    Gym Leaders, the Elite Four, rivals, legendary Pokémon and story battles stay for one.
+  - Everyone keeps their own: experience, items used, prize money, Pokédex, and the Pokémon they catch. If all of yours have fainted you black out, even
+    when your partner wins.
+  - If the connection is lost, your Pokémon are as they were before the battle, and what you caught is yours.
+  - Mega Evolution and Z-Moves work with each player's own rings, and a Nuzlocke run with its own rules. Terastallization works too, for
+    each player who has it on, into the type that player's option says; both games need its files from Scarlet or Violet.
+  - A visible wild Pokémon that both of you see can be fought together as well. If your partner is busy, you wait 25 seconds for them there, a minute
+    otherwise. Behind a rift everybody battles alone.
 - Everyone needs the same version of Lustre, the same mods and the host's rules. Brilliant Diamond and Shining Pearl play together. Friends may have
   made their National Dex from different games: Lustre compares the teams before a battle and names the Pokémon that don't match.
+- With **Visible wild Pokémon** on, everyone in the same area sees the same ones: species, shiny ones, Alphas, and where they walk, sleep or chase.
+  Whoever touches one first battles it; for the others it stands there and cannot be touched. Beaten, caught or fled, it is gone for everyone;
+  after a defeat or an escape it walks on. Leave the session, and those you see stay with you.
 - Everyone plays with the host's randomizer until the session ends.
 - Encrypted connections; each host is identified by its own key. Internet play needs the host's port reachable (port
   forwarding); there is no list of internet sessions.

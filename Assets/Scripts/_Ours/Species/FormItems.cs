@@ -21,7 +21,7 @@ namespace NatDex
 
         public static bool Active => global::ZukanFormEx.Active;
 
-        static bool Handles(int item) => Active && (Fusion.IsFuseItem(item) || Fusion.IsSplitItem(item) || FormChanges.IsBagItem(item));
+        static bool Handles(int item) => Active && (TeraShards.TypeOf(item) >= 0 || Fusion.IsFuseItem(item) || Fusion.IsSplitItem(item) || FormChanges.IsBagItem(item));
 
         /// <summary>(UIBag.ShowItemContextMenu) What using this item in the field does: these ask for a party member, as the
         /// Gracidea does.</summary>
@@ -37,6 +37,7 @@ namespace NatDex
             if (!Handles(item.Id)) return false;
             var pp = row.param.pokemonParam;
             if (bag.onlyViewPokemonParam != null || (int)PlayerWork.playerParty.GetMemberIndex(pp) != index) NoEffect(bag);
+            else if (TeraShards.TypeOf(item.Id) >= 0) ChangeTeraType(bag, row, item.Id);
             else if (Fusion.IsFuseItem(item.Id)) StartFusion(bag, row, index, item.Id);
             else if (Fusion.IsSplitItem(item.Id)) StartSeparation(bag, row, index, item.Id);
             else if (FormChanges.IsZygardeCube(item.Id)) ZygardeMenu(bag, row);
@@ -142,6 +143,28 @@ namespace NatDex
                 }
                 Say(bag, "SS_bag_146", () => TellForgotten(bag, pp, forgotten, 0, confusion, () => { if (offered != 0) Learn(bag, pp, (WazaNo)offered); }));
             });
+        }
+
+        // ---------------------------------------------------------------- Tera Shards
+
+        static void ChangeTeraType(UIBag bag, PokemonPartyItem row, int item)
+        {
+            var pp = row.param.pokemonParam;
+            if (pp.IsEgg(EggCheckType.BOTH_EGG)) { Say(bag, "SS_bag_144", bag.EndSelectPokemonParty); return; }
+            void Tell(string text, Action after) => bag.msgWindowController.OpenRawMsgWindow(text, true, null, after);
+            if (TeraShards.Refusal(pp, item) is { } no) { Tell(no, bag.EndSelectPokemonParty); return; }
+            bag.msgWindowController.OpenRawMsgWindow(TeraShards.Question(pp, item), true, () =>
+            {
+                if (bag == null) return;
+                Dpr.MsgWindow.MsgWindowManager.OpenYesNoMenu(choice =>
+                {
+                    if (bag == null) return;
+                    bag.msgWindowController.CloseMsgWindow();
+                    if (choice != 0) { bag.EndSelectPokemonParty(); return; }
+                    if (!TeraShards.Change(pp, item)) { NoEffect(bag); return; }
+                    Scene(bag, row, pp, null, () => Tell(TeraShards.Changed(pp), null));
+                }, ContextMenuWindow.CursorType.Arrow, true, true, null, AK.EVENTS.UI_COMMON_DECIDE);
+            }, null);
         }
 
         // The Zygarde Cube changes the form or the Ability; Shield asks which.

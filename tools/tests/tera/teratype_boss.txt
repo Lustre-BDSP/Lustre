@@ -1,0 +1,27 @@
+# save: after_05_starter.bin
+# A caught raid boss keeps its type whatever the option says; an ordinary one has nothing stored.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+assert inuse mega.tera 0
+teratype boss 248 9
+teratype is 2 9 stored
+teratype boss 248 -1
+teratype boss 143 0
+teratype is 4 0 stored
+# with the option off nothing is stored for an evolution or a form
+teratype make 133 30 0 1
+itemevolve 5 83
+wait 6
+repeat 24 A 1.6
+advance 60
+waitidle 60
+assert partymon 5 135
+teratype is 5 12 empty
+teratype make 479 40 0 2
+teratype form 6 1
+teratype is 6 9 empty
+quit

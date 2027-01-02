@@ -1,0 +1,21 @@
+# save: after_02_route201.bin
+# Two players with different games: joining is refused and the one who joins is told what differs - the one who joins.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpjoin CODEFILE timeout=300
+mpwait ended timeout=120
+wait 1
+shot tmmods_j_said
+options mp
+wait 3
+press R
+wait 1
+shot tmmods_j_page
+press B
+wait 2
+quit

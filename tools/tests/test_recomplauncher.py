@@ -33,6 +33,10 @@ class RecompLauncherFile(unittest.TestCase):
                     self.assertTrue(value.replace(".", "").isdigit() or '"%s"' % value in self.code, value)
                     self.assertIn(key, setting["defaults"])
 
+    def test_play_opens_the_game_the_last_game_or_the_start_menu(self):
+        choices = next(s for s in self.file["settings"] if s["id"] == "start")["choices"]
+        self.assertEqual([c["args"] for c in choices], [[], ["--last-game"], ["--start-menu"]])        # (the first is the launcher's default)
+
     def test_inputs_belong_to_the_games(self):
         ids = [i["id"] for i in self.file["inputs"]]
         self.assertEqual([game["inputs"] for game in self.file["games"]], [[i] for i in ids])

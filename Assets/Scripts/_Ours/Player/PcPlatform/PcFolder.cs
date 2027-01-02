@@ -29,7 +29,7 @@ namespace PcPlatform
         public const int Layout = 1;
         /// <summary>One more with every release (setup/stages/release.py refuses a number that is out already).
         /// native/windows_launcher/VERSION has it too: Lustre.exe is built with it.</summary>
-        public const int Release = 2;
+        public const int Release = 3;
 
         /// <summary>A way from one form to the next.</summary>
         public sealed class Step

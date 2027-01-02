@@ -10,6 +10,7 @@ static class AlphaChecks
 
     public static void Run()
     {
+        Odds();
         Levels();
         Perfect();
         Special();
@@ -35,6 +36,13 @@ static class AlphaChecks
         Check(PcConvert.AlphaSounds.Stereo(two) == two, "two channels stay");
         var (rate, channels, pcm) = PcConvert.NatDexMoveMedia.Wave(PcConvert.AlphaSounds.Stereo(Wave(4, 1400, -1400, 0, 0, 0, 0, 1400, short.MaxValue)));
         Check(rate == 48000 && channels == 2 && pcm.SequenceEqual(new short[] { 1000, -1000, 700, 16383 }), "four channels fold to two: " + string.Join(" ", pcm));
+    }
+
+    // (what a player saved as "On" is "1", the odds of 1.1)
+    static void Odds()
+    {
+        int[] Of(bool visible) => new[] { "0", "1/4", "1/2", "1", "2", "4" }.Select(v => AlphaRules.OneIn(v, visible)).ToArray();
+        Check(Of(true).SequenceEqual(new[] { 0, 240, 120, 60, 30, 15 }) && Of(false).SequenceEqual(new[] { 0, 400, 200, 100, 50, 25 }) && AlphaRules.OneIn(null, true) == 0, "the odds");
     }
 
     static void Levels()

@@ -47,7 +47,7 @@ namespace Udpr.Multiplayer
 
         static bool Known(ushort mons, byte form)
         {
-            try { return Pml.Personal.PersonalSystem.CheckPokeExist((Pml.MonsNo)mons, form); }
+            try { return Pml.Personal.PersonalSystem.CheckPokeExist((Pml.MonsNo)mons, form) && !NatDex.Missing.Is(mons, form); }
             catch (Exception) { return false; }
         }
 

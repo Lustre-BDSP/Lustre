@@ -197,6 +197,7 @@ The save file has the original game's layout and size. Places that Lustre uses a
 | Where | What | Code |
 |---|---|---|
 | `SaveData.tvDataOld`, 2,956 bytes at offset 630,032 | the partners of fused Pokémon: layout version 1, marks and checksums (old saves hold leftovers there) | `_Ours/Species/Fusion.cs` |
+| `camp_reserved`, 4 bytes at 0x44 of block A of each Pokémon | the Tera type it has of its own: the type now, the one it had first (1 to 18 in the order Normal, Fighting, Flying, Poison, Ground, Rock, Bug, Ghost, Steel, Fire, Water, Grass, Electric, Psychic, Ice, Dragon, Dark, Fairy; 19 Stellar), layout version 1, a check byte (CRC-8, polynomial 0x07, start 0xA5). Four zeros: nothing stored. Only in Luminescent | `_Ours/Species/TeraTypeRecord.cs` |
 
 Everything else Lustre keeps goes into the save's side files (`.dexex`, `.nuzlocke`). A new use of the save file itself needs a row
 here, a mark, a version and a checksum.

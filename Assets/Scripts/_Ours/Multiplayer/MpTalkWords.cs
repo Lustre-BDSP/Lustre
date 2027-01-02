@@ -18,7 +18,7 @@ namespace Udpr.Multiplayer
         public static string NoAnswer(string name) => Game(Link, "7-msg_union_talkboy_00_06", name) ?? W("{0} did not answer.", name);
         public static string WhichBattle => Game(Link, "8-msg_connect_colosseum_02") ?? W("Which kind of battle?");
         public static string Kind(MpDeal.Kind k) => k == MpDeal.Kind.Trade ? Game(Link, "7-msg_union_select_04") ?? W("Trade")
-            : Game(Link, "7-msg_union_select_03") ?? W("Battle");
+            : k == MpDeal.Kind.Team ? W("Team up") : Game(Link, "7-msg_union_select_03") ?? W("Battle");
         public static string Rule(MpDeal.Mode m) => m == MpDeal.Mode.Double ? Game(Rules, "SS_net_net_btl_002") ?? W("Double Battle")
             : Game(Rules, "SS_net_net_btl_001") ?? W("Single Battle");
 

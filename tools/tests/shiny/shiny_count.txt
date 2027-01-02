@@ -1,0 +1,66 @@
+# save: vanilla_turtwig_outside.bin
+# "Shiny odds" in the unmodded games (GAME=vanilla or pearl): every step and every source counted, against the odds worked out by hand.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+shiny default 3
+assert inuse alpha 0
+# the Poke Radar, a chain of 40: 1 in 99
+tp 116 855
+wait 1
+waitidle 30
+radar
+shiny count 3 radar40 12000 99
+shiny count 6 radar40 12000 99
+shiny count 0 radar40 40000 792
+shiny count 0 wild 1000000 32768
+shiny count 1 wild 1000000 16384
+shiny count 2 wild 600000 8192
+shiny count 3 wild 400000 4096
+shiny count 4 wild 200000 2048
+shiny count 5 wild 100000 1024
+shiny count 6 wild 60000 512
+shiny count 1 alpha 450000 16384
+shiny count 3 alpha 200000 4096
+shiny count 6 alpha 40000 512
+# eggs: no roll of their own (as a wild one), 6 for parents of two languages, 2 for the Shiny Charm; more often: the additional rolls on top
+shiny count 0 egg 1000000 32768
+shiny count 3 egg 200000 4096
+shiny count 6 egg 40000 512
+shiny count 0 eggabroad 300000 5461
+shiny count 3 eggabroad 50000 683
+shiny count 6 eggabroad 30000 315
+shiny count 0 eggcharm 600000 16384
+shiny count 3 eggcharm 100000 2048
+shiny count 6 eggcharm 30000 456
+shiny count 0 eggboth 200000 4096
+shiny count 3 eggboth 40000 512
+shiny count 6 eggboth 20000 273
+# gifts: the rarer steps leave them alone
+shiny count 0 mystery 200000 4096
+shiny count 3 mystery 200000 4096
+shiny count 6 mystery 40000 512
+shiny count 0 script 200000 4096
+shiny count 6 script 40000 512
+shiny fixed 0 3000
+shiny fixed 6 3000
+shiny seeds 30000
+# the Underground: one roll, two in its bonus time
+wait 3
+warp C01
+waitzone C01 120
+waitidle 60
+underground lan
+wait 8
+waitidle 90
+wait 3
+shiny count 1 ug1 450000 16384
+shiny count 3 ug1 200000 4096
+shiny count 6 ug1 40000 512
+shiny count 0 ug2 450000 16384
+shiny count 3 ug2 100000 2048
+shiny count 6 ug2 30000 256
+shiny default 3
+quit

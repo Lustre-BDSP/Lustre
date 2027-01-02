@@ -24,9 +24,9 @@ namespace PcPlatform
         static bool shown;
 
         public static bool Wanted => !Application.isEditor && (ByChoice || PcFirstRun.StartMenuPage != PcNatDexSources.Action.Nothing);
-        // the player's own choice: not with --game, not with start_menu=0 (Options, or Start by itself)
+        // the player's own choice: not with --game or --last-game, not with start_menu=0 (Options, or Start by itself)
         // (--start-menu: always, until it starts the player again for the game that was chosen)
-        static bool ByChoice => PcArgs.Has("--start-menu") || !PcArgs.Has("--game") && PcSettingsIni.Get("start_menu") != "0";
+        static bool ByChoice => PcArgs.Has("--start-menu") || !PcArgs.Has("--game") && !PcArgs.Has("--last-game") && PcSettingsIni.Get("start_menu") != "0";
 
         // The National Dex notice before the game (PcFirstRun) shows only on starts without the menu; its "Open the start menu"
         // shows it for that run (PcFirstRun.StartMenuPage, opening on the National Dex page or Luminescent's page).
@@ -252,7 +252,7 @@ namespace PcPlatform
             SmartPoint.Components.Fader.fillColor = Color.black;
             SmartPoint.Components.Fader.FadeOut(0.3f);
             yield return new WaitForSecondsRealtime(0.4f);
-            PcProgram.Relaunch(PcProgram.ArgsFor(new[] { "--mods", "--start-menu", "--relaunched", PcSoftReset.Flag }, new[] { "--game", "--mod", "--mod-for" },
+            PcProgram.Relaunch(PcProgram.ArgsFor(new[] { "--mods", "--start-menu", "--last-game", "--relaunched", PcSoftReset.Flag }, new[] { "--game", "--mod", "--mod-for" },
                 "--game", id, "--relaunched"));
             // (only reached when the relaunch failed: play the loaded game)
             SmartPoint.Components.Fader.FadeIn(0.3f);

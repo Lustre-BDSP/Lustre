@@ -210,7 +210,7 @@ the converted layers below it) into `data/<title>.lustre` (a game mod, the Natio
 moved into place when it is whole - so
 nothing is converted at play time.
 
-- **Start menu:** every start (not `--game`, not `start_menu=0`) opens the game's own hidden backup screen (BackUpReport),
+- **Start menu:** every start (not `--game`, not `--last-game`, not `start_menu=0`) opens the game's own hidden backup screen (BackUpReport),
   reused: the games' cards top left, Play <game> / Mods on the right. The Mods page lists the mods in layer order, each with
   an enabled box and Delete; a selected data mod adds Move up / Move down and Use with <another game>; Add a mod opens the
   system's file picker (kdialog / zenity / yad / qarma, osascript, GetOpenFileNameW) and shows the import's progress bar. The

@@ -9,7 +9,7 @@ waitidle 120
 randomencounters off
 gameoption alpha 1
 gameoption mega 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 giveitem 696 1
 config BattleRule 1
 givepoke 936 80 0

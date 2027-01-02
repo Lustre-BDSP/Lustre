@@ -29,6 +29,7 @@ namespace PcPlatform
         Thread importThread;
         string importName, importProblem;
         bool askedBase, importedAfterLoad;
+        bool dexAdded;                                      // (the result: added to the installed National Dex, no importer ran)
 
         bool Busy => job == Job.Importing || dexPick != null || PhoneBusy || TakeBusy;
 
@@ -406,6 +407,7 @@ namespace PcPlatform
         void CloseResult()
         {
             if (endedCopy != null) { endedCopy = null; PcPickedCopy.Forget(); }
+            dexAdded = false;
             job = Job.None;
         }
 
@@ -453,12 +455,13 @@ namespace PcPlatform
                 importThread?.Join();
                 if (PcTarget.Phone) PcPickedCopy.Forget();
                 // The loaded file lists can change even if the replacement keeps its mod ID.
-                if (PcMods.Loaded != null && import?.Now == PcConvert.ModImport.Phase.Done) importedAfterLoad = true;
+                if (PcMods.Loaded != null && (import?.Now == PcConvert.ModImport.Phase.Done || dexJob?.Installed == true)) importedAfterLoad = true;
                 if (dexJob != null)
                 {
                     // (installed, and only its sources could not be noted down: added, and why the rest failed)
                     importProblem = dexJob.Installed ? DexSaid(dexJob.Summary) : Told(dexJob.Problem ?? dexJob.Summary);
                     dexProblem = dexJob.Installed ? dexJob.Problem : null;
+                    dexAdded = dexJob.Installed && dexJob.Adding;
                     if (dexJob.Kept) importProblem += "\n\n" + W("What is finished is kept. Open National Dex again to go on, or to throw it away.");
                     if (dexJob.Problem != null && !dexJob.Installed) import = null;
                     if (dexJob.Installed)
@@ -540,7 +543,7 @@ namespace PcPlatform
 
         void ResultPage()
         {
-            bool ok = import != null && import.Now == PcConvert.ModImport.Phase.Done;
+            bool ok = dexAdded || import != null && import.Now == PcConvert.ModImport.Phase.Done;
             string why = importProblem;
             if (import != null)
                 lock (import.Errors)
@@ -558,8 +561,8 @@ namespace PcPlatform
                     }
                 }
             if (dexProblem != null) why = dexProblem + (why != null ? "\n" + why : "");
-            if (ok && importName == "National Dex" && DexOlder() is { } older) why = (why != null ? why + "\n\n" : "") + older;
-            string what = !ok ? "" : import.Code != null ? W("A game: it is offered on the main page (its saves are kept apart).")
+            if (ok && !dexAdded && importName == "National Dex" && DexOlder() is { } older) why = (why != null ? why + "\n\n" : "") + older;
+            string what = !ok || dexAdded ? "" : import.Code != null ? W("A game: it is offered on the main page (its saves are kept apart).")
                 : import.Base == PcConvert.ModImport.CharacterPacks ? W("Its characters can now be chosen on the Characters page.") : W("Used whenever you play {0}.", GameTitle(import.Base));
             Heading("info", ok ? W("Mod added") : W("Not added"), "", 0f);
             Paragraph((import?.Title ?? importName) + "\n" + what + (why != null ? "\n\n" + why : ""));
@@ -569,7 +572,7 @@ namespace PcPlatform
             var close = (W("OK"), "ok", endedCopy != null ? MenuLayer.Tone.Light : MenuLayer.Tone.Blue, (Action)(() =>
             {
                 CloseResult();
-                if (ok)
+                if (ok && !dexAdded)
                 {
                     int at = modRows.FindIndex(x => x.mod != null && (x.mod.Title == import.Title || x.mod.Label == import.Title));
                     if (at >= 0) modRow = at;

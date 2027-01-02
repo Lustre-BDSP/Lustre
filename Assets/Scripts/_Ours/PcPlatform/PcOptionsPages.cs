@@ -117,6 +117,28 @@ namespace PcPlatform
             return pages.Count > 0 ? all : fallback;
         }
 
+        // a page's rows without those whose option is off (PcExtrasOptions.Hidden)
+        static List<SettingMenuItem> Seen(int page) => pages[page].FindAll(r => !PcExtrasOptions.Hidden(r));
+
+        /// <summary>A row's value showed or hid other rows: the page shows it at the window's next Update (not inside the row's own change, and not
+        /// under a question).</summary>
+        internal static void Refilter() { stale = true; }
+        static bool stale;
+
+        // the cursor stays on its row, or goes to the one it belonged to
+        static void ShowSeen(SettingWindow window)
+        {
+            stale = false;
+            var rows = Seen(current);
+            var now = window.PcActiveItems;
+            if (now.Count == 0 || System.Linq.Enumerable.SequenceEqual(rows, now)) return;
+            int at = pages[current].IndexOf(now[Mathf.Clamp(window.PcSelectIndex, 0, now.Count - 1)]);
+            if (at < 0) return;             // (the page is not in front)
+            while (at > 0 && PcExtrasOptions.Hidden(pages[current][at])) at--;
+            at = Mathf.Max(0, rows.IndexOf(pages[current][at]));
+            window.PcShowRows(rows, at, Mathf.Min(window.PcScrollIndex, at));
+        }
+
         // SettingWindow.OpOpen, after every row is set up: `activeItems` keeps the current page's rows, the others are hidden
         public static void Open(SettingWindow window, List<SettingMenuItem> activeItems)
         {
@@ -146,15 +168,17 @@ namespace PcPlatform
             current = Mathf.Max(0, ids.IndexOf(remembered));
             if (pages.Count == 0)
                 return;
+            stale = false;
+            var seen = Seen(current);
             foreach (var item in all)
             {
-                bool shown = pages[current].Contains(item);
+                bool shown = seen.Contains(item);
                 if (!shown)
                     item.Select(false);
                 item.gameObject.SetActive(shown);
             }
             activeItems.Clear();
-            activeItems.AddRange(pages[current]);
+            activeItems.AddRange(seen);
             BuildHeader(window);
             ShowTabs();
         }
@@ -170,6 +194,7 @@ namespace PcPlatform
                 ShowTabs();
             }
             MatchTitleFont();
+            if (stale && !PcControlsOptions.OnPage) ShowSeen(window);
             // the key icons for a pad / keyboard; a touch taps the tabs
             bool icons = !PcTouchControls.PointerActive;
             if (keyL != null && keyL.gameObject.activeSelf != icons)
@@ -207,10 +232,10 @@ namespace PcPlatform
             if (window == null || item == null) return false;
             for (int p = 0; p < pages.Count; p++)
             {
-                int i = pages[p].IndexOf(item);
+                int i = Seen(p).IndexOf(item);
                 if (i < 0) continue;
                 if (p != current) Switch(window, p);
-                window.PcShowRows(pages[p], i, i);
+                window.PcShowRows(Seen(p), i, i);
                 return true;
             }
             return false;
@@ -226,7 +251,8 @@ namespace PcPlatform
             UnityEngine.Debug.Log("[PcOptionsPages] page " + (int)ids[page] + " (" + Names()[(int)ids[page]] + ")");
             global::Audio.AudioManager.Instance.PlaySe(AK.EVENTS.UI_COMMON_SELECT, null);
             ShowTabs();
-            window.PcShowRows(pages[page], 0, 0);
+            stale = false;
+            window.PcShowRows(Seen(page), 0, 0);
         }
 
         // ---- the tabs ------------------------------------------------------------------------------------------------------

@@ -1,0 +1,95 @@
+# save: after_05_starter.bin
+# The Tera type on the summary's first page: nothing with the option off, then the symbol of the type each Pokemon has, one after the other; an egg has none.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+teratype make 445 50 0 2
+teratype make 282 50 0 1
+teratype set 3 19
+teratype make 143 50 0 1
+teratype make 133 5 0 1
+fusion egg 5
+teratype summary 2
+wait 4
+assert probe tera_summary_4 0 0
+shot ts_off
+repeat 3 B 1
+waitidle 30
+gameoption mega.tera 1
+teratype summary 2
+wait 4
+assert probe tera_summary_4 1
+shot ts_ground
+press Down
+wait 2
+assert probe tera_summary_19 1
+shot ts_stellar
+press Down
+wait 2
+assert probe tera_summary_0 1
+shot ts_normal
+press Down
+wait 2
+shot ts_egg
+repeat 3 B 1
+waitidle 30
+setui lang 1
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang1
+repeat 3 B 1
+waitidle 30
+setui lang 3
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang3
+repeat 3 B 1
+waitidle 30
+setui lang 4
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang4
+repeat 3 B 1
+waitidle 30
+setui lang 5
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang5
+repeat 3 B 1
+waitidle 30
+setui lang 7
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang7
+repeat 3 B 1
+waitidle 30
+setui lang 8
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang8
+repeat 3 B 1
+waitidle 30
+setui lang 9
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang9
+repeat 3 B 1
+waitidle 30
+setui lang 10
+wait 1
+teratype summary 2
+wait 3
+shot ts_lang10
+repeat 3 B 1
+waitidle 30
+quit

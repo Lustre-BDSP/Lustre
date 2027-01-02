@@ -1,0 +1,32 @@
+# save: after_05_starter.bin
+# Meloetta changes its form in a battle and back: nothing is stored. A wild Pokemon caught has nothing stored either.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+ff 4
+gameoption mega.tera 1
+gameoption cheat.catch 1
+giveitem 4 10
+config MessageSpeed 2
+teratype make 648 80 0 2
+teratype is 2 13 empty
+partyswap 1 2
+setmoves 1 150 547 812
+wildbattle 479 30
+enemymoves 150
+waitbattle 60
+mega ready
+mega turn 547 pick=1
+mega ready
+mega ready
+teratype is 1 13 empty
+press X
+advance 120
+waitfield 120
+assert party 3
+teratype none
+teratype is 1 13 empty
+quit

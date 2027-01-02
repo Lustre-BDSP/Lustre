@@ -8,6 +8,7 @@ namespace Dpr.UI
             float scale, global::UnityEngine.Vector3 attach)
         {
             var entry=self.modelParam;
+            if (entry!=null && pokemon!=null) global::PcPlatform.PcAlphas.View(entry.gameObject,pokemon);
             if (!global::ZukanFormEx.Active || pokemon==null || entry==null || !entry.gameObject) return;
             var view=self._modelViewType;
             // (kept from page to page; the game places it anew only when the prefab has a Waist)

@@ -19,6 +19,7 @@ namespace NatDex
         {
             var rows = PersonalSystem.m_alldata?.Personal;
             if (rows == null || species <= 0) return false;
+            if (TestLacks != null && System.Array.IndexOf(TestLacks, species) >= 0) return true;
             // (a number past the last species of the tables answers with row 0, which counts as valid)
             if (species >= rows.Length || rows[species].monsno != species || !rows[species].valid_flag) return true;
             if (form <= 0) return false;
@@ -31,6 +32,9 @@ namespace NatDex
             return true;
         }
 
+        /// <summary>(PcTest) As if the import did not have these species.</summary>
+        internal static int[] TestLacks;
+
         /// <summary>The name of a species, an Ability or a move without a text here (m267).</summary>
         public const string NoName = "???";
         public static bool Named(string name) => !string.IsNullOrEmpty(name) && name != NoName;
@@ -38,6 +42,14 @@ namespace NatDex
         /// <summary>A Pokemon to keep as it is. (One the game has just made of a species it lacks is a bad egg from the start: not one of these.)</summary>
         public static bool Keeps(CoreParam p) =>
             p != null && !p.IsNull() && Is((int)p.GetMonsNo(), p.GetFormNo()) && !p.IsEgg(EggCheckType.ONLY_ILLEGAL_EGG);
+
+        /// <summary>This player's party has one.</summary>
+        public static bool InParty()
+        {
+            var party = PlayerWork.playerParty;
+            for (uint i = 0; i < party.GetMemberCount(); i++) if (Keeps(party.GetMemberPointerConst(i))) return true;
+            return false;
+        }
 
         /// <summary>Its level and stats are in the save: nothing to work out. (Data without them, as a trade sends it, gets some.)</summary>
         public static bool KeepsStats(CoreParam p) =>

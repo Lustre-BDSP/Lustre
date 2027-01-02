@@ -1,0 +1,64 @@
+# save: after_05_starter.bin
+# Requires the local Violet media. How often Alphas and wild Tera Pokemon come at each step of their options: visible, hidden, on the hook; what they are.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+assert inuse tera.wild 0
+gameoption roaming 1
+warp R210A
+waitzone R210A 60
+wait 4
+tp 566 598
+wait 1
+wildtera today
+wildtera sample 1000
+gameoption tera.wild 5
+# (not while Terastallization is off or has one type for all)
+wildtera sample 1000
+gameoption mega.tera 2
+wildtera sample 1000
+gameoption mega.tera 1
+wildtera sample 500 all
+wildtera sample 6000
+gameoption tera.wild 4
+wildtera sample 6000
+gameoption tera.wild 3
+wildtera sample 8000
+gameoption tera.wild 2
+wildtera sample 12000
+gameoption tera.wild 1
+wildtera sample 20000
+gameoption alpha 1
+wildtera sample 20000
+gameoption alpha 2
+wildtera sample 12000
+gameoption alpha 3
+wildtera sample 8000
+gameoption alpha 4
+wildtera sample 6000
+gameoption alpha 5
+gameoption tera.wild 5
+wildtera sample 8000
+# Stellar ones, for a Champion
+rift champion
+wildtera sample 1500 all
+gameoption roaming 0
+wildtera sample 1000 all hidden
+wildtera sample 8000 hidden
+gameoption tera.wild 5
+wildtera sample 6000 hidden
+# on the hook
+warp R218
+waitzone R218 60
+wait 4
+gameoption alpha 5
+wildtera sample 8000 rod=3
+gameoption alpha 1
+gameoption tera.wild 1
+wildtera sample 20000 rod=3
+gameoption alpha 3
+gameoption tera.wild 3
+wildtera sample 8000 rod=1
+quit

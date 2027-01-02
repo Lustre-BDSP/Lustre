@@ -9,7 +9,7 @@ waitscene Field 120
 waitidle 120
 randomencounters off
 gameoption mega 1
-gameoption mega.tera 1
+gameoption mega.tera 2
 givepoke 1024 80 0
 partyswap 1 2
 setmoves 1 240 906

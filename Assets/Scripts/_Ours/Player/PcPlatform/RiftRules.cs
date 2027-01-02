@@ -34,6 +34,12 @@ namespace PcPlatform
             /// <summary>The player has caught this species (for RiftTable.UncaughtFirst); null: not asked.</summary>
             public Func<int, bool> Caught;
             public bool UncaughtFirst = RiftTable.UncaughtFirst;
+            /// <summary>A Pokemon that can be behind a tear.</summary>
+            public bool Has(int species, int form)
+            {
+                foreach (var list in new[] { Legends, Paradox, Strong }) foreach (var p in list) if (p.species == species && p.form == form) return true;
+                return false;
+            }
         }
 
         /// <summary>The set for this day. A new day replaces the closed tears; open ones stay and count. A clock put back changes nothing but

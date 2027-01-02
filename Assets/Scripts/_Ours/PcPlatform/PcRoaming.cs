@@ -19,7 +19,7 @@ using UnityEngine;
 
 namespace PcPlatform
 {
-    public class PcRoaming : MonoBehaviour
+    public partial class PcRoaming : MonoBehaviour
     {
         public class Symbol
         {
@@ -41,12 +41,24 @@ namespace PcPlatform
             public FieldPokemonEntity entity;
             public WalkingCharacterController chara;
             public bool alpha;      // an Alpha Pokemon (PcAlphas)
+            public int tera = -1;   // Terastallized, into this type (NatDex.TeraWild)
+            public bool glows;      // ... with its crystal on (the files are there)
+            public bool Rare => alpha || tera >= 0;
             public bool bold;       // it would chase the player without being one
             public bool called;     // ... it has called out
             public float growth = 1f;   // ... how much bigger than its species
             public bool anywhere, still;    // tests: placed in the camera's view; stands
             public bool inView;     // a test put it there: it may appear in the picture
             public bool? asleep;    // what it did when it was taken off the field for a battle (option "lively")
+            // in a multiplayer session (PcRoamShared.cs)
+            internal global::Udpr.Multiplayer.MpWild.Shared share;     // what the host knows of it; null: this player's alone
+            internal bool puppet;                       // another player's game moves it
+            internal ushort nonce; internal float offeredAt;           // offered to the host, no answer yet
+            internal bool settled;                      // it has appeared
+            internal Vector3 full; internal float size = 1f;           // its scale, and how much of it while it appears or goes
+            internal global::Udpr.Multiplayer.MpWildWire.Move told; internal float toldAt;
+            internal PcLivelyField.Life life; internal int lifeOf = -1;
+            internal int saw;
 
             public float Height { get { return Mathf.Clamp(catalog.BodySize * 3f, 2f, 6f) * growth; } }
             public float Body { get { return AlphaRules.Body(catalog.BodySize, growth); } }
@@ -296,6 +308,7 @@ namespace PcPlatform
 
         void Update()
         {
+            AskedTooLong();
             UpdateBond();
             if (EntityManager.activeFieldPlayer != null && !PlayerWork.isBattling && global::ZukanFormEx.Active)
                 UpdatePartnerModel();
@@ -353,6 +366,7 @@ namespace PcPlatform
                 }
                 zone = PlayerWork.zoneID;
             }
+            Share(player, covered);
             if (afterBattle)
             {
                 afterBattle = false;
@@ -385,6 +399,8 @@ namespace PcPlatform
                 }
                 if (s.go == null)
                 {
+                    if (s.nonce != 0)
+                        continue;   // the host has not answered yet
                     if (s.op != null && !Finish(s, covered))
                         continue;   // still loading
                     if (s.go == null)
@@ -398,22 +414,28 @@ namespace PcPlatform
                 s.rot = s.go.transform.rotation;
                 if (!busy && !armed)
                     s.age += dt;
+                Grow(s, dt);
                 float d = Vector2.Distance(new Vector2(s.pos.x, s.pos.z), new Vector2(player.worldPosition.x, player.worldPosition.z));
-                if (FarTiles < d || (s.alpha ? Lifetime * 2f : Lifetime) < s.age || (s.water != player.IsSwim() && MinRing < d))
+                if (!s.puppet && (FarTiles < d || (s.Rare ? Lifetime * 2f : Lifetime) < s.age || (s.water != player.IsSwim() && MinRing < d)))
                 {
-                    if (covered || !InView(s.pos, s.Height))
+                    if ((covered || !InView(s.pos, s.Height)) && !PassOn(s, (s.Rare ? Lifetime * 2f : Lifetime) < s.age))
                     {
                         Release(s);
                         symbols.RemoveAt(i);
                         continue;
                     }
                 }
-                if (s.alpha && !s.called && !busy && !armed && d < AlphaCall && !Asleep(s))      // (a sleeping one calls once it is up)
+                if (s.alpha && !s.called && !busy && !armed && d < AlphaCall && !Asleep(s) && !(s.puppet && s.share.Asleep))      // (a sleeping one calls once it is up)
                 {
                     s.called = true;
                     PcAlphas.Call(s.param, false, d);
                 }
-                if (!busy && !armed && s.result != null && CanTouch(player, s))
+                if (!busy && !armed && s.share != null && s.size >= 1f && CanTouch(player, s))
+                {
+                    if (Ask(s))
+                        return;
+                }
+                else if (!busy && !armed && s.share == null && s.nonce == 0 && s.result != null && CanTouch(player, s))
                 {
                     Battle(fm, s);
                     return;
@@ -429,8 +451,8 @@ namespace PcPlatform
                 return;
             if (!covered && !PlayerWork.isPlayerInputActive)
                 return;
-            int n = symbols.Count;
-            if (maxCount <= n)
+            int n = CountHere(player);
+            if (maxCount <= n || !MayRoll())
                 return;
             if (!covered)
             {
@@ -550,7 +572,7 @@ namespace PcPlatform
             var result = global::Dpr.Field.FieldEncount.PcRollSymbol(swim);
             if (result == null)
                 return;
-            var party = PcAlphas.VisibleParty(result, !AlphaOut() && Roomy(found));
+            var party = PcAlphas.VisibleParty(result, !RareOut(), Roomy(found));
             if (party == null || party.GetMemberCount() == 0)
                 return;
             PokemonParam p = party.GetMemberPointer(0);
@@ -564,6 +586,7 @@ namespace PcPlatform
             s.spawn = found;
             s.pos = found;
             s.alpha = PcAlphas.Shown(p);
+            s.tera = global::NatDex.TeraWild.Of(p);
             s.bold = UnityEngine.Random.Range(0, 100) < chasePercent;
             s.chases = s.bold || s.alpha;
             s.rot = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f);
@@ -576,11 +599,12 @@ namespace PcPlatform
             s.op = AssetManager.AppendAssetBundleRequest(s.bundle, true, null, null);
             AssetManager.DispatchRequests(null);
             symbols.Add(s);
+            OfferUp(s);
             PcConfig.Log("ROAMING: spawned " + p.GetMonsNo() + " Lv " + p.GetLevel() + (covered ? " (black screen)" : "") + ", " + symbols.Count + " here");
         }
 
-        /// <summary>The option Alpha Pokemon was switched: those that carry the mark look and behave as it says now (PcAlphas.OptionChanged).</summary>
-        internal static void AlphasChanged()
+        /// <summary>The option Alpha Pokemon or Wild Tera Pokemon was switched: those that carry the mark look and behave as it says now.</summary>
+        internal static void RareChanged()
         {
             if (instance == null) return;
             foreach (Symbol s in instance.symbols) instance.Present(s);
@@ -591,9 +615,11 @@ namespace PcPlatform
         void Present(Symbol s)
         {
             bool now = PcAlphas.Shown(s.param);
-            if (now == s.alpha)
+            int tera = global::NatDex.TeraWild.Of(s.param);
+            if (now == s.alpha && tera == s.tera)
                 return;
             s.alpha = now;
+            s.tera = tera;
             s.chases = s.bold || now;
             s.growth = 1f;              // (Place: an Alpha's own)
             if (s.go == null)
@@ -604,11 +630,12 @@ namespace PcPlatform
             Place(s);
         }
 
-        bool AlphaOut()
+        // An Alpha or a Terastallized one is about: only one at a time.
+        bool RareOut()
         {
-            foreach (Symbol s in symbols) if (s.alpha) return true;
-            foreach (Symbol s in kept) if (s.alpha) return true;
-            return battled != null && battled.alpha;
+            foreach (Symbol s in symbols) if (s.Rare) return true;
+            foreach (Symbol s in kept) if (s.Rare) return true;
+            return battled != null && battled.Rare || SharedRareNear();
         }
 
         // Room for an Alpha: nothing solid within two metres of the cell's middle.
@@ -705,6 +732,22 @@ namespace PcPlatform
                 PcAlphaLook.Attach(s.go);
             }
 
+            if (s.tera >= 0) s.glows = PcTeraGlow.Wild(s.go, s.tera);
+
+            if (s.puppet)
+            {
+                // (as another player's walking Pokemon, MpWorldAvatars: out of the game's own scans, moved by PlayPuppets)
+                entity.Unregister();
+                entity.IsIgnorePlayerCollision = true;
+                entity.SetPositionDirect(s.pos);
+                entity.SetYawAngleDirect(s.rot.eulerAngles.y);
+                s.life = null;
+                s.lifeOf = -1;
+                Dress(s, species, form, rare);
+                Appear(s);
+                return;
+            }
+
             entity.EventParams.SaveObject = false;
             if (s.water)
                 entity.isLanding = false;
@@ -718,14 +761,10 @@ namespace PcPlatform
             chara.model.collisionModel.isIgnoreCollision = true;
             chara.view.isWaitMotionMove = s.catalog.Waitmoving;
 
-            if (ZukanFormEx.Active)
-                PcBattleModel.AttachField(s.go, species, form, rare, s.param.GetSex() == Pml.Sex.FEMALE);
-
-            var spots = s.go.GetComponentInChildren<Dpr.PatcheelPattern>(true);
-            if (spots != null)
-                spots.SetPattern(s.param.GetPersonalRnd());
-
+            Dress(s, species, form, rare);
             SetUpRoaming(s, alpha);
+            if (s.share != null)
+                Appear(s);
 
             // The manager ignores "stop" when it is stopped already, and the new one would walk about alone.
             if (stopped)
@@ -733,6 +772,17 @@ namespace PcPlatform
                 walking.StopAll(false);
                 walking.StopAll(true);
             }
+        }
+
+        /// <summary>Its own look: an imported model, Spinda's spots.</summary>
+        static void Dress(Symbol s, int species, int form, bool rare)
+        {
+            if (ZukanFormEx.Active)
+                PcBattleModel.AttachField(s.go, species, form, rare, s.param.GetSex() == Pml.Sex.FEMALE);
+
+            var spots = s.go.GetComponentInChildren<Dpr.PatcheelPattern>(true);
+            if (spots != null)
+                spots.SetPattern(s.param.GetPersonalRnd());
         }
 
         /// <summary>Tells a new Pokemon where it lives and how it behaves.</summary>
@@ -865,6 +915,9 @@ namespace PcPlatform
                 battled = null;
             }
             stillOn.Clear();
+            foreach (Symbol s in leaving)
+                intact &= Release(s);
+            leaving.Clear();
             if (!intact)
                 walking = new PcRoamWalking();
             stopped = false;
@@ -876,8 +929,13 @@ namespace PcPlatform
         void Keep(bool fieldThere)
         {
             bool intact = true;
+            foreach (Symbol s in leaving)
+                intact &= Release(s);
+            leaving.Clear();
             foreach (Symbol s in symbols)
             {
+                s.nonce = 0;
+                s.size = 1f;
                 if (s == touched && s.prefab != null && s.loaded)
                 {
                     intact &= Unplace(s);
@@ -913,7 +971,7 @@ namespace PcPlatform
             }
             foreach (Symbol s in kept)
             {
-                if (s.prefab == null || (!covered && InView(s.pos, s.Height)))
+                if (s.prefab == null || !Again(s) || (!covered && s.share == null && InView(s.pos, s.Height)))
                 {
                     Release(s);
                     continue;
@@ -930,6 +988,7 @@ namespace PcPlatform
         public static void NoteBattleResult(BtlResult r)
         {
             lastResult = r;
+            global::Udpr.Multiplayer.MpWild.BattleEnded(r);
             global::Mega.BondEncounter.End(r);
             global::NatDex.RiftRoom.Ended(r);
         }
@@ -968,6 +1027,11 @@ namespace PcPlatform
             battled = null;
             BtlResult r = lastResult;
             lastResult = BtlResult.BTL_RESULT_WIN;
+            if (b.share != null)
+            {
+                kept.Add(b);        // (the host says whether it is still there: Restore)
+                return;
+            }
             if (r == BtlResult.BTL_RESULT_RUN && b.prefab != null && keptZone == zone && PlayerWork.zoneID == zone)
             {
                 Place(b);
@@ -1092,7 +1156,7 @@ namespace PcPlatform
         {
             foreach (Symbol s in TestSymbols())
             {
-                if (!s.alpha || s.go == null) continue;
+                if (!s.Rare || s.go == null) continue;
                 instance.Battle(FieldManager.Instance, s);
                 return true;
             }
@@ -1100,7 +1164,7 @@ namespace PcPlatform
         }
 
         // One visible Pokemon beside the player, whatever the camera sees: an Alpha or (plain) not. Null when it is on its way.
-        internal static string TestSpawn(int species, int form, int near, bool still, bool alpha, bool rare = false)
+        internal static string TestSpawn(int species, int form, int near, bool still, bool alpha, bool rare = false, bool tera = false)
         {
             var player = EntityManager.activeFieldPlayer;
             if (instance == null || player == null || Mode == 0) return "Visible wild Pokemon is off";
@@ -1124,11 +1188,12 @@ namespace PcPlatform
                 }
             if (!ok) return "no free place";
             PcAlphas.Force = alpha;
-            var party = PcAlphas.VisibleParty(result, alpha);
-            PcAlphas.Force = false;
+            global::NatDex.TeraWild.Force = tera;
+            var party = PcAlphas.VisibleParty(result, alpha || tera, alpha);
+            PcAlphas.Force = global::NatDex.TeraWild.Force = false;
             var p = party.GetMemberPointer(0);
             if (rare && !p.IsRare()) p.SetRare();
-            var s = new Symbol { result = result, party = party, param = p, water = player.IsSwim(), spawn = at, pos = at, alpha = PcAlphas.Shown(p),
+            var s = new Symbol { result = result, party = party, param = p, water = player.IsSwim(), spawn = at, pos = at, alpha = PcAlphas.Shown(p), tera = global::NatDex.TeraWild.Of(p),
                 chases = !still && alpha, rot = Quaternion.LookRotation(player.worldPosition - at), catalog = global::Dpr.SubContents.Utils.GetPokemonCatalog(p) };
             if (s.catalog == null) return "no such model";
             s.still = still;
@@ -1158,7 +1223,7 @@ namespace PcPlatform
         internal static bool TestSpawn(PokemonParam p, Vector3 at, bool water, bool chase, bool battle, bool asleep)
         {
             if (instance == null || Mode == 0 || p == null) return false;
-            var s = new Symbol { param = p, water = water, spawn = at, pos = at, chases = chase, bold = chase, alpha = PcAlphas.Shown(p), rot = Quaternion.identity };
+            var s = new Symbol { param = p, water = water, spawn = at, pos = at, chases = chase, bold = chase, alpha = PcAlphas.Shown(p), tera = global::NatDex.TeraWild.Of(p), rot = Quaternion.identity };
             s.party = new global::Pml.PokeParty();
             s.party.AddMember(p);
             s.catalog = global::Dpr.SubContents.Utils.GetPokemonCatalog(p);

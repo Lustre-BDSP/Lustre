@@ -61,7 +61,7 @@ namespace PcPlatform
                 if (i == groups.Count) { PhoneRow(i, open, high); continue; }
                 var r = LeftRow(i, open, high);
                 d.Tile(groupGlyphs.TryGetValue(groups[i], out string glyph) ? glyph : "gear", r.x + 7f, r.center.y - 16f, 32f, Look.Tile);
-                int changed = all.Count(o => o.Group == groups[i] && PcGameOptions.Index(optGame, o.Key) != o.Default);
+                int changed = all.Count(o => o.Group == groups[i] && PcGameOptions.Shown(optGame, o.Key) != PcGameOptions.DefaultOf(optGame, o));
                 d.Say(new Rect(r.x + 49f, r.y, r.width - 150f, r.height), W(groups[i]), 20f, open ? Ink : Look.Ink);
                 if (changed > 0) d.Say(new Rect(r.xMax - 104f, r.y, 96f, r.height), W("{0} changed", changed), 15f, open ? Soft : Look.Ink, TMPro.TextAlignmentOptions.MidlineRight);
                 if (!PhoneBusy && !TakeBusy) Add(new Spot { Key = left.Prefix + i, At = r, Group = 0, Home = open, Enter = () => { if (groupAt != k) { CloseTake(); groupAt = k; optionLines.First = 0; } }, A = () => Go("o 0") });
@@ -80,9 +80,14 @@ namespace PcPlatform
             foreach (int i in optionLines.Shown())
             {
                 var o = list[i];
-                int at = PcGameOptions.Index(optGame, o.Key);
-                Setting(new Rect(Bar.x, 124f + (i - optionLines.First) * WindowRow, Bar.width, WindowRow - 1f), W(o.Label), W(o.Values[at].label), at != o.Default, optionLines.Prefix + i,
-                    by => PcGameOptions.Set(optGame, o.Key, (at + by + o.Values.Length) % o.Values.Length), at != o.Default ? () => PcGameOptions.Set(optGame, o.Key, o.Default) : (Action)null);
+                int at = PcGameOptions.Shown(optGame, o.Key), usual = PcGameOptions.DefaultOf(optGame, o);
+                if (PcGameOptions.Lacks(optGame, o))
+                {
+                    LockedSetting(new Rect(Bar.x, 124f + (i - optionLines.First) * WindowRow, Bar.width, WindowRow - 1f), W(o.Label), W(o.Values[at].label), optionLines.Prefix + i, PcGameOptions.Depth(o, all));
+                    continue;
+                }
+                Setting(new Rect(Bar.x, 124f + (i - optionLines.First) * WindowRow, Bar.width, WindowRow - 1f), W(o.Label), W(o.Values[at].label), at != usual, optionLines.Prefix + i,
+                    by => PcGameOptions.Set(optGame, o.Key, (at + by + o.Values.Length) % o.Values.Length), at != usual ? () => PcGameOptions.Set(optGame, o.Key, usual) : (Action)null, PcGameOptions.Depth(o, all));
             }
             Listed(optionLines);
             // what the one under the cursor does
@@ -91,13 +96,13 @@ namespace PcPlatform
             helpOf = Cursor;
             Strip(on != null ? W(on.Label) : W(group), 24f);
             if (on == null) { BoxWords(W("Every option starts at the original game's way. Changed ones are red."), true); return; }
-            d.Say(new Rect(Box.x + 24f, Box.y + 42f, Box.width - 48f, 58f), W(on.Help ?? ""), 18.5f, Ink, TMPro.TextAlignmentOptions.TopLeft, true, 0.7f);
+            d.Say(new Rect(Box.x + 24f, Box.y + 42f, Box.width - 48f, 58f), W(PcGameOptions.Lacks(optGame, on) ? on.NeedsWords : on.Help ?? ""), 18.5f, Ink, TMPro.TextAlignmentOptions.TopLeft, true, 0.7f);
             string rule = on.Mp switch
             {
                 PcGameOptions.MpRule.Match => W("In multiplayer the host decides"), PcGameOptions.MpRule.Cheat => W("In multiplayer only if the host allows cheats"),
                 PcGameOptions.MpRule.Boost => W("In multiplayer only if the host allows boosts"), _ => null,
             };
-            d.Say(new Rect(Box.x + 24f, Box.y + 104f, Box.width - 48f, 24f), W("Original value") + ": " + W(on.Values[on.Default].label) + (rule != null ? "   ·   " + rule : ""), 15.5f, Soft);
+            d.Say(new Rect(Box.x + 24f, Box.y + 104f, Box.width - 48f, 24f), W("Original value") + ": " + W(on.Values[PcGameOptions.DefaultOf(optGame, on)].label) + (rule != null ? "   ·   " + rule : ""), 15.5f, Soft);
         }
 
         string helpOf;                                      // (the spot the box speaks of)

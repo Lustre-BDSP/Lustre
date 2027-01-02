@@ -20,6 +20,7 @@ namespace PcPlatform
             public int At;                                  // (-1: none of them, Now says it)
             public string Now;
             public bool Original;
+            public int Depth;                               // (set in under the choice it belongs to)
         }
 
         static Choice Make(string label, string help, int at, params (string, Action<R.Settings>)[] values) => new Choice { Label = label, Help = help, At = at, Values = values, Original = at == 0 };
@@ -44,6 +45,7 @@ namespace PcPlatform
                 if (s.Degree < R.Anything)
                     l.Add(new Choice
                     {
+                        Depth = 1,
                         Label = "Fine tuning", Help = "How far a replacement's base stat total may be from the original's (custom: 25 to 500).", At = 1, Now = "±" + s.Degree,
                         Values = new (string, Action<R.Settings>)[] { (null, x => x.Degree = Math.Max(R.CustomMin, x.Degree - 5)), ("±" + s.Degree, _ => { }), (null, x => x.Degree = Math.Min(R.CustomMax, x.Degree + 5)) },
                     });
@@ -53,6 +55,7 @@ namespace PcPlatform
                     ("Off", x => x.Starters = R.RStarters.Off), ("First stage", x => x.Starters = R.RStarters.FirstStage), ("Any", x => x.Starters = R.RStarters.Any)));
                 l.Add(Make("Static encounters", "Pokémon you meet in the overworld and legendary battles.", s.Statics ? 1 : 0, ("Off", x => x.Statics = false), ("On", x => x.Statics = true)));
                 l.Add(Make("Gift Pokémon", "Pokémon and Eggs people give you (not revived fossils).", s.Gifts ? 1 : 0, ("Off", x => x.Gifts = false), ("On", x => x.Gifts = true)));
+                for (int i = 1; i < l.Count; i++) l[i].Depth++;                 // (all of them belong to the first)
             }
             // the level options - with the species randomized or not
             Choice Levels(string label, string help, int now, Action<R.Settings, int> set)
@@ -95,7 +98,7 @@ namespace PcPlatform
                         c.Values[to].set(now);
                         R.Write(id, now);
                         note = null;
-                    }, null);
+                    }, null, c.Depth);
             }
             Listed(randomLines);
             int at = Cursor != null && Cursor.StartsWith("r ", StringComparison.Ordinal) && int.TryParse(Cursor.Substring(2), out int n) && n < list.Count ? n : 0;

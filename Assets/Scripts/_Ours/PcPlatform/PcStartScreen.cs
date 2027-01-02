@@ -168,14 +168,37 @@ namespace PcPlatform
         }
 
         // a setting: its name, its value between arrows
-        void Setting(Rect r, string name, string value, bool changed, string key, Action<int> change, Action original)
+        void Setting(Rect r, string name, string value, bool changed, string key, Action<int> change, Action original, int depth = 0)
         {
             d.Pic(new Rect(r.x, r.yMax, r.width, 1.5f), null, LineGrey);
-            d.Say(new Rect(r.x + 12f, r.y, r.width - 230f, r.height), name, 19f, Ink);
+            d.Say(SettingName(r, depth), name, 19f, Ink);
             d.Arrow(new Rect(r.xMax - 188f, r.center.y - 8f, 15f, 16f), false);
             d.Arrow(new Rect(r.xMax - 24f, r.center.y - 8f, 15f, 16f), true);
             d.Say(new Rect(r.xMax - 170f, r.y, 142f, r.height), value, 18f, changed ? RedInk : Hex(0x3A4350), TMPro.TextAlignmentOptions.Center, false, 0.55f);
             Add(new Spot { Key = key, At = r, Group = 1, Change = change, X = original, A = () => change(1), Sided = true, Says = "Change" });
+        }
+
+        // the place of its name; one that belongs to the option above it is set in, behind a thin corner
+        Rect SettingName(Rect r, int depth)
+        {
+            float x = r.x + 12f + NameStep * depth;
+            if (depth > 0)
+            {
+                d.Pic(new Rect(x - 17f, r.y + 6f, 1.5f, r.height * .5f - 5f), null, Soft);
+                d.Pic(new Rect(x - 17f, r.center.y, 11f, 1.5f), null, Soft);
+            }
+            return new Rect(x, r.y, NameRoom(depth), r.height);
+        }
+        const float NameStep = 22f;
+        internal static float NameRoom(int depth) => Bar.width - 230f - NameStep * depth;
+
+        // one that cannot be changed now: grey, without arrows; the cursor still goes there, the box says why
+        void LockedSetting(Rect r, string name, string value, string key, int depth = 0)
+        {
+            d.Pic(new Rect(r.x, r.yMax, r.width, 1.5f), null, LineGrey);
+            d.Say(SettingName(r, depth), name, 19f, Soft);
+            d.Say(new Rect(r.xMax - 170f, r.y, 142f, r.height), value, 18f, Soft, TMPro.TextAlignmentOptions.Center, false, 0.55f);
+            Add(new Spot { Key = key, At = r, Group = 1 });
         }
 
         // ------------------------------------------------------------------ the games
@@ -309,23 +332,30 @@ namespace PcPlatform
 
         void StartGame()
         {
-            if (AutoStart && !startAsk)
+            if (AutoStart && !StartsItself && !startAsk && !PcPaths.FromLauncher)
             {
                 startAsk = true;
                 note = W("From now on {0} starts at once, without this menu. To get it back: in the game, Options, Game page, Start menu: Shown.", TitleOf(Game));
                 Go("start");
                 return;
             }
-            if (AutoStart)
+            if (AutoStart && !StartsItself)
             {
-                PcSettingsIni.Set("# the start menu: 1 shown at every start, 0 skipped (the game played last starts at once; the game's Options, Game page, Start menu)", "start_menu=0");
+                StartsItself = true;
                 UnityEngine.Debug.Log("[PcStartMenu] start automatically: " + Game.Id + " (start_menu=0)");
             }
             HideModel();
             menu.Play(Game.Id, importedAfterLoad);
         }
 
-        bool AutoStart;
+        bool AutoStart = StartsItself;                       // (as last saved; a new On is saved with Start, Off at once)
+
+        static bool StartsItself
+        {
+            get => PcSettingsIni.Get("start_menu") == "0";
+            set => PcSettingsIni.Set("# the start menu: 1 shown at every start, 0 skipped (the game played last starts at once; the game's Options, Game page, Start menu)",
+                "start_menu=" + (value ? "0" : "1"));
+        }
 
         /// <summary>An iPhone: no app starts itself again, and this choice needs that.</summary>
         internal void OpenAgain() => note = W("Close Lustre and open it again, then press Start: that takes another game or new mods in.");
@@ -355,7 +385,8 @@ namespace PcPlatform
             Small(1, W("Start by itself") + ": " + W(AutoStart ? "On" : "Off"), "auto", () =>
             {
                 AutoStart = !AutoStart;
-                note = AutoStart ? W("From the next start on, the game you start here starts at once, without this menu. To get the menu back: in the game, Options, Game page, Start menu.") : null;
+                if (!AutoStart && StartsItself) StartsItself = false;
+                note = !AutoStart ? null : PcPaths.FromLauncher ? W("RecompLauncher decides what Play opens. Choose \"The last game\" there under \"Play opens\".") : W("From the next start on, the game you start here starts at once, without this menu. To get the menu back: in the game, Options, Game page, Start menu.");
             });
             Small(2, W("Restore backup"), "backup", backups != null && backups.Count > 0 ? () => { view = View.Backups; note = null; Go("b 0"); } : (Action)null);
             Small(3, W("Import save"), "import", ImportSave);
