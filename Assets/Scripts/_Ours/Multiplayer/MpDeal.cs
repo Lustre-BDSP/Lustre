@@ -37,7 +37,7 @@ namespace Udpr.Multiplayer
         public const int CoreBytes = 328;                   // (Pml.PokePara.CoreParam.DATASIZE)
         public const int HashBytes = 32;
         const int MaxFrame = 1 + 4 + 2 + 4 + 2 + CoreBytes + 8;
-        public const float AnswerWait = 30f;               // an invite unanswered this long is cancelled
+        public const float AnswerWait = 60f;               // an invite unanswered this long is cancelled
         public const float StepWait = 90f;                 // agreed / confirmed by one, waiting for the other
         public const float IdleWait = 600f;                // an open deal with no message from either this long
         const float MinInviteGap = 2f;

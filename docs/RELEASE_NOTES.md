@@ -17,6 +17,8 @@ legal notice is in the [README](../README.md#legal).
   Everybody keeps their own experience, items, prize money and catches.
 - **The same wild Pokémon for everybody**: with **Visible wild Pokémon** on, players in the same place see and meet the same ones.
 - **Emotes** above your head, for everyone near: the L button in the field.
+- **Answering an invitation**: walk up to the player who invited you and press A to accept or decline, or use the Players page as before. An
+  invitation now waits a minute instead of 30 seconds, and the line that says how to answer stays until then.
 
 **National Dex for Luminescent Platinum, with Scarlet or Violet**
 

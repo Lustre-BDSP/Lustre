@@ -1,0 +1,34 @@
+# save: t_turtwig_outside.bin
+# Multiplayer: an invite answered by talking to the one who sent it: accepted, then declined, then withdrawn while the box is open - the inviter.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+lively peace
+mpforget
+givepoke 399 5
+mphost 7801 code=CODEFILE
+mpwait prompt timeout=240
+mpanswer allow
+mpwait members 2 timeout=30
+warp C01
+waitzone C01 120
+waitidle 120
+mpwait avatars 1 timeout=120
+wait 6
+mpinvite team
+mpteam wait team timeout=90
+wait 12
+mpinvite trade
+wait 20
+advance 20
+waitidle 30
+wait 2
+mpinvite battle single
+wait 14
+press B
+wait 30
+mpleave
+quit

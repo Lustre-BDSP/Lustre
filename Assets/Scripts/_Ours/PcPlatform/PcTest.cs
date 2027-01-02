@@ -2926,7 +2926,9 @@ namespace PcPlatform
                 }
                 case "mpreply":
                 {
-                    // mpreply yes|no: answers the waiting invite as the Multiplayer menu's Players-page row does (MpTalk.Choose: a yes is sent in the field)
+                    // mpreply yes|no: answers the waiting invite as the Multiplayer menu's Players-page row does (MpTalk.Choose: a yes is sent in the field);
+                    // mpreply talk: opens the box that A in front of the inviter opens
+                    if (a[1] == "talk") { Check(global::Udpr.Multiplayer.MpTalk.TestAsked(), "mpreply talk"); return true; }
                     Check(global::Udpr.Multiplayer.MpTalk.TestAnswer(a[1] == "yes"), "mpreply " + a[1]);
                     return true;
                 }

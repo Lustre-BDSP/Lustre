@@ -5,8 +5,8 @@
 // do?" with Trade / Cancel (Battle once it is built) -> the invite goes to the host (MpDeal), and "Waiting for <name>..." stays
 // up until the answer (closing it withdraws the invite). An invite TO this player never stops them (as with
 // the host's join requests, MpJoinNotice): the chat feed says who invites and a pinned row counts down
-// (PinnedInvite); they answer on the Multiplayer menu's Players page (Accept / Decline - Choose), which opens on that page while
-// an invite waits. A Decline goes at once; an Accept is sent when the player is back in the field (Tick), so a battle or a
+// (PinnedInvite) and says where to answer for as long as it runs: talking to the inviter asks Accept / Decline first (Asked), and the
+// Multiplayer menu opens on its Players page, with the same two (Choose), while an invite waits. A Decline goes at once; an Accept is sent when the player is back in the field (Tick), so a battle or a
 // trade never starts under an open menu. An unanswered invite times out (MpDeal.AnswerWait) and the inviter is told, as before.
 // Short notices (declined, busy, too far, ...) follow in the message box. Names are cleaned text (MpText.Plain).
 // Talking needs the field idle (the FieldManager gate: no menu, event, transition or demo) and no deal of this player's.
@@ -129,7 +129,7 @@ namespace Udpr.Multiplayer
             string text = PcPlatform.PcStartMenuWords.W(inv.Kind == MpDeal.Kind.Team ? "Team invite, {0} s: {1}" : inv.Kind == MpDeal.Kind.Battle ? "Battle invite, {0} s: {1}" : "Trade invite, {0} s: {1}", left, NameOf(inv.From));
             int more = MpDeal.Invites.Count - 1;
             if (more > 0) text += PcPlatform.PcStartMenuWords.W(", +{0} more", more);
-            return text;
+            return text + "\n" + PcPlatform.PcStartMenuWords.W("To answer, talk to them or open {0} > {1}.", PcPlatform.PcStartMenuWords.W("Multiplayer"), PcPlatform.PcStartMenuWords.W("Players"));
         }
 
         static void OnStarted(MpDeal.Deal d)
@@ -183,7 +183,9 @@ namespace Udpr.Multiplayer
                 if (MpDeal.Current == null && !MpTeam.InTeam && MpWorld.NameOf(to) != null) { Invite(MpDeal.Kind.Team, to); return; }
             }
             if (MpDeal.Current == null && Dpr.SubContents.Utils.PushA && MpWorldAvatars.InFront(TalkReach, out var slot))
-                Talk(slot);
+            {
+                if (InviteFrom(slot) is MpDeal.Invitation asks) Asked(asks); else Talk(slot);
+            }
             else if (FieldInput.PushL()) PickEmote();              // (the game uses L for nothing in the field)
         }
 
@@ -191,6 +193,36 @@ namespace Udpr.Multiplayer
         {
             PlayerWork.isPlayerInputActive = false;
             window = Nuzlocke.NzText.Show(text, () => { window = null; Release(); }, null, true);
+        }
+
+        static MpDeal.Invitation InviteFrom(byte slot)
+        {
+            foreach (var inv in MpDeal.Invites) if (inv.From == slot && inv != accepted) return inv;
+            return null;
+        }
+
+        /// <summary>Talking to the player whose invite waits: what they ask, then Accept / Decline / Cancel (the invite goes on waiting).
+        /// An answer is for the invite shown here only (Choose): one withdrawn meanwhile is not replaced by another.</summary>
+        static void Asked(MpDeal.Invitation inv)
+        {
+            Log("talking to #" + inv.From + ", who invites this player");
+            string text = MpTalkWords.W(inv.Kind == MpDeal.Kind.Trade ? "{0} invites you to trade." : inv.Kind == MpDeal.Kind.Team ? "{0} wants to team up with you."
+                : inv.Mode == MpDeal.Mode.Double ? "{0} invites you to a Double Battle." : "{0} invites you to a Single Battle.", NameOf(inv.From));
+            menuOpen = true;
+            PlayerWork.isPlayerInputActive = false;
+            bool picked = false;
+            window = Nuzlocke.NzText.Show(text,
+                () => { window = null; if (!picked) { menuOpen = false; Release(); } },
+                () => MsgWindowManager.OpenCustomMenu(new[] { MpTalkWords.W("Accept"), MpTalkWords.W("Decline"), MpTalkWords.W("Cancel") }, index =>
+                {
+                    picked = true;
+                    var w = window; window = null;
+                    if (w != null && w.IsOpen) w.CloseWindow();
+                    menuOpen = false;
+                    Release();
+                    if ((index == 0 || index == 1) && !Choose(inv, index == 0)) Tell(MpTalkWords.W("The invite is no longer open."));
+                }),
+                false);
         }
 
         static void Talk(byte slot, string name = null)
@@ -320,6 +352,9 @@ namespace Udpr.Multiplayer
 
         /// <summary>Answers the waiting invite as the Players page's row does (Choose).</summary>
         public static bool TestAnswer(bool yes) => Choose(Pending, yes);
+
+        /// <summary>Talks to the one who invites this player, as A in front of them does.</summary>
+        public static bool TestAsked() { if (Pending is not MpDeal.Invitation inv || Open || menuOpen) return false; Asked(inv); return true; }
 
         /// <summary>Opens the talk box (with this name) or the question for the battle's rule, with nobody there.</summary>
         public static void TestBox(string name) { if (name != null) Talk(255, name); else PickRule(255); }

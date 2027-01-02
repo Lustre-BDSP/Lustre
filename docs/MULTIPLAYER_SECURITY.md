@@ -187,7 +187,7 @@ hash is no longer part of the content list. What matters is compared when it mat
   question the host dropped closes by itself; the inviter's "Waiting for <name>..." withdraws the invite when closed.
 - The host coordinates every deal (rule 4; MpDeal): an invite is refused unless both are members, not the same, neither is in
   a deal, both stand within 6 units in one zone by the positions the HOST last accepted from them (MpWorld.HostNear), and the
-  inviter is within its rate (2 s apart, 5 a minute). Timeouts: 30 s for an answer, 90 s for a step one player is waiting on,
+  inviter is within its rate (2 s apart, 5 a minute). Timeouts: 60 s for an answer, 90 s for a step one player is waiting on,
   10 minutes with no message at all. A member leaving cancels its deal (before the commit). Deal ids are random 32-bit.
 - Trades (MpTrade) use the game's own trade box (BoxWindow network-trade mode) and trade demo. An offer is the Pokemon's
   328-byte core data, checked by the host and by the receiver with the game's own code (MpPeerData, rule 5); a bad one
@@ -456,9 +456,10 @@ so an old join code is worth nothing; what lasts is the host's identity (identit
   that page while someone waits. Nothing takes the host's input. The wait is 60 s from the request (NGO's approval wait is
   75 s); a host who doesn't answer in time (a long battle) - the joiner is told the host did not answer and can try again.
 - Invites (battle / trade) to a player never interrupt them either: a feed line and a pinned
-  countdown (MpTalk); the answer is the Players page's Invite row (Accept / Decline). Decline goes at once; Accept is sent when the
+  countdown (MpTalk); the answer is the Players page's Invite row (Accept / Decline), or the same two after
+  talking to the inviter (MpTalk.Asked: for the invite shown there only). Decline goes at once; Accept is sent when the
   player is back in the field, so nothing starts under an open menu. The host still checks every invite (MpDeal: reach, rate,
-  one deal per player, 30 s answer wait).
+  one deal per player, 60 s answer wait).
 - Text from other players (names, LAN session names) is shown through MpText: tags escaped in TextMeshPro rows, '<' '>' as
   look-alikes in message boxes.
 

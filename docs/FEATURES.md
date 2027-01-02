@@ -529,6 +529,7 @@ Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game
   the Players page, and pick Team up.
   - When one of you meets wild Pokémon or a Trainer and the other is close by, the other presses A to join. No answer within 10 seconds, or B: you
     battle alone.
+  - To answer an invitation (team, trade or battle), press A in front of the player who sent it, or use the Players page. It waits 60 seconds.
   - A second wild Pokémon appears, so each of you faces one. An ordinary Trainer's Pokémon are split into two; a Trainer with a single Pokémon,
     Gym Leaders, the Elite Four, rivals, legendary Pokémon and story battles stay for one.
   - Everyone keeps their own: experience, items used, prize money, Pokédex, and the Pokémon they catch. If all of yours have fainted you black out, even

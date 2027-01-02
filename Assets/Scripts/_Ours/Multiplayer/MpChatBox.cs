@@ -183,7 +183,7 @@ namespace Udpr.Multiplayer
         {
             text.textWrappingMode = TMPro.TextWrappingModes.NoWrap;
             float wide = text.GetPreferredValues(s).x + 17f, tall = RowH;
-            if (wraps && wide > Width)
+            if (wraps && (wide > Width || s.IndexOf('\n') >= 0))
             {
                 text.textWrappingMode = TMPro.TextWrappingModes.Normal;
                 tall = Mathf.Clamp(text.GetPreferredValues(s, Width - 16f, 0f).y + 4f, RowH, 3f * RowH);

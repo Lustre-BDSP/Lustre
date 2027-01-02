@@ -481,7 +481,8 @@ Open the **X menu → Multiplayer**. The menu has four pages, turned with **L** 
   **Deny** or **Block** them there.
 - **Join** - enter a join code (X pastes) and the password, or pick a session on your local network. Sessions you joined are kept here: join
   again without a new code, mark favourites, and let Lustre remember the password if you like (**Remember password**).
-- **Players** - mute a player's chat, answer invites, manage players you allowed or blocked, and see your own player id.
+- **Players** - mute a player's chat, answer invites (or press A in front of the player who sent one), manage players you allowed or
+  blocked, and see your own player id.
 - **Profiles** - save up to 10 host setups.
 
 **Together you can**
