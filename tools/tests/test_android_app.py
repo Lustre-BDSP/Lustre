@@ -169,6 +169,14 @@ class TryRefresh {
                     for content in (leak.encode(), leak.encode("utf-16le")):
                         self.assertTrue(any("names this machine" in p for p in problems_of({"assets/a.bin": words + content})), leak)
 
+    def test_a_credit_is_no_leak_and_hides_none(self):
+        credit = b"Copyright (c) 2026 SomeBody - github.com/SomeBody/a-library |"
+        with mock.patch.object(android_app.getpass, "getuser", return_value="somebody"), mock.patch.object(android_app.socket, "gethostname", return_value="function"), \
+                mock.patch.object(android_app.os.path, "expanduser", return_value="/home/somebody"):
+            self.assertEqual([p for p in problems_of({"assets/THIRD_PARTY.md": credit}) if "names this machine" in p], [])
+            for leak in ("/home/somebody/x.c", "/mnt/somebody/x.c", "C:\\Users\\somebody\\x.c"):
+                self.assertTrue(any("names this machine" in p for p in problems_of({"assets/THIRD_PARTY.md": credit + leak.encode()})), leak)
+
     def test_the_converters_files_belong_into_the_app(self):
         for name in ("editlayer/patch/Assembly-CSharp.dll", "editlayer/DOTween.Modules.dll", "editlayer/DOTweenPro.Scripts.dll", "references/System.Core.dll", "references/Assembly-CSharp-firstpass.dll",
                      "references/UnityEngine.CoreModule.dll", "converter/scripts.pack"):

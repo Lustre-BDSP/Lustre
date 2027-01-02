@@ -305,6 +305,21 @@ def machine_names():
     return {n.encode() for n in names | {"%s@%s" % (login, computer)}}
 
 
+def leak(blob, names):
+    """Where the file names this machine or its user, or None. Every place counts, not only the first: a licence that names its author and a public GitHub address are
+    no leak, and must not hide one that follows."""
+    low = blob.lower()
+    for n in names:
+        for form in (n.lower(), n.decode("utf-8", "replace").lower().encode("utf-16le")):
+            at = low.find(form)
+            while at >= 0:
+                before = low[max(0, at - 24):at]
+                if b"(c) " not in before and not before.endswith(b"github.com"):
+                    return at
+                at = low.find(form, at + 1)
+    return None
+
+
 def check(apk, unity, debuggable=False):
     tools, bad = newest(os.path.join(player_folder(unity), "SDK", "build-tools")), []
     names = machine_names()
@@ -337,15 +352,9 @@ def check(apk, unity, debuggable=False):
                 bad.append("a file that does not belong into the app: " + i.filename)
             if blob[:4] != b"\x7fELF" and b"Lustre.Player" in blob and b"AssetAssistant.dll" in blob and i.filename.endswith((".tsv", ".txt")):
                 bad.append("a list with game names: " + i.filename)
-            for n in names:
-                for form in (n, n.decode("utf-8", "replace").encode("utf-16le")):
-                    at = blob.lower().find(form.lower())
-                    if at >= 0:
-                        around = blob[max(0, at - 30):at + 50]
-                        if b"(c) " in blob[max(0, at - 24):at].lower():
-                            continue                                    # (the licence names its author)
-                        bad.append("%s names this machine or its user: %r" % (i.filename, around))
-                        break
+            at = leak(blob, names)
+            if at is not None:
+                bad.append("%s names this machine or its user: %r" % (i.filename, blob[max(0, at - 30):at + 50]))
     text = run([native_tool(tools, "aapt2"), "dump", "badging", apk])
     asked = set(re.findall(r"uses-permission: name='([^']+)'", text))
     bad += ["permission not expected: " + p for p in sorted(asked - PERMISSIONS)]
