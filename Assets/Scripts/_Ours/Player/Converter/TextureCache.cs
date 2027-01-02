@@ -19,7 +19,7 @@ namespace PcConvert
     public sealed class TextureCache
     {
         /// <summary>Bump when the transcoders' output changes (Bc, Crunch, Etc2Enc, Textures.BcToEtc2).</summary>
-        public const int Version = 1;
+        public const int Version = 2;
         /// <summary>Textures under this many pixels (level 0) are not kept: encoding them costs less than the file.</summary>
         public const int MinPixels = 128 * 128;
 
