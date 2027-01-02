@@ -24,6 +24,11 @@ natively (no bridge; they need the Microsoft Visual C++ 2015-2022 runtime, x64).
   `cmake -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_FLAGS=-ffile-prefix-map=<src>=. -DCMAKE_CXX_FLAGS=-ffile-prefix-map=<src>=.` (the
   default `FFXVK_PORTABLE` build; the prefix map keeps the build machine's paths out of the library). It loads AMD's Windows DLLs natively on Linux (PE
   loader, Windows API stand-ins, Vulkan thunks).
+  It runs on every x86-64 processor: `-march=x86-64` and a **libstdc++ built for plain x86-64**, here the headers and `libstdc++.a` of Unity's
+  Linux sysroot (GCC 11.3: `-nostdinc++ -isystem <its c++ headers>`, `-L<folder with its libstdc++.a>`, and
+  `-Wl,--defsym=stat64=__wrap_stat,--defsym=fstat64=__wrap_fstat,--defsym=lstat64=__wrap_lstat`, which keeps to glibc 2.31). A distribution
+  made for newer processors, such as CachyOS, has a libstdc++ with AVX-512 inside: linked in, it ended Lustre 1 to 1.2.0 at the start on
+  every processor without AVX-512, the Steam Deck's included. `tools/tests/test_processor_baseline.py` checks it.
 
 AMD's driver DLL `amdvkffx64.dll` is not needed and is not here.
 
