@@ -11,7 +11,8 @@ Lustre turns your own dump of the game into a standalone PC game: no emulator, t
 any resolution and frame rate, with mouse, keyboard, controller and touch support. [What it adds](#what-lustre-adds) is below;
 the complete list is in [docs/FEATURES.md](docs/FEATURES.md).
 
-**[Download Lustre 1.2.0](https://github.com/Lustre-BDSP/Lustre/releases/latest)** for Linux, Windows, Macs with Apple silicon and Android.
+**Download Lustre:** [1.2.1 for Linux](https://github.com/Lustre-BDSP/Lustre/releases/tag/release-1.2.1) and the Steam Deck · [1.2.0 for Windows, Macs with Apple silicon and Android](https://github.com/Lustre-BDSP/Lustre/releases/tag/release-1.2.0)
+
 [What is new](docs/RELEASE_NOTES.md#new-in-120) · [Discord](https://discord.gg/z83q3hY3aD)
 
 <a href="https://recomplauncher.com"><picture><source media="(prefers-color-scheme: dark)" srcset="https://recomplauncher.com/assets/press/launcher/badge-light.svg"><img alt="Get it on RecompLauncher" src="https://recomplauncher.com/assets/press/launcher/badge-dark.svg" height="48"></picture></a>

@@ -1,4 +1,4 @@
-# Lustre 1.2.0
+# Lustre 1.2.1
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
 game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
@@ -8,6 +8,13 @@ your own copy.
 
 Lustre is a fan project, not affiliated with Nintendo, The Pokémon Company, GAME FREAK inc., Creatures Inc. or ILCA. The full
 legal notice is in the [README](../README.md#legal).
+
+## Fixed in 1.2.1
+
+Only the Linux version is new. For Windows, Macs and Android, 1.2.0 is the current one.
+
+- **Steam Deck and many other Linux PCs: Lustre closed right at its start.** One file, the one for FSR, used instructions (AVX-512) that only some newer
+  processors have. It happened in every version so far. Thanks to Breyyn for the report.
 
 ## New in 1.2.0
 

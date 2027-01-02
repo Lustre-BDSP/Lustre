@@ -64,6 +64,7 @@ have to be a programmer to help here: a good list of who should have what, and w
 
 | Version | The biggest additions |
 |---|---|
+| **1.2.1**, January 2, 2027 | For Linux: it starts on the Steam Deck and on other processors without AVX-512 |
 | **1.2.0**, January 2, 2027 | An Android version, Team Up and shared wild Pokémon in multiplayer, raids at distortion rifts, a Tera type for each Pokémon with Tera Shards and wild Terastallized Pokémon, how rare Alphas are, shiny odds for Luminescent Platinum, more for the randomizer |
 | **1.1.1**, December 31, 2026 | Fixes: National Dex Pokémon on the Pokédex's habitat maps, models whose parts stayed behind, touch and mouse, screens wider than 16:9, and Pokémon that are missing from a later import are kept safe |
 | **1.1.0**, December 30, 2026 | A Mac version, music from other games, day and night with a moving sun, Trainers that Mega Evolve, use Z-Moves or Terastallize, new menus, RecompLauncher |
