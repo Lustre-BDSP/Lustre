@@ -126,6 +126,9 @@ public static class BdspD7
                     sb.AppendLine(tex == null ? string.Format("{0}: {1}", p, o == null ? "NULL" : o.GetType().Name)
                         : string.Format("{0}: Texture2D {1} {2}x{3} mips {4} filter {5} wrap {6}/{7} aniso {8} guid {9} fileID {10}", p, tex.format,
                             tex.width, tex.height, tex.mipmapCount, tex.filterMode, tex.wrapModeU, tex.wrapModeV, tex.anisoLevel, guid, fid));
+                    // (one at a time: all 38,000 together fill a graphics card. What the editor changed while it loaded stays for SaveAssets below)
+                    if (tex != null && !EditorUtility.IsDirty(tex))
+                        Resources.UnloadAsset(tex);
                 }
             var mats = Path.Combine(work, "d7_verify_materials.txt");
             if (File.Exists(mats))
