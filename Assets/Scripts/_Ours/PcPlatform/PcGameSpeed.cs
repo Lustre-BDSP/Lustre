@@ -6,7 +6,8 @@
 // The FastForward binding (PcBindings: Tab / left-stick click by default) toggles it (settings.ini ff_key=toggle, the default)
 // or runs it while held (ff_key=hold); by touch the drop-down's row toggles it either way (PcTouchControls). While it runs, Time.timeScale = 1 / (average frame time x 30), clamped to 1 .. ff_speed
 // (2 | 3 | 4 | 6 | 8, default 4): every frame advances the game by at most one 30 fps step, so the speed-up grows with the
-// frame rate (2x at 60 fps, the full setting when uncapped - PcFrameRate fps=0). A ">> 4x" badge shows in the top-right corner.
+// frame rate. Until 1.1.1 that was 2x on a 60 Hz screen whatever the setting; now the game takes as many steps as the speed needs and shows
+// every second, third ... of them where the screen or the cap is slower (PcFrameRate.Fast). Only a slow processor stays below it. A ">> 4x" badge shows in the top-right corner.
 // Contests, Poffin cooking, movies and the in-game keyboard keep normal speed (RequireNormalSpeed), and so does a capture frame
 // rate (recordings).
 using System;
@@ -172,7 +173,24 @@ namespace PcPlatform
                 written = scale;
             }
             Scale = scale;
+            Pace(now: Time.unscaledTime);
             PcGameSpeedBadge.Show((On || auto) && capture <= 0, Active ? scale : 1f);
+        }
+
+        // The frames it needs (a little over, so that the speed is reached and not nearly reached), and with automatic fast-forward some seconds
+        // longer than it runs: a change of V-Sync can cost a moment, and that one goes on and off with every message.
+        const float KeepPace = 3f;
+        static float paceUntil, reportAt;
+        static void Pace(float now)
+        {
+            if (Active) paceUntil = now + KeepPace;
+            PcFrameRate.Fast = Active || now < paceUntil && PcQolOptions.AutoFastForward > 0 ? Speed * (PcFrameClock.LogicRate + 1) : 0;
+            if (!Active) reportAt = now + 4f;
+            else if (now >= reportAt && reportAt > 0f)
+            {
+                reportAt = 0f;
+                PcConfig.Log("fast-forward reaches " + Scale.ToString("0.0", CultureInfo.InvariantCulture) + "x of " + Speed + "x");
+            }
         }
 
         // Automatic fast-forward (PcQolOptions): on by itself in battles (1), and while a message shows (2) - never in

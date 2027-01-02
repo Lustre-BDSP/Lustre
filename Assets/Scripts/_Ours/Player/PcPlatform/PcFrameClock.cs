@@ -123,6 +123,12 @@ namespace PcPlatform
                 PcSettingsIni.Set(null, "fps=" + Cap);
         }
 
+        /// <summary>(PcGameSpeed) The game steps a second fast-forward needs for the speed it is set to, 0 while it does not run. The game is
+        /// made for steps of 1/30 s and no step is made longer, so it takes more of them: where the screen's V-Sync or the cap leaves fewer
+        /// frames than that, several steps are computed for one picture (OnDemandRendering) and the pictures stay at the rate the player
+        /// chose. Not on phones: their screen sets the pace.</summary>
+        public static int Fast { get; set; }
+
         /// <summary>The effective cap under Unity's mobile refresh-divisor pacing at the currently active display mode.</summary>
         [UnityEngine.Scripting.Preserve]
         public static float MobileLimit(int cap, int refresh)
@@ -206,14 +212,23 @@ namespace PcPlatform
 
         int loggedTarget = int.MinValue, loggedVSync = int.MinValue, loggedLimit = int.MinValue;
         int target, vsync, limit;
+        static float Pictures => Mathf.Min(Cap > 0 ? Cap : float.MaxValue, VSync ? Refresh() : float.MaxValue);      // a second, at most
 
         void Update()
         {
+            int every = 1;
             if (Time.captureFramerate > 0)
             {
                 target = PcFrameClock.LogicRate;   // play-driver runs: the exact shipped pace
                 vsync = 0;
                 limit = 0;
+            }
+            else if (Fast > 0 && !Application.isMobilePlatform && Fast * .95f > Pictures)
+            {
+                target = Fast;
+                vsync = 0;
+                limit = 0;
+                every = Mathf.CeilToInt(Fast * .95f / Pictures);
             }
             else if (VSync && !Application.isMobilePlatform)       // (phones swap with the screen anyway and know no vSyncCount; without a target they run at 30)
             {
@@ -232,6 +247,8 @@ namespace PcPlatform
             // (The editor ignores vSyncCount.) UIManager.Fps() no longer reads it under PC_UNLOCKED_FPS.
             if (QualitySettings.vSyncCount != vsync)
                 QualitySettings.vSyncCount = vsync;
+            if (UnityEngine.Rendering.OnDemandRendering.renderFrameInterval != every)
+                UnityEngine.Rendering.OnDemandRendering.renderFrameInterval = every;
             if (target != loggedTarget || vsync != loggedVSync || limit != loggedLimit)
             {
                 loggedTarget = target;
@@ -239,7 +256,7 @@ namespace PcPlatform
                 loggedLimit = limit;
                 PcConfig.Log(string.Format("frame pacing: vSyncCount {0}, targetFrameRate {1}, limiter {2} (monitor {3} Hz, cap {4}, V-Sync {5})",
                     vsync, target, limit > 0 ? limit.ToString() : "off", Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value),
-                    Cap > 0 ? Cap.ToString() : "unlimited", VSync ? "on" : "off"));
+                    Cap > 0 ? Cap.ToString() : "unlimited", VSync ? "on" : "off") + (every > 1 ? ", one picture for " + every + " steps" : ""));
                 measureFrom = Now + 1.0;   // let the change settle, then measure
                 measureFrames = 0;
             }

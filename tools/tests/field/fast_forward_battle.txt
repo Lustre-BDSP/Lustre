@@ -1,0 +1,37 @@
+# save: t_turtwig_outside.bin
+# At 6x: a Trainer battle from the first message to the field again, then into the house and out of it. Nothing may hang, and the game is back at its own speed after it.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+givepoke 448 90 0
+partyswap 0 1
+ff 6
+wait 3
+trainerbattle GINGAM_01
+waitbattle 60
+shot ffb_start
+wait 3
+press A
+wait 1
+press A
+shot ffb_hit
+wait 2
+shot ffb_hit2
+repeat 70 A 1
+waitscene Field 120
+waitfield 120
+shot ffb_field
+gotodoor T01R0201 40
+waitzone T01R0201 60
+waitidle 60
+shot ffb_house
+gotodoor T01 40
+waitzone T01 60
+waitidle 60
+ff 1
+wait 3
+shot ffb_end
+quit

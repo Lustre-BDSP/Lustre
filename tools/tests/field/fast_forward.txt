@@ -1,0 +1,26 @@
+# save: t_turtwig_outside.bin
+# Fast-forward reaches its speed with V-Sync on and a cap of 60 (issue 20), and the pacing is the old one after it.
+waitscene Title 120
+wait 4
+repeat 3 A 3
+waitscene Field 120
+waitidle 120
+randomencounters off
+wait 5
+ff 2
+wait 16
+shot ff_2
+ff 1
+wait 4
+ff 4
+wait 32
+shot ff_4
+ff 1
+wait 4
+ff 6
+wait 48
+shot ff_6
+ff 1
+wait 5
+shot ff_off
+quit
