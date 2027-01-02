@@ -52,7 +52,7 @@ namespace PcPlatform
 
         static PcBindingTable pending;
         static int keyModeIndex;
-        static int[] speeds;                                                // offered now (on a phone only those the frame rate has room for)
+        static int[] speeds;
         static int speedWanted;
         static SettingMenuItem speedItem, keyModeItem, layoutItem, keyboardItem, padItem;
         static readonly List<SettingMenuItem> keyRows = new List<SettingMenuItem>();
@@ -124,7 +124,7 @@ namespace PcPlatform
                     t.gameObject.SetActive(false);
             }
             speedWanted = PcGameSpeed.Speed;
-            speeds = PcGameSpeed.SpeedsAt(PcDisplayOptions.RateWanted);
+            speeds = PcGameSpeed.SpeedOptions(PcDisplayOptions.RateWanted);
             keyModeIndex = PcGameSpeed.ToggleMode ? 1 : 0;
 
             speedItem = PcDisplayOptions.Row(content, MainRowNames[0], cursor);
@@ -335,19 +335,20 @@ namespace PcPlatform
 
         // ---- row values ------------------------------------------------------------------------------------------------------
 
-        // the value shown: the speed wanted, or the fastest there is room for
-        static int SpeedIndex { get { return Math.Max(0, Array.FindLastIndex(speeds, s => s <= speedWanted)); } }
-        static string[] SpeedValues() { return speeds.Length > 0 ? speeds.Select(s => s + "x").ToArray() : new[] { S(62) }; }
+        static int SpeedIndex => Math.Max(0, Array.FindLastIndex(speeds, s => s <= speedWanted));
+        static string[] SpeedValues() => speeds.Length == 0 ? new[] { S(62) }
+            : speeds.Select(s => s == 1 ? PcDisplayOptions.OffLabel + " (1x)" : s + "x").ToArray();
 
-        /// <summary>What to say where fast-forward has no room at the frame rate chosen in the window; null: it has.</summary>
-        public static string NeedsRate => speeds != null && speeds.Length == 0 ? S(63) : null;
+        /// <summary>A phone at the 30 FPS cap has no room for automatic fast-forward.</summary>
+        public static string NeedsRate => (PcTarget.Android
+            ? PcFrameRate.MobileLimit(PcDisplayOptions.RateWanted, PcFrameRate.Refresh()) < 60f
+            : speeds != null && speeds.Length == 0) ? S(63) : null;
 
-        /// <summary>Another frame rate was chosen in the window: on a phone it decides which speeds there are.</summary>
         public static void RateChanged()
         {
-            if (!PcTarget.Phone || speedItem == null || speeds == null)
+            if (!PcTarget.Phone || PcTarget.Android || speedItem == null || speeds == null)
                 return;
-            speeds = PcGameSpeed.SpeedsAt(PcDisplayOptions.RateWanted);
+            speeds = PcGameSpeed.SpeedOptions(PcDisplayOptions.RateWanted);
             speedItem.SetPcValues(SpeedValues(), SpeedIndex);
         }
 
@@ -463,7 +464,7 @@ namespace PcPlatform
             if (item.configId == SpeedRow)
             {
                 l1 = S(11);
-                l2 = !PcTarget.Phone ? S(12) : NeedsRate ?? Fill(64, speeds[speeds.Length - 1]);
+                l2 = !PcTarget.Phone || PcTarget.Android ? NeedsRate ?? S(12) : NeedsRate ?? Fill(64, speeds[speeds.Length - 1]);
             }
             else if (item.configId == KeyModeRow) { l1 = S(13); l2 = S(14); }
             else if (item.configId == LayoutRow) { l1 = S(15); l2 = S(16); }

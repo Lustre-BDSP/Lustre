@@ -93,6 +93,9 @@ namespace PcPlatform
         static void Install()
         {
             Cap = ReadCap();
+#if UNITY_ANDROID && !UNITY_EDITOR && PC_UNLOCKED_FPS
+            PcAndroid.RequestRefreshRate(Cap);
+#endif
             VSync = ReadVSync();
             var go = new GameObject("PcFrameRate");
             go.hideFlags = HideFlags.HideInHierarchy;
@@ -112,9 +115,19 @@ namespace PcPlatform
         public static void SetCap(int cap, bool save)
         {
             Cap = Mathf.Max(0, cap);
+#if UNITY_ANDROID && !UNITY_EDITOR && PC_UNLOCKED_FPS
+            PcAndroid.RequestRefreshRate(Cap);
+#endif
             PcConfig.Log("frame rate: " + (Cap > 0 ? Cap + " fps" : "uncapped") + (save ? " (saved to settings.ini)" : ""));
             if (save)
                 PcSettingsIni.Set(null, "fps=" + Cap);
+        }
+
+        /// <summary>The effective cap under Unity's mobile refresh-divisor pacing at the currently active display mode.</summary>
+        [UnityEngine.Scripting.Preserve]
+        public static float MobileLimit(int cap, int refresh)
+        {
+            return cap <= 0 || cap >= refresh ? refresh : (float)refresh / Mathf.CeilToInt((float)refresh / cap);
         }
 
         // a phone: 60 until the player chooses otherwise (its screen may do 120, its battery and heat may not)

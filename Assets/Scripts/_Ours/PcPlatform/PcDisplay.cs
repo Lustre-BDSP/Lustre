@@ -316,12 +316,14 @@ namespace PcPlatform
         static List<int> Rates()
         {
 #if PC_UNLOCKED_FPS
+            if (PcTarget.Android)
+                return new List<int> { 30, 60, 90, 120, 0 };
             var set = new HashSet<int> { 30, 60, 120, 144, 165, 240 };
             int refresh = Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value);
             if (refresh > 30)
                 set.Add(refresh);
             if (PcTarget.Phone)
-                set.RemoveWhere(r => r > Mathf.Max(60, refresh));      // (more than its screen shows does nothing there)
+                set.RemoveWhere(r => r > Mathf.Max(60, refresh));
             if (PcFrameRate.Cap > 0)
                 set.Add(PcFrameRate.Cap);
             var list = set.OrderBy(x => x).ToList();
@@ -495,7 +497,17 @@ namespace PcPlatform
             Strings.Key k1, k2;
             if (item.configId == ModeRow) { k1 = Strings.Key.DescMode1; k2 = Strings.Key.DescMode2; }
             else if (item.configId == SizeRow) { k1 = Strings.Key.DescRes1; k2 = Strings.Key.DescRes2; }
-            else if (item.configId == FpsRow) { k1 = Strings.Key.DescFps1; k2 = Strings.Key.DescFps2; }
+            else if (item.configId == FpsRow)
+            {
+                if (PcTarget.Android)
+                {
+                    describedRefresh = PcFrameRate.Refresh();
+                    return TextModel(item, optionFile, $"Active display: {describedRefresh} Hz",
+                        $"Effective limit: {PcFrameRate.MobileLimit(RateWanted, describedRefresh):0.#} FPS");
+                }
+                k1 = Strings.Key.DescFps1;
+                k2 = Strings.Key.DescFps2;
+            }
             else if (item.configId == HdrRow)
             {
                 if (item.isPcLocked) { k1 = Strings.Key.DescHdrNone1; k2 = Strings.Key.DescHdrNone2; }
@@ -504,6 +516,16 @@ namespace PcPlatform
             else { k1 = Strings.Key.DescVSync1; k2 = Strings.Key.DescVSync2; }
             return TextModel(item, optionFile, Strings.Get(lang, k1), Strings.Get(lang, k2));
         }
+
+        static int describedRefresh;
+
+        internal static void RefreshRateDescription(SettingWindow window, SettingMenuItem item)
+        {
+            if (PcTarget.Android && item != null && item.configId == FpsRow && describedRefresh != PcFrameRate.Refresh())
+                window.PcRefreshDescription();
+        }
+
+        internal static string OffLabel => Strings.Get(Strings.Lang(), Strings.Key.Off);
 
         // the shipped description the PC rows' ones are made like: its text size, width and attributes
         static LabelData Shipped(MessageMsgFile optionFile)
