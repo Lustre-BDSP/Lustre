@@ -300,22 +300,25 @@ public static class PcRandomizer
 	}
 
 	/// <summary>A trainer's Pokemon (TrainerSystem.createPokemon): its level with the trainer level option, then fully evolved
-	/// from that level.</summary>
-	public static void Trainer(ref ushort monsNo, ref ushort formNo, ref byte level)
+	/// from that level. True: it is another species, not only a later stage of its own, so the moves chosen for the original do not
+	/// suit it.</summary>
+	public static bool Trainer(ref ushort monsNo, ref ushort formNo, ref byte level)
 	{
 		var s = Current;
+		bool other = false;
 		if (s.TrainerSpecies && monsNo != 0)
 		{
 			// Both setup calls must draw the same species without advancing the battle RNG.
 			int place = unchecked(((int)PlayerWork.zoneID * 257 + level) ^ 0x40000000);
 			int pick = TableOrBuild()?.Pick(monsNo, place, null, false) ?? 0;
-			if (pick > 0 && pick != monsNo) { monsNo = (ushort)pick; formNo = 0; }
+			if (pick > 0 && pick != monsNo) { monsNo = (ushort)pick; formNo = 0; other = true; }
 		}
-		if (!s.LevelsOn) return;
+		if (!s.LevelsOn) return other;
 		int lv = ScaleLevel(level, s.TrainerLevelPct);
 		level = (byte)lv;
 		int to = FullyEvolved(monsNo, lv);
 		if (to != monsNo) { monsNo = (ushort)to; formNo = 0; }
+		return other;
 	}
 
 	/// <summary>The Pokedex's habitat map for `monsNo` (ZukanHabitatTownmap): Global - the places of every species that becomes

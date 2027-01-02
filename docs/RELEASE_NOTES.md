@@ -36,6 +36,8 @@ legal notice is in the [README](../README.md#legal).
 - **IVs and EVs on the summary**, as numbers, in the second view of the stats (X).
 - **An option that belongs to another one** now stands under it, set in a little, and is only there while that one is on.
 - **RecompLauncher** can open the game you played last, and "Start by itself" works there.
+- **Randomizer**: Trainers' Pokémon and the items you find or are given can be random too, each as an option of its own. Key items stay where they
+  are. Thanks to LinkIsNotZelda23.
 
 **Fixed in 1.2.0**
 

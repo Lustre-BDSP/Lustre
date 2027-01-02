@@ -344,7 +344,8 @@ shiny, catch trainers' Pokémon, add money.
 Start menu → a game → **Randomizer**. It works with the base games, Luminescent Platinum and the National Dex.
 
 - **Wild Pokémon** - randomized globally, per area, or off; how far species may stray (close, loose, wild, anything, or a custom
-  range); keep evolution stages; allow legendaries in the wild.
+  range); keep evolution stages; allow legendaries.
+- **Trainers' Pokémon** and **items** - each an option of its own; key items stay where they are.
 - **Starters** (off, first stage, any), **static encounters** and **gift Pokémon**.
 - **Levels** - wild and trainer Pokémon levels from −50 % to +100 %, and from which level Pokémon are fully evolved (30-60).
 - **Reshuffle** draws a new seed.

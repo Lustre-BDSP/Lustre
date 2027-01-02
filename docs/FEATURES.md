@@ -313,7 +313,9 @@ Pokémon, Add money (up to 999,999 in all).
 Start menu → a game → Randomizer; works with the base games, Luminescent Platinum and the National Dex.
 
 - Wild Pokémon: globally, per area, or off; how far species may stray (close, loose, wild, anything, custom range); keep
-  evolution stages; legendaries in the wild.
+  evolution stages; allow legendaries.
+- Trainers' Pokémon, by area and level, with or without random wild ones; they know the moves of their level.
+- Items: what lies about and what people give, by area. Key items and fossils stay, and a TM becomes another TM.
 - Starters (off, first stage, any), static encounters, gift Pokémon.
 - Levels: wild and trainer levels from −50 % to +100 %, and the level from which Pokémon are fully evolved (30-60).
 - Reshuffle draws a new seed. The settings and seed belong to the save; in multiplayer everyone uses the host's.
