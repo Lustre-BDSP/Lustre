@@ -46,6 +46,7 @@ public static class PcRandomizer
 		public RStarters Starters = RStarters.Off;
 		public bool Statics;
 		public bool Gifts;
+		public bool TrainerSpecies;
 		public ulong Seed;
 		// the level options (as in the usual ROM randomizers): wild and
 		// trainer Pokemon levels +-percent, and Pokemon at or above a level come fully evolved (0 = off). They work with the
@@ -61,10 +62,11 @@ public static class PcRandomizer
 		/// <summary>The same Pokemon appear with these settings as with the others (what is set but has no effect may differ).</summary>
 		public bool PlaysAs(Settings o)
 		{
-			if (Mode != o.Mode || WildLevelPct != o.WildLevelPct || TrainerLevelPct != o.TrainerLevelPct || FullyEvolvedLevel != o.FullyEvolvedLevel) return false;
+			if (TrainerSpecies != o.TrainerSpecies || Mode != o.Mode || WildLevelPct != o.WildLevelPct || TrainerLevelPct != o.TrainerLevelPct || FullyEvolvedLevel != o.FullyEvolvedLevel) return false;
 			// (the seed also picks the branch a line evolves into: FinalOf)
-			if ((Mode != RMode.Off || FullyEvolvedLevel > 0) && Seed != o.Seed) return false;
-			return Mode == RMode.Off || Degree == o.Degree && KeepStage == o.KeepStage && Legendaries == o.Legendaries && Starters == o.Starters && Statics == o.Statics && Gifts == o.Gifts;
+			if ((TrainerSpecies || Mode != RMode.Off || FullyEvolvedLevel > 0) && Seed != o.Seed) return false;
+			if ((Mode != RMode.Off || TrainerSpecies) && (Degree != o.Degree || KeepStage != o.KeepStage || Legendaries != o.Legendaries)) return false;
+			return Mode == RMode.Off || Starters == o.Starters && Statics == o.Statics && Gifts == o.Gifts;
 		}
 
 		/// <summary>The settings for the player, in the game's language (Describe is the log's).</summary>
@@ -78,6 +80,7 @@ public static class PcRandomizer
 				l.Add(W(Mode == RMode.Global ? "Global" : "Per area"));
 				l.Add(Degree >= Anything ? W("any stats") : W("±{0} stats", Degree));
 			}
+			if (TrainerSpecies) l.Add(W("Randomize trainer Pokémon"));
 			if (WildLevelPct != 0) l.Add(W("wild levels {0}", Percent(WildLevelPct)));
 			if (TrainerLevelPct != 0) l.Add(W("trainer levels {0}", Percent(TrainerLevelPct)));
 			if (FullyEvolvedLevel > 0) l.Add(W("fully evolved from Lv. {0}", FullyEvolvedLevel));
@@ -89,7 +92,8 @@ public static class PcRandomizer
 			string lv = (WildLevelPct != 0 ? ", wild levels " + (WildLevelPct > 0 ? "+" : "") + WildLevelPct + "%" : "")
 				+ (TrainerLevelPct != 0 ? ", trainer levels " + (TrainerLevelPct > 0 ? "+" : "") + TrainerLevelPct + "%" : "")
 				+ (FullyEvolvedLevel > 0 ? ", fully evolved from Lv. " + FullyEvolvedLevel : "");
-			if (Mode == RMode.Off) return LevelsOn ? "Species off" + lv : "Off";
+			if (TrainerSpecies) lv += ", trainer_species";
+			if (Mode == RMode.Off) return LevelsOn || TrainerSpecies ? "Wild off" + lv : "Off";
 			string d = Degree >= Anything ? "any stats" : "±" + Degree + " stats";
 			return (Mode == RMode.Global ? "Global" : "Per area") + ", " + d + lv;
 		}
@@ -98,7 +102,8 @@ public static class PcRandomizer
 		{
 			return "# the wild Pokemon randomizer for this game's save (the start menu's Randomizer page)\n"
 				+ "mode=" + (int)Mode + "\ndegree=" + Degree + "\nkeep_stage=" + (KeepStage ? 1 : 0) + "\nlegendaries=" + (Legendaries ? 1 : 0)
-				+ "\nstarters=" + (int)Starters + "\nstatics=" + (Statics ? 1 : 0) + "\ngifts=" + (Gifts ? 1 : 0) + "\nseed=" + Seed.ToString("X16")
+				+ "\nstarters=" + (int)Starters + "\nstatics=" + (Statics ? 1 : 0) + "\ngifts=" + (Gifts ? 1 : 0)
+				+ "\ntrainer_species=" + (TrainerSpecies ? 1 : 0) + "\nseed=" + Seed.ToString("X16")
 				+ "\nwild_level=" + WildLevelPct + "\ntrainer_level=" + TrainerLevelPct + "\nfully_evolved=" + FullyEvolvedLevel + "\n" + others;
 		}
 
@@ -121,6 +126,7 @@ public static class PcRandomizer
 					case "starters": s.Starters = (RStarters)Math.Max(0, Math.Min(2, n)); break;
 					case "statics": s.Statics = n != 0; break;
 					case "gifts": s.Gifts = n != 0; break;
+					case "trainer_species": s.TrainerSpecies = n != 0; break;
 					case "seed": ulong.TryParse(v, System.Globalization.NumberStyles.HexNumber, null, out s.Seed); break;
 					case "wild_level": s.WildLevelPct = ClampPct(n); break;
 					case "trainer_level": s.TrainerLevelPct = ClampPct(n); break;
@@ -153,7 +159,7 @@ public static class PcRandomizer
 	{
 		try
 		{
-			if (s.Mode != RMode.Off && s.Seed == 0) s.Seed = NewSeed();
+			if ((s.Mode != RMode.Off || s.TrainerSpecies) && s.Seed == 0) s.Seed = NewSeed();
 			string p = FileOf(gameId);
 			using var _ = global::PcPlatform.PcClosing.Writing();
 			Directory.CreateDirectory(Path.GetDirectoryName(p));
@@ -197,7 +203,7 @@ public static class PcRandomizer
 	{
 		var own = s_current;
 		string p = FileOf(global::PcPlatform.PcMods.Game);
-		if (own == null || !File.Exists(p) && own.Mode == RMode.Off && !own.LevelsOn) return;
+		if (own == null || !File.Exists(p) && own.Mode == RMode.Off && !own.LevelsOn && !own.TrainerSpecies) return;
 		try { File.WriteAllText(p, own.ToText()); }
 		catch (Exception e) { UnityEngine.Debug.LogWarning("PcRandomizer: " + e.Message); }
 	}
@@ -213,14 +219,14 @@ public static class PcRandomizer
 	public const int RecordSize = 17;
 
 	/// <summary>The settings as a fixed 17-byte record (MpRandomizer's wire): u8 format 2, u8 mode, u16 degree, u8 flags
-	/// (1 keep stage, 2 legendaries, 4 statics, 8 gifts), u8 starters, u64 seed, s8 wild level %, s8 trainer level %, u8 fully
+	/// (1 keep stage, 2 legendaries, 4 statics, 8 gifts, 16 trainer_species), u8 starters, u64 seed, s8 wild level %, s8 trainer level %, u8 fully
 	/// evolved level.</summary>
 	public static byte[] Pack(Settings s)
 	{
 		var b = new byte[RecordSize];
 		b[0] = 2; b[1] = (byte)s.Mode;
 		b[2] = (byte)(s.Degree & 0xFF); b[3] = (byte)(s.Degree >> 8);
-		b[4] = (byte)((s.KeepStage ? 1 : 0) | (s.Legendaries ? 2 : 0) | (s.Statics ? 4 : 0) | (s.Gifts ? 8 : 0));
+		b[4] = (byte)((s.KeepStage ? 1 : 0) | (s.Legendaries ? 2 : 0) | (s.Statics ? 4 : 0) | (s.Gifts ? 8 : 0) | (s.TrainerSpecies ? 16 : 0));
 		b[5] = (byte)s.Starters;
 		for (int i = 0; i < 8; i++) b[6 + i] = (byte)(s.Seed >> (8 * i));
 		b[14] = (byte)(sbyte)s.WildLevelPct; b[15] = (byte)(sbyte)s.TrainerLevelPct; b[16] = (byte)s.FullyEvolvedLevel;
@@ -233,16 +239,16 @@ public static class PcRandomizer
 		if (b == null || b.Length != RecordSize || b[0] != 2) return null;
 		int wl = (sbyte)b[14], tl = (sbyte)b[15], fe = b[16];
 		if (wl < PctMin || wl > PctMax || tl < PctMin || tl > PctMax || (fe != 0 && (fe < FullyMin || fe > 100))) return null;
-		if (b[1] > 2 || b[5] > 2 || (b[4] & ~0x0F) != 0) return null;
+		if (b[1] > 2 || b[5] > 2 || (b[4] & ~0x1F) != 0) return null;
 		int deg = b[2] | (b[3] << 8);
 		if (deg != Anything && (deg < CustomMin || deg > CustomMax)) return null;
 		ulong seed = 0;
 		for (int i = 0; i < 8; i++) seed |= (ulong)b[6 + i] << (8 * i);
-		if (b[1] != 0 && seed == 0) return null;
+		if ((b[1] != 0 || (b[4] & 16) != 0) && seed == 0) return null;
 		return new Settings
 		{
 			Mode = (RMode)b[1], Degree = deg, KeepStage = (b[4] & 1) != 0, Legendaries = (b[4] & 2) != 0, Statics = (b[4] & 4) != 0,
-			Gifts = (b[4] & 8) != 0, Starters = (RStarters)b[5], Seed = seed,
+			TrainerSpecies = (b[4] & 16) != 0, Gifts = (b[4] & 8) != 0, Starters = (RStarters)b[5], Seed = seed,
 			WildLevelPct = wl, TrainerLevelPct = tl, FullyEvolvedLevel = fe,
 		};
 	}
@@ -290,10 +296,17 @@ public static class PcRandomizer
 	}
 
 	/// <summary>A trainer's Pokemon (TrainerSystem.createPokemon): its level with the trainer level option, then fully evolved
-	/// from that level. (Trainers' species are not randomized - a later step.)</summary>
+	/// from that level.</summary>
 	public static void Trainer(ref ushort monsNo, ref ushort formNo, ref byte level)
 	{
 		var s = Current;
+		if (s.TrainerSpecies && monsNo != 0)
+		{
+			// Both setup calls must draw the same species without advancing the battle RNG.
+			int place = unchecked(((int)PlayerWork.zoneID * 257 + level) ^ 0x40000000);
+			int pick = TableOrBuild()?.Pick(monsNo, place, null, false) ?? 0;
+			if (pick > 0 && pick != monsNo) { monsNo = (ushort)pick; formNo = 0; }
+		}
 		if (!s.LevelsOn) return;
 		int lv = ScaleLevel(level, s.TrainerLevelPct);
 		level = (byte)lv;
