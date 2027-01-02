@@ -5,6 +5,7 @@
 /Obj/
 /Build/
 /Builds/
+/Output/
 /Logs/
 /UserSettings/
 /MemoryCaptures/
@@ -137,7 +138,7 @@ __pycache__/
 # the converter's own .NET projects are tracked (the *.csproj rule above is for Unity-generated ones)
 !/converter/dotnet/**/*.csproj
 
-# DOTween Pro (Asset Store, Demigiant): each builder's own purchase, compiled into built players only - never in the repository
+# DOTween Standard is installed locally. Keep vendor files and earlier paid setup layouts out of Git.
 /Assets/Plugins/Demigiant/
 /Assets/Plugins/Demigiant.meta
 # The code generator (setup stage generator): our Cpp2IL fork's assemblies, built from source at the commit
@@ -167,10 +168,19 @@ __pycache__/
 /Assets/Scripts/Lustre.RestoredSources.asmdef.meta
 /Assets/Editor/Lustre.Game.Editor.asmdef
 /Assets/Editor/Lustre.Game.Editor.asmdef.meta
-# the Editor compatibility helper the dotween_pro stage installs (setup/lib/editor_compat.py)
+# Compatibility files from earlier local setups
 /Assets/Plugins/LustreEditorCompatibility/
 /Assets/Plugins/LustreEditorCompatibility.meta
 
 # Notes for coding tools: everyone's own
 /AGENTS.md
 /CLAUDE.md
+
+# Private build artifacts, game data and signing keys.
+*.apk
+*.aab
+*.lustre
+*.lustre.*
+*.keystore
+*.jks
+SaveData.bin

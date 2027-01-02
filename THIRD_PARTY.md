@@ -37,9 +37,10 @@
   Whether a Lustre release may carry that folder is decided under NVIDIA's licence, not under this repository's MIT licence.
 
 ## Supplied by each builder (not in this repository)
-- **DOTween Pro** and the DOTween it comes with (Demigiant, Asset Store) - your own purchase: installed into the ignored
-  `Assets/Plugins/Demigiant` (sources into `Assets/DOTweenProSources`) and compiled into the players you build, as the Asset
-  Store EULA allows for embedded distribution. Neither the free DOTween nor Pro is redistributed here.
+- **DOTween Standard** (Demigiant) is staged into the ignored `Assets/Plugins/Demigiant/DOTween` by
+  `setup/stages/dotween_standard.py`. The stage verifies the vendor archive and preserves its files. Product packages
+  retain its original readme in `licenses/DOTween/`. Review the vendor's redistribution terms for the distribution
+  you intend to use. [Demigiant license](https://dotween.demigiant.com/license.php)
 
 ## Shader converter
 

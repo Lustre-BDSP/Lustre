@@ -31,6 +31,40 @@ product = load("product")
 release = load("release")
 
 
+class DotweenNoticeTests(unittest.TestCase):
+    def test_packages_use_the_notice_from_the_staged_project(self):
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            staged = root / "staged/Assets/Plugins/Demigiant/DOTween"
+            staged.mkdir(parents=True)
+            (staged / "readme.txt").write_bytes(b"selected vendor notice\r\n")
+            checkout = root / "checkout"
+            docs = checkout / "docs/licenses"
+            docs.mkdir(parents=True)
+            for name in ("LICENSE", "THIRD_PARTY.md"):
+                (checkout / name).write_bytes(b"project")
+            (checkout / "native/shader_compiler/notices/llvm-mingw").mkdir(parents=True)
+            (checkout / "native/shader_compiler/notices/llvm-mingw/LICENSE.llvm.txt").write_bytes(b"fixture")
+            with mock.patch.object(product.paths, "PROJECT", str(checkout)), \
+                    mock.patch.object(release, "shader_convert_stage") as shaders, \
+                    mock.patch.dict(sys.modules, {"release": release}):
+                shaders.return_value.notices.return_value = {}
+                windows = root / "windows"
+                product.keep_product_notice(str(root / "staged"), str(windows), "win64")
+                source = product.product_notice(str(windows), "win64")
+                release.add_licences(str(root / "package"), "win64", dotween_readme=source)
+                self.assertEqual((root / "package/DOTween/readme.txt").read_bytes(), b"selected vendor notice\r\n")
+                with mock.patch.object(product, "TARGET", "android"):
+                    android = root / "android"
+                    product.keep_product_notice(str(root / "staged"), str(android), "android")
+                    notice = Path(product.product_notice(str(android), "android"))
+                    product.phone_licences(str(notice.parents[2]))
+                    self.assertEqual(notice.read_bytes(), b"selected vendor notice\r\n")
+                    notice.unlink()
+                    with self.assertRaisesRegex(SystemExit, "no DOTween notice"):
+                        product.phone_licences(str(notice.parents[2]))
+
+
 class CheckPlayerTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()

@@ -107,6 +107,11 @@
 - `NzText.cs`: Nuzlocke mode: raw (non-msbt) text in the game's own message windows
 - `NzUi.cs`: Nuzlocke mode: the menu side - nickname forcing in the Pokedex register screen, field item refusals, Rare Candy under the level cap, shop filtering, box withdraw ...
 
+## Player/Animation
+
+- `SceneTween.cs`: A serialized scene action backed by the standard DOTween engine
+- `SceneTweenLifecycle.cs`: Keeps local tween playback independent of activation, with disposal at GameObject destruction
+
 ## Player
 
 - `AssemblyInfo.cs`: Lustre.Player: the player's own assembly - the first-run screen, the converter, the mods layer, the data folder, the command line (and next: the code generator and the ...

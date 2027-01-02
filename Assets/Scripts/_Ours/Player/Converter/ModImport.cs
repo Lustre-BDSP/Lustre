@@ -342,6 +342,8 @@ namespace PcConvert
 
     public sealed class ModImport
     {
+        internal const string HomeColorsDir = "HomeColors";
+
         public const int Format = 1;
 
         public static readonly KnownCode[] Known =
@@ -863,6 +865,7 @@ namespace PcConvert
             Done = 0;
             if (cancel) { Now = Phase.Cancelled; Status = "Stopped."; return work; }
             var scriptCache = new Dictionary<string, Dictionary<(string, long), (string, string)>>();
+            var componentCache = new Dictionary<string, Dictionary<(string, long), (string file, long id)>>();
             ctx.ScriptsOfFile = cab =>
             {
                 lock (scriptCache)
@@ -875,12 +878,28 @@ namespace PcConvert
                     if (bytes != null)
                     {
                         found = new Dictionary<(string, long), (string, string)>();
+                        var components = new Dictionary<(string, long), (string file, long id)>();
                         foreach (var e in UnityFs.Read(bytes).Entries)
-                            if (!e.IsStream) foreach (var kv in ScriptPack.MonoScripts(SerializedFile.Read(e.Data, e.Name))) found[kv.Key] = kv.Value;
+                        {
+                            if (e.IsStream) continue;
+                            var sf = SerializedFile.Read(e.Data, e.Name);
+                            foreach (var kv in ScriptPack.MonoScripts(sf)) found[kv.Key] = kv.Value;
+                            ScriptPack.IndexComponents(sf, components);
+                        }
+                        componentCache[cab] = components;
                     }
                     scriptCache[cab] = found;
                     return found;
                 }
+            };
+            ctx.ComponentScript = (cab, id) =>
+            {
+                ctx.ScriptsOfFile(cab);
+                (string file, long id) pointer;
+                lock (scriptCache)
+                    if (!componentCache.TryGetValue(cab, out var components) || !components.TryGetValue((cab, id), out pointer))
+                        return null;
+                return ScriptPack.FindScript(pointer, null, null, ctx.ScriptsOfFile).key;
             };
             Log($"index {clock.Elapsed.TotalSeconds:F1} s ({cabsBelow.Count} files below, {cabsMod.Count} in the mod, {Workers} workers)");
 
@@ -928,7 +947,7 @@ namespace PcConvert
                     byte[] graded = BundleConverter.ConvertBundle(src.Read(aa + rel), rel, homeCtx, hs, strictStreams: false);
                     if (hs.ContainsKey("home_colors"))
                     {
-                        string gdst = Under(work, Path.Combine(work, PcPlatform.PcMods.HomeColorsDir, "AssetAssistant", rel.Replace('/', Path.DirectorySeparatorChar)));
+                        string gdst = Under(work, Path.Combine(work, HomeColorsDir, "AssetAssistant", rel.Replace('/', Path.DirectorySeparatorChar)));
                         Directory.CreateDirectory(Path.GetDirectoryName(gdst));
                         File.WriteAllBytes(gdst, graded);
                     }

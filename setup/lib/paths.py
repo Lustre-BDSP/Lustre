@@ -10,7 +10,7 @@ Keys:
               into Assets/, never copied)
   assetripper AssetRipper.GUI.Free.exe 1.3.14
   wwise       a Unity project into which the Audiokinetic Launcher integrated Wwise 2019.2.5 (its Assets/Wwise is copied in)
-  dotween_pro builder's local purchased DOTween Pro.unitypackage (default: existing Unity Asset Store cache; never downloaded)
+  dotween     optional local official DOTween Standard ZIP (otherwise locate or download the pinned archive)
   keep_backups  true = stages keep their before-images in the work folder (developer runs); default false
   build_target  win64 | linux64: the desktop player setup builds (default: this machine's - linux64 on Linux, else win64);
               macos: stages/product.py only, a test player (docs/PORTING_MACOS.md)

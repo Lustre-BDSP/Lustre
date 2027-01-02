@@ -18,10 +18,17 @@ sys.path.insert(0, str(ROOT / "setup" / "stages"))
 sys.path.insert(0, str(ROOT / "setup" / "lib"))
 
 
+from tween_inputs import reject_legacy_tween_inputs
+
+
 def make(managed, output):
     inputs, into = Path(managed).resolve(), Path(output).resolve()
     if into == inputs or into in inputs.parents:                 # (the output folder is emptied first)
         sys.exit("references: the output folder %s holds the assemblies that are read" % into)
+    try:
+        reject_legacy_tween_inputs(inputs)
+    except ValueError as error:
+        sys.exit(f"references: {error}")
     import generator  # noqa: E402  (find_dotnet)
     found = generator.find_dotnet()
     if not found:

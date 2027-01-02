@@ -166,6 +166,178 @@ static class ImportChecks
         Check(none == null && problem == "Stopped." && !asked, "stopped at the table of contents: " + problem + (asked ? ", after the room was asked for" : ""));
     }
 
+    // A serialized Image color binding with the last supported ease, loop and rotation values.
+    static Dictionary<string, object> AnimationSource()
+    {
+        var target = new Dictionary<string, object> { ["m_PathID"] = 42L };
+        var vector = new Dictionary<string, object> { ["x"] = 0f, ["y"] = 0f, ["z"] = 0f };
+        var color = new Dictionary<string, object> { ["r"] = 1f, ["g"] = 0f, ["b"] = 0f, ["a"] = 1f };
+        var completion = Event();
+        return new Dictionary<string, object>
+        {
+            ["animationType"] = 6, ["targetType"] = 3, ["forcedTargetType"] = 0,
+            ["isActive"] = 1, ["isValid"] = 1, ["tweenTargetIsTargetGO"] = 1, ["isSpeedBased"] = 0,
+            ["useTargetAsV3"] = 0, ["updateType"] = 0, ["easeType"] = 37, ["loopType"] = 2,
+            ["optionalRotationMode"] = 3, ["hasOnStart"] = 0, ["hasOnPlay"] = 0, ["hasOnUpdate"] = 0,
+            ["hasOnStepComplete"] = 0, ["hasOnTweenCreated"] = 0, ["target"] = target, ["targetIsSelf"] = 1,
+            ["m_GameObject"] = target, ["m_Enabled"] = 1, ["m_Script"] = target, ["m_Name"] = "",
+            ["endValueV3"] = vector, ["endValueFloat"] = 0f, ["endValueColor"] = color, ["duration"] = .5f,
+            ["delay"] = .25f, ["easeCurve"] = new Dictionary<string, object>(), ["autoPlay"] = 1,
+            ["isRelative"] = 0, ["isFrom"] = 0, ["isIndependentUpdate"] = 0, ["autoKill"] = 1,
+            ["id"] = "", ["loops"] = 2, ["hasOnComplete"] = 1, ["onComplete"] = completion, ["hasOnRewind"] = 0,
+        };
+    }
+
+    static void Animation()
+    {
+        var original = AnimationSource();
+        var migrated = ScriptPack.SceneAnimation(original, "CAB-animation", 1);
+        Check((int)migrated["property"] == 3 && ReferenceEquals(migrated["subject"], original["target"])
+            && ReferenceEquals(migrated["colorDestination"], original["endValueColor"]), "migration keeps the Image color and subject");
+        Check((bool)migrated["useEasingCurve"] && (int)migrated["easing"] == 37
+            && (int)migrated["loopType"] == 2 && (int)migrated["rotationMode"] == 3
+            && ReferenceEquals(migrated["completed"], original["onComplete"]), "migration keeps playback settings and callbacks");
+
+        foreach (var (field, upper) in new[] { ("easeType", 38), ("loopType", 3), ("optionalRotationMode", 4) })
+        {
+            foreach (int value in new[] { -1, upper })
+            {
+                var invalid = new Dictionary<string, object>(original) { [field] = value };
+                try
+                {
+                    ScriptPack.SceneAnimation(invalid, "CAB-animation", 1);
+                    Check(false, $"migration accepted {field}={value}");
+                }
+                catch (ConvertException error)
+                {
+                    Check(error.Message.EndsWith("unknown standard DOTween enum value"), $"migration refused {field}={value} for the right reason");
+                }
+            }
+        }
+    }
+
+    static Dictionary<string, object> Event(params object[] calls) => new Dictionary<string, object>
+    {
+        ["m_PersistentCalls"] = new Dictionary<string, object> { ["m_Calls"] = new List<object>(calls) },
+    };
+
+    static void PersistentCallbacks()
+    {
+        Dictionary<string, object> Call(int file, long id, string name, int mode = 1) => new Dictionary<string, object>
+        {
+            ["m_Target"] = new Dictionary<string, object> { ["m_FileID"] = file, ["m_PathID"] = id },
+            ["m_MethodName"] = name, ["m_Mode"] = mode, ["m_CallState"] = 2,
+        };
+        var external = Call(1, 21, "DOPlayForward");
+        var local = Call(0, 22, "DORewind", 0);
+        var unrelated = Call(1, 23, "DOPlayForward", 2);
+        unrelated["m_TargetAssemblyTypeName"] = "Example.Listener, Assembly-CSharp";
+        var disabled = Call(1, 24, "Unverified");
+        disabled["m_CallState"] = 0;
+        var animation = new Dictionary<string, object>
+        {
+            ["completed"] = Event(external, unrelated, disabled), ["rewound"] = Event(local),
+        };
+        string Key(int file, long id) => (file, id) switch
+        {
+            (1, 21) or (1, 24) => "Lustre.Player|Lustre.Animation|SceneTween",
+            (0, 22) => "Assembly-CSharp|DG.Tweening|DOTweenAnimation",
+            _ => "Example|Example|Listener",
+        };
+        var pointer = external["m_Target"];
+        ScriptPack.RewriteSceneEvents(animation, Key, "CAB-test");
+        Check(Equals(external["m_MethodName"], "Play") && Equals(local["m_MethodName"], "Rewind")
+            && Equals(local["m_TargetAssemblyTypeName"], "Lustre.Animation.SceneTween, Lustre.Player")
+            && ReferenceEquals(pointer, external["m_Target"]), "both callback kinds keep their pointers and resolve the new controls");
+        Check(Equals(unrelated["m_MethodName"], "DOPlayForward") && Equals(unrelated["m_Mode"], 2)
+            && Equals(disabled["m_MethodName"], "Unverified"), "unrelated and inactive callbacks are left alone");
+        external["m_Mode"] = 2;
+        try
+        {
+            ScriptPack.RewriteSceneEvents(animation, Key, "CAB-test");
+            Check(false, "unsupported callback mode was accepted");
+        }
+        catch (ConvertException e) { Check(e.Message.Contains("unsupported completed callback"), "unsupported callback mode is reported"); }
+    }
+
+    static TypeNode FixtureTree(string field, object data, int level = 0)
+    {
+        var node = new TypeNode { Name = field, Level = level, Version = 1, ByteSize = -1 };
+        switch (data)
+        {
+            case Dictionary<string, object> fields:
+                node.Type = "Fixture";
+                foreach (var kv in fields) node.Children.Add(FixtureTree(kv.Key, kv.Value, level + 1));
+                break;
+            case List<object> list when list.Count == 0:
+                node.Type = "vector";
+                var array = new TypeNode { Type = "Array", Name = "Array", Level = level + 1 };
+                array.Children.Add(FixtureTree("size", 0, level + 2));
+                array.Children.Add(FixtureTree("data", new Dictionary<string, object> { ["mode"] = 0 }, level + 2));
+                node.Children.Add(array);
+                break;
+            case int _: node.Type = "int"; node.ByteSize = 4; break;
+            case long _: node.Type = "SInt64"; node.ByteSize = 8; break;
+            case float _: node.Type = "float"; node.ByteSize = 4; break;
+            case string _: node.Type = "string"; break;
+            default: throw new InvalidOperationException("Unsupported fixture field " + field);
+        }
+        return node;
+    }
+
+    static void LayeredAnimation()
+    {
+        var old = AnimationSource();
+        var layout = new Dictionary<string, object>
+        {
+            ["property"] = 3, ["subject"] = old["target"], ["seconds"] = 1f,
+            ["playOnStart"] = 0, ["easing"] = 0,
+        };
+        var wireTree = FixtureTree("Base", layout);
+        var rows = new List<object>();
+        void Visit(TypeNode node)
+        {
+            rows.Add(new object[] { node.Level, node.Type, node.Name, node.ByteSize, 1, 0, 0 });
+            foreach (var child in node.Children) Visit(child);
+        }
+        Visit(wireTree);
+        const string modern = "Lustre.Player|Lustre.Animation|SceneTween";
+        const string legacy = "Assembly-CSharp|DG.Tweening|DOTweenAnimation";
+        var pack = new ScriptPack(System.Text.Json.JsonSerializer.SerializeToUtf8Bytes(new
+        {
+            version = 1,
+            scripts = new Dictionary<string, object>
+            {
+                [modern] = new { nodes = rows, hashes = new string('0', 64), defaults = layout },
+            },
+        }));
+        Dictionary<string, object> ConvertLayout(Dictionary<string, object> data, string key)
+        {
+            var sf = new SerializedFile { Name = "CAB-mod" };
+            sf.Externals.Add(new FileIdentifier { Path = "archive:/CAB-below/CAB-below" });
+            sf.ScriptTypes.Add((1, 17));
+            var tree = FixtureTree("Base", data);
+            sf.Types.Add(new SerializedType { ClassId = 114, ScriptTypeIndex = 0, Tree = tree });
+            sf.Add(new SerializedObject { PathId = 1, Data = TypeValue.WriteObject(data, tree, false) });
+            pack.Apply(sf, null, null, cab => new Dictionary<(string, long), (string, string)> { [(cab, 17)] = (key, "fixture") });
+            return TypeValue.ReadObject(sf.TableOrder[0]);
+        }
+        foreach (var key in new[] { legacy, modern })
+        {
+            var converted = ConvertLayout(old, key);
+            Check((float)converted["seconds"] == .5f && (int)converted["property"] == 3 && (int)converted["playOnStart"] == 1
+                && (int)converted["easing"] == 37, "legacy layout migrates with either lower-layer script identity");
+        }
+        var already = ConvertLayout(layout, modern);
+        Check((float)already["seconds"] == 1f && (int)already["easing"] == 0, "converted mod data is not reinterpreted as legacy");
+        try
+        {
+            ConvertLayout(new Dictionary<string, object> { ["duration"] = .5f }, modern);
+            Check(false, "ambiguous lower-layer layout was defaulted");
+        }
+        catch (ConvertException e) { Check(e.Message.Contains("unrecognized scene tween layout"), "unknown scene layouts are refused"); }
+    }
+
     static int Main(string[] a)
     {
         string root = a[0]; DataPlaces.Data = root + "/data"; DataPlaces.Mods = root + "/mods"; DataPlaces.Cache = root + "/cache";
@@ -184,6 +356,9 @@ static class ImportChecks
         Steps();
         Stopped(root);
         Watch();
+        Animation();
+        PersistentCallbacks();
+        LayeredAnimation();
         Console.WriteLine(failed == 0 ? "OK" : failed + " failed");
         return failed == 0 ? 0 : 1;
     }

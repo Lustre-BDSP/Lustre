@@ -59,6 +59,10 @@ class Try {
 
 
 class AndroidAppTests(unittest.TestCase):
+    def test_paid_tween_binaries_are_refused_in_converter_paths(self):
+        for path in ("editlayer/DOTweenPro.Scripts.dll", "references/DOTweenPro.dll", "references/DEMILIB.dll.bytes"):
+            self.assertTrue(android_app.foreign("assets/Lustre/" + path), path)
+
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Needs the setup environment's Pillow")
     def test_lustre_launcher_resources_are_reproducible_and_keep_the_original_art(self):
         from PIL import Image

@@ -2,15 +2,14 @@
 // first start (docs/PLAYER_PACKAGING.md 1a).
 //
 // The generated assemblies (Assembly-CSharp, AssetAssistant, nn, DebugLog: PcGenerate, checked against the profile's hashes) get:
-//   1. their own copies of the Wwise integration and of DOTween Pro's scripts / DOTween's modules dropped, every reference pointed
-//      at the player's AkWwise and the bundle's DOTweenPro.Scripts / DOTween.Modules (graft patch retarget);
+//   1. references redirected to the player's AkWwise and SceneTween and the bundle's standard DOTween modules;
 //   2. the patch assembly applied (graft patch, once per generated assembly, same descriptors): our hooks, our added members, the
 //      clean-room methods and _Ours' game side, compiled by the setup stage `editlayer` against the developer's own generated code;
-//   3. one game assembly made of them, as the player's serialized scripts name it (graft flatten: AssetAssistant + nn + DebugLog +
-//      DOTween Pro's scripts into Assembly-CSharp), the game assembly's own non-public members opened to itself (graft relax,
+//   3. one game assembly made of them, as the player's serialized scripts name it (graft flatten: AssetAssistant + nn + DebugLog
+//      into Assembly-CSharp), the game assembly's own non-public members opened to itself (graft relax,
 //      internal only: no IgnoresAccessChecksTo - the shippable access rules).
 // The bundle (StreamingAssets/Lustre/editlayer, written by setup/stages/editlayer.py, never in the repository) holds the patch
-// assembly, the descriptors, the two DOTween assemblies, the generator's inline-lift lists and manifest.tsv; the manifest names the
+// assembly, the descriptors, the DOTween modules, the generator's inline-lift lists and manifest.tsv; the manifest names the
 // SHA-256 the result had when the developer built the same steps from the same generated code - the player's result must equal it.
 // Same code in the developers' graft tool (tools/editlayer/graft: `graft editlayer apply`), which the setup stage runs as its check.
 using System;
@@ -57,7 +56,7 @@ public static class EditLayer
         public double Seconds;
     }
 
-    static readonly string[] Files = { "patch/Assembly-CSharp.dll", "descriptors.tsv", "DOTween.Modules.dll", "DOTweenPro.Scripts.dll", "manifest.tsv" };
+    static readonly string[] Files = { "patch/Assembly-CSharp.dll", "descriptors.tsv", "DOTween.Modules.dll", "manifest.tsv" };
 
     /// <summary>The bundle in <paramref name="dir"/>, or null when there is none (no folder); an incomplete one throws, a missing
     /// manifest included.</summary>
@@ -116,19 +115,19 @@ public static class EditLayer
             if (bundle.Get("sha256:runtime_initializers.tsv") != Sha256(phases))
                 return Fail(result, "the edit layer's startup phase record differs from its manifest");
 
-            // 1. Wwise -> the player's AkWwise; DOTween Pro's scripts / DOTween's modules -> the bundle's assemblies
+            // 1. Redirect the generated integrations to the player's assemblies and standard modules.
             log?.Invoke("edit layer " + bundle.Label + ": retargeting the generated Wwise and DOTween copies");
-            string ak = System.IO.Path.Combine(work, "ak.dll"), dtp = System.IO.Path.Combine(work, "dtp.dll");
-            if (Retarget.Run(Need(genDir, "Assembly-CSharp.dll"), Need(managedDir, "AkWwise.dll"), ak) != 0)
+            string ak = System.IO.Path.Combine(work, "ak.dll"), animation = System.IO.Path.Combine(work, "animation.dll");
+            if (Retarget.Run(Need(genDir, "Assembly-CSharp.dll"), Need(managedDir, "Lustre.Player.dll"), animation, sceneTweens: true) != 0)
+                return Fail(result, "the player cannot migrate the generated animation references (editlayer.log)");
+            if (Retarget.Run(animation, Need(managedDir, "AkWwise.dll"), ak) != 0)
                 return Fail(result, "the generated code's Wwise layer does not match this player's AkWwise (editlayer.log)");
-            if (Retarget.Run(ak, bundle.Path("DOTweenPro.Scripts.dll"), dtp) != 0)
-                return Fail(result, "the generated code's DOTween Pro scripts do not match this player's (editlayer.log)");
-            if (Retarget.Run(dtp, bundle.Path("DOTween.Modules.dll"), System.IO.Path.Combine(gen2, "Assembly-CSharp.dll")) != 0)
+            if (Retarget.Run(ak, bundle.Path("DOTween.Modules.dll"), System.IO.Path.Combine(gen2, "Assembly-CSharp.dll")) != 0)
                 return Fail(result, "the generated code's DOTween modules do not match this player's (editlayer.log)");
-            File.Delete(ak); File.Delete(dtp);
+            File.Delete(ak); File.Delete(animation);
             foreach (var a in new[] { "AssetAssistant.dll", "nn.dll", "DebugLog.dll" }) File.Copy(Need(genDir, a), System.IO.Path.Combine(gen2, a));
-            foreach (var a in new[] { "DOTween.dll", "DOTweenPro.dll" }) File.Copy(Need(managedDir, a), System.IO.Path.Combine(gen2, a));
-            foreach (var a in new[] { "DOTween.Modules.dll", "DOTweenPro.Scripts.dll" }) File.Copy(bundle.Path(a), System.IO.Path.Combine(gen2, a));
+            File.Copy(Need(managedDir, "DOTween.dll"), System.IO.Path.Combine(gen2, "DOTween.dll"));
+            File.Copy(bundle.Path("DOTween.Modules.dll"), System.IO.Path.Combine(gen2, "DOTween.Modules.dll"));
             var patch = System.IO.Path.Combine(patchDir, "Assembly-CSharp.dll");
             File.Copy(bundle.Path("patch/Assembly-CSharp.dll"), patch);
 
@@ -151,7 +150,6 @@ public static class EditLayer
             bool ownsDebugLog = File.Exists(System.IO.Path.Combine(managedDir, "DebugLog.dll")) &&
                                 !File.Exists(System.IO.Path.Combine(bundle.Dir, "..", "bootstrap.txt"));
             if (!ownsDebugLog) others.Add(System.IO.Path.Combine(gen2, "DebugLog.dll"));
-            if (!File.Exists(System.IO.Path.Combine(managedDir, "DOTweenPro.Scripts.dll"))) others.Add(System.IO.Path.Combine(gen2, "DOTweenPro.Scripts.dll"));
             var flat = System.IO.Path.Combine(work, "flat.dll");
             Merge.Flatten(System.IO.Path.Combine(final, "Assembly-CSharp.dll"), flat, managedDir, others.ToArray());
             Environment.SetEnvironmentVariable("GRAFT_RELAX_INTERNAL_ONLY", "1");

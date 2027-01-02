@@ -227,6 +227,11 @@ class PlayCheckTests(unittest.TestCase):
         (self.dir / name).write_text(text + ("BDSP_PLAY_DONE\n" if done else ""))
         (self.dir / name.replace(".txt", "_log.txt")).write_text("runtime log")
 
+    def test_short_run_input_is_not_a_play_report(self):
+        (self.dir / "play_seconds.txt").write_text("4")
+        with self.assertRaisesRegex(RuntimeError, "No Play report"):
+            workflow.play_check(self.dir, 0)
+
     def test_pass_and_failures(self):
         self.report("play_1.txt", 0, [1, 400, 900])
         workflow.play_check(self.dir, 0)
@@ -236,7 +241,12 @@ class PlayCheckTests(unittest.TestCase):
         self.report("play_3.txt", 0, [5, 6, 7])
         with self.assertRaisesRegex(RuntimeError, "did not advance"):
             workflow.play_check(self.dir, 0)
-        self.report("play_4.txt", 0, [1, 400, 900], done=False)
+        self.report("play_4.txt", 0, [1, 18, 33])
+        workflow.play_check(self.dir, 0)
+        self.report("play_5.txt", 0, [1, 1, 33])
+        with self.assertRaisesRegex(RuntimeError, "did not advance"):
+            workflow.play_check(self.dir, 0)
+        self.report("play_6.txt", 0, [1, 400, 900], done=False)
         with self.assertRaisesRegex(RuntimeError, "did not finish"):
             workflow.play_check(self.dir, 0)
         with self.assertRaisesRegex(RuntimeError, "No Play report"):

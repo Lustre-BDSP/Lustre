@@ -180,13 +180,17 @@ class MacPlayerTests(unittest.TestCase):
         generator = self.app / "Contents/Resources/Data/StreamingAssets/Lustre/generator"
         generator.mkdir(parents=True)
         (generator / "profiles.tsv").write_text("# id\tname\nbd130\tBrilliant Diamond 1.3.0\n")
+        notice = Path(product.product_notice(str(self.player), "macos"))
+        notice.parent.mkdir(parents=True)
+        notice.write_bytes(b"selected macOS DOTween notice\r\n")
         (self.app / "Contents/PlugIns/libSDL3.0.dylib").write_bytes((SETUP.parent / "Assets/Plugins/macOS" / sdl3.NAMES["macos"]).read_bytes())
         (self.app / "Contents/PlugIns/liblustre_kraken.dylib").write_bytes((SETUP.parent / "Assets/Plugins/macOS/liblustre_kraken.dylib").read_bytes())
         (self.player / "converter_layouts").mkdir()
         options = types.SimpleNamespace(without_edition=[], allow_path_leak=[], no_archive=False, custom_converter=False)
         # (the packs come from a development player's bundles, the libraries have tests of their own: test_shader_convert_pinned)
         packs = mock.patch.object(release, "add_packs"), mock.patch.object(release, "converter_files", return_value={}), mock.patch.object(release, "converter_provenance", return_value=[])
-        stage = types.SimpleNamespace(check_player=mock.Mock(), check_profiles=mock.Mock(), check_pads=product.check_pads, check_kraken=product.check_kraken, seal_mac=product.seal_mac)
+        stage = types.SimpleNamespace(check_player=mock.Mock(), check_profiles=mock.Mock(), check_pads=product.check_pads, check_kraken=product.check_kraken, seal_mac=product.seal_mac,
+                                      product_notice=product.product_notice)
         with tempfile.TemporaryDirectory() as t, mock.patch.dict(sys.modules, product=stage), contextlib.redirect_stdout(io.StringIO()), packs[0] as added, packs[1], packs[2]:
             out = Path(t) / "Lustre-macos-1"
             self.assertEqual(release.make_mac_package(options, str(self.player), "bundles", str(out), t, out.name), "release")
@@ -195,6 +199,7 @@ class MacPlayerTests(unittest.TestCase):
             self.assertIn('"Brilliant Diamond.lustre"', (out / "Read me.txt").read_text())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SDL3-LICENSE.txt").is_file())
             self.assertTrue((out / "Lustre.app/Contents/Resources/licenses/SPIRV-Cross-LICENSE.txt").is_file())
+            self.assertEqual((out / "Lustre.app/Contents/Resources/licenses/DOTween/readme.txt").read_bytes(), notice.read_bytes())
             self.assertEqual(macsign.check_app(str(out / "Lustre.app")), [])
             with zipfile.ZipFile(release.make_archive(str(out), t, out.name, "macos")) as z:
                 program = z.getinfo(out.name + "/Lustre.app/Contents/MacOS/Lustre")

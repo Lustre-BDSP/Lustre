@@ -23,7 +23,6 @@
 - `assetripper_settings.py`: Read an AssetRipper GUI settings page (GET /Settings/Edit, saved as html) into name=value lines, or compare two of them. py -3.13 -I tools/assetripper_settings.py -> ...
 - `atlas_identity.py`: Build atlases with stable new identities while retaining the identities of existing user assets
 - `audit_policy.py`: Strict comparison of native asset-audit results with reviewed local allowances
-- `editor_compat.py`: Prepare an owned Unity 7 Editor helper and two local vendor redirects; never changes project assets
 - `editor_cutover.py`: Source exclusion and plugin installation for the generated-DLL Editor project (rolled back when it fails part way)
 - `export_provenance.py`: Bind a raw export to its checked dump, local exporter, effective settings and exact output bytes
 - `identity_transaction.py`: Crash-resumable publication of a prepared export tree
@@ -40,6 +39,7 @@
 - `preload_plugins.py`: Adds native plugins to a built player's BuildSettings.preloadedPlugins (Lustre_Data/globalgamemanagers)
 - `python_deps.py`: Check the exact setup lock and import its direct native dependencies, without installing anything
 - `references.py`: The assemblies a phone's player builds the game's code against: the desktop player's Managed folder without the code, all but our stand-ins for the Switch's types ...
+- `scene_tween_yaml.py`: Migrate Unity YAML from the game's exported animation assets to the owned SceneTween fields
 - `script_bindings.py`: Plan and reversibly retarget source MonoScript references to imported DLL MonoScripts
 - `script_identity.py`: Resolve exported MonoScripts from the builder's installed SDK metadata, without a reference GUID table
 - `script_types.py`: The game's per-type MonoScript table, read from the builder's own export
@@ -47,6 +47,7 @@
 - `source_state.py`: The checkout a product player was built from: its commit and a digest of its uncommitted tracked changes, kept beside the player folder (never inside it: a release ...
 - `targets.py`: The systems a product player is built for, and where each keeps its parts (paths relative to the player folder)
 - `texconv.py`: D7 texture conversion in pure Python - for stage d7
+- `tween_inputs.py`: Reject legacy vendor inputs before copying product or reference data
 - `unity.py`: Run one Unity editor method on this project for the setup, under a watchdog (was tools/import_watchdog.py). python -I setup/lib/unity.py --method [--marker ] [--quit] ...
 - `unity_serialized.py`: Read and rewrite the one object of a small Unity serialized file that THIS editor wrote (the d7 texture templates)
 - `wwise_settings.py`: Create fresh settings through the local SDK, retaining existing user configuration and stable owned identities
@@ -109,7 +110,7 @@
 - `d7_refs.py`: Stage d7: after d7_build.py turned PNG textures into native Texture2D assets (same GUID, main fileID 2800000), re-point the project at them: 1. every YAML file under ...
 - `d7_repair_pairs.py`: Stage d7: re-pair textures whose rebuilt mip 0 did not verify (same name + size, different shipped content): try EVERY shipped Texture2D with the same base name and size ...
 - `d7_verify_lists.py`: Stage d7: write the editor verification inputs for the rebuilt textures - SetupWork/d7/d7_verify.txt (every asset of the manifest, or the last N) and ...
-- `dotween_pro.py`: Install the builder's local purchased DOTween Pro package before Unity's first import
+- `dotween_standard.py`: Stage the pinned, unmodified standard DOTween runtime and its notice
 - `editlayer.py`: Setup stage `editlayer` (run by `build` after the player step): the edit layer's bundle for a built desktop player
 - `fix_arrays.py`: Stage fix_arrays: repair the negative values the free AssetRipper 1.3.14 export damages in YAML hex arrays
 - `generator.py`: Setup stage `generator`: the code generator the player runs at its first start (docs/PLAYER_PACKAGING.md 1a)

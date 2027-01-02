@@ -20,7 +20,8 @@ public static class BdspPlay
     const string Phase = "bdsp_play_phase", Stamp = "bdsp_play_stamp", T0 = "bdsp_play_t0", WorkDir = "bdsp_play_work";
     static readonly object gate = new object();
     static double nextSample, nextShot;
-    static int shots;
+    static int shots, lastSampleFrame;
+    const string Duration = "bdsp_play_duration";
 
     // Output folder: ../work/<session>/, the session read from ../work/play_session.txt, default s32.
     // Resolved once when Run starts and kept for the whole run (across domain reloads), so a session file changed mid-run cannot
@@ -143,7 +144,10 @@ public static class BdspPlay
             SessionState.SetFloat(T0, (float)Now());
             CacheLogState();
             SessionState.SetString(Phase, "play");
-            nextSample = Now(); nextShot = Now() + 10;
+            float playSeconds = PlaySeconds();
+            SessionState.SetFloat(Duration, playSeconds);
+            nextSample = Now() + Math.Min(5, playSeconds / 2);
+            nextShot = Now() + 10;
             // ../work/<session>/play_capfps.txt = N -> Time.captureFramerate = N (the game's 30): every frame then
             // advances game time by exactly 1/N s whatever the editor's real speed, so a script lands on the same frames run after run.
             var cf = Path.Combine(Work(), "play_capfps.txt");
@@ -159,14 +163,15 @@ public static class BdspPlay
         }
         else if (phase == "play" && EditorApplication.isPlaying)
         {
-            float secs = 120f, parsed;
-            var f = Path.Combine(Work(), "play_seconds.txt");
-            if (File.Exists(f) && float.TryParse(File.ReadAllText(f).Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out parsed)
-                && parsed > 0f && !float.IsInfinity(parsed))
-                secs = parsed;
-            if (Now() >= nextSample) { nextSample = Now() + 5; Sample(); }
-            if (Now() >= nextShot && shots < 60) { nextShot = Now() + 10; ScreenCapture.CaptureScreenshot(Base() + "_shot" + (shots++).ToString("00") + ".png"); }
-            if (Now() - SessionState.GetFloat(T0, (float)Now()) >= secs)
+            double now = Now();
+            bool finished = now - SessionState.GetFloat(T0, (float)now) >= SessionState.GetFloat(Duration, 120);
+            if (!finished && now >= nextSample && Time.frameCount > lastSampleFrame)
+            {
+                nextSample = now + 5;
+                Sample();
+            }
+            if (now >= nextShot && shots < 60) { nextShot = now + 10; ScreenCapture.CaptureScreenshot(Base() + "_shot" + (shots++).ToString("00") + ".png"); }
+            if (finished)
             {
                 Sample();
                 SessionState.SetString(Phase, "exit");
@@ -314,8 +319,17 @@ public static class BdspPlay
         Debug.LogWarning("[BdspPlay] PcPlatform.PcInput not found - input script not loaded");
     }
 
+    static float PlaySeconds()
+    {
+        var file = Path.Combine(Work(), "play_seconds.txt");
+        return File.Exists(file) && float.TryParse(File.ReadAllText(file).Trim(), System.Globalization.NumberStyles.Float,
+            System.Globalization.CultureInfo.InvariantCulture, out float seconds) && seconds > 0 && !float.IsInfinity(seconds)
+            ? seconds : 120;
+    }
+
     static void Sample()
     {
+        lastSampleFrame = Time.frameCount;
         var sb = new StringBuilder("SAMPLE frame " + Time.frameCount + " scenes:");
         for (int i = 0; i < SceneManager.sceneCount; i++)
         {

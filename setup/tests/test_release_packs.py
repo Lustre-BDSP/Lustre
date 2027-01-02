@@ -65,7 +65,8 @@ class RelayoutTests(unittest.TestCase):
             bundle.write_bytes(b"x")
             with mock.patch.object(release.subprocess, "run", lambda cmd, cwd=None: calls.append(cmd) or mock.Mock(returncode=0)):
                 release.relayout("/out/scripts.pack", player)
-        self.assertEqual(calls[0][1:], ["-m", "udpr_convert.scripts", "relayout", "/out/scripts.pack", str(bundle)])
+        self.assertEqual(calls[0][1:], ["-m", "udpr_convert.scripts", "relayout", "/out/scripts.pack", str(bundle),
+                                       "Lustre.Player|Lustre.Animation|SceneTween", "Lustre.Player|Lustre.Animation|SceneTweenLifecycle"])
 
     def test_a_player_without_the_bundle_is_refused(self):
         with tempfile.TemporaryDirectory() as player, self.assertRaises(SystemExit) as e:

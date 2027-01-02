@@ -43,11 +43,6 @@
 
 - `Il2CppStringHash.cs`: The string hash the game's code relies on
 
-## editor_compat
-
-- `RedirectTweenEditor.cs`: Lustre setup: metadata-only redirects for the builder's local purchased Editor DLL; no vendor implementation copied
-- `TweenEditorCompatibility.cs`: Authored Unity 7 Editor compatibility for locally purchased tools
-
 ## (this folder)
 
 - `emulator_collector.py`: emulator_collector.py : a test app whose garbage collector works in an Android emulator that translates ARM code

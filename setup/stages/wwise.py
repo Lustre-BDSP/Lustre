@@ -53,6 +53,20 @@ def wanted(rel):
     return True
 
 
+DESKTOP_PLATFORMS = {"win64": "Windows", "linux64": "Linux", "macos": "Mac"}
+EDITOR_PLATFORMS = {"win32": "Windows", "linux": "Linux", "darwin": "Mac"}
+
+
+def needs_integration_file(relative, target, editor):
+    """Check all common files, plus the platforms used by this Editor and its selected player."""
+    if target == "android" and editor == "win32":
+        optional = {"Linux", "Mac", "iOS"}  # Windows-hosted Android uses the existing Android and Windows checks.
+    else:
+        selected, host = DESKTOP_PLATFORMS.get(target), EDITOR_PLATFORMS.get(editor)
+        optional = set(DESKTOP_PLATFORMS.values()) - {selected, host} if selected and host else set()
+    return optional.isdisjoint(relative.split("/"))
+
+
 def own_guid(rel):
     """This project's GUID for Assets/Wwise/<rel>: the MD5 of "lustre-product:Assets/Wwise/<rel>.meta" (product.py's rule)."""
     return hashlib.md5(("lustre-product:Assets/Wwise/" + rel + ".meta").encode("utf-8")).hexdigest()
@@ -238,7 +252,8 @@ def main():
     if a.check_windows_android:
         check_android(src, ver, windows_host=True)
         return
-    android = (paths.CFG.get("build_target") or "").lower() == "android"
+    target_platform = (paths.CFG.get("build_target") or "").lower()
+    android = target_platform == "android"
     windows_android = android and os.name == "nt"
     if android:
         check_android(src, ver, windows_host=windows_android)
@@ -290,7 +305,7 @@ def main():
                 if os.path.exists(target):
                     continue
                 rel = os.path.relpath(target, dst).replace("\\", "/")
-                if windows_android and any(platform in rel.split("/") for platform in ("Linux", "Mac", "iOS")):
+                if not needs_integration_file(rel, target_platform, sys.platform):
                     continue
                 if "folderAsset: yes" in open(os.path.join(dp, f), encoding="utf-8", errors="replace").read():
                     os.makedirs(target, exist_ok=True)
@@ -301,7 +316,7 @@ def main():
     if missing:
         for m in missing[:20]:
             print("  missing: " + m)
-        sys.exit("%d Wwise files are missing after the copy - is the Launcher integration complete (Windows + macOS)?"
+        sys.exit("%d Wwise files are missing after the copy. Install the integration for the Editor and selected target."
                  % len(missing))
     for rel, old, new in PATCHES:
         p = os.path.join(dst, rel)

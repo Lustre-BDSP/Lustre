@@ -346,7 +346,7 @@ namespace PcPlatform
 
         /// <summary>The folder (in the game data and in each data mod) holding the native Pokémon colour bundles graded to HOME's
         /// colours, under the same relative paths (PcPrepare, ModImport). The option picks them; the game's own files stay as they are.</summary>
-        public const string HomeColorsDir = "HomeColors";
+        public const string HomeColorsDir = PcConvert.ModImport.HomeColorsDir;
 
         /// <summary>Reads the installed mods again (after an import). The files of this run keep their layers.</summary>
         public static void Rescan()

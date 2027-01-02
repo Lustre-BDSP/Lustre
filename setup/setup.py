@@ -3,7 +3,7 @@
 
   python setup/setup.py --dump <folder with exefs\\ and romfs\\> [--unity <Unity.exe of the project's version>] [--wwise <project with the
                         Launcher's Wwise integration>] [--assetripper <AssetRipper.GUI.Free.exe>] [--work <folder>]
-                        [--dotween-pro <local purchased DOTween Pro.unitypackage>]
+                        [--dotween <official DOTween Standard ZIP>]
                         [--from STAGE] [--only STAGE] [--until STAGE] [--keep-backups] [--list] [--phones]
 
 The project never holds game source: it opens on the game DLL the player generates from the dump (stage gamecode: the product
@@ -79,11 +79,11 @@ def build_stages():
         ("fix_arrays", "repair the negative values the free AssetRipper export damages in hex arrays", [stage_cmd("fix_arrays.py")]),
         ("wwise", "copy the Wwise integration files in (this project's .meta GUIDs); AkInitializer.LateUpdate / "
          "AkGameObj.SetPosition public", [stage_cmd("wwise.py")]),
+        ("dotween_standard", "stage the pinned official free DOTween archive",
+         [stage_cmd("dotween_standard.py")]),
         ("normalise", "the export's random asset GUIDs -> this project's GUIDs; package/Wwise/DOTween script references",
          [stage_cmd("normalise_guids.py")]),
         ("merge", "move the exported asset folders into Assets/ (sound banks Switch -> Windows)", [stage_cmd("merge.py")]),
-        ("dotween_pro", "install the builder's local purchased DOTween Pro package (no download); preserve component GUIDs",
-         [stage_cmd("dotween_pro.py")]),
         ("startup", "StartupSettings: load assets from the project in the editor", [stage_cmd("startup.py")]),
         ("shaders", "PHONES: install the recovered shaders over the exported placeholders", [stage_cmd("shaders.py")]),
         ("containers", "scan the shipped bundles' container tables; map them to project files", [
@@ -142,13 +142,12 @@ PHONES_ONLY = {"base", "shaders"}    # only with setup config phones: true (the 
 # wwise 2: Unity 6.7 - an EntityId version of each Wwise file that uses Object.GetInstanceID / EditorUtility.InstanceIDToObject
 # wwise 3: AkCommonPlatformSettings tests IntPtr.Size instead of the deprecated UNITY_64
 # shaders 4: installed for the project's render pipeline (URP: pass tags UniversalForward / ShadowCaster)
-# dotween_pro 2: local Unity 7 Editor API compatibility must also reach already installed purchases.
 # atlas_index 2: after editor_mode the indexes name the generated DLL's PcSpriteAtlasIndex (the source is switched off there)
-VERSIONS = {"wwise": 4, "shaders": 13, "dotween_pro": 2, "atlas_index": 2}
-RERUNNABLE = {"fix_arrays", "wwise", "dotween_pro", "startup", "shaders", "atlas_index", "verify"}
+VERSIONS = {"wwise": 4, "shaders": 13, "atlas_index": 2}
+RERUNNABLE = {"fix_arrays", "wwise", "dotween_standard", "startup", "shaders", "atlas_index", "verify"}
 
 
-NAMES = ["base", "generator", "converter", "check", "export", "fix_arrays", "wwise", "normalise", "merge", "dotween_pro",
+NAMES = ["base", "generator", "converter", "check", "export", "fix_arrays", "wwise", "dotween_standard", "normalise", "merge",
          "startup", "shaders", "containers", "atlas_spec", "sprite_bake", "gamecode", "editor_mode", "atlases", "placeholders", "sprite_restore", "d7",
          "untag", "atlas_index", "verify", "build"]
 
@@ -194,7 +193,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ("dump", "unity", "wwise", "assetripper", "work"):
         ap.add_argument("--" + k)
-    ap.add_argument("--dotween-pro", dest="dotween_pro", help="builder's local purchased .unitypackage (default: existing Asset Store cache)")
+    ap.add_argument("--dotween", help="local free DOTween ZIP (setup can download the pinned archive)")
     ap.add_argument("--from", dest="start", choices=NAMES)
     ap.add_argument("--only", choices=NAMES)
     ap.add_argument("--until", choices=NAMES)
@@ -210,7 +209,7 @@ def main():
             print("%-15s %s%s" % (n, what, "" if cmds else "   [not ported yet]"))
         return
     cfg = {k: v for k, v in paths.CFG.items() if k not in paths.DEFAULTS or k in paths.load_config()}   # defaults stay unsaved
-    for k in ("dump", "unity", "wwise", "assetripper", "work", "dotween_pro"):
+    for k in ("dump", "unity", "wwise", "assetripper", "work", "dotween"):
         v = getattr(a, k)
         if v:
             cfg[k] = os.path.abspath(v)

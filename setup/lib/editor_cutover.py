@@ -18,6 +18,8 @@ import uuid
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import script_bindings as bindings
 import script_types
+from scene_tween_yaml import SOURCE_SCRIPTS
+from script_identity import meta_guid
 
 MARKER = ".lustre-editor-cutover"
 DISABLED_DEFINE = "LUSTRE_RESTORED_SOURCE_BUILD"
@@ -59,8 +61,7 @@ def closed(project):
 
 
 def scope_roster(project, relative):
-    """The sources and assembly definitions under a scope root, or None when the root is absent (e.g. no DOTween Pro sources
-    installed): a plan only holds while this stays the same."""
+    """The sources and assembly definitions under a scope root, or None when the root is absent: a plan only holds while this stays the same."""
     root = path_at(project, relative)
     if not root.is_dir():
         return None
@@ -120,7 +121,7 @@ def plan(project, profile, types):
                 or name in names or path in planned_editor_roots):
             raise ValueError("Invalid reviewed exclusion scope")
         names.add(name)
-        if not path.is_dir():                   # (e.g. no DOTween Pro sources installed): nothing to disable there
+        if not path.is_dir():                   # no source directory to disable
             continue
         if any(path.is_relative_to(old) or old.is_relative_to(path) for old in roots):
             raise ValueError("Overlapping exclusion roots")
@@ -328,7 +329,17 @@ def bind(backup, project, catalog, assets):
     guids = {p["Guid"] for p in imported.values()}
     if len(guids) != len(imported) or any(r["Guid"] not in guids for r in catalog["Scripts"]):
         raise ValueError("Catalog script is outside the selected DLL inputs")
-    migration = bindings.plan(project, record["BindingSources"], catalog["Scripts"], assets)
+    sources, seen_sources = catalog.get("SourceScripts", []), set()
+    for row in sources:
+        name = row["Type"]
+        path = SOURCE_SCRIPTS.get(name)
+        if path is None or name in seen_sources or row["Assembly"] != "Lustre.Player" or row["FileId"] != 11500000:
+            raise ValueError("Unexpected source MonoScript in the catalog: " + name)
+        meta = path_at(project, path + ".meta")
+        if meta_guid(meta).decode() != row["Guid"] or row["Guid"] in guids:
+            raise ValueError("Catalog source MonoScript GUID differs from the project: " + name)
+        seen_sources.add(name)
+    migration = bindings.plan(project, record["BindingSources"], catalog["Scripts"] + sources, assets)
     bindings.apply(migration, project, backup / "bindings")
     (backup / "BINDINGS_COMPLETE").touch()
     return migration

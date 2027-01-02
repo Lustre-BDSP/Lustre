@@ -3,13 +3,19 @@
 Identities must come from Unity's actual importer, never from a guessed DLL fileID. This module reads asset references only;
 it neither reads script bodies nor decides when a project is ready to exclude its source scripts.
 """
+import base64
 import hashlib
 import json
 import os
 from pathlib import Path, PurePosixPath
 import re
 import stat
+import sys
 import tempfile
+
+if __name__ == "__main__":
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scene_tween_yaml
 
 GUID = re.compile(r"[0-9a-f]{32}\Z")
 REFERENCE = re.compile(rb"(fileID:\s*)11500000(,\s*guid:\s*)([0-9a-f]{32})(?=[,\s}])")
@@ -68,7 +74,7 @@ def asset_path(project, relative, exists=True):
     return path
 
 
-def rewrite(raw, mapping):
+def rewrite(raw, mapping, scene_edits=None):
     count = 0
 
     def replace(match):
@@ -82,6 +88,11 @@ def rewrite(raw, mapping):
         count += 1
         return match[1] + str(entry["FileId"]).encode() + match[2] + entry["Guid"].encode()
 
+    if scene_edits is None:
+        raw = scene_tween_yaml.rewrite(raw, mapping)
+    else:
+        raw = scene_tween_yaml.apply_edits(raw, ((start, end, base64.b64decode(value, validate=True))
+                                               for start, end, value in scene_edits))
     return REFERENCE.sub(replace, raw), count
 
 
@@ -96,30 +107,65 @@ def plan(project, sources, catalog, paths):
         types = row.get("Targets", row.get("EditorTypes", []))
         if not isinstance(types, list) or any(not isinstance(t, str) or not t for t in types):
             raise ValueError("Invalid source type identities")
-        by_source[guid] = types
+        migration = row.get("Migration")
+        if migration is not None and (migration not in scene_tween_yaml.SOURCE_SCRIPTS or types != [migration]):
+            raise ValueError("Invalid scene animation migration")
+        by_source[guid] = (types, migration)
+    script_roles = {guid.encode(): (migration, True) for guid, (_, migration) in by_source.items() if migration}
     for row in catalog:
         if (not GUID.fullmatch(row["Guid"]) or type(row["FileId"]) is not int
                 or not -(2**63) <= row["FileId"] < 2**63 or not row["FileId"]):
             raise ValueError("Invalid DLL MonoScript identity")
         by_type.setdefault(row["Type"], set()).add((row["Guid"], row["FileId"]))
-    changes, missing = [], []
+        if row["Type"] in scene_tween_yaml.SOURCE_SCRIPTS and row["FileId"] == 11500000:
+            script_roles.setdefault(row["Guid"].encode(), (row["Type"], False))
+    changes, missing, pending = [], [], []
+    graph = scene_tween_yaml.PrefabGraph()
+    scene_inputs = {}
     for relative in sorted(set(paths)):
         raw = asset_path(project, relative).read_bytes()
         mapping = {}
-        for guid in sorted({m[3].decode() for m in REFERENCE.finditer(raw)} & by_source.keys()):
-            types = by_source[guid]
+        guids = {m[3] for m in REFERENCE.finditer(raw)}
+        has_scene_data = guids.intersection(script_roles) or b"!u!1001 " in raw or b" stripped" in raw
+        if has_scene_data:
+            meta = asset_path(project, relative + ".meta", exists=False)
+            guid = None
+            scene_inputs[relative + ".meta"] = None
+            if meta.is_file():
+                metadata = meta.read_bytes()
+                id_line = re.search(rb"(?m)^guid:[ \t]*([0-9a-f]{32})[ \t]*\r?$", metadata)
+                guid = id_line[1] if id_line else None
+                scene_inputs[relative + ".meta"] = digest(metadata)
+            scene_inputs[relative] = digest(raw)
+            graph.add(relative, raw, script_roles, guid)
+        for guid in sorted({key.decode() for key in guids} & by_source.keys()):
+            types, migration = by_source[guid]
             choices = by_type.get(types[0], set()) if len(types) == 1 else set()
             if len(choices) != 1:
                 missing.append({"Path": relative, "SourceGuid": guid, "Types": types})
                 continue
             new_guid, file_id = next(iter(choices))
             mapping[guid] = {"Guid": new_guid, "FileId": file_id}
-        after, count = rewrite(raw, mapping)
-        if count:
-            changes.append({"Path": relative, "Before": digest(raw), "After": digest(after), "Count": count,
-                            "Map": mapping})
+            if migration:
+                mapping[guid]["Migration"] = migration
+        if mapping or has_scene_data:
+            pending.append((relative, mapping, has_scene_data))
+    for relative, mapping, has_scene_data in pending:
+        raw = asset_path(project, relative).read_bytes()
+        before = digest(raw)
+        if has_scene_data and scene_inputs[relative] != before:
+            raise ValueError(f"{relative}: scene asset changed during planning")
+        try:
+            edits = scene_tween_yaml.plan_edits(raw, mapping, graph, relative) if has_scene_data else []
+            stored = [(start, end, base64.b64encode(value).decode("ascii")) for start, end, value in edits]
+            after, count = rewrite(raw, mapping, stored)
+        except ValueError as error:
+            raise ValueError(f"{relative}: {error}") from error
+        if count or edits:
+            changes.append({"Path": relative, "Before": before, "After": digest(after), "Count": count,
+                            "Map": mapping, "Scene": stored})
     return {"Format": 1, "Root": str(project), "References": sum(r["Count"] for r in changes),
-            "Missing": missing, "Changes": changes}
+            "Missing": missing, "Changes": changes, "SceneInputs": scene_inputs}
 
 
 def _atomic(path, raw, mode=0o600):
@@ -140,13 +186,17 @@ def _atomic(path, raw, mode=0o600):
 def _validate_plan(record, project, only=None):
     """The plan's structure, for every row; that its assets exist, for the rows in `only` when given (else every row)."""
     project = Path(project).resolve()
-    if record["Format"] != 1 or Path(record["Root"]).resolve() != project or record["Missing"]:
+    if record["Format"] != 1 or Path(record["Root"]).resolve() != project:
         raise ValueError("Incomplete plan or different project")
+    if record["Missing"]:
+        first = record["Missing"][0]
+        raise ValueError(f"Incomplete plan: {len(record['Missing'])} unresolved bindings; first in {first['Path']}"
+                         f" ({first['SourceGuid']}: {first['Types']})")
     paths = [r["Path"] for r in record["Changes"]]
     if len(set(paths)) != len(paths) or record["References"] != sum(r["Count"] for r in record["Changes"]):
         raise ValueError("Invalid plan counts or duplicate paths")
     for row in record["Changes"]:
-        if type(row["Count"]) is not int or row["Count"] <= 0:
+        if type(row["Count"]) is not int or row["Count"] < 0 or (row["Count"] == 0 and not row.get("Scene")):
             raise ValueError("Invalid plan reference count")
         asset_path(project, row["Path"], exists=only is None or row["Path"] in only)
     return project
@@ -161,9 +211,14 @@ def apply(record, project, backup):
     resolved = backup.resolve()
     if project.is_relative_to(resolved) or resolved.is_relative_to(project / "Assets"):
         raise ValueError("Backup must be outside Assets and cannot contain the project")
+    for relative, expected in record.get("SceneInputs", {}).items():
+        path = asset_path(project, relative, exists=False)
+        actual = digest(path.read_bytes()) if path.is_file() else None
+        if actual != expected:
+            raise ValueError("Prefab or callback input changed since planning: " + relative)
     for row in record["Changes"]:
         raw = asset_path(project, row["Path"]).read_bytes()
-        after, count = rewrite(raw, row["Map"])
+        after, count = rewrite(raw, row["Map"], row.get("Scene"))
         if digest(raw) != row["Before"] or digest(after) != row["After"] or count != row["Count"]:
             raise ValueError("Asset changed since planning: " + row["Path"])
     backup.mkdir(parents=True)
@@ -186,7 +241,7 @@ def apply(record, project, backup):
             if digest(raw) != row["Before"]:
                 raise ValueError("Asset changed during migration: " + row["Path"])
             written.add(row["Path"])
-            _atomic(path, rewrite(raw, row["Map"])[0], path.stat().st_mode)
+            _atomic(path, rewrite(raw, row["Map"], row.get("Scene"))[0], path.stat().st_mode)
         (backup / "COMPLETE").touch()
     except BaseException as error:
         try:
