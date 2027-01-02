@@ -1,5 +1,5 @@
 # Starts the finished packages of a release on Linux, Windows and a Mac (tools/check_package.py). They are built on a developer's PC:
-# that needs Unity, Wwise, DOTween Pro and somebody's own copy of the game, none of which can be here.
+# that needs Unity, Wwise, DOTween and somebody's own copy of the game, none of which can be here.
 # By hand: Actions, Packages, Run workflow, with the release's tag.
 name: Packages
 

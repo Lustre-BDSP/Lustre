@@ -1,5 +1,5 @@
 # The checks that need neither Unity nor a game dump (python tools/check.py), on the three systems Lustre is released for.
-# A whole player is not built here: that needs Unity, Wwise, DOTween Pro and somebody's own copy of the game.
+# A whole player is not built here: that needs Unity, Wwise, DOTween and somebody's own copy of the game.
 name: Checks
 
 on:
