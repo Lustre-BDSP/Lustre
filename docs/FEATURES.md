@@ -544,8 +544,8 @@ Then turn on **Mega Evolution**, **Z-Moves** or **Terastallization** in the game
   Whoever touches one first battles it; for the others it stands there and cannot be touched. Beaten, caught or fled, it is gone for everyone;
   after a defeat or an escape it walks on. Leave the session, and those you see stay with you.
 - Everyone plays with the host's randomizer until the session ends.
-- Encrypted connections; each host is identified by its own key. Internet play needs the host's port reachable (port
-  forwarding); there is no list of internet sessions.
+- Encrypted connections; each host is identified by its own key. Internet play needs the host's port and the one after it
+  (UDP 7777 and 7778) reachable, and your internet address in the join code ([how](../README.md#multiplayer)); there is no list of internet sessions.
 
 ## Mystery Gift from files
 

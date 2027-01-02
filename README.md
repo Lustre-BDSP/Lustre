@@ -498,7 +498,17 @@ the National Dex, you need not have imported it from the same games: Lustre comp
 match. Distortion rifts are each player's own. Terastallization works in team battles and raids, not in battles against each other.
 
 Connections are encrypted, and each host is identified by its own key. To play over the internet, the host's port must be
-reachable from outside (port forwarding); there is no list of internet sessions.
+reachable from outside; there is no list of internet sessions.
+
+**Hosting over the internet**
+
+1. In your router, forward **UDP 7777 and 7778** to your computer (the port you chose, and the one after it), and let both through your computer's
+   firewall. At home only the firewall matters.
+2. The join code begins with your computer's address at home. For friends elsewhere put your internet address there instead and leave the rest as it is:
+   `10.0.0.5:7777/ABCD...` becomes `203.0.113.7:7777/ABCD...`. A domain name works too.
+3. Set a password, and send the code only to people you trust: it contains your address.
+
+If your router's own internet address is not the one websites see, your provider shares it between customers, and forwarding does not work.
 
 ## Mystery Gift from files
 

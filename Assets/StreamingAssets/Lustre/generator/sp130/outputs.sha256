@@ -2,7 +2,7 @@
 # genfix (2026-12-25): Assembly-CSharp.dll and DOTween.dll changed, five methods (return lanes read after the register was written again); the other 43 DLLs as before.
 # Multiplayer menu (2026-12-26): one inline-lift target less (SettingWindow::OpClose, whose hook is gone). Of all methods only SettingWindow::Close differs; the rest is one member reference less.
 # 1.1.1 (2026-12-31, generator 1613248): Assembly-CSharp.dll changed, 31 methods: a call where the binary has a small method inlined that is hooked now (IsDead, IsFightEnable, CheckCanBattlePokemonParam, LoadPokeAsset, four of CoreParam). The other 44 DLLs as before.
-# 1.2.0 (2027-01-01): Assembly-CSharp.dll changed, three methods: the script command END is hooked (random items), so its two callers call it instead of having it inlined.
+# 1.2.0 (2027-01-01): Assembly-CSharp.dll changed, three methods: the script commands END and ITEM_NAME are hooked (random items), so what had them inlined calls them (two callers of END; the berry's name, the same code as the item's).
 # Assembly-CSharp.dll canonicalized by Lustre.Graft.GeneratedCanonical before hashing.
 # Generated from the Shining Pearl 1.3.0 dump by the product player (Mega retest, 2026-12-22): one DLL changed from the previous hooks (Assembly-CSharp.dll: 84 more inline-lift targets), 40 of 45 byte-identical to Brilliant Diamond's.
 12d095a2a530c558ccd0d7b3ad152682118274530e64fd5dbe624634617159e1  Assembly-CSharp.dll
