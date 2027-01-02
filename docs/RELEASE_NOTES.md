@@ -1,4 +1,4 @@
-# Lustre 1.2.1
+# Lustre 1.2.0
 
 **Pokémon Brilliant Diamond and Shining Pearl, running natively on PC, built from your own copy of the game.** No emulator: the
 game's logic runs as ordinary .NET code, at any resolution and frame rate, with mouse, keyboard, controller and touch.
