@@ -92,6 +92,9 @@ namespace PcPlatform
             textCheck = null;
         }
 
+        // what the log says of an answer: a password never stands in it
+        static string Said(KeyboardConfig cfg, string text) => cfg.passwordMode == PasswordMode.Hide ? "(hidden)" : "'" + text + "'";
+
         // ---- the applet --------------------------------------------------------------------------------------------
         public static nn.Result ShowKeyboard(out string result, ShowKeyboardArg arg)
         {
@@ -121,10 +124,10 @@ namespace PcPlatform
                     break;
                 if (check == TextCheckResult.ShowConfirmDialog && Confirm(dialog))
                     break;
-                PcConfig.Log("swkbd: text check " + check + " for '" + text + "': " + dialog);
+                PcConfig.Log("swkbd: text check " + check + " for " + Said(cfg, text) + ": " + dialog);
                 error = dialog;
             }
-            PcConfig.Log("swkbd: '" + text + "'");
+            PcConfig.Log("swkbd: " + Said(cfg, text));
             result = text;
             return new nn.Result();
         }
@@ -208,7 +211,7 @@ namespace PcPlatform
             TextCheckResult check = RunTextCheck(text, out string dialog);
             if (((int)check & ~2) == 0)       // Success, or a confirm dialog (accepted, as the in-game keyboard has no second step)
                 return null;
-            PcConfig.Log("swkbd: text check " + check + " for '" + text + "': " + dialog);
+            PcConfig.Log("swkbd: text check " + check + " for " + Said(asyncCfg, text) + ": " + dialog);
             return string.IsNullOrEmpty(dialog) ? "?" : dialog;
         }
 
@@ -218,7 +221,7 @@ namespace PcPlatform
             asyncDone = null;
             if (text.Length > asyncMax)
                 text = text.Substring(0, asyncMax);
-            PcConfig.Log("swkbd: '" + text + "' (in-game keyboard)");
+            PcConfig.Log("swkbd: " + Said(asyncCfg, text) + " (in-game keyboard)");
             done?.Invoke(true, text);
         }
 
@@ -255,7 +258,7 @@ namespace PcPlatform
                 PcConfig.Log("swkbd: no keyboard dialog here and no script - canceled");
                 return false;
             }
-            PcConfig.Log("swkbd: no queued answer - accepting the initial text '" + text + "'");
+            PcConfig.Log("swkbd: no queued answer - accepting the initial text " + Said(cfg, text));
             return true;
         }
 

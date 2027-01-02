@@ -369,7 +369,9 @@ namespace PcPlatform
             padRepeatKey = 0;
             padRepeatAt = 0f;
             compEmptyFrames = 0;
-            Input.imeCompositionMode = req.Mode != PcTextMode.Full ? IMECompositionMode.Off : IMECompositionMode.On;
+            // Off, where only plain letters or digits count, on Windows alone: on Linux it ends Unity's text input as a whole, and Input.inputString
+            // stays empty (a session's password, a join code or a birthday could not be typed). What an input method writes there, Accept turns away.
+            Input.imeCompositionMode = req.Mode != PcTextMode.Full && PcSystem.WindowsPlayer ? IMECompositionMode.Off : IMECompositionMode.On;
             instance.Show();
             PcConfig.Log("textinput: keyboard open (max " + req.MaxLength + ", " + req.Mode + ")");
         }
@@ -418,7 +420,7 @@ namespace PcPlatform
             else
             {
                 error = refused;
-                PcConfig.Log("textinput: refused '" + text + "': " + refused);
+                PcConfig.Log("textinput: refused " + (req.Hide ? "(hidden)" : "'" + text + "'") + ": " + refused);
             }
         }
 

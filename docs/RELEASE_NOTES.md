@@ -43,6 +43,8 @@ legal notice is in the [README](../README.md#legal).
 
 - **Changing the nickname in Professor Rowan's lab**, or at the Name Rater's, no longer opens the keyboard again and again, which stopped the story. The same for your
   birthday, which someone in Jubilife City asks for. Thanks to LinkIsNotZelda23.
+- **Typing on Linux**: a session's password, a join code, an address, a port and your birthday could only be entered with the buttons on the screen. The
+  keyboard works there now. A session's password also no longer stands in the log.
 - With animations from your other games, a bird that took off after standing with folded wings could show both pairs of wings for a moment.
 - **Bag**: after a click or a tap on the first or last tab, the first press of Left or Right did nothing. Messages such as "HP was restored" now go on with
   a click or a tap.
