@@ -1,1 +1,6 @@
-wrap_call	Dpr.EvScript.EvDataManager::EvCmdAddItem()	AddItem#0/1	Dpr.EvScript.patch_EvDataManager::Gift__m271
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdAddItem()	AddItem#0/1	Dpr.EvScript.patch_EvDataManager_m271::Gift__m271
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdAddItemChk()	IsAddItem#0/1	Dpr.EvScript.patch_EvDataManager_m271::CheckGift__m271
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdItemName()	SetItemWord#0/1	Dpr.EvScript.patch_EvDataManager_m271::GiftName__m271
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdItemWazaName()	GetWazaNo#0/1	Dpr.EvScript.patch_EvDataManager_m271::GiftMove__m271
+wrap_call	Dpr.EvScript.EvDataManager::EvCmdGetPocketNo()	Get#0/1	Dpr.EvScript.patch_EvDataManager_m271::GiftPocket__m271
+entry	Dpr.EvScript.EvDataManager::EvCmdEnd()	-	Dpr.EvScript.patch_EvDataManager_m271::EndGift__m271
