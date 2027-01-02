@@ -5,8 +5,9 @@
 # inline_exclude.tsv sha256 5f57fe0ea3b1b838d78b6739e6b13c0ea6ba59b0527bca2fd05adb80e95087ff
 # Multiplayer menu (2026-12-26): one inline-lift target less (SettingWindow::OpClose, whose hook is gone). Of all methods only SettingWindow::Close differs; the rest is one member reference less.
 # 1.1.1 (2026-12-31, generator 1613248): Assembly-CSharp.dll changed, 31 methods: a call where the binary has a small method inlined that is hooked now (IsDead, IsFightEnable, CheckCanBattlePokemonParam, LoadPokeAsset, four of CoreParam). The other 44 DLLs as before.
+# 1.2.0 (2027-01-01): Assembly-CSharp.dll changed, three methods: the script command END is hooked (random items), so its two callers call it instead of having it inlined.
 # Assembly-CSharp.dll canonicalized by Lustre.Graft.GeneratedCanonical before hashing.
-39258099e750f0813b5a59b5658f9e7ca7290fb99bf88e8907864b87fd4430ad  Assembly-CSharp.dll
+dd84a5a13d8d9b6cb3c42943844d5969b7172d146ba3d289e0b7c376bdbda049  Assembly-CSharp.dll
 85912cdb6df3af2a132c56e5a77a3ae16d56919409afeb98fd4726045e07abf2  AssetAssistant.dll
 77dbcc5cad1529657a0c13f4112a4710439f9da00dcf5da2c6a69e95ebe0f791  DOTween.dll
 01bbbea3470fb267d1af7d3c5c54ce69bccfff7cc56151771ce7968e587f1dd9  DOTweenPro.dll
