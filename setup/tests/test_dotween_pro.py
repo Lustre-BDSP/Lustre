@@ -114,6 +114,7 @@ class InstallTests(unittest.TestCase):
         config = SimpleNamespace(SETUP_DATA=str(data), PROJECT=str(self.project), CFG={"dotween_pro": str(package)},
                                  EXPORT_ASSETS=str(export), unity=lambda: str(self.home / "Editor/Unity"))
         with mock.patch.object(normalise, "paths", config), mock.patch.object(sys, "argv", [str(normalise.__file__)]), \
+                mock.patch.object(normalise.tween_route, "current", return_value=normalise.tween_route.PRO), \
                 mock.patch.object(export_provenance, "validate", return_value=provenance), contextlib.redirect_stdout(io.StringIO()):
             normalise.main()
         expected = ("fileID: 16995157, guid: " + identity(stage.PLUGIN + "/DOTween/DOTween.dll")).encode()
