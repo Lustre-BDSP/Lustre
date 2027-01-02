@@ -160,6 +160,8 @@ describes the engine checks.
 - **Release packages:** `release.py` packages the product player - no compiled game code, no game data (`.tar.gz` for Linux,
   `.zip` for Windows), see [PLAYER_PACKAGING.md](PLAYER_PACKAGING.md). Its `--dev` option makes the old development package
   instead: keep that local, and never share any build that contains the game's assets.
+  Packaging takes the converter's pack from a full player build, so run `setup.py --build` first. With only one of the two games,
+  name the one you do not have: `--without-edition sp130` (Shining Pearl) or `--without-edition bd130` (Brilliant Diamond).
 - **Android:** an arm64 IL2CPP APK (Vulkan or GLES3), built from a separate worktree of the project; the player converts the
   dump on the device on first start. Experimental - getting the dump onto the device still needs developer tools.
 
